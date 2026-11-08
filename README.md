@@ -46,6 +46,16 @@ The platform includes bespoke, interactive visualizers for each strategic domain
   - *Revenue Equivalence Monte Carlo Lab:* Multi-run stochastic simulation demonstrating expected seller revenue convergence ($\frac{n-1}{n+1} V_{\max}$) under benchmark assumptions.
   - *Winner's Curse Laboratory:* Shared-value simulation demonstrating how naive bidding produces severe post-award losses and how rational adverse-selection conditioning restores profitability.
   - *Procurement Scoring Engine:* Two-dimensional reverse auction evaluation combining Price Score and Quality/Reliability Score ($w_p \cdot \text{PriceScore} + w_q \cdot \text{QualityScore}$).
+- **Week 8 — Mechanism Design, Collusion & Ad Auctions Simulator:**
+  - *Cartel Stability & Defection Dynamics:* Comparing why open ascending auctions protect bidding rings through real-time retaliation, while sealed-bid First-Price auctions (FPSB) make secret defection dominant, destroying cartels from within.
+  - *Myerson Optimal Reserve Price Optimizer:* Deriving the revenue-maximizing reserve price $r^* = \frac{V_{\max} + v_0}{2}$, balancing price extraction against unsold inventory risk.
+  - *Generalized Second Price (GSP) Search Ad Lab:* Multi-slot position auction simulator with decaying click-through rates (CTR), proving why truthful bidding is not dominant in search ads.
+  - *Winner's Curse Information Linkage:* Testing how open format dropout visibility aggregates private signals and mitigates adverse selection (Milgrom-Weber Linkage Principle).
+- **Week 9 — Bargaining & Negotiation Simulator:**
+  - *Nash Bargaining Solution Lab:* Interactive threat point ($d_1, d_2$) adjustment, net surplus stack visualization, and outside option transfer effects.
+  - *Finite Horizon Backward Induction:* Dynamic tree tracking proposal power and continuation payoffs from $T=1$ (Ultimatum) through $T=4$ alternating rounds.
+  - *Rubinstein Patience Engine:* Asymmetric discount factor solver ($x_1^* = \frac{1-\delta_2}{1-\delta_1\delta_2}$), real-world presets (Fintech startup runway vs. patient bank), and frictionless limit convergence ($\delta \to 1$).
+  - *Multi-Issue Package Trades & ZOPA:* Multi-attribute deal bundling (unit price, territorial exclusivity, milestone cash advances, co-marketing) expanding total cooperative surplus $F$ beyond fixed-pie impasses.
 
 ### 3. Real-World Business Cases & Strategic Dossiers
 Deep-dive case studies spanning multiple industries:
@@ -53,6 +63,7 @@ Deep-dive case studies spanning multiple industries:
 - **Technology & Cloud:** AI hardware capex preemption, semiconductor foundry capacity.
 - **Digital Platforms:** Google Search Ad Generalized Second Price (GSP) auctions, eBay proxy bidding.
 - **Energy & Resources:** Offshore wind seabed leases, oil drilling block tenders, OPEC production quotas.
+- **Fintech & M&A:** Hong Kong fintech financing vs commercial bank runway bargaining, synergy division, earnout structures.
 - **Retail & FMCG:** Dynamic promotional markdowns (Varian's model of sales), food-delivery coupon battles.
 
 ### 4. Self-Contained Executive Diagnostic Quizzes
@@ -77,8 +88,8 @@ Deep-dive case studies spanning multiple industries:
 | **5** | **Commitment & Strategic Moves** | Sunk capital ($K$); burning bridges; contracting; flexibility vs commitment | **Active** |
 | **6** | **Repeated Games & Dynamic Enforcement** | Finite unraveling; discount factors ($\delta$); Grim Trigger; Tit for Tat; monitoring noise | **Active** |
 | **7** | **Auctions I: Bidding, Information & Rules** | First-Price; Second-Price/Vickrey; English; Dutch; Revenue Equivalence; Winner's Curse | **Active** |
-| **8** | **Auctions II: Mechanism Design & Ad Auctions** | Generalized Second Price (GSP); VCG multi-unit; combinatorial spectrum; bid rigging | *Upcoming* |
-| **9** | **Bargaining, Negotiation & Value Capture** | Nash bargaining; Rubinstein alternating offers; BATNA; outside options | *Upcoming* |
+| **8** | **Auctions II: Mechanism Design & Ad Auctions** | Winner's curse remedy; cartel collusion breakdown; Myerson reserve r*; Google GSP ads; SMRA spectrum | **Active** |
+| **9** | **Bargaining, Negotiation & Value Capture** | Nash bargaining; Rubinstein alternating offers; patience $\delta$; package deals; 5-part canvas | **Active** |
 | **10** | **Asymmetric Information & Costly Signaling** | Adverse selection; Spence job market signaling; warranties; screening mechanisms | *Upcoming* |
 | **11** | **Platform Competition & Network Effects** | Two-sided markets; cross-side externalities; multihoming; chicken-and-egg problem | *Upcoming* |
 | **12** | **Coopetition & The Strategic Playbook** | Value Net (Brandenburger & Nalebuff); ecosystem governance; course synthesis | *Upcoming* |

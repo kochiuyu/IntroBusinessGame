@@ -17,6 +17,8 @@ const WEEKS_METADATA = [
   { id: 5, title: "Week 5: Strategic Commitment", tag: "Credible Moves" },
   { id: 6, title: "Week 6: Repeated Games", tag: "Grim Trigger & Folk Theorem" },
   { id: 7, title: "Week 7: Auctions I — Bidding & Rules", tag: "Four Formats & Vickrey Dominance" },
+  { id: 8, title: "Week 8: Auctions II — Mechanism Design", tag: "Winner's Curse, Cartels & GSP" },
+  { id: 9, title: "Week 9: Bargaining & Negotiation", tag: "Nash vs Rubinstein & Deal Structuring" },
 ];
 
 export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
@@ -95,8 +97,8 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
         }
       });
 
-      // 2. Inline Math $...$
-      preprocessed = preprocessed.replace(/(?<!\$)\$([^\$\n]+?)\$(?!\$)/g, (match, formula) => {
+      // 2. Inline Math $...$ (ignoring currency like $50M or $10)
+      preprocessed = preprocessed.replace(/(?<!\\)(?<!\$)\$(?!\d|\s)([^\$\n]+?)(?<!\s)\$(?!\$)/g, (match, formula) => {
         try {
           return katex.renderToString(formula.trim(), { displayMode: false, throwOnError: false });
         } catch {

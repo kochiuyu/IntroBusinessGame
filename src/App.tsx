@@ -6,6 +6,8 @@ import { CommitmentGameTree } from "./components/CommitmentGameTree";
 import { MixedStrategyVisualizer } from "./components/MixedStrategyVisualizer";
 import { RepeatedGameSimulator } from "./components/RepeatedGameSimulator";
 import { AuctionSimulator } from "./components/AuctionSimulator";
+import { MechanismDesignSimulator } from "./components/MechanismDesignSimulator";
+import { BargainingSimulator } from "./components/BargainingSimulator";
 
 // --- Clean Inline Lucide Icons ---
     const Icon = ({ name, className = "w-5 h-5", ...props }) => {
@@ -829,7 +831,141 @@ import { AuctionSimulator } from "./components/AuctionSimulator";
       ]
     };
 
+    const WEEK8_RECAP = {
+      weekId: 8,
+      title: "Course Recap: Auctions II — Mechanism Design, Collusion & Ad Auctions",
+      chineseTitle: "課堂精華回顧：拍賣與機制設計（下）— 贏家詛咒防範、反共謀與機制優化",
+      duration: "3 Hours • Mechanism Design & High-Tech Bidding Lab",
+      markdownPath: "./recaps/week08-recap.md",
+      academicTakeaway: "How smart auction design stops companies from overpaying or cheating.",
+      chineseTakeaway: "明智的機制設計如何從根本上阻止企業過度出價或勾結作弊。",
+      readTime: "14 min read • Executive Synthesis",
+      intro: "Week 8 advances from single-item bidding strategies (Week 7) to the perspective of the Mechanism Designer. In high-stakes business allocations—such as digital search keyword ads, multi-billion spectrum auctions, and public procurement tenders—standard market assumptions break down due to two lethal market failures: the Winner's Curse in common-value assets, and illegal bid-rigging cartels. This seminar demonstrates how format selection (open vs. sealed) cures information asymmetry and destroys cartels, derives the Myerson optimal reserve price r* = (V_max + v_0)/2, analyzes Google Ads Generalized Second Price (GSP) position auctions where truthful bidding fails, and explores Simultaneous Multi-Round Ascending (SMRA) spectrum designs.",
+      sections: [
+        {
+          id: "w8-market-failures",
+          title: "The Two Lethal Market Failures in Auction Design",
+          chineseTitle: "拍賣機制設計面臨的兩大市場失靈：贏家詛咒與共謀集團",
+          content: [
+            "Market Failure 1 (The Winner's Curse): In common-value assets (oil fields, spectrum, M&A takeovers), bidders have noisy estimates s_i = V* + ε_i. Naive bidders who bid their unconditional estimate win only when their estimation error was the most optimistically biased, leading directly to post-award financial losses.",
+            "Market Failure 2 (Cartels & Bid-Rigging): Bidders secretly form 'bidding rings' to designate a low winning bid and suppress auction revenues, sharing illicit surplus through internal knockout kickbacks.",
+            "The Designer's Core Dilemma: The very auction format that cures the Winner's Curse (Open Ascending) happens to be the easiest format for cartels to sustain!"
+          ]
+        },
+        {
+          id: "w8-cartel-breakdown",
+          title: "Cartel Breakdown: Open Ascending vs. Sealed-Bid First-Price",
+          chineseTitle: "打破投標共謀：公開遞增拍賣 vs. 密封首價拍賣的囚徒困境",
+          comparison: [
+            {
+              format: "Open English Ascending Auction",
+              rule: "Bids and bidder actions are observable in real time.",
+              stability: "Cartels are highly STABLE: If any ring member cheats by raising the bid, the designated winner observes it instantly and retaliates by bidding up to valuation, eliminating cheater profit."
+            },
+            {
+              format: "First-Price Sealed-Bid (FPSB)",
+              rule: "All bids are confidential and submitted simultaneously.",
+              stability: "Cartels COLLAPSE: A member can secretly submit an overbid (e.g. $10.1M instead of $10M) and steal the entire contract without immediate retaliation. Since everyone has this incentive, paranoia causes the ring to disintegrate."
+            }
+          ]
+        },
+        {
+          id: "w8-reserve-price",
+          title: "The Optimal Reserve Price: Myerson Revenue Derivation",
+          chineseTitle: "最佳底價策略：收益最大化與未售出風險的權衡",
+          formula: "r* = (V_max + v_0) / 2",
+          derivation: "A reserve price r excludes low-paying buyers to extract higher surplus from high-valuing buyers. For uniform buyer valuations [0, V_max] and seller valuation v_0, expected revenue E[R(r)] = r · (1 - r/V_max) peaks at r* = (V_max + v_0)/2.",
+          managerialRule: "Crucially, the optimal reserve price depends only on the distribution of valuations and seller cost; it is completely independent of the number of competing bidders n!"
+        },
+        {
+          id: "w8-gsp-search-ads",
+          title: "Generalized Second Price (GSP) in Search Advertising",
+          chineseTitle: "搜尋引擎廣告競價：廣義次價拍賣（GSP）與誠實出價失效",
+          content: [
+            "In digital search ads (Google, Bing), multiple ad slots are auctioned simultaneously with decaying click-through rates (CTR): Slot 1 delivers more clicks than Slot 2.",
+            "Payment Rule: The winner of Slot k pays the per-click bid of the advertiser ranked immediately below them in Slot k+1: p_k = b_{k+1}.",
+            "Truthful Bidding Breakdown: Unlike single-item Vickrey auctions, bidding your true value (b = v) is NOT dominant! An advertiser can earn higher total surplus by intentionally shading below a rival to drop into Slot 2 at a steep per-click discount."
+          ]
+        },
+        {
+          id: "w8-smra-spectrum",
+          title: "Simultaneous Multi-Round Ascending (SMRA) Spectrum Auctions",
+          chineseTitle: "多輪同時遞增拍賣（SMRA）與頻譜組合包裹設計",
+          content: [
+            "Telecom spectrum exhibits strong geographic complementarities: Region A + Region B together are worth more than individual sums.",
+            "Sequential or independent single-item auctions expose carriers to 'exposure risk'—winning one region at high cost but losing the complementary license.",
+            "SMRA solves this by keeping all licenses open simultaneously over multiple rounds, enforcing activity rules to prevent sniping, and allowing package bids."
+          ]
+        }
+      ]
+    };
+
+    const WEEK9_RECAP = {
+      weekId: 9,
+      title: "Course Recap: Bargaining & Negotiation — Surplus, Patience, and Deal Structure",
+      chineseTitle: "課堂精華回顧：博弈論談判術與價值分配 — 合作剩餘、耐心程度與協議結構",
+      duration: "3 Hours • Bilateral Bargaining & Value Division Lab",
+      markdownPath: "./recaps/week09-recap.md",
+      academicTakeaway: "Negotiating parties split cooperative surplus based on disagreement points, relative patience, and deal packaging.",
+      chineseTakeaway: "談判雙方依據談判破裂底線、相對耐心程度與多維度條款打包來分配合作剩餘。",
+      readTime: "12 min read • Executive Synthesis",
+      intro: "Week 9 transitions from anonymous multi-bidder auctions to identified bilateral bargaining. When two parties can create economic surplus F that is realized only upon agreement, the central conflict is distributional: how is that surplus divided? This lecture compares the axiomatic Nash Bargaining benchmark with non-cooperative dynamic games (finite backward induction and the infinite-horizon Rubinstein model with asymmetric discount factors δ_1, δ_2). Crucially, the lecture proves why bargaining solely over a single price traps parties in zero-sum battles, and introduces the Five-Part Negotiation Canvas to bundle non-price terms (exclusivity, payment acceleration, earnouts) that expand the total pie beyond fixed constraints.",
+      sections: [
+        {
+          id: "w9-nash-solution",
+          title: "Axiomatic Benchmark: Nash Bargaining Solution (1950)",
+          chineseTitle: "公理化基準：納許談判解與威脅點移轉",
+          formula: "x_1* = d_1 + (F - d_1 - d_2)/2,  x_2* = d_2 + (F - d_1 - d_2)/2",
+          derivation: "Maximizes the Nash product (x_1 - d_1)^α · (x_2 - d_2)^(1-α) subject to x_1 + x_2 = F. With equal bargaining power (α = 0.5), each party secures their disagreement payoff (d_i) and they split the remaining net surplus equally 50-50.",
+          managerialRule: "Improving your outside option (raising d_1) transfers value dollar-for-dollar from the counterparty's baseline while preserving your equal cut of the incremental gains."
+        },
+        {
+          id: "w9-finite-horizon",
+          title: "Finite Alternating Offers & Backward Induction",
+          chineseTitle: "有限輪次輪流出價與逆向歸納法",
+          content: [
+            "T=1 (Ultimatum Game): Proposer makes a take-it-or-leave-it offer. The responder accepts any x_2 > 0. The proposer captures virtually the entire surplus (100, 0).",
+            "T=2 Rounds: In Round 2, Player 2 would capture all 100 (worth 100δ in Round 1). Thus in Round 1, Player 1 must offer Player 2 at least 100δ. Player 1 keeps 100(1 - δ).",
+            "T=3 Rounds: Player 1 keeps 100(1 - δ + δ^2) in Round 1.",
+            "Immediate Agreement: In equilibrium, the first proposal in Round 1 is accepted immediately without costly delay because the proposer matches the responder's discounted continuation payoff."
+          ]
+        },
+        {
+          id: "w9-rubinstein-infinite",
+          title: "Rubinstein Infinite-Horizon Alternating Offers (1982)",
+          chineseTitle: "魯賓斯坦無限期輪流出價模型：耐心即權力",
+          formula: "x_1* = (1 - δ_2) / (1 - δ_1 · δ_2),  x_2* = δ_2 · (1 - δ_1) / (1 - δ_1 · δ_2)",
+          derivation: "Stationary subgame perfect equilibrium with discount factors δ_1, δ_2. When patience is symmetric (δ_1 = δ_2 = δ), x_1* = 1/(1+δ) and x_2* = δ/(1+δ).",
+          managerialRule: "As offer delay approaches zero (δ -> 1), the first-mover advantage vanishes and shares converge to exactly 50-50, micro-founding Nash's static axiomatic split!"
+        },
+        {
+          id: "w9-package-trades",
+          title: "Multi-Issue Package Deals: Expanding the Fixed Pie",
+          chineseTitle: "超越單一價格談判：多維度條款打包做大合作蛋糕",
+          content: [
+            "The Single-Issue Trap: Arguing over price alone treats the pie F as fixed, making every dollar gained by the buyer a dollar taken from the seller.",
+            "Multi-Attribute Expansion: By trading terms where parties have asymmetric valuations (e.g. territorial exclusivity, milestone cash advances, marketing funds), negotiators unlock positive-sum synergies.",
+            "ZOPA (Zone of Possible Agreement): Package bundling expands the reservation price gap, turning an impasse (RP_S > RP_B) into a feasible agreement."
+          ]
+        },
+        {
+          id: "w9-canvas",
+          title: "The Five-Part Negotiation Canvas & Common Pitfalls",
+          chineseTitle: "談判策略五維畫布與五大常見決策陷阱",
+          content: [
+            "1. Cooperative Surplus (F): Total value created through mutual agreement.",
+            "2. Static Benchmark: Disagreement points d_i and Nash 50-50 net split.",
+            "3. Offer Process: Rubinstein patience δ_i and proposal sequence.",
+            "4. Deal Package: Non-price bundles that expand total joint value.",
+            "5. Safeguards: Earnouts, escrow accounts, milestone audits, and non-competes.",
+            "Avoid the 5 traps: Fixed-pie bias, revealing tight cash runways, failing to improve BATNA, anchor neglect, and omitting execution safeguards."
+          ]
+        }
+      ]
+    };
+
     // --- Complete 12-Week Curriculum Data Architecture ---
+
     const CURRICULUM_DATA = [
       {
         id: 0,
@@ -1287,73 +1423,90 @@ import { AuctionSimulator } from "./components/AuctionSimulator";
       },
       {
         id: 8,
-        title: "Auctions & Mechanism Design (Part 2)",
-        chineseTitle: "拍賣與機制設計（下）：贏家詛咒與數位廣告競價",
-        status: "upcoming",
-        duration: "3 Hours • High-Tech Mechanism Design",
+        title: "Auctions II — Mechanism Design, Collusion & Ad Auctions",
+        chineseTitle: "拍賣與機制設計（下）：贏家詛咒防範、反共謀與機制優化",
+        status: "active",
+        duration: "3 Hours • Mechanism Design & High-Tech Bidding Lab",
         preReadingUrl: "https://x.com/kochiuyu/status/2040235773405126877",
+        recap: WEEK8_RECAP,
         coreConcepts: [
-          "The Winner's Curse in Common-Value Settings",
-          "Bid-Rigging Cartels & Collusion Detection",
-          "FCC Spectrum Combinatorial Auctions",
-          "Generalized Second Price (GSP) in Search Ads",
-          "VCG (Vickrey-Clarke-Groves) Multi-Unit Allocations"
+          "The Winner's Curse in Common-Value Settings & Information Aggregation",
+          "Bid-Rigging Cartels & Collusion Breakdown (Open vs. Sealed Bids)",
+          "Myerson Optimal Reserve Price Derivation r* = (V_max + v_0) / 2",
+          "Generalized Second Price (GSP) Position Auctions in Search Advertising",
+          "Simultaneous Multi-Round Ascending (SMRA) Spectrum Package Auctions",
+          "Milgrom-Weber Linkage Principle & Transparency in Public Tenders"
         ],
         businessCases: [
-          "Google Ads Quality-Score Weighted GSP Auctions",
-          "FCC C-Band 5G Wireless Spectrum Multi-Billion Sales",
-          "Offshore Deepwater Oil Drilling Block Bidding",
-          "Programmatic Ad Exchanges (RTB Real-Time Bidding)"
+          "Google Search Ads Keyword Auctions (GSP Multi-Slot Bidding & CTR Decay)",
+          "FCC Radio Spectrum Multi-Billion Dollar Sales (Complementarities & Exposure Risk)",
+          "Public Infrastructure Construction Tenders (Breaking Bidding Rings with Sealed Bids)",
+          "Offshore Deepwater Oil Drilling Block Bidding (Adverse Selection & Signals)"
         ],
         slidePath: "./slides/week08.pdf",
         pageCount: 56,
-                caseAnalysis: {
+        executiveSummary: [
+          "Mechanism Design Mindset: Move from the bidder's tactical shading to the designer's architecture, engineering rules that prevent market failures.",
+          "Curing the Winner's Curse: Open Ascending (English) formats aggregate information in real time as competitors drop out, mitigating the Winner's Curse and increasing seller revenue.",
+          "Collusion & Cartel Breakdown: Open ascending formats enable cartels through instant punishment; confidential First-Price Sealed-Bid (FPSB) formats create a dominant incentive to secretly defect, destroying bidding rings.",
+          "Optimal Reserve Prices: Setting r* = (V_max + v_0)/2 trades off higher clearing prices against unsold inventory risk; r* is independent of the number of bidders.",
+          "GSP Position Auctions: Unlike single-item Vickrey auctions, truthful bidding is not dominant in Google Ads GSP; advertisers strategically shade bids to win lower-ranked slots at steep discounts."
+        ],
+        caseAnalysis: {
           title: "Digital Search Keyword Advertising: Generalized Second Price (GSP)",
           subtitle: "Position Auctions, Click-Through Rates & Bid Saliency",
-          scenario: "Three advertisers bid for two top search ad positions. Position 1 generates 200 clicks/hour; Position 2 generates 120 clicks/hour. Advertiser A values clicks at 0, Advertiser B at , and Advertiser C at . Under GSP, the winner of Slot 1 pays the per-click bid of Slot 2, and the winner of Slot 2 pays the bid of Slot 3.",
+          scenario: "Three advertisers bid for two top search ad positions. Position 1 generates 200 clicks/hour; Position 2 generates 120 clicks/hour. Advertiser A values clicks at $10, Advertiser B at $8, and Advertiser C at $4. Under GSP, the winner of Slot 1 pays the per-click bid of Slot 2, and the winner of Slot 2 pays the bid of Slot 3.",
           prompt: "Explain why truthful bidding (b_i = v_i) is NOT always a dominant strategy in Generalized Second Price (GSP) multi-slot auctions, unlike single-item Vickrey auctions.",
           solution: {
             equilibrium: "Truthful bidding is not dominant in GSP because an advertiser can intentionally shade their bid to fall into Slot 2 at a substantially lower per-click clearing price, yielding higher net surplus.",
-            breakdown: "If Advertiser A bids 0, B bids , C bids : A wins Slot 1, pays /click, earning (10 - 8)*200 = 00. If A shades bid to , B wins Slot 1 (pays ), A wins Slot 2 and pays C's bid (/click), earning (10 - 4)*120 = 20! Since 720 > 400, truthful bidding is not dominant.",
-            managerialTakeaway: "In multi-unit position auctions, bidding your value can leave money on the table; equilibrium bidding requires factoring in position decay and competitor bid spreads."
+            breakdown: "1. If Advertiser A bids truthfully ($10) while B bids $8 and C bids $4: A wins Slot 1 and pays B's bid ($8/click), earning (200 clicks) · ($10 - $8) = $400/hour. 2. If Advertiser A strategically shades their bid to $7 (below B's $8): B wins Slot 1 and pays $7/click, while A wins Slot 2 and pays C's bid ($4/click), earning (120 clicks) · ($10 - $4) = $720/hour! Since $720 > $400, Advertiser A nearly doubles its hourly surplus by conceding Slot 1.",
+            managerialTakeaway: "In multi-unit position auctions, bidding your value can leave massive money on the table; equilibrium bidding requires factoring in position decay and competitor bid spreads."
           }
-        },
-        upcomingNote: "Includes live algorithmic auction analysis of Google Ads Generalized Second Price auctions."
+        }
       },
       {
         id: 9,
-        title: "Bargaining & Negotiation Tactics",
-        chineseTitle: "博弈論談判術與價值分配（BATNA）",
-        status: "upcoming",
-        duration: "3 Hours • Executive Negotiation Simulation",
+        title: "Bargaining & Negotiation — Surplus, Patience, and Deal Structure",
+        chineseTitle: "博弈論談判術與價值分配：合作剩餘、耐心程度與協議結構",
+        status: "active",
+        duration: "3 Hours • Bilateral Bargaining & Value Division Lab",
         preReadingUrl: "https://x.com/kochiuyu/status/2040239801547579872",
+        recap: WEEK9_RECAP,
         coreConcepts: [
-          "Nash Bargaining Solution & Surplus Division",
-          "Rubinstein Alternating Offers & Impatience Rates",
-          "BATNA (Best Alternative) Power Asymmetries",
-          "The Hold-Up Problem & Specific Asset Investments",
-          "Structuring Earnouts and Contingent Payments in M&A"
+          "Total Cooperative Surplus F & Net Surplus [F - (d_1 + d_2)]",
+          "Nash Bargaining Solution (Axiomatic 50-50 Split of Net Gain)",
+          "Finite Alternating Offers & Backward Induction (Ultimatum to T Rounds)",
+          "Rubinstein Infinite-Horizon Alternating Offers & Patience Asymmetries (δ_1, δ_2)",
+          "First-Mover Advantage & Frictionless Limit Convergence (δ -> 1)",
+          "Multi-Issue Package Deals & Pie Expansion Beyond the Fixed-Price Trap",
+          "The Five-Part Negotiation Canvas & Zone of Possible Agreement (ZOPA)"
         ],
         businessCases: [
-          "Disney Acquisition of 21st Century Fox ($71B Bidding War)",
-          "Hollywood Writers Guild (WGA) vs. Studio Alliance",
-          "Apple vs. Qualcomm Global Patent Royalty Litigation",
-          "OpenAI Licensing Agreements with Major Global Publishers"
+          "Fintech Startup Runway vs. Tier-1 Bank Strategic Financing (HK$100M Valuation Duel)",
+          "Supplier-Retailer Territory Exclusivity & Payment Milestone Package Bundling",
+          "Cross-Border Tech M&A Synergy Division & Earnout Safeguard Structures",
+          "Executive Employment Compensation Packages (Equity Vesting vs. Base Salary)"
         ],
         slidePath: "./slides/week09.pdf",
-        pageCount: 45,
-                caseAnalysis: {
-          title: "Cross-Border Tech M&A: Rubinstein Bargaining & Outside Options (BATNA)",
-          subtitle: "Splitting Transaction Synergies Under Time Impatience",
-          scenario: "A global enterprise software company negotiates to acquire a specialized AI infrastructure startup. The standalone startup is worth 00M. In the acquirer's ecosystem, the startup generates 00M, creating a 00M synergy surplus. The startup has a credible secondary outside offer from a private equity firm worth 50M (0M of surplus).",
-          prompt: "Under the Outside Option Principle in alternating-offer bargaining, what is the equilibrium acquisition price?",
+        pageCount: 31,
+        executiveSummary: [
+          "Transition from Auctions to Bargaining: Move from anonymous mechanism design with multiple bidders to identified bilateral negotiations where parties create and divide cooperative surplus F.",
+          "Axiomatic Benchmark (Nash 1950): When parties have equal bargaining weights, each guarantees their disagreement payoff d_i and they split the remaining net surplus (F - d_1 - d_2) 50-50.",
+          "Backward Induction in Finite Horizon: In T-round bargaining, the last proposer holds terminal leverage. Immediate agreement occurs in Round 1 because the proposer matches the counterparty's discounted continuation value.",
+          "Rubinstein Infinite Horizon (1982): Unique stationary subgame perfect equilibrium x_1* = (1 - δ_2)/(1 - δ_1·δ_2). Impatience (low δ) destroys bargaining power; as delay vanishes (δ -> 1), shares converge to the symmetric Nash 50-50 split.",
+          "Package Trades Beyond Fixed Pies: Single-issue price bargaining creates zero-sum deadlocks; bundling non-price terms (exclusivity, payment acceleration, warranties) expands total cooperative value F."
+        ],
+        caseAnalysis: {
+          title: "Fintech Startup vs. Regional Bank: Runway Impatience & Surplus Division",
+          subtitle: "Rubinstein Alternating Offers, Cash Runways & Package Restructuring",
+          scenario: "A Hong Kong fintech developer with an innovative AI risk-scoring engine negotiates a strategic equity and licensing deal with a commercial bank. Joint collaboration unlocks HK$100M in incremental surplus (F = HK$100M). If talks fail, both receive zero. However, the startup has only 3 months of operating cash runway remaining (δ_startup = 0.50), while the well-capitalized bank faces no liquidity pressure (δ_bank = 0.95).",
+          prompt: "Under Rubinstein alternating offers, what share of the HK$100M surplus does the cash-strapped startup capture if it proposes first, and how can the founder restructure the deal package to avoid massive value destruction?",
           solution: {
-            equilibrium: "Acquisition Price = 00M (Startup captures 00M baseline + 00M equal surplus share, because 100 > outside option 50).",
-            breakdown: "The Outside Option Principle states that an outside option only affects the bargain if it binds. The unconstrained 50-50 Nash bargaining split yields 00M surplus each (total price 00M). Since 00M surplus > 0M PE outside surplus, the outside option does not constrain the equilibrium.",
-            managerialTakeaway: "Outside options (BATNA) act as a floor constraint, not an automatic bonus added to the bargaining split. Only outside options exceeding the natural focal bargain alter the transaction price."
+            equilibrium: "Under standard Rubinstein alternating offers, the startup captures only x_1* = (1 - 0.95) / [1 - (0.50 × 0.95)] = 0.05 / 0.525 ≈ 9.52% (HK$9.52M), while the bank extracts 90.48% (HK$90.48M) due to its patience advantage.",
+            breakdown: "1. Because the startup cannot afford prolonged delays (δ_1 = 0.50), the bank can credibly threaten to reject low offers and wait for Round 2, where the startup's desperate need for cash forces drastic concessions. 2. To escape this trap, the founder must NOT negotiate common equity valuation under immediate runway pressure. Instead, the founder proposes a multi-issue package deal: a HK$10M convertible bridge loan with warrants (extending the startup's cash runway to δ_1 = 0.90), paired with performance earnout milestones and non-exclusive overseas IP licensing.",
+            managerialTakeaway: "Never negotiate a single valuation under extreme time pressure or visible cash burn. Use structured deal elements (milestone debt, staging, non-price commercial terms) to artificially bolster your patience (δ) before locking in core equity division."
           }
-        },
-        upcomingNote: "Student pairs will run live M&A negotiation roles with assigned confidential pay-offs."
+        }
       },
       {
         id: 10,
@@ -1946,6 +2099,166 @@ import { AuctionSimulator } from "./components/AuctionSimulator";
         ],
         correctIndex: 0,
         rationale: "When items exhibit strong complementarities (Region A + Region B together are worth more than the sum of separate values), sequential single-item auctions expose bidders to 'exposure risk'—winning the first item at an aggressive price only to be outbid on the second, resulting in stranded capital. Effective spectrum auction design requires package or combinatorial bidding rules so bidders can condition bids on winning viable bundles."
+      },
+      {
+        id: "q29",
+        weekId: 8,
+        weekTag: "Week 8: Mechanism Design — Collusion & Cartels",
+        title: "Cartel Breakdown: Open Ascending vs. Sealed-Bid First-Price",
+        scenario: "A cartel of three engineering contractors secretly agrees to coordinate bids for a municipal highway tunnel contract worth $60 million. Under their internal agreement, Contractor A is designated to win at an agreed bid of $20 million, while Contractors B and C agree to submit complementary bids above $20 million.",
+        question: "Why is this bidding cartel highly stable in an open ascending English auction, but susceptible to defection and collapse in a First-Price Sealed-Bid (FPSB) auction?",
+        options: [
+          "In an open ascending auction, any cheating is visible immediately in real time, enabling Contractor A to punish the cheater on the spot; in a sealed-bid auction, bids are confidential until opened, giving Contractors B and C an irresistible incentive to secretly submit $20.1 million and steal the entire contract.",
+          "Open ascending auctions are legally monitored by antitrust regulators, whereas sealed-bid auctions allow secret price fixing.",
+          "Sealed-bid auctions mathematically require all contractors to submit the exact same price, preventing any differences in bids.",
+          "Contractor A possesses a legal monopoly that prevents any rival from submitting a bid in open ascending auctions."
+        ],
+        correctIndex: 0,
+        rationale: "In an open ascending auction, monitoring is perfect and instantaneous. If a cartel partner attempts to defect, the designated winner sees the bid rise in real time and can immediately retaliate by bidding up to valuation, destroying the defector's surplus. In contrast, First-Price Sealed-Bid (FPSB) auctions hide bids in sealed envelopes until the deadline. A cartel member faces overwhelming temptation to deviate: by bidding slightly above the cartel target, they steal the entire asset, and other members cannot retroactively alter their bids. Anticipating this temptation, cartel members defect preemptively, causing the cartel to collapse."
+      },
+      {
+        id: "q30",
+        weekId: 8,
+        weekTag: "Week 8: Mechanism Design — Optimal Reserve Prices",
+        title: "Myerson Optimal Reserve Price Derivation",
+        scenario: "An enterprise hardware company auctions decommissioned high-performance computing clusters. Buyer private valuations are uniformly distributed between $0 and $100,000, and the company's internal residual scrap value for keeping an unsold cluster is $0.",
+        question: "According to Myerson's optimal auction theory, what reserve price (r*) should the seller establish to maximize expected revenue, and why should it be strictly positive despite the risk of leaving units unsold?",
+        options: [
+          "Establish a reserve price of $50,000; setting r* = V_max / 2 excludes low-paying buyers to extract higher surplus from high-valuing buyers, where the revenue uplift on successful sales outweighs the probability of non-sale.",
+          "Establish a reserve price of $0; any positive reserve price reduces the probability of sale and is strictly irrational when the seller values the item at $0.",
+          "Establish a reserve price of $100,000; the seller should only transact if a buyer pays the maximum conceivable valuation.",
+          "The optimal reserve price must equal $100,000 divided by the number of bidders in the room."
+        ],
+        correctIndex: 0,
+        rationale: "Under Myerson's optimal auction design with risk-neutral buyers whose valuations are distributed uniformly on [0, V_max] and seller cost v_0 = 0, the seller's expected revenue is E[R(r)] = r · (1 - r/V_max). The first-order condition dE[R]/dr = 1 - 2r/V_max = 0 yields r* = V_max / 2 = $50,000. Even though setting a reserve price creates a positive probability of failing to sell, the higher clearing price extracted on sold units strictly maximizes the seller's expected profit."
+      },
+      {
+        id: "q31",
+        weekId: 8,
+        weekTag: "Week 8: Mechanism Design — Search Ad Auctions (GSP)",
+        title: "Why Truthful Bidding Fails in Generalized Second Price (GSP)",
+        scenario: "In an online search advertising market, two sponsored positions are auctioned via Generalized Second Price (GSP). Position 1 generates 200 clicks/hour and Position 2 generates 120 clicks/hour. Advertiser A values clicks at $10, Advertiser B bids $8, and Advertiser C bids $4. If A bids truthfully ($10), A wins Position 1 and pays B's bid ($8/click), earning (200) · ($10 - $8) = $400/hour.",
+        question: "What happens if Advertiser A strategically shades its bid down to $7 per click (below B's $8 bid), and what does this prove about GSP auctions?",
+        options: [
+          "Advertiser A drops to Position 2 and pays C's bid ($4/click), earning (120) · ($10 - $4) = $720/hour; this proves that truthful bidding (b = v) is NOT a dominant strategy in GSP multi-slot auctions.",
+          "Advertiser A is completely disqualified from the advertising network for submitting a bid below its valuation.",
+          "Advertiser A's hourly profit drops to zero because Position 2 never converts search traffic into sales.",
+          "Advertiser A pays $7 per click for Position 1, proving that GSP is identical to a first-price auction."
+        ],
+        correctIndex: 0,
+        rationale: "In single-item Vickrey auctions, bidding your exact valuation is weakly dominant. But in Generalized Second Price (GSP) position auctions, slots have varying click volumes. When the price gap between Position 1 and Position 2 is large, an advertiser can earn substantially higher total profit by conceding the top position and capturing Position 2 at a deeply discounted price ($720/hr vs. $400/hr). Because bidders have profitable unilateral deviations away from truthful bidding, truthful revelation is not a dominant strategy in GSP."
+      },
+      {
+        id: "q32",
+        weekId: 8,
+        weekTag: "Week 8: Mechanism Design — Common Values & Linkage",
+        title: "The Milgrom-Weber Linkage Principle & The Winner's Curse",
+        scenario: "A government energy bureau auctions deepwater oil exploration leases. The total volume of oil is identical for all bidders (a common value), but each oil company conducts separate geological seismic tests, obtaining imperfect private signals with measurement noise.",
+        question: "Why does an open ascending (English) auction format yield higher expected revenue for the government than a sealed-bid auction in this common-value environment?",
+        options: [
+          "In an open ascending auction, observing rivals drop out provides credible public information about their signals, mitigating the Winner's Curse and allowing remaining bidders to bid more aggressively with reduced adverse selection.",
+          "Open ascending auctions force all oil companies to merge into a single entity before submitting bids.",
+          "Sealed-bid auctions legally allow bidders to withdraw their bids after inspecting competitors' test results.",
+          "Because the law of large numbers guarantees that oil reserves increase in value whenever an auction is held in person."
+        ],
+        correctIndex: 0,
+        rationale: "Under the Milgrom-Weber Linkage Principle, in common-value auctions with affiliated private signals, open formats dynamically reveal information about rivals' signals through their dropout prices. When bidders see respected competitors remaining active, they update their posterior belief about the asset's true value upward, reducing the fear of the Winner's Curse. Because bidders need not shade as severely for adverse selection, open ascending auctions systematically generate higher expected revenue for the seller than sealed-bid formats."
+      },
+      {
+        id: "q33",
+        weekId: 8,
+        weekTag: "Week 8: Mechanism Design — Spectrum & Exposure Risk",
+        title: "Combinatorial Complements & Simultaneous Multi-Round Ascending (SMRA)",
+        scenario: "A telecommunications regulator plans to auction 5G spectrum licenses for Metropolis North and Metropolis South. Operating both regions together creates seamless nationwide coverage worth $500 million to Telecom Alpha, but winning only one region yields isolated infrastructure worth only $150 million.",
+        question: "Why do sequential independent auctions create severe 'exposure risk' for Telecom Alpha, and how does the Simultaneous Multi-Round Ascending (SMRA) design solve this problem?",
+        options: [
+          "Sequential auctions risk an operator winning Metropolis North at a high price only to be outbid on Metropolis South, leaving it with stranded capital; SMRA auctions all licenses in parallel across multiple rounds, allowing operators to back out or adjust package bids as prices evolve.",
+          "Sequential auctions prevent telecommunication towers from transmitting electromagnetic waves across city borders.",
+          "SMRA guarantees that every participating carrier wins an identical spectrum band at zero cost.",
+          "Exposure risk refers to weather-related physical antenna damage during the auction proceedings."
+        ],
+        correctIndex: 0,
+        rationale: "When goods exhibit strong complementarities (super-additivity), auctioning them sequentially exposes bidders to 'exposure risk'—committing high capital to win the first piece without knowing whether they can secure the complementary piece at an affordable price. The Simultaneous Multi-Round Ascending (SMRA) auction, pioneered by Milgrom, Wilson, and McAfee for the FCC, solves this by keeping all regional licenses open for bidding simultaneously round-by-round, supported by activity rules that allow carriers to assemble contiguous regional packages without getting trapped."
+      },
+      {
+        id: "q34",
+        weekId: 9,
+        weekTag: "Week 9: Bargaining — Nash Bargaining Solution",
+        title: "Disagreement Points and Surplus Division",
+        scenario: "Two technology companies can generate $100M of economic surplus if they agree to form a joint venture (F = $100M). If negotiations collapse, Company 1 can deploy its team on an internal project worth $20M (d₁ = $20M), while Company 2 has a fallback project worth $10M (d₂ = $10M).",
+        question: "Assuming both companies possess equal bargaining power (α = 0.5), what is the equilibrium surplus division under the symmetric Nash Bargaining Solution, and what happens if Company 1 improves its fallback project value to $30M?",
+        options: [
+          "Originally, Company 1 gets $55M and Company 2 gets $45M; when d₁ increases to $30M, Company 1 gets $60M and Company 2 gets $40M, transferring $5M directly from Company 2 to Company 1.",
+          "Both companies always split the $100M total surplus 50-50 ($50M each) because outside options are irrelevant once talks commence.",
+          "Company 1 gets $20M and Company 2 gets $10M, with the remaining $70M forfeited as legal fees.",
+          "Company 1 gets $70M and Company 2 gets $30M because Company 1 has twice the fallback payoff of Company 2."
+        ],
+        correctIndex: 0,
+        rationale: "The symmetric Nash Bargaining Solution guarantees each party their disagreement payoff (d_i) and divides the net surplus [F - (d₁ + d₂)] equally 50-50. Initially, net surplus is $100M - ($20M + $10M) = $70M ($35M each), giving Company 1 $20M + $35M = $55M and Company 2 $10M + $35M = $45M. When Company 1 improves its BATNA to d₁ = $30M, net surplus becomes $100M - ($30M + $10M) = $60M ($30M each). Company 1 now gets $30M + $30M = $60M, and Company 2 gets $10M + $30M = $40M. Improving your outside option transfers value dollar-for-dollar from your counterpart's baseline while preserving your equal share of the remaining net gains."
+      },
+      {
+        id: "q35",
+        weekId: 9,
+        weekTag: "Week 9: Bargaining — Finite Alternating Offers",
+        title: "Two-Round Bargaining & Backward Induction",
+        scenario: "A seller and a buyer negotiate over a $100M cooperative surplus across at most two rounds with a per-round discount factor of δ = 0.80. In Round 1, Player 1 (seller) proposes a division. If Player 2 (buyer) rejects, Player 2 makes a final take-it-or-leave-it proposal in Round 2. If rejected in Round 2, both receive $0.",
+        question: "Using backward induction, what proposal will Player 1 make in Round 1, will Player 2 accept, and what are the resulting payoffs?",
+        options: [
+          "Player 1 offers Player 2 $80M and keeps $20M in Round 1; Player 2 accepts immediately because $80M today matches the present value of waiting for Round 2 ($100M × 0.80).",
+          "Player 1 offers Player 2 $0 and keeps $100M; Player 2 accepts because any positive amount is better than zero.",
+          "Player 1 offers $50M and keeps $50M, but Player 2 rejects to capture the entire pie in Round 2.",
+          "Negotiations always break down in Round 1 and reach Round 2, where both receive $0 due to discounting."
+        ],
+        correctIndex: 0,
+        rationale: "We solve by backward induction: In Round 2 (the terminal round), Player 2 holds all proposal power and would demand the full $100M, leaving Player 1 with $0. From the perspective of Round 1, that Round 2 payoff of $100M is worth δ × $100M = 0.80 × $100M = $80M to Player 2. Therefore, in Round 1, Player 1 must offer Player 2 at least $80M to induce acceptance. Player 1 keeps the remaining $100M - $80M = $20M. In subgame perfect equilibrium, Player 2 accepts immediately in Round 1 without delay."
+      },
+      {
+        id: "q36",
+        weekId: 9,
+        weekTag: "Week 9: Bargaining — Rubinstein Infinite Horizon",
+        title: "Asymmetric Patience & Cash Runway Leverage",
+        scenario: "A fintech startup with only 3 months of cash runway (discount factor δ₁ = 0.50) negotiates a strategic equity partnership generating $100M of joint economic value with a well-capitalized commercial bank (discount factor δ₂ = 0.95). Negotiations follow infinite-horizon alternating offers, with the startup making the first offer.",
+        question: "Under the unique stationary subgame perfect equilibrium formula x₁* = (1 - δ₂) / (1 - δ₁ · δ₂), what share does the startup capture, and what is the strategic lesson?",
+        options: [
+          "The startup captures approximately 9.52% ($9.52M), while the bank captures 90.48% ($90.48M); extreme impatience severely erodes bargaining power because the cost of delayed counteroffers is asymmetric.",
+          "The startup captures 50% ($50M) and the bank captures 50% ($50M) because the first proposer always neutralizes impatience.",
+          "The startup captures 95% ($95M) because making the first proposal guarantees capturing the counterpart's discount factor.",
+          "Negotiations continue forever with neither party ever reaching an agreement."
+        ],
+        correctIndex: 0,
+        rationale: "Under Rubinstein's infinite-horizon alternating offers model, the first proposer's equilibrium share is x₁* = (1 - δ₂) / (1 - δ₁ · δ₂). Substituting δ₁ = 0.50 and δ₂ = 0.95 gives: x₁* = (1 - 0.95) / [1 - (0.50 × 0.95)] = 0.05 / (1 - 0.475) = 0.05 / 0.525 ≈ 0.0952 (9.52%). Despite having the first-mover advantage, the startup's tight cash runway makes delay far more painful for the startup than for the bank. The bank can credibly reject low offers knowing the startup cannot endure extended talks, extracting over 90% of the joint surplus."
+      },
+      {
+        id: "q37",
+        weekId: 9,
+        weekTag: "Week 9: Bargaining — Frictionless Limit & First-Mover Advantage",
+        title: "Rubinstein Convergence to the Nash 50-50 Split",
+        scenario: "In an alternating-offers bargaining game where both players share identical discount factors (δ₁ = δ₂ = δ), the first proposer's equilibrium share is x₁* = 1 / (1 + δ) and the responder's share is x₂* = δ / (1 + δ).",
+        question: "What happens to the first-mover advantage and the surplus division as the time delay between successive offer rounds shrinks to zero (δ → 1)?",
+        options: [
+          "The first-mover advantage vanishes and both players' shares converge exactly to 50-50 (x₁* → 0.5, x₂* → 0.5), proving that Nash's axiomatic 50-50 division is the non-cooperative limit of frictionless bargaining.",
+          "The first proposer captures 100% of the surplus because infinite offers eliminate the responder's counteroffer capability.",
+          "Both players receive zero because frictionless bargaining triggers an infinite loop of instantaneous rejections.",
+          "The responder captures 100% of the surplus because late movers always dominate early movers in dynamic games."
+        ],
+        correctIndex: 0,
+        rationale: "For any δ < 1, the first proposer enjoys a structural advantage: x₁* = 1 / (1 + δ) > δ / (1 + δ) = x₂*. For example, when δ = 0.8, x₁* = 55.6% and x₂* = 44.4%. However, as the interval between rounds becomes infinitesimally small, δ approaches 1: lim_{δ→1} 1 / (1 + δ) = 1/2 = 50%, and lim_{δ→1} δ / (1 + δ) = 1/2 = 50%. Ariel Rubinstein's 1982 theorem micro-founded Nash's 1950 axiomatic 50-50 split by demonstrating that it is the precise subgame perfect equilibrium of an infinite-horizon game with frictionless alternating offers."
+      },
+      {
+        id: "q38",
+        weekId: 9,
+        weekTag: "Week 9: Bargaining — Package Deals & Deal Structuring",
+        title: "Expanding the Pie: Single-Issue vs Multi-Attribute Bundling",
+        scenario: "An enterprise SaaS vendor and a prospective retail client are deadlocked over subscription price. The vendor's reservation price is $40k/yr and the client's budget ceiling is $35k/yr, creating a negative surplus (RP_S > RP_B) and an empty Zone of Possible Agreement (ZOPA). However, the client values 24/7 dedicated engineering support at $15k/yr (which costs the vendor only $3k/yr to provide), and the vendor values an upfront 3-year commitment at $12k/yr (which costs the client only $2k/yr in liquidity).",
+        question: "How does bundling these non-price deal terms transform the negotiation?",
+        options: [
+          "It expands the total cooperative surplus by trading asymmetric valuations (giving high-value, low-cost concessions to each side), creating a positive ZOPA where a mutually beneficial agreement exists.",
+          "It violates antitrust laws by forcing multiple commercial products into a single contract.",
+          "It guarantees that both parties will lose money because multi-issue contracts increase administrative complexity.",
+          "It forces the client to pay the vendor's original $40k/yr price without receiving any additional value."
+        ],
+        correctIndex: 0,
+        rationale: "Bargaining over price alone treats the surplus pie as fixed, locking parties in zero-sum battles where agreement is impossible when reservation prices do not overlap. By introducing multi-attribute terms where the parties' relative valuations differ—trading dedicated support (valued at $15k by client, costing $3k to vendor = +$12k net value) and a 3-year commitment (valued at $12k by vendor, costing $2k to client = +$10k net value)—the total pie expands by $22k. This converts a previously negative ZOPA into a strongly positive surplus region where both parties gain substantially."
       }
     ];
 
@@ -1972,7 +2285,17 @@ import { AuctionSimulator } from "./components/AuctionSimulator";
       { id: "comp_19", label: "Calculate optimal Bayesian Nash equilibrium bid shading b*(v) = [(n-1)/n] · v in first-price auctions", category: "Strategic Bidding (W7)" },
       { id: "comp_20", label: "Evaluate Revenue Equivalence benchmark conditions and identify when risk aversion breaks equivalence", category: "Revenue Equivalence (W7)" },
       { id: "comp_21", label: "Adjust bidding strategies for adverse selection to mitigate the Winner's Curse in common-value assets", category: "Common Values & Risk (W7)" },
-      { id: "comp_22", label: "Structure two-dimensional price-quality scoring formulas in corporate reverse procurement auctions", category: "Enterprise Procurement (W7)" }
+      { id: "comp_22", label: "Structure two-dimensional price-quality scoring formulas in corporate reverse procurement auctions", category: "Enterprise Procurement (W7)" },
+      { id: "comp_23", label: "Differentiate cartel stability in open ascending auctions versus defection collapse in sealed-bid formats", category: "Collusion & Cartels (W8)" },
+      { id: "comp_24", label: "Derive Myerson optimal reserve prices r* = (V_max + v_0)/2 to balance revenue extraction against unsold inventory risk", category: "Reserve Optimization (W8)" },
+      { id: "comp_25", label: "Prove why truthful bidding is not a dominant strategy in Generalized Second Price (GSP) search ad auctions", category: "Digital Position Auctions (W8)" },
+      { id: "comp_26", label: "Apply the Milgrom-Weber Linkage Principle to mitigate the Winner's Curse via open information aggregation", category: "Information Aggregation (W8)" },
+      { id: "comp_27", label: "Design Simultaneous Multi-Round Ascending (SMRA) auctions with activity rules to prevent exposure risk and sniping", category: "High-Stakes Mechanism Design (W8)" },
+      { id: "comp_28", label: "Calculate symmetric and asymmetric Nash Bargaining solutions based on disagreement points (BATNA) and net surplus division", category: "Bargaining Foundations (W9)" },
+      { id: "comp_29", label: "Apply backward induction to finite alternating-offer games to determine subgame perfect equilibrium proposals", category: "Finite Bargaining (W9)" },
+      { id: "comp_30", label: "Solve Rubinstein infinite-horizon bargaining equilibria under asymmetric discount factors x₁* = (1-δ₂)/(1-δ₁δ₂)", category: "Rubinstein Dynamics (W9)" },
+      { id: "comp_31", label: "Analyze first-mover proposal advantages and frictionless convergence to 50-50 Nash splits as δ → 1", category: "Equilibrium Limits (W9)" },
+      { id: "comp_32", label: "Structure multi-attribute package deals (exclusivity, payment terms, earnouts) to expand cooperative surplus beyond fixed-pie impasses", category: "Deal Structuring (W9)" }
     ];
 
     // --- Curated Reference Tools & Mini-Games ---
@@ -3343,7 +3666,15 @@ const MIXED_STRATEGY_PRESETS = [
                 {/* SUBTAB 3: INTERACTIVE SIMULATOR */}
                 {weekSubTab === "simulator" && (
                   <div className="space-y-6">
-                    {selectedWeekId === 7 ? (
+                    {selectedWeekId === 9 ? (
+                      <div className="space-y-4">
+                        <BargainingSimulator />
+                      </div>
+                    ) : selectedWeekId === 8 ? (
+                      <div className="space-y-4">
+                        <MechanismDesignSimulator />
+                      </div>
+                    ) : selectedWeekId === 7 ? (
                       <div className="space-y-4">
                         <AuctionSimulator />
                       </div>
@@ -3444,6 +3775,28 @@ const MIXED_STRATEGY_PRESETS = [
                               Strategic Move Game Tree (Branching Out: Commitment vs. No Commitment)
                             </div>
                             <CommitmentGameTree initialK={1.0} />
+                          </div>
+                        )}
+
+                        {/* If Week 9, render interactive bargaining simulator */}
+                        {selectedWeek?.id === 9 && (
+                          <div className="space-y-2">
+                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
+                              Bargaining & Negotiation Simulator (Nash, Finite Horizon, Rubinstein & Package Deals)
+                            </div>
+                            <BargainingSimulator />
+                          </div>
+                        )}
+
+                        {/* If Week 8, render interactive mechanism design simulator */}
+                        {selectedWeek?.id === 8 && (
+                          <div className="space-y-2">
+                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-purple-600"></span>
+                              GSP Search Ad Auction & Mechanism Design Lab
+                            </div>
+                            <MechanismDesignSimulator initialTab="gsp" />
                           </div>
                         )}
 
@@ -3689,9 +4042,11 @@ const MIXED_STRATEGY_PRESETS = [
                   >
                     All Modules ({QUIZ_QUESTIONS.length})
                   </button>
-                  {[1, 2, 3, 4, 5, 6, 7].map(wId => {
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(wId => {
                     const count = QUIZ_QUESTIONS.filter(q => q.weekId === wId).length;
                     const weekBadge =
+                      wId === 9 ? "★ Bargaining" :
+                      wId === 8 ? "★ Mechanism Design" :
                       wId === 7 ? "★ Auctions I" :
                       wId === 6 ? "★ Repeated Games" :
                       wId === 5 ? "Strategic Moves" :

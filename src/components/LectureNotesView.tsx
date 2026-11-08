@@ -8,6 +8,8 @@ import { MixedStrategyVisualizer } from "./MixedStrategyVisualizer";
 import { ElaboratedBusinessCasesView } from "./ElaboratedBusinessCasesView";
 import { RepeatedGameSimulator } from "./RepeatedGameSimulator";
 import { AuctionSimulator } from "./AuctionSimulator";
+import { MechanismDesignSimulator } from "./MechanismDesignSimulator";
+import { BargainingSimulator } from "./BargainingSimulator";
 
 interface LectureNotesViewProps {
   selectedWeek: {
@@ -617,8 +619,72 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
             </div>
           )}
 
-          {/* WEEKS 8+ EXECUTIVE MODULES OVERVIEW */}
-          {selectedWeek.id > 7 && (
+          {/* WEEK 8 BEGINNER OVERVIEW & INTUITION */}
+          {selectedWeek.id === 8 && (
+            <div className="space-y-6">
+              {/* Beginner Overview Card */}
+              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
+                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
+                  <span>🌱</span> Week 8 in Plain English: How Smart Mechanism Design Stops Companies from Overpaying or Cheating
+                </div>
+                <p className="text-emerald-950 text-xs sm:text-sm">
+                  In Week 7, we focused on how individual bidders should shade or reveal their private values. In Week 8, we step into the shoes of the <strong>Mechanism Designer</strong> (the procurement director, the government auctioneer, or digital ad platforms like Google). We tackle the two biggest real-world auction failures: <strong>The Winner&apos;s Curse</strong> (bidders going bankrupt because they overpaid for shared assets) and <strong>Bid-Rigging Cartels</strong> (contractors secretly colluding to steal public money).
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
+                    <strong className="text-emerald-900 block font-bold">1. Cartel Busting</strong>
+                    <p className="text-slate-600 text-[11px]">
+                      Open auctions protect bidding rings through visible retaliation; switching to sealed bids creates an irresistible urge to cheat, destroying the cartel from within!
+                    </p>
+                  </div>
+                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
+                    <strong className="text-emerald-900 block font-bold">2. Optimal Reserve Prices</strong>
+                    <p className="text-slate-600 text-[11px]">
+                      Setting r* = (V_max + v_0) / 2 balances higher clearing prices against unsold inventory risk—regardless of how many bidders compete.
+                    </p>
+                  </div>
+                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
+                    <strong className="text-emerald-900 block font-bold">3. Digital Ad Auctions (GSP)</strong>
+                    <p className="text-slate-600 text-[11px]">
+                      In Google search ad auctions, truthful bidding is NOT dominant: advertisers deliberately shade bids to win lower slots at steep per-click discounts.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Interactive Simulator Embedded */}
+                <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
+                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                    Interactive Mechanism Design Lab: Cartels, Optimal Reserves & Google GSP Ads
+                  </div>
+                  <MechanismDesignSimulator />
+                </div>
+              </div>
+
+              {/* Beginner Pitfall Alert */}
+              <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-5 space-y-3">
+                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
+                  <span>⚠️</span> Beginner Pitfall Alert: &quot;Is an Open Ascending Auction Always Superior to a Sealed Bid?&quot;
+                </div>
+                <div className="text-xs text-slate-700 space-y-2">
+                  <p>
+                    <strong>NO! It depends fundamentally on which market failure you fear more:</strong>
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>
+                      <strong>If you fear the Winner&apos;s Curse (common values):</strong> Open ascending (English) auctions are superior because seeing rivals drop out reveals information dynamically, comforting bidders and driving up bids.
+                    </li>
+                    <li>
+                      <strong>If you fear Bid-Rigging Cartels (corruption &amp; collusion):</strong> Open ascending auctions are disastrous because rings can instantly monitor and punish defectors. You must switch to First-Price Sealed-Bid (FPSB) to incentivize rogue cartel members to break rank!
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* WEEKS 9+ EXECUTIVE MODULES OVERVIEW */}
+          {selectedWeek.id > 8 && (
             <div className="space-y-6">
               <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
                 <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
@@ -649,6 +715,70 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                       </p>
                     </div>
                   ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* WEEK 9 BEGINNER OVERVIEW & INTUITION */}
+          {selectedWeek.id === 9 && (
+            <div className="space-y-6">
+              {/* Beginner Overview Card */}
+              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
+                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
+                  <span>🌱</span> Week 9 in Plain English: Bargaining and Negotiation — Surplus, Patience, and Deal Structure
+                </div>
+                <p className="text-emerald-950 text-xs sm:text-sm">
+                  In Week 8, we studied how sellers design auctions for multiple competing buyers. In Week 9, we sit across the table in a <strong>bilateral negotiation</strong>. When two parties can create a cooperative surplus <strong>F</strong> (such as an M&amp;A merger, a fintech licensing deal, or a joint venture) that exists only if they shake hands, the central strategic question is: <strong>How should the value be split?</strong> We learn why an equal 50–50 split is only a benchmark, how patience (the discount factor &delta;) translates directly into bargaining power, and how smart executives bundle non-price terms to enlarge the pie.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
+                    <strong className="text-emerald-900 block font-bold">1. Disagreement Points (BATNA)</strong>
+                    <p className="text-slate-600 text-[11px]">
+                      Your outside option sets your baseline floor. Parties split only the <em>net surplus</em> [F - (d₁ + d₂)]. Improving your BATNA transfers value dollar-for-dollar from your opponent&apos;s pocket!
+                    </p>
+                  </div>
+                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
+                    <strong className="text-emerald-900 block font-bold">2. Patience is Power (Rubinstein)</strong>
+                    <p className="text-slate-600 text-[11px]">
+                      In alternating offers, the party who can afford to wait captures the lion&apos;s share. A startup with 3 months of cash runway loses 90% of the pie to a patient bank.
+                    </p>
+                  </div>
+                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
+                    <strong className="text-emerald-900 block font-bold">3. Multi-Issue Package Trades</strong>
+                    <p className="text-slate-600 text-[11px]">
+                      Arguing over price alone is a zero-sum trap. Bundling territorial exclusivity, milestone cash advances, and warranties expands the total surplus beyond fixed constraints.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Interactive Simulator Embedded */}
+                <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
+                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                    Interactive Bargaining Lab: Nash Solutions, Backward Induction, Rubinstein &amp; Package Deals
+                  </div>
+                  <BargainingSimulator />
+                </div>
+              </div>
+
+              {/* Beginner Pitfall Alert */}
+              <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-5 space-y-3">
+                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
+                  <span>⚠️</span> Beginner Pitfall Alert: &quot;Isn&apos;t a 50–50 Split Always Fair and Inevitable?&quot;
+                </div>
+                <div className="text-xs text-slate-700 space-y-2">
+                  <p>
+                    <strong>NO! A naive 50–50 split of the gross pie ignores real strategic power:</strong>
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>
+                      <strong>Threat Point Asymmetry:</strong> If Party A already has an outside offer worth $40M and Party B has $0, splitting a $50M pie 50–50 would give Party A $25M (worse than walking away!). The Nash solution splits the <em>net surplus</em> ($10M) 50–50, so Party A gets $40M + $5M = $45M.
+                    </li>
+                    <li>
+                      <strong>Patience Asymmetry:</strong> In alternating offers, if one party has a ticking clock (cash burn, debt covenant deadline), the patient party can credibly reject offers until the desperate party yields almost everything.
+                    </li>
+                  </ul>
                 </div>
               </div>
             </div>
@@ -1079,6 +1209,354 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   {quizRevealed["w7-q5"] && (
                     <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
                       <strong>Explanation:</strong> Correct answer is <strong>A</strong>! In enterprise reverse auctions, price is not the only dimension of contract performance. A low bid is valuable only if the supplier possesses the operational capability to deliver the stated specification. Formulaic multi-attribute scoring evaluates price alongside verifiable quality, technical competence, and financial stability to avoid contractor default.
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {selectedWeek.id === 8 && (
+              <div className="space-y-4 text-xs">
+                {/* Question 1: Cartels */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q1: A cartel of three contractors secretly agrees to coordinate bids on a $50M infrastructure project. Why does an open ascending auction protect the cartel, while a First-Price Sealed-Bid (FPSB) auction destroys it?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "In an open auction, any defection is visible immediately, allowing instant counter-bidding that destroys the cheater's profit; in a sealed-bid auction, bids are confidential until opened, giving each member an irresistible incentive to secretly overbid and steal the contract.",
+                      "Open ascending auctions are monitored by government auditors, whereas sealed-bid auctions are not subject to antitrust laws.",
+                      "Because sealed-bid auctions prohibit contractors from submitting bids that end in non-zero digits.",
+                      "Because open ascending auctions mathematically guarantee equal profits to all participating companies."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w8-q1", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w8-q1"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w8-q1"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! In an open ascending auction, monitoring is instantaneous. If a cartel partner defects, the designated winner sees it on the board and immediately bids up to valuation, wiping out the defector&apos;s gains. In FPSB, bids are submitted in confidential envelopes. A member who secretly bids slightly higher wins the contract immediately upon opening, leaving partners with no chance to retaliate retroactively.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 2: Reserve Price */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q2: In a private-value auction where buyer valuations are uniformly distributed between $0 and $100,000, and the seller&apos;s valuation of keeping the unsold asset is $0, what is the seller&apos;s revenue-maximizing reserve price (r*)?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "r* = $50,000; setting r* = (V_max + v_0)/2 maximizes expected revenue by balancing price extraction against unsold inventory risk, independent of bidder count.",
+                      "r* = $0; setting any positive reserve price risks leaving the item unsold and is always suboptimal when seller cost is $0.",
+                      "r* = $100,000; the seller should only sell if a bidder pays the maximum possible valuation.",
+                      "r* = $25,000; the reserve price should always be set at one-fourth of the maximum valuation."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w8-q2", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w8-q2"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w8-q2"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Under Myerson&apos;s optimal auction framework, expected revenue E[R(r)] = r · (1 - r/V_max). Differentiating with respect to r gives dE/dr = 1 - 2r/V_max = 0, which yields r* = V_max / 2 = $50,000. Even though a positive reserve creates a positive risk of no sale, the revenue gain on successful transactions outweighs that cost.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 3: GSP Search Ads */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q3: In a Generalized Second Price (GSP) keyword search ad auction, Slot 1 generates 200 clicks/hr and Slot 2 generates 120 clicks/hr. Firm A values clicks at $10, Firm B bids $8, and Firm C bids $4. Why is truthful bidding (b_A = $10) NOT a dominant strategy for Firm A?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Bidding $10 wins Slot 1 and yields profit (200)·($10 - $8) = $400/hr; shading bid to $7 wins Slot 2 and yields profit (120)·($10 - $4) = $720/hr, proving that conceding top position can be strictly more profitable.",
+                      "Because search engines penalize advertisers who submit integer dollar bids.",
+                      "Because under GSP rules, the advertiser with the highest bid is forced to pay for all impressions across the entire internet.",
+                      "Truthful bidding is actually always a dominant strategy in all second-price auction variants."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w8-q3", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w8-q3"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w8-q3"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! In single-item Vickrey auctions, your bid only determines whether you win. In multi-slot position auctions, your bid determines WHICH slot you receive. If Slot 2 offers a sufficiently steep per-click discount relative to its click volume reduction, intentionally shading below rival B yields $720/hr vs $400/hr, breaking truthful dominance.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 4: Milgrom-Weber Linkage */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q4: In common-value auctions (such as oil exploration or spectrum licenses), what does the Milgrom-Weber Linkage Principle demonstrate regarding auction formats?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Open ascending auctions yield higher expected seller revenue than sealed-bid auctions because observing competitor dropouts reveals information that mitigates the Winner&apos;s Curse, allowing bidders to bid more aggressively.",
+                      "First-price sealed-bid auctions always yield higher seller revenue regardless of valuation structure.",
+                      "Information revelation always causes bidders to collude and pay zero to the seller.",
+                      "The Winner&apos;s Curse only occurs when there is exactly one bidder in the auction."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w8-q4", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w8-q4"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w8-q4"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! The Linkage Principle states that the more information revealed during the bidding process, the higher the seller&apos;s expected revenue. In open English auctions, dropouts dynamically aggregate rivals&apos; private signals, comforting remaining bidders that their high estimates are not completely baseless, allowing them to shade less defensively.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 5: Spectrum SMRA */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q5: Why do governments utilize Simultaneous Multi-Round Ascending (SMRA) auctions rather than sequential single-item auctions to sell radio spectrum?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Because spectrum bands have geographic complementarities; sequential auctions create 'exposure risk' where a firm wins one region at a high price but loses adjacent regions, leaving it with stranded network assets.",
+                      "Because SMRA auctions can be completed in less than 30 seconds via high-frequency algorithms.",
+                      "Because sequential auctions are mathematically incompatible with digital telecommunications.",
+                      "Because SMRA forces all bidding firms to charge identical consumer prices for mobile phone service."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w8-q5", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w8-q5"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w8-q5"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Complementary goods (like adjacent spectrum licenses where Region A + Region B together are worth more than individual pieces) create exposure risk in sequential auctions. SMRA keeps all licenses open simultaneously across multiple rounds, giving carriers the visibility to assemble viable regional networks without the danger of stranded capital.
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {selectedWeek.id === 9 && (
+              <div className="space-y-4 text-xs">
+                {/* Question 1: Nash Bargaining */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q1: Two firms negotiate a joint venture generating $100M in cooperative surplus (F = $100M). Firm A&apos;s disagreement payoff is d₁ = $20M and Firm B&apos;s is d₂ = $10M. Under the symmetric Nash Bargaining Solution (equal weights α = 0.5), what is the division of surplus, and what occurs if Firm A improves its fallback option to d₁ = $30M?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Originally Firm A receives $55M and Firm B receives $45M; when d₁ rises to $30M, Firm A receives $60M and Firm B receives $40M, transferring $5M directly from Firm B to Firm A.",
+                      "Both firms always split the $100M pie 50-50 ($50M each) because outside options are irrelevant once negotiation begins.",
+                      "Firm A receives $20M and Firm B receives $10M, while the remaining $70M is lost to friction.",
+                      "Firm A receives $70M and Firm B receives $30M because Firm A's fallback is twice as large."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w9-q1", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w9-q1"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w9-q1"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! The symmetric Nash Bargaining Solution splits the net surplus [F - (d₁ + d₂)] equally: x₁* = d₁ + [F - d₁ - d₂]/2. Initially, net surplus is $100M - $30M = $70M ($35M each), giving Firm A $20M + $35M = $55M and Firm B $10M + $35M = $45M. When d₁ rises to $30M, net surplus becomes $60M ($30M each). Firm A now gets $30M + $30M = $60M and Firm B gets $10M + $30M = $40M. Improving your BATNA transfers value dollar-for-dollar from your counterpart&apos;s baseline.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 2: Finite Alternating Offers */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q2: In a 2-round bargaining game over $100M with discount factor δ = 0.80, Player 1 proposes in Round 1. If rejected, Player 2 makes a take-it-or-leave-it offer in Round 2. What proposal does Player 1 make in Round 1, and what is the outcome?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Player 1 offers Player 2 $80M and keeps $20M in Round 1; Player 2 accepts immediately because $80M today matches the present value of waiting for Round 2 ($100M × 0.80).",
+                      "Player 1 offers $0 and keeps $100M; Player 2 accepts because something is better than nothing.",
+                      "Player 1 offers $50M, but Player 2 rejects to capture the entire pie in Round 2.",
+                      "Negotiations always break down in Round 1 and proceed to Round 2 where both receive $0."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w9-q2", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w9-q2"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w9-q2"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! By backward induction, in Round 2 Player 2 holds terminal proposal power and demands all $100M. In Round 1, Player 2 discounts that future $100M to δ · $100M = $80M. Player 1 must offer Player 2 at least $80M to induce acceptance. Player 1 keeps the remaining $20M, and agreement is reached in Round 1 without delay.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 3: Rubinstein Asymmetric Patience */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q3: A fintech startup with 3 months of cash runway (δ₁ = 0.50) negotiates a strategic $100M partnership with a commercial bank (δ₂ = 0.95) under infinite-horizon alternating offers. If the startup proposes first, what share does it capture under x₁* = (1 - δ₂) / (1 - δ₁ · δ₂)?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "The startup captures approximately 9.52% ($9.52M), while the bank extracts 90.48% ($90.48M); extreme impatience severely erodes bargaining power because delay is far more costly for the startup.",
+                      "The startup captures 50% ($50M) because the first proposal always equalizes payoffs.",
+                      "The startup captures 95% ($95M) because the first proposer extracts the counterparty's discount factor.",
+                      "Negotiations continue forever with no deal ever being signed."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w9-q3", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w9-q3"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w9-q3"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Evaluating Rubinstein&apos;s formula: x₁* = (1 - 0.95) / [1 - (0.50 × 0.95)] = 0.05 / 0.525 ≈ 9.52%. Even with the first-mover advantage, the startup&apos;s severe impatience allows the bank to credibly wait and demand over 90% of the joint value.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 4: Frictionless Limit */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q4: In Rubinstein alternating offers with symmetric discount factor δ, the first proposer gets x₁* = 1 / (1 + δ). What happens as the time interval between offer rounds approaches zero (δ → 1)?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "The first-mover advantage vanishes and both shares converge exactly to 50–50 (x₁* → 0.5, x₂* → 0.5), micro-founding Nash's axiomatic 50–50 split as the dynamic limit of frictionless bargaining.",
+                      "The first proposer captures 100% of the pie because rapid offers eliminate the responder's reaction window.",
+                      "Both parties get 0% because instantaneous counteroffers cause an infinite loop.",
+                      "The responder captures 100% of the pie because later movers always hold superior information."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w9-q4", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w9-q4"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w9-q4"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! When &delta; &lt; 1, 1/(1+&delta;) &gt; &delta;/(1+&delta;), giving the first mover a premium. But as delay between rounds shrinks to zero (&delta; &rarr; 1), lim(&delta; &rarr; 1) 1/(1+&delta;) = 1/2 = 50%. Rubinstein proved that Nash&apos;s static 50–50 axiomatic split is the natural equilibrium of frictionless alternating bargaining!
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 5: Package Trades */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q5: Why does restructuring a deadlocked negotiation over a single price into a multi-attribute package deal (exclusivity, payment milestones, support warranties) resolve an impasse?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "By trading terms where parties have asymmetric valuation tradeoffs (giving high-value, low-cost concessions to each side), the total cooperative surplus expands, creating a positive ZOPA where both sides gain.",
+                      "Because multi-issue contracts legally force the buyer to accept the seller's original asking price.",
+                      "Because adding contract pages exhausts the counterparty's legal team into giving up.",
+                      "Because package bundling guarantees that price becomes completely free for both parties."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w9-q5", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w9-q5"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w9-q5"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Single-issue price bargaining is strictly zero-sum: any dollar gained by one is lost by the other. Multi-issue packages exploit differences in priorities—trading a term the seller values highly at low cost to the buyer (e.g. upfront milestone cash) for a term the buyer values highly at low cost to the seller (e.g. territory exclusivity)—expanding the total pie F and transforming a negative ZOPA into a win-win contract.
                     </div>
                   )}
                 </div>
@@ -1524,6 +2002,378 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
       {/* ========================================================================= */}
       {learningMode === "formal" && (
         <div className="space-y-6 text-slate-800 text-sm leading-relaxed animate-fadeIn">
+          {/* WEEK 9 FORMAL DERIVATIONS */}
+          {selectedWeek.id === 9 && (
+            <div className="space-y-6">
+              {/* Derivation 1: Axiomatic Nash Bargaining Solution */}
+              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base">
+                      1. Formal Derivation: Nash Bargaining Solution Maximization x₁* = d₁ + &alpha;(F - d₁ - d₂)
+                    </h3>
+                    <p className="text-slate-600 text-xs">
+                      Proves why maximizing the Nash Product uniquely divides the net surplus proportionally to bargaining power &alpha;.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-blue-100 px-2 py-0.5 rounded text-blue-800 font-bold">
+                    Nash (1950)
+                  </span>
+                </div>
+
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
+                  <div className="font-bold text-blue-900">Optimization Problem:</div>
+                  <div className="text-slate-800 text-[11px]">
+                    max (x₁ - d₁)&sup;&alpha; &middot; (x₂ - d₂)&sup1;&macr;&sup&alpha; &nbsp; subject to &nbsp; x₁ + x₂ = F, &nbsp; x₁ &ge; d₁, &nbsp; x₂ &ge; d₂.<br />
+                    Where F is total cooperative surplus, d = (d₁, d₂) are threat points, and &alpha; &isin; (0, 1).
+                  </div>
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Step 1: Logarithmic Transformation &amp; Constraint Substitution</div>
+                    <p className="text-slate-700">
+                      Substitute the feasibility constraint x₂ = F - x₁ and take the monotonic natural logarithm &Omega;(x₁) = ln &Pi;(x₁):
+                    </p>
+                    <div className="p-2 bg-slate-50 rounded font-mono text-blue-900 font-semibold">
+                      &Omega;(x₁) = &alpha; &middot; ln(x₁ - d₁) + (1 - &alpha;) &middot; ln(F - x₁ - d₂)
+                    </div>
+                  </div>
+
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Step 2: First-Order Condition (FOC)</div>
+                    <p className="text-slate-700">
+                      Differentiating &Omega;(x₁) with respect to x₁ and setting to zero:
+                    </p>
+                    <div className="p-2 bg-slate-50 rounded font-mono text-blue-900 font-semibold">
+                      d&Omega;/dx₁ = [&alpha; / (x₁ - d₁)] - [(1 - &alpha;) / (F - x₁ - d₂)] = 0
+                    </div>
+                  </div>
+
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Step 3: Algebraic Solution &amp; Net Surplus Division</div>
+                    <p className="text-slate-700">
+                      Cross-multiplying and solving for x₁:
+                    </p>
+                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-900 font-bold space-y-1">
+                      <div>&alpha; &middot; (F - x₁ - d₂) = (1 - &alpha;) &middot; (x₁ - d₁)</div>
+                      <div>&rArr; &alpha;F - &alpha;d₂ + (1 - &alpha;)d₁ = x₁</div>
+                      <div>&rArr; x₁* = d₁ + &alpha; &middot; [F - (d₁ + d₂)]</div>
+                      <div>&rArr; x₂* = d₂ + (1 - &alpha;) &middot; [F - (d₁ + d₂)]</div>
+                    </div>
+                    <p className="text-[11px] text-slate-600 mt-1">
+                      When &alpha; = 0.5 (symmetric bargaining weights), x₁* = d₁ + (F - d₁ - d₂)/2 and x₂* = d₂ + (F - d₁ - d₂)/2.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Derivation 2: Finite Alternating Offers */}
+              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base">
+                      2. Formal Derivation: Finite Alternating Offers via Backward Induction (T=1, 2, 3)
+                    </h3>
+                    <p className="text-slate-600 text-xs">
+                      Proves why the party holding final offer power extracts terminal surplus, and how discount factor &delta; disciplines Round 1 proposals.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-purple-100 px-2 py-0.5 rounded text-purple-800 font-bold">
+                    Ståhl (1972)
+                  </span>
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Case T = 1 (Ultimatum Game)</div>
+                    <p className="text-slate-700">
+                      Player 1 offers x₂ &ge; 0. Since Player 2 receives 0 upon rejection, Player 2 accepts any x₂ &gt; 0. Subgame perfection yields x₁* = F, x₂* = 0.
+                    </p>
+                  </div>
+
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Case T = 2 Rounds (P1 proposes Round 1, P2 proposes Round 2)</div>
+                    <p className="text-slate-700">
+                      In Round 2, Player 2 captures F. In Round 1, that future payoff is discounted to &delta;₂F. To induce acceptance today, Player 1 must offer x₂ = &delta;₂F:
+                    </p>
+                    <div className="p-2 bg-slate-50 rounded font-mono text-blue-900 font-semibold">
+                      x₁* = F &middot; (1 - &delta;₂), &nbsp; x₂* = &delta;₂F &nbsp; (Accepted in Round 1)
+                    </div>
+                  </div>
+
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Case T = 3 Rounds</div>
+                    <p className="text-slate-700">
+                      Round 3 yields F to Player 1. In Round 2, Player 2 offers Player 1 &delta;₁F and keeps F(1 - &delta;₁). In Round 1, Player 1 must offer Player 2 &delta;₂[F(1 - &delta;₁)]:
+                    </p>
+                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-900 font-bold">
+                      x₁* = F &middot; [1 - &delta;₂(1 - &delta;₁)] = F &middot; (1 - &delta;₂ + &delta;₁&delta;₂)<br />
+                      If &delta;₁ = &delta;₂ = &delta;: &nbsp; x₁* = F &middot; (1 - &delta; + &delta;&sup2;)
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Derivation 3: Rubinstein Infinite-Horizon Model */}
+              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base">
+                      3. Formal Derivation: Rubinstein Infinite-Horizon Equilibrium x₁* = (1 - &delta;₂) / (1 - &delta;₁&delta;₂)
+                    </h3>
+                    <p className="text-slate-600 text-xs">
+                      Proves the unique stationary subgame perfect equilibrium under infinite alternating offers with asymmetric discount factors.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-emerald-100 px-2 py-0.5 rounded text-emerald-800 font-bold">
+                    Rubinstein (1982)
+                  </span>
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Step 1: Stationarity &amp; Continuation Indifference Equations</div>
+                    <p className="text-slate-700">
+                      Let x₁* be Player 1&apos;s share when Player 1 proposes, and y₂* be Player 2&apos;s share when Player 2 proposes. In stationary SPE:
+                    </p>
+                    <div className="p-2 bg-slate-50 rounded font-mono text-blue-900 font-semibold space-y-1">
+                      <div>When P1 proposes: P1 offers P2 exactly &delta;₂y₂* &rArr; x₁* = 1 - &delta;₂y₂*</div>
+                      <div>When P2 proposes: P2 offers P1 exactly &delta;₁x₁* &rArr; y₂* = 1 - &delta;₁x₁*</div>
+                    </div>
+                  </div>
+
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Step 2: Solving the Simultaneous System</div>
+                    <p className="text-slate-700">
+                      Substitute y₂* into the equation for x₁*:
+                    </p>
+                    <div className="p-2 bg-slate-50 rounded font-mono text-blue-900 font-semibold space-y-1">
+                      <div>x₁* = 1 - &delta;₂(1 - &delta;₁x₁*) = 1 - &delta;₂ + &delta;₁&delta;₂x₁*</div>
+                      <div>x₁*(1 - &delta;₁&delta;₂) = 1 - &delta;₂</div>
+                    </div>
+                  </div>
+
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Step 3: Unique Equilibrium Shares</div>
+                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-900 font-bold space-y-1">
+                      <div>x₁* = (1 - &delta;₂) / (1 - &delta;₁&delta;₂)</div>
+                      <div>x₂* = 1 - x₁* = [&delta;₂(1 - &delta;₁)] / (1 - &delta;₁&delta;₂)</div>
+                    </div>
+                    <p className="text-[11px] text-slate-600 mt-1">
+                      If &delta;₁ = &delta;₂ = &delta;, this simplifies to x₁* = 1 / (1 + &delta;) and x₂* = &delta; / (1 + &delta;).
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Derivation 4: Frictionless Limit Convergence */}
+              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base">
+                      4. Formal Derivation: Frictionless Limit (&delta; &rarr; 1) &amp; Micro-founding Nash 50–50
+                    </h3>
+                    <p className="text-slate-600 text-xs">
+                      Shows how instantaneous non-cooperative bargaining proves Nash&apos;s axiomatic equal split.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-blue-100 px-2 py-0.5 rounded text-blue-800 font-bold">
+                    Binmore-Rubinstein-Wolinsky (1986)
+                  </span>
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Continuous Time Formulation</div>
+                    <p className="text-slate-700">
+                      Let the time between offer rounds be &Delta;t. The discount factor is &delta;ᵢ = e&macr;&supr;&supi;&sup;&Delta;&supt; &asymp; 1 - rᵢ&Delta;t as &Delta;t &rarr; 0:
+                    </p>
+                    <div className="p-2 bg-slate-50 rounded font-mono text-blue-900 font-semibold space-y-1">
+                      <div>x₁* = [1 - (1 - r₂&Delta;t)] / [1 - (1 - r₁&Delta;t)(1 - r₂&Delta;t)]</div>
+                      <div>&asymp; r₂&Delta;t / [(r₁ + r₂)&Delta;t] = r₂ / (r₁ + r₂)</div>
+                    </div>
+                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-900 font-bold mt-2">
+                      lim (&Delta;t &rarr; 0) x₁* = r₂ / (r₁ + r₂)<br />
+                      When discount rates are symmetric (r₁ = r₂): &nbsp; lim x₁* = 50%, &nbsp; lim x₂* = 50%
+                    </div>
+                    <p className="text-[11px] text-slate-600 mt-1">
+                      The first-mover premium 1/(1+&delta;) - &delta;/(1+&delta;) = (1-&delta;)/(1+&delta;) vanishes completely, establishing Nash&apos;s static 50–50 division as the micro-founded non-cooperative limit.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* WEEK 8 FORMAL DERIVATIONS */}
+          {selectedWeek.id === 8 && (
+            <div className="space-y-6">
+              {/* Derivation 1: Myerson Optimal Reserve Price */}
+              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base">
+                      1. Formal Derivation: Myerson&apos;s Revenue-Maximizing Reserve Price r* = (V_max + v_0) / 2
+                    </h3>
+                    <p className="text-slate-600 text-xs">
+                      Proves why sellers must set a reserve price strictly above cost, balancing the probability of sale against surplus extraction.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-blue-100 px-2 py-0.5 rounded text-blue-800 font-bold">
+                    Myerson (1981)
+                  </span>
+                </div>
+
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
+                  <div className="font-bold text-blue-900">Model Setup:</div>
+                  <div className="text-slate-800 text-[11px]">
+                    Let buyer private valuations be distributed uniformly on [0, V_max]: F(v) = v / V_max, f(v) = 1 / V_max.<br />
+                    Seller&apos;s valuation of retaining the unsold item is v_0 &ge; 0. Seller sets reserve price r &ge; v_0.
+                  </div>
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Step 1: Probability of Sale as a Function of Reserve r</div>
+                    <p className="text-slate-700">
+                      A buyer purchases if and only if v &ge; r. The probability of a successful sale is:
+                    </p>
+                    <div className="p-2 bg-slate-50 rounded font-mono text-blue-900 font-semibold">
+                      Pr(Sale) = 1 - F(r) = 1 - (r / V_max) = (V_max - r) / V_max
+                    </div>
+                  </div>
+
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Step 2: Expected Seller Revenue Objective Function</div>
+                    <p className="text-slate-700">
+                      If the item sells (prob 1 - F(r)), the seller receives price r; if it fails to sell (prob F(r)), the seller retains value v_0:
+                    </p>
+                    <div className="p-2 bg-slate-50 rounded font-mono text-blue-900 font-semibold">
+                      E[R(r)] = r &middot; (1 - r / V_max) + v_0 &middot; (r / V_max) = r - (r&sup2; / V_max) + (v_0 &middot; r / V_max)
+                    </div>
+                  </div>
+
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Step 3: First-Order Condition & Optimal Reserve Solution</div>
+                    <p className="text-slate-700">
+                      Differentiating E[R(r)] with respect to reserve price r and setting to 0:
+                    </p>
+                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-900 font-bold">
+                      dE[R]/dr = 1 - (2r / V_max) + (v_0 / V_max) = 0 &rArr; 2r = V_max + v_0 &rArr; r* = (V_max + v_0) / 2
+                    </div>
+                    <p className="text-slate-600 text-[11px] pt-1">
+                      <strong>Executive Insight:</strong> Even when seller cost is v_0 = 0, the optimal reserve is r* = V_max / 2. Crucially, r* is completely independent of the number of competing bidders n!
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Derivation 2: Cartel Stability in Open vs Sealed */}
+              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base">
+                      2. Formal Game-Theoretic Proof: Cartel Stability in Open vs. Sealed Auctions
+                    </h3>
+                    <p className="text-slate-600 text-xs">
+                      Shows why perfect real-time monitoring stabilizes bidding rings in English auctions, while sealed bids trigger dominant defection.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-purple-100 px-2 py-0.5 rounded text-purple-800 font-bold">
+                    Antitrust Mechanism
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                  {/* Open Ascending */}
+                  <div className="p-4 bg-red-50/50 border border-red-200 rounded-xl space-y-2">
+                    <div className="font-bold text-red-950 flex items-center justify-between">
+                      <span>Open English Format (Cartel Survives)</span>
+                      <span className="text-[10px] bg-red-100 text-red-800 px-1.5 py-0.5 rounded font-mono">&delta; &ge; 0</span>
+                    </div>
+                    <p className="text-slate-700 leading-relaxed">
+                      Cartel designates Firm A to win at low price b_cartel. If Firm B cheats by bidding b_cartel + &epsilon;, Firm A observes it instantly on the auction floor.
+                    </p>
+                    <div className="p-2.5 bg-white border border-red-200 rounded font-mono text-[11px] text-red-900">
+                      Payoff(Defect) = 0<br />
+                      Firm A counter-bids up to valuation V, destroying Firm B&apos;s surplus.
+                    </div>
+                    <p className="text-slate-600 text-[11px]">
+                      Because punishment is immediate and costless, cheating yields zero profit. Cartels are self-enforcing for any discount factor.
+                    </p>
+                  </div>
+
+                  {/* Sealed-Bid FPSB */}
+                  <div className="p-4 bg-emerald-50/50 border border-emerald-200 rounded-xl space-y-2">
+                    <div className="font-bold text-emerald-950 flex items-center justify-between">
+                      <span>First-Price Sealed-Bid (Cartel Collapses)</span>
+                      <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-mono">Dominant Defection</span>
+                    </div>
+                    <p className="text-slate-700 leading-relaxed">
+                      All bids are sealed in envelopes. If Firm B secretly submits b_cartel + &epsilon;, it wins the contract instantly upon opening.
+                    </p>
+                    <div className="p-2.5 bg-white border border-emerald-200 rounded font-mono text-[11px] text-emerald-900">
+                      Payoff(Defect) = V - (b_cartel + &epsilon;) &gt;&gt; (V - b_cartel) / K<br />
+                      Firm A cannot change its bid retroactively.
+                    </div>
+                    <p className="text-slate-600 text-[11px]">
+                      Every cartel member anticipates this temptation, creating a Prisoner&apos;s Dilemma where all members defect preemptively into competitive bidding!
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Derivation 3: GSP Position Auction Proof */}
+              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base">
+                      3. Generalized Second Price (GSP) Position Auctions: Proof of Non-Truthful Dominance
+                    </h3>
+                    <p className="text-slate-600 text-xs">
+                      Mathematical counterexample and Locally Envy-Free Nash Equilibrium conditions for multi-slot search advertising.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-indigo-100 px-2 py-0.5 rounded text-indigo-800 font-bold">
+                    Edelman, Ostrovsky &amp; Schwarz (2007)
+                  </span>
+                </div>
+
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
+                  <div className="font-bold text-blue-900">GSP Mechanism Mechanics:</div>
+                  <div className="text-slate-800 text-[11px]">
+                    K ad slots with decaying clicks: &alpha;_1 &gt; &alpha;_2 &gt; ... &gt; &alpha;_K.<br />
+                    Bidders ranked by bid: b_1 &gt; b_2 &gt; ... &gt; b_K.<br />
+                    Payment rule: Winner of Slot k pays the bid of the advertiser ranked below them: p_k = b_{'{k+1}'}.
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1">
+                    <div className="font-bold text-slate-900">Proof by Counterexample: Truthful Bidding is Not Dominant</div>
+                    <p className="text-slate-700">
+                      Suppose &alpha;_1 = 200, &alpha;_2 = 120 clicks/hr. Valuations: v_A = $10, b_B = $8, b_C = $4.<br />
+                      <strong>If Firm A bids truthfully (b_A = $10):</strong> Wins Slot 1, pays p_1 = b_B = $8. Profit = 200 &middot; ($10 - $8) = <strong>$400/hr</strong>.<br />
+                      <strong>If Firm A shades bid to b_A&apos; = $7 (below b_B = $8):</strong> Concedes Slot 1 to B; wins Slot 2, pays p_2 = b_C = $4. Profit = 120 &middot; ($10 - $4) = <strong>$720/hr</strong>!<br />
+                      Since <strong>$720 &gt; $400</strong>, truthful bidding is strictly dominated by strategic shading.
+                    </p>
+                  </div>
+
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg space-y-1">
+                    <div className="font-bold text-emerald-950">Locally Envy-Free (Symmetric Nash) Conditions</div>
+                    <p className="text-slate-700 text-[11px]">
+                      In equilibrium, no advertiser wishes to swap positions with the slot above or below:
+                    </p>
+                    <div className="p-1.5 bg-white rounded font-mono text-emerald-900 font-semibold text-[11px]">
+                      &alpha;_k (v_k - p_k) &ge; &alpha;_{'{k-1}'} (v_k - p_{'{k-1}'}) &nbsp;and&nbsp; &alpha;_k (v_k - p_k) &ge; &alpha;_{'{k+1}'} (v_k - p_{'{k+1}'})
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* WEEK 7 FORMAL DERIVATIONS */}
           {selectedWeek.id === 7 && (
             <div className="space-y-6">

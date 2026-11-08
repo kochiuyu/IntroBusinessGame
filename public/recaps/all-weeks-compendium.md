@@ -79,7 +79,6 @@ Throughout all 12 weeks, every business scenario is solved through this standard
 3. Change one underlying assumption and test whether the predicted equilibrium reverses.
 4. Conclude with a clear one-sentence executive recommendation accompanied by its critical boundary condition.
 
-
 ---
 
 # Course Recap: Introduction to Game Theory
@@ -161,7 +160,6 @@ These strategies serve different purposes. Commitment makes intended behavior mo
 Game theory does not guarantee that a player will win. Instead, it provides a structured framework for identifying players, strategies, payoffs, and possible responses. It helps decision-makers understand why rational behavior can generate poor collective outcomes and whether cooperation, repeated interaction, commitment, or changes in incentives could improve the result.
 
 The central lesson of the first class was that **a strategic decision cannot be properly evaluated without considering how other players are likely to respond**.
-
 
 ---
 
@@ -292,7 +290,6 @@ Backward induction provides a systematic method for doing this. It begins with t
 
 The analysis also demonstrated that threats are strategically relevant only when they are credible and that moving first is not automatically advantageous. The value of moving early, waiting, committing, fighting, or accommodating depends on the structure and payoffs of the particular game.
 
-
 ---
 
 # Course Recap: Games with Simultaneous Moves and Nash Equilibrium
@@ -406,7 +403,6 @@ Before committing resources in simultaneous competitive markets:
 3. **Seek self-enforcing stability:** Partnerships that conflict with private incentives will unravel.
 4. **Choose your competitive dimension:** Compete on capacity and differentiation rather than unconstrained price.
 5. **Transform the game when trapped:** If stuck in an aggressive Prisoner's Dilemma, redesign payoffs through loyalty programs, exclusive channels, or regulatory standards.
-
 
 ---
 
@@ -566,7 +562,6 @@ The lecture laid out a structured algorithmic workflow for solving any two-by-tw
 > *"Why is your equilibrium probability calculated using the other player's payoffs? Why must the other player be indifferent?"*
 > 
 > **Answer:** If your opponent strictly preferred one pure strategy over another ($E[u] > E[u']$), they would play that strategy 100% of the time with certainty. Once they become predictable, your own incentives to randomize would collapse. Therefore, you must calibrate your probability $p^*$ so that the opponent has zero incentive to deviate from their randomized posture.
-
 
 ---
 
@@ -756,7 +751,6 @@ Signing long-term exclusive content contracts establishes platform credibility, 
 
 #### Looking Ahead to Week 6:
 **Repeated Games & Dynamic Enforcement:** How repeated interactions, trigger strategies, and the shadow of the future enable cooperation without external contracts.
-
 
 ---
 
@@ -984,7 +978,6 @@ In theoretical models, actions are observed with $100\%$ precision without delay
 | **Checking only one player in asymmetric alliances** | Always compute separate thresholds for both buyer and supplier. |
 | **Assuming punishment is automatic and costless** | Ensure retaliatory threats are observable, attributable, and credible to execute. |
 
-
 ---
 
 # Course Recap: Auctions I — Bidding, Information, and Auction Rules (Week 7)
@@ -1186,3 +1179,435 @@ When preparing to bid in or design an auction, execute this 6-step diagnostic ch
 - **First-Price Bid Shading:** $b^*(v) = \frac{n-1}{n} v$ (Under risk neutrality and uniform $[0, V_{\max}]$).
 - **Revenue Equivalence Benchmark:** $\mathbb{E}[\text{Revenue}] = \frac{n-1}{n+1} V_{\max}$ across all four canonical formats under IPV.
 - **Winner's Curse Correction:** $\text{Bid} = \mathbb{E}[V \mid s_i = \max_{j} s_j]$.
+
+---
+
+# Course Recap: Auctions II — Mechanism Design, Collusion & Ad Auctions (Week 8)
+
+**Course:** Game Theory for Business Strategy (商業策略博弈論)  
+**Course Level:** Executive Master & MBA  
+**Academic Term:** Semester 2026–27 Term 1  
+**Motto:** *"How Smart Auction Design Stops Companies from Overpaying or Cheating."*  
+**Instructor:** Prof. Chiu Yu Ko, CUHK Business School  
+
+---
+
+## 1. Executive Summary & The Transition from Week 7 to Week 8
+
+| Dimension | Week 7: Auctions I (Bidding Fundamentals) | Week 8: Auctions II (Mechanism Design & Market Failures) |
+| :--- | :--- | :--- |
+| **Perspective** | **The Bidder's Strategy:** Given fixed rules, how should I shade or reveal my valuation? | **The Designer's / Seller's Strategy:** How do I construct rules to prevent market failure and maximize revenue? |
+| **Core Market Failures** | Misjudging bid shading; naive bidding in second-price vs first-price | **The Winner's Curse** (overpaying) & **Collusion / Bid-Rigging** (cheating) |
+| **Mechanisms Explored** | 4 Canonical Single-Item Formats (FPSB, SPSB, English, Dutch) | Reserve Prices, Cartel Breakers, GSP (Search Ads), Combinatorial Spectrum (SMRA) |
+| **Core Principle** | *Bids map into allocations and payments.* | *Smart mechanism design aligns private incentives with market efficiency.* |
+
+In Week 7, we analyzed how rational bidders behave within given auction environments. Week 8 shifts to the perspective of the **Mechanism Designer** (the corporate procurement director, the government treasury selling spectrum, or the digital ad platform monetizing billions of search queries). 
+
+When designing high-stakes allocation systems, standard textbook assumptions frequently break down:
+1. **Common-value uncertainty** leads naive winners to bankruptcy (**The Winner's Curse**).
+2. **Coordinated bidders** secretly form cartels to suppress prices (**Bid-Rigging Rings**).
+3. **Multi-unit allocations** (like Google search ads) violate single-item truthful bidding rules.
+
+Smart auction design engineers the rules of the game so that competition thrives, cartels collapse from within, and assets are allocated to their highest-value uses.
+
+---
+
+## 2. Market Failure #1: The Winner's Curse & Information Revelation
+
+### The Core Problem in Common-Value Assets
+In common-value auctions (oil drilling leases, commercial real estate redevelopment, mineral exploration, corporate takeover targets, 5G spectrum), the asset has a shared underlying economic value $V^*$, but no bidder knows it with certainty. Instead, each bidder receives an imperfect, noisy private estimate:
+$$s_i = V^* + \epsilon_i$$
+where $\epsilon_i$ represents idiosyncratic estimation error.
+
+```
+       Underlying True Asset Value V* = $100M
+         ┌───────────────────┬───────────────────┐
+         ▼                   ▼                   ▼
+    Bidder 1 Signal     Bidder 2 Signal     Bidder 3 Signal
+       s₁ = $85M           s₂ = $98M           s₃ = $125M (Highest!)
+    (Underestimates)      (Close)          (Overly Optimistic Error)
+                                                 │
+                                                 ▼
+                                     Wins Auction & Suffers
+                                      The Winner's Curse!
+```
+
+### The Information Revelation Trade-off: Open Ascending vs. Sealed Bid
+Why does the choice of auction format directly determine the severity of the Winner's Curse?
+
+| Mechanism Format | Information Dynamics During Auction | Impact on Winner's Curse | Expected Seller Revenue |
+| :--- | :--- | :--- | :--- |
+| **Open Ascending (English)** | **Dynamic Information Aggregation:** As the price rises, bidders observe the exact prices at which competitors drop out. If a respected rival drops out early, remaining bidders revise their estimates downward before committing further capital. | **Mitigated:** Real-time dropout signals allow bidders to correct optimistic biases dynamically. | **Higher in Common Values:** Bidders bid more aggressively because the risk of catastrophic overestimation is lower (Milgrom-Weber Linkage Principle). |
+| **Sealed-Bid (First-Price / Second-Price)** | **Zero Information Revelation:** Bidders must submit irrevocable bids in complete isolation, without observing any competitor signals or reactions. | **Severe:** Bidders must anticipate the adverse selection of winning purely through mathematical shading: $\mathbb{E}[V \mid s_i = \max_{j} s_j]$. | **Lower in Common Values:** Sophisticated bidders shade heavily to protect against the curse, reducing seller proceeds. |
+
+> **The Milgrom-Weber Linkage Principle:**  
+> *In common-value auctions, the more transparent the auction format and the more information revealed about rivals' signals during the bidding process, the higher the seller's expected revenue, because reducing bidders' estimation uncertainty mitigates the Winner's Curse.*
+
+---
+
+## 3. Market Failure #2: Collusion, Bid Rigging & Cartel Dynamics
+
+While open ascending auctions cure the Winner's Curse, they introduce a lethal vulnerability: **they are the easiest auctions for buyer cartels to enforce!**
+
+### How Bid-Rigging Rings Operate
+In public infrastructure tenders, corporate procurement, and land auctions, competitors frequently form secret bidding cartels ("rings"):
+1. **Designated Winner:** The cartel agrees in advance which member will win the asset at the lowest possible price.
+2. **Complementary / Phantom Bids:** Other cartel members submit deliberately inflated bids (or do not bid) to create the illusion of competition.
+3. **Internal Side-Payments (Knockout Auction):** Cartel members hold a secret internal pre-auction to divide the illicit surplus.
+
+```
+                     [ Secret Cartel Agreement ]
+                     Target: Win Contract at $10M
+                                  │
+         ┌────────────────────────┴────────────────────────┐
+         ▼                                                 ▼
+   [ Open English Auction ]                      [ Sealed-Bid (FPSB) ]
+- Bids and identities are visible              - Bids are confidential
+- Cheating is immediately detected             - Cheating is invisible until award
+- Cartel instantly punishes cheater            - Defector can bid $10.1M secretly
+- RESULT: Cartel is Highly STABLE              - RESULT: Cartel COLLAPSES!
+```
+
+### The Open vs. Sealed Cartel Breakdown Dilemma
+Why does switching from Open Ascending to Sealed-Bid First-Price destroy bidding rings?
+
+#### 1. In an Open English Auction (Cartels Flourish):
+- Suppose Firm A is designated to win at the low reserve price of $10M.
+- If Firm B attempts to cheat by bidding $10.5M, **Firm A sees it immediately in real time**.
+- Firm A immediately retaliates by bidding the price all the way up to Firm B's valuation, completely eliminating Firm B's profit.
+- Because retaliation is immediate and costless to initiate, **no member dares to cheat**, making the cartel self-enforcing.
+
+#### 2. In a Sealed-Bid First-Price Auction (Cartels Collapse):
+- Cartel members agree: *"Everyone bid $10M; Firm A will submit $10.1M and win."*
+- But the bids are submitted in sealed envelopes! Firm B faces an overwhelming temptation:
+  - If Firm B secretly submits **$10.2M**, Firm B steals the entire $50M contract!
+  - When the envelopes are opened, Firm B has already won. Firm A cannot retract or raise its bid retroactively.
+- Because every cartel member anticipates that everyone else has this exact incentive to defect, **paranoia takes over and the cartel collapses into hyper-competitive bidding**.
+
+> **Strategic Mechanism Rule:**  
+> *When the primary market risk is the **Winner's Curse**, choose **Open Ascending Formats** (to aggregate information). When the primary market risk is **Collusion & Cartels**, choose **Sealed-Bid First-Price Formats** (to incentivize secret defection and break the ring).*
+
+---
+
+## 4. The Seller's Strategic Lever: Optimal Reserve Prices
+
+Sellers are not passive price-takers. A vital tool in mechanism design is the **Reserve Price ($r$)**—the minimum price below which the seller refuses to transact.
+
+### The Fundamental Trade-off:
+- **Higher Reserve Price ($r \uparrow$):** Increases the clearing price whenever the asset sells, extracting more surplus from high-valuation buyers.
+- **Lower Reserve Price ($r \downarrow$):** Increases the probability of sale, reducing the risk that the asset goes unsold and yields zero revenue.
+
+```
+    Expected Seller Revenue E[R(r)]
+               ▲
+               │                Optimal Reserve r*
+               │                     ╭───╮
+               │                   ╭─╯   ╰─╮
+               │                 ╭─╯       ╰─╮
+               │               ╭─╯           ╰─╮
+               │             ╭─╯               ╰─╮  Unsold Risk
+               │           ╭─╯                   ╰─╮ Dominates
+               │         ╭─╯                       ╰─╮
+               └─────────┴───────────────────────────┴────────►
+                        r = 0 (No reserve)         r = V_max
+```
+
+### Mathematical Derivation of the Optimal Reserve Price:
+Consider a single risk-neutral buyer whose private valuation $v$ is uniformly distributed on $[0, V_{\max}]$, with seller valuation $v_0 = 0$.
+- The buyer will purchase if and only if $v \ge r$.
+- The probability of sale is:
+  $$\Pr(\text{Sale}) = 1 - F(r) = 1 - \frac{r}{V_{\max}} = \frac{V_{\max} - r}{V_{\max}}$$
+- The seller's expected revenue is:
+  $$\mathbb{E}[R(r)] = r \cdot \Pr(\text{Sale}) = r \cdot \left(1 - \frac{r}{V_{\max}}\right) = r - \frac{r^2}{V_{\max}}$$
+- Taking the first-order condition with respect to $r$:
+  $$\frac{d\mathbb{E}[R]}{dr} = 1 - \frac{2r}{V_{\max}} = 0 \implies \mathbf{r^* = \frac{V_{\max}}{2}}$$
+
+### General Myerson Optimal Reserve Formula:
+If the seller's own opportunity cost is $v_0$ and buyer valuations follow distribution $F(v)$ with density $f(v)$:
+$$r^* - \frac{1 - F(r^*)}{f(r^*)} = v_0$$
+
+#### Surprising Economic Insights:
+1. **The optimal reserve price is strictly higher than the seller's valuation:** Even if the seller values an item at $v_0 = 0$, setting $r^* > 0$ is optimal because the price uplift on successful sales outweighs the probability of leaving the item unsold.
+2. **The optimal reserve price is independent of the number of bidders ($n$):** In symmetric IPV environments, $r^*$ depends only on the distribution of valuations and the seller's cost, not on how many bidders enter!
+
+---
+
+## 5. Multi-Unit & Digital Ad Auctions: Generalized Second Price (GSP)
+
+In the digital economy, the largest auctions in human history do not sell single antiques; they allocate **sponsored search engine advertising slots** (Google, Bing, Amazon) and programmatic display banners.
+
+### The Generalized Second Price (GSP) Mechanism
+In a search keyword query, there are $K$ ad positions with decreasing click-through rates (CTR):
+$$\alpha_1 > \alpha_2 > \dots > \alpha_K > 0$$
+- Advertisers submit per-click bids: $b_1 > b_2 > b_3 > \dots$
+- **Allocation Rule:** The highest bidder receives Slot 1, the 2nd highest receives Slot 2, down to Slot $K$.
+- **Payment Rule (Generalized Second Price):** Winning advertisers do NOT pay their own bid. Instead, each winning advertiser pays the bid of the competitor ranked immediately below them:
+  - For any slot $i < K$, the price per click paid by the advertiser in Slot $i$ is:
+    $$p_i = b_{i+1} \quad (\text{per click})$$
+  - The advertiser allocated to the lowest slot $K$ pays the bid of the highest losing competitor ($b_{K+1}$), or the platform's reserve price ($r$) if no lower bidder exists.
+  - In real-world ad auctions (e.g. Google Ads), bids are multiplied by Quality Score ($q_i$), and the actual cost-per-click charged is $p_i = \frac{b_{i+1} \cdot q_{i+1}}{q_i} + 0.01$.
+
+### Why Truthful Bidding is NOT Dominant in GSP!
+In a single-item Vickrey second-price auction, bidding your true valuation ($b=v$) is a dominant strategy. **In GSP, truthful bidding is NOT dominant!**
+
+#### The Strategic Proof by Counterexample:
+Suppose two ad slots are auctioned among three advertisers:
+- **Slot 1:** $\alpha_1 = 200$ clicks/hour
+- **Slot 2:** $\alpha_2 = 120$ clicks/hour
+- **Valuations:** $v_A = 10$, $v_B = 8$, $v_C = 4$ ($/click).
+
+```
+Case 1: Truthful Bidding (b_A = $10, b_B = $8, b_C = $4)
+- Firm A wins Slot 1: Pays b_B = $8/click.
+  Profit_A = 200 clicks · ($10 - $8) = 200 · $2 = $400/hour.
+- Firm B wins Slot 2: Pays b_C = $4/click.
+  Profit_B = 120 clicks · ($8 - $4) = 120 · $4 = $480/hour.
+
+Case 2: Firm A Strategically Shades Below Firm B (b_A = $7)
+- Bids become: b_B = $8, b_A = $7, b_C = $4.
+- Firm B wins Slot 1: Pays b_A = $7/click.
+- Firm A intentionally drops into Slot 2: Pays b_C = $4/click!
+  Profit_A = 120 clicks · ($10 - $4) = 120 · $6 = $720/hour!
+```
+
+> **The GSP Revelation:**  
+> Since **$720 > $400**, Firm A earns nearly **double the profit** by strategically shading its bid below Firm B!  
+> In multi-slot position auctions, an advertiser will deliberately concede top position if the price discount on lower positions exceeds the volume sacrifice.
+
+### Locally Envy-Free (Symmetric) Nash Equilibrium in GSP
+Because truthful bidding fails, search ad markets settle into a **Locally Envy-Free Equilibrium**, where no advertiser wishes to swap positions and payments with the advertiser ranked directly above or below them:
+$$\alpha_i (v_i - p_i) \ge \alpha_{i-1} (v_i - p_{i-1})$$
+$$\alpha_i (v_i - p_i) \ge \alpha_{i+1} (v_i - p_{i+1})$$
+
+---
+
+## 6. High-Stakes Spectrum Auctions: Simultaneous Multi-Round Ascending (SMRA)
+
+When the US Federal Communications Commission (FCC) and European telecoms regulators auctioned billions of dollars in 3G, 4G, and 5G radio spectrum, single-item auctions failed due to **exposure risk**:
+- Region A alone is worth $100M. Region B alone is worth $100M.
+- Regions A and B together are worth **$300M** due to network roaming economies (super-additivity / complementarity).
+- In sequential or sealed auctions, a carrier bidding aggressively on Region A might lose Region B, ending up with stranded capital and severe financial distress.
+
+### The SMRA Mechanism (Milgrom-Wilson-McAfee):
+1. **Simultaneous Bidding:** All spectrum licenses nationwide are open for bidding at the exact same time.
+2. **Multiple Continuous Rounds:** Bidding proceeds in discrete rounds; after each round, standing high bids and identity codes are disclosed.
+3. **Activity Rules:** To prevent bidders from "sniping" in final rounds, bidders must remain active across a minimum percentage of spectrum eligibility in every round or permanently lose eligibility.
+4. **Combinatorial Clock Extensions:** Package bidding allows operators to place all-or-nothing bids on national bundles, eliminating exposure risk.
+
+---
+
+## 7. The 4-Question Auction Diagnostic Framework
+
+Before designing or participating in any corporate allocation mechanism, execute this 4-step diagnostic checklist:
+
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│               EXECUTIVE AUCTION DESIGN DIAGNOSTIC MATRIX               │
+├────────────────────────────┬───────────────────────────────────────────┤
+│ 1. Information Structure   │ Is valuation Private (own cost) or        │
+│                            │ Common (shared resale/reserves)?          │
+├────────────────────────────┼───────────────────────────────────────────┤
+│ 2. Core Market Risk        │ Is the bigger risk Winner's Curse         │
+│                            │ (overpaying) or Cartel Collusion (fraud)? │
+├────────────────────────────┼───────────────────────────────────────────┤
+│ 3. Mechanism Selection     │ • If Winner's Curse: Use OPEN English     │
+│                            │ • If Cartel / Collusion: Use SEALED FPSB  │
+├────────────────────────────┼───────────────────────────────────────────┤
+│ 4. Safeguards & Reserves   │ Set r* = V_max / 2; use activity rules,   │
+│                            │ anonymous bidding IDs & multi-unit logic. │
+└────────────────────────────┴───────────────────────────────────────────┘
+```
+
+---
+
+## 8. Five Core Mathematical Takeaways for Week 8
+
+1. **Common-Value Rationality:**  
+   $$\text{Optimal Bid } b^*(s_i) = \mathbb{E}[V \mid s_i = \max_{j} s_j] < s_i$$
+2. **Cartel Breakdown in Sealed Auctions:**  
+   In sealed-bid first-price auctions, the defection gain $\Delta \Pi = V - b_{\text{cartel}} > 0$ is realized immediately with zero real-time retaliation, making bidding rings unstable.
+3. **Optimal Reserve Price (Uniform IPV):**  
+   $$r^* = \frac{V_{\max} + v_0}{2}$$
+4. **GSP Position Payoff:**  
+   $$\Pi_i = \alpha_i (v_i - b_{i+1})$$
+   (Truthful bidding is strictly dominated when position click differentials create price-volume arbitrage).
+5. **Milgrom-Weber Linkage Theorem:**  
+   $$\mathbb{E}[\text{Revenue}_{\text{English}}] \ge \mathbb{E}[\text{Revenue}_{\text{Second-Price}}] \ge \mathbb{E}[\text{Revenue}_{\text{First-Price}}]$$
+   under common values with affiliated signals.
+
+
+---
+
+# Week 9: Bargaining and Negotiation — Surplus, Patience, and Deal Structure
+
+**Course:** Business Game Theory & Strategic Negotiation (CUHK Business School)  
+**Instructor:** Prof. Chiu Yu Ko  
+**Deck Size:** 31 Slides (19 Core Concepts + 12 Supplementary Deep Dives)
+
+---
+
+## 1. Executive Summary & Week 8 to Week 9 Transition
+
+In **Week 8 (Auction Theory)**, the central design problem involved one seller and many potential buyers competing through structured allocation rules under private information. The mechanism chose the winner, and bidder strategy focused on bidding functions, winner's curse mitigation, and entry barriers.
+
+In **Week 9 (Bargaining & Value Division)**, the strategic setting fundamentally shifts:
+* **Identified Counterparties:** Rather than facing anonymous bidders, two or more identified parties sit across the table.
+* **Cooperative Surplus Creation:** Value is realized if and only if an agreement is reached; failure yields disagreement payoffs (BATNAs).
+* **Bilateral Distributional Conflict:** The game focuses on *how* cooperative gains are divided, which party captures the majority of the surplus, and how non-price deal structuring can expand the total pie.
+
+---
+
+## 2. Opening Thought Experiment: The HK$100M Division
+
+Suppose a cutting-edge AI software developer and an enterprise banking consortium can jointly generate **HK$100M** of incremental economic value if they partner. If negotiations fail, both parties walk away with zero.
+* *Question:* Should they simply split the money 50–50?
+* *Strategic Insight:* While a 50–50 split feels intuitively "fair", real bargaining outcomes depend on:
+  1. Outside options (BATNA / disagreement payoffs),
+  2. Relative patience and cash runway (discount factor $\delta$),
+  3. The institutional rules governing offers and counteroffers (who holds the proposal agenda).
+
+---
+
+## 3. Core Terminology & Formal Setup
+
+| Strategic Variable | Symbol | Definition & Managerial Meaning |
+| :--- | :---: | :--- |
+| **Total Cooperative Surplus** | $F$ | Total economic value created if mutual agreement is executed. |
+| **Disagreement Payoffs** | $d = (d_1, d_2)$ | Fallback payoffs received by Player 1 and Player 2 if talks collapse permanently. |
+| **Net Cooperative Surplus** | $F - (d_1 + d_2)$ | Incremental gain created by cooperating over and above outside options. |
+| **Discount Factor** | $\delta \in (0, 1)$ | Per-round patience measure ($\delta = \frac{1}{1 + r}$), reflecting time value of money, cost of delay, and risk of deal breakdown. |
+| **Bargaining Weights** | $\alpha, 1 - \alpha$ | Relative institutional power, negotiation skill, or urgency. |
+
+---
+
+## 4. The Axiomatic Benchmark: Nash Bargaining Solution (1950)
+
+In static cooperative game theory, John Nash proved that any division satisfying four axioms (**Pareto Efficiency**, **Symmetry**, **Invariance to Equivalent Utility Representations**, and **Independence of Irrelevant Alternatives**) uniquely maximizes the **Nash Product**:
+
+$$\max_{x_1, x_2} (x_1 - d_1)^\alpha (x_2 - d_2)^{1 - \alpha} \quad \text{subject to } x_1 + x_2 = F, \; x_1 \ge d_1, \; x_2 \ge d_2$$
+
+### Equal Bargaining Power ($\alpha = 0.5$)
+When parties possess equal bargaining strength:
+$$x_1^* = d_1 + \frac{F - d_1 - d_2}{2}, \qquad x_2^* = d_2 + \frac{F - d_1 - d_2}{2}$$
+
+**Managerial Rule:** Each party first guarantees their disagreement payoff ($d_i$), and the remaining net surplus is split evenly 50–50.  
+*Strategic Implication:* Improving your outside option ($d_1 \uparrow$) transfers value directly to you on a dollar-for-dollar basis from the baseline, while continuing to divide the remaining pie equally.
+
+---
+
+## 5. Non-Cooperative Dynamics: Finite Alternating Offers & Backward Induction
+
+Static benchmarks do not explain *how* offers unfold in real time. We analyze alternating-offer games using **backward induction**:
+
+### 1-Round Game: The Ultimatum Game ($T = 1$)
+* Player 1 makes a single "take-it-or-leave-it" proposal.
+* Player 2 accepts any $x_2 > 0$ because rejecting yields 0.
+* **Equilibrium:** Player 1 captures the entire surplus: $(x_1^* = F, \; x_2^* = 0)$. Extreme first-mover power.
+
+### 2-Round Game ($T = 2$)
+* If Round 2 is reached, Player 2 makes the final proposal and captures $F$.
+* In Round 1, Player 2 discounts this future value to $\delta_2 F$.
+* Player 1 must offer Player 2 at least $\delta_2 F$ to secure acceptance in Round 1.
+* **Round 1 Equilibrium:**
+  $$x_1^* = F(1 - \delta_2), \qquad x_2^* = \delta_2 F$$
+* *Insight:* Counteroffer power gives Player 2 significant leverage, especially when Player 2 is patient ($\delta_2 \to 1$).
+
+### 3-Round Game ($T = 3$)
+* Round 3 belongs to Player 1 ($F$).
+* Round 2: Player 2 offers Player 1 $\delta_1 F$ and keeps $F(1 - \delta_1)$.
+* Round 1: Player 1 offers Player 2 $\delta_2 [F(1 - \delta_1)]$ and keeps:
+  $$x_1^* = F [1 - \delta_2(1 - \delta_1)] = F [1 - \delta_2 + \delta_1 \delta_2]$$
+* If $\delta_1 = \delta_2 = \delta$, this yields $x_1^* = F(1 - \delta + \delta^2)$.
+
+---
+
+## 6. The Non-Cooperative Foundation: Rubinstein Bargaining (1982)
+
+What if negotiations can continue indefinitely without an artificial deadline? Ariel Rubinstein solved the infinite-horizon alternating-offers game.
+
+### The Stationarity Equations
+In subgame perfect equilibrium with discount factors $\delta_1, \delta_2 \in (0, 1)$:
+* Whenever Player 1 proposes, Player 1 must offer Player 2 their continuation payoff: $x_2^* = \delta_2 y_2^*$, where $y_2^*$ is Player 2's share when Player 2 proposes.
+* By stationarity and subgame perfection:
+  $$x_1^* = 1 - \delta_2 x_2^* \quad \text{and} \quad x_2^* = 1 - \delta_1 x_1^*$$
+
+### Unique Subgame Perfect Equilibrium (SPE)
+Solving the simultaneous equations yields:
+$$x_1^* = \frac{1 - \delta_2}{1 - \delta_1 \delta_2}, \qquad x_2^* = \frac{\delta_2(1 - \delta_1)}{1 - \delta_1 \delta_2}$$
+
+### Symmetric Patience Case ($\delta_1 = \delta_2 = \delta$)
+$$x_1^* = \frac{1}{1 + \delta}, \qquad x_2^* = \frac{\delta}{1 + \delta}$$
+
+### Two Profound Properties:
+1. **Convergence to Nash 50–50:** As the delay between offer rounds shrinks to zero ($\delta \to 1$):
+   $$\lim_{\delta \to 1} x_1^* = \frac{1}{2}, \qquad \lim_{\delta \to 1} x_2^* = \frac{1}{2}$$
+   Rubinstein provided the micro-founded non-cooperative proof that Nash's 50–50 axiomatic split is the natural limit of frictionless alternating bargaining!
+2. **First-Mover Advantage:** For any $\delta < 1$, $\frac{1}{1 + \delta} > \frac{\delta}{1 + \delta}$. The party who initiates the first credible proposal earns a structural premium that diminishes as rounds accelerate.
+
+---
+
+## 7. Package Trades Beyond a Fixed Pie
+
+### The Single-Issue Trap
+When parties negotiate over a single variable (e.g., price per share or wholesale rate), negotiations are zero-sum: every dollar gained by the buyer is a dollar lost by the seller.
+
+### Multi-Attribute Surplus Expansion
+Real agreements involve multidimensional packages where parties have asymmetric valuations and costs:
+* **Territorial Exclusivity:** High value to the distributor, modest opportunity cost to the producer.
+* **Payment Velocity:** Cash-strained startups place immense value on milestone advances, while liquid conglomerates incur negligible financing cost.
+* **Co-Marketing Commitments & IP Licensing:** Create super-additive demand synergies.
+
+By trading across issues, parties expand the frontier from $F_{\text{fixed}}$ to $F_{\text{expanded}}$, turning a bitter impasse into a value-maximizing win-win.
+
+---
+
+## 8. The Five-Part Negotiation Canvas
+
+| Canvas Dimension | Analytical Question | Strategic Implementation |
+| :--- | :--- | :--- |
+| **1. Cooperative Surplus ($F$)** | What total value is unlocked if we work together? | Quantify joint synergies, cost savings, and incremental revenue. |
+| **2. Static Benchmark** | What is the Nash 50–50 reference division? | Benchmark against BATNA floors: $d_i + \frac{F - d_1 - d_2}{2}$. |
+| **3. Offer Process** | Who proposes first, and what are relative discount rates ($\delta_i$)? | Protect against countdown pressure; avoid showing urgency or tight cash runways. |
+| **4. Deal Package** | Which non-price terms expand total value? | Bundle exclusivity, payment speed, governance rights, and IP usage. |
+| **5. Assumptions & Safeguards** | What uncertainties threaten deal performance? | Implement earnout clauses, escrow accounts, milestone audits, and liquidated damages. |
+
+---
+
+## 9. Comprehensive Case Study: Fintech Startup vs. Regional Bank
+
+* **Context:** A Hong Kong fintech developer (Player 1) with an innovative cross-border payment gateway negotiates an equity investment and commercial distribution license with a tier-1 regional commercial bank (Player 2).
+* **The Valuation Dilemma:** Total joint economic value is estimated at HK$100M.
+* **Asymmetric Patience:**
+  * The Fintech has only 3 months of operating cash runway remaining ($\delta_1 = 0.50$).
+  * The Bank holds billions in reserves and suffers no liquidity urgency ($\delta_2 = 0.95$).
+* **Rubinstein Division:**
+  $$x_1^* = \frac{1 - 0.95}{1 - (0.50 \times 0.95)} = \frac{0.05}{0.525} \approx 9.5\% \quad (\text{HK\$9.5M})$$
+  $$x_2^* \approx 90.5\% \quad (\text{HK\$90.5M})$$
+  Because the startup cannot afford to walk away or prolong negotiations, the bank extracts over 90% of the joint surplus.
+* **The Deal Restructuring Solution:**
+  Instead of selling common equity under distressed runway pressure, the founder proposes:
+  1. **Bridge Loan with Warrants:** Immediate HK$10M working capital line to extend runway ($\delta_1 \uparrow 0.90$).
+  2. **Staged Milestones:** Valuation pegged to transaction volume targets over 18 months.
+  3. **Non-Exclusive Regional Rights:** Founder retains rights to license in ASEAN and Europe.
+
+---
+
+## 10. Supplementary Technical Distinctions (Slides 21–31)
+
+### BATNA vs. Disagreement Point vs. Reservation Price vs. Aspiration
+* **BATNA (Best Alternative to a Negotiated Agreement):** The specific real-world course of action taken if no deal is made (e.g., partnering with a secondary bank).
+* **Disagreement Point ($d$):** The quantified net present value utility of that BATNA in game-theoretic payoff terms.
+* **Reservation Price ($RP$):** The absolute walk-away threshold (the worst deal acceptable before triggering BATNA).
+* **Aspiration Level:** The ambitious yet realistic target outcome used to anchor opening proposals.
+
+### Zone of Possible Agreement (ZOPA)
+A deal is possible if and only if Buyer's Reservation Price ($RP_B$) exceeds Seller's Reservation Price ($RP_S$):
+$$\text{ZOPA} = [RP_S, \; RP_B]$$
+If $RP_S > RP_B$, the ZOPA is empty ($\emptyset$), and no contract can be signed without restructuring parameters.
+
+### Five Common Negotiation Pitfalls
+1. **The Fixed-Pie Bias:** Assuming the other party's gain is strictly your loss.
+2. **Revealing Impatience:** Allowing the counterparty to discover your financing deadline or weak cash runway.
+3. **Failing to Improve BATNA:** Entering negotiations before cultivating credible outside options.
+4. **Anchor Neglect:** Allowing the other side's extreme opening offer to frame the perceived ZOPA.
+5. **Contractual Blindness:** Neglecting post-agreement execution risks and omitting protective milestone safeguards.
