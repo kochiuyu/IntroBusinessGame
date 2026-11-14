@@ -19,6 +19,7 @@ const WEEKS_METADATA = [
   { id: 7, title: "Week 7: Auctions I — Bidding & Rules", tag: "Four Formats & Vickrey Dominance" },
   { id: 8, title: "Week 8: Auctions II — Mechanism Design", tag: "Winner's Curse, Cartels & GSP" },
   { id: 9, title: "Week 9: Bargaining & Negotiation", tag: "Nash vs Rubinstein & Deal Structuring" },
+  { id: 10, title: "Week 10: Asymmetric Information", tag: "Adverse Selection, Moral Hazard & Signalling" },
 ];
 
 export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
@@ -184,7 +185,7 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
     link.download =
       activeScope === -1
         ? "game-theory-full-course-compendium.md"
-        : `week0${activeScope}-recap.md`;
+        : `week${String(activeScope).padStart(2, "0")}-recap.md`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

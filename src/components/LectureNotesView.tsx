@@ -10,6 +10,7 @@ import { RepeatedGameSimulator } from "./RepeatedGameSimulator";
 import { AuctionSimulator } from "./AuctionSimulator";
 import { MechanismDesignSimulator } from "./MechanismDesignSimulator";
 import { BargainingSimulator } from "./BargainingSimulator";
+import { AsymmetricInfoSimulator } from "./AsymmetricInfoSimulator";
 
 interface LectureNotesViewProps {
   selectedWeek: {
@@ -683,8 +684,8 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
             </div>
           )}
 
-          {/* WEEKS 9+ EXECUTIVE MODULES OVERVIEW */}
-          {selectedWeek.id > 8 && (
+          {/* WEEKS 11+ EXECUTIVE MODULES OVERVIEW */}
+          {selectedWeek.id > 10 && (
             <div className="space-y-6">
               <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
                 <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
@@ -777,6 +778,70 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </li>
                     <li>
                       <strong>Patience Asymmetry:</strong> In alternating offers, if one party has a ticking clock (cash burn, debt covenant deadline), the patient party can credibly reject offers until the desperate party yields almost everything.
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* WEEK 10 BEGINNER OVERVIEW & INTUITION */}
+          {selectedWeek.id === 10 && (
+            <div className="space-y-6">
+              {/* Beginner Overview Card */}
+              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
+                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
+                  <span>🌱</span> Week 10 in Plain English: Asymmetric Information — Adverse Selection, Moral Hazard, Signalling &amp; Screening
+                </div>
+                <p className="text-emerald-950 text-xs sm:text-sm">
+                  Before bargaining over how to split value (Week 9), ask a more basic question: <strong>do both sides even know the same relevant facts?</strong> When sellers know true quality better than buyers, or employees know their true effort better than employers, markets can collapse or incentives can backfire. Week 10 gives you the structural diagnosis to distinguish <strong>hidden types before a contract</strong> from <strong>hidden actions after a contract</strong>—and design warranties, contracts, and pay systems that actually work.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
+                    <strong className="text-emerald-900 block font-bold">1. The Lemons Spiral (Market Unraveling)</strong>
+                    <p className="text-slate-600 text-[11px]">
+                      Suppose 50% of used phones are worth HK$10,000 and 50% are worth HK$2,000. Buyers offer the average (HK$6,000). Good sellers refuse to sell at a discount and exit—leaving only HK$2,000 lemons!
+                    </p>
+                  </div>
+                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
+                    <strong className="text-emerald-900 block font-bold">2. Timing Test: Type vs. Action</strong>
+                    <p className="text-slate-600 text-[11px]">
+                      <strong>Adverse Selection</strong> happens <em>before</em> the deal (hidden quality &rarr; fix with signals, screening, or certification). <strong>Moral Hazard</strong> happens <em>after</em> the deal (hidden effort &rarr; fix with input monitoring or output pay).
+                    </p>
+                  </div>
+                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
+                    <strong className="text-emerald-900 block font-bold">3. Costly Signalling &amp; Screening</strong>
+                    <p className="text-slate-600 text-[11px]">
+                      Cheap talk fails because low-quality imitators copy it. A credible signal (like a free replacement warranty) must be <strong>strictly cheaper</strong> for a reliable seller than for a low-quality copycat.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Interactive Simulator Embedded */}
+                <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
+                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+                    Interactive Asymmetric Information Lab: Lemons Unraveling, Signalling, Screening &amp; Moral Hazard
+                  </div>
+                  <AsymmetricInfoSimulator />
+                </div>
+              </div>
+
+              {/* Beginner Pitfall Alert */}
+              <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-5 space-y-3">
+                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
+                  <span>⚠️</span> Beginner Pitfall Alert: &quot;Can&apos;t We Just Price at Average Quality or Spend Big on Ads?&quot;
+                </div>
+                <div className="text-xs text-slate-700 space-y-2">
+                  <p>
+                    <strong>NO! Two classic executive mistakes break asymmetric-information markets:</strong>
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>
+                      <strong>Treating Pool Quality as Fixed After Exit:</strong> Buyers cannot keep assuming 50% high quality once the offer price drops below high-quality sellers&apos; reservation value. Price affects participation, and participation changes the expected quality behind the next price.
+                    </li>
+                    <li>
+                      <strong>Mistaking Any Expensive Spend for a Credible Signal:</strong> Flashy advertising costs the same for a 40%-defect imitator and a 5%-defect brand, so it creates a <em>pooling</em> outcome where buyers learn nothing. Only actions with differential cost (like a replacement warranty) separate quality—and you must still guard against <em>new</em> moral hazard (buyer carelessness).
                     </li>
                   </ul>
                 </div>
@@ -1563,6 +1628,180 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
               </div>
             )}
 
+            {selectedWeek.id === 10 && (
+              <div className="space-y-4 text-xs">
+                {/* Question 1: Lemons Unraveling */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q1: In a used smartphone market, 50% of devices are High Quality (worth HK$10,000 to buyers) and 50% are Low Quality (worth HK$2,000). High-quality sellers will not sell below HK$7,500, while low-quality sellers accept anything above HK$1,500. If buyers offer the initial pool average (HK$6,000), what equilibrium price emerges?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "HK$2,000 — high-quality sellers exit because HK$6,000 < HK$7,500, leaving only low-quality phones so buyers lower their bid to HK$2,000.",
+                      "HK$6,000 — half of buyers are happy to overpay on average, keeping high-quality sellers in the market.",
+                      "HK$7,500 — buyers automatically match the minimum price needed by high-quality sellers.",
+                      "HK$10,000 — high-quality sellers raise prices until buyers believe every device is flawless."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w10-q1", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w10-q1"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w10-q1"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! At the 50/50 pool expected value E[V] = 0.5(HK$10,000) + 0.5(HK$2,000) = HK$6,000, high-quality owners stay out since HK$6,000 &lt; HK$7,500. Once only HK$2,000 phones remain, rational buyers update their valuation and bid HK$2,000.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 2: Timing Diagnosis */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q2: A health insurer discovers that applicants who already know they have high medical risk disproportionately buy the most comprehensive policy, while existing policyholders later start skipping preventive checkups because insurance covers bills. Which pairing correctly classifies these two problems?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "High-risk applicants self-selecting before signing is Adverse Selection (ex-ante hidden type); insured customers skipping checkups after signing is Moral Hazard (ex-post hidden action).",
+                      "Both are Moral Hazard because customers are maximizing their own utility.",
+                      "High-risk applicants signing up is Moral Hazard; skipping checkups afterward is Adverse Selection.",
+                      "Both are Signalling failures because policyholders refuse to publish their medical records."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w10-q2", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w10-q2"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w10-q2"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Timing is the decisive diagnostic rule: hidden private information <em>before</em> the agreement (hidden type/risk) is Adverse Selection, whereas hidden behavior <em>after</em> the agreement (hidden effort/care) is Moral Hazard.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 3: Credible Warranty Signalling */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q3: An electronics brand has cut its defect rate to 5%, whereas low-grade imitators suffer a 40% defect rate. Each replacement costs HK$4,000. Why does offering a 2-year free replacement warranty persuade skeptical buyers even without needing complex probability updates?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Because expected warranty cost is HK$200 per unit for the 5%-defect brand versus HK$1,600 per unit for the 40%-defect imitator—8× higher—making mimicking unprofitable for low-quality sellers.",
+                      "Because a warranty is legally prohibited for low-quality firms unless they pay a government fee.",
+                      "Because buyers assume any company that spends more on marketing always builds better hardware.",
+                      "Because warranties double the retail price of phones even when defects are zero."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w10-q3", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w10-q3"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w10-q3"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Under the single-crossing (differential cost) condition, expected replacement cost is c<sub>H</sub> = 0.05 &times; HK$4,000 = HK$200 versus c<sub>L</sub> = 0.40 &times; HK$4,000 = HK$1,600. A low-quality imitator cannot profitably mimic the warranty if the high-quality price premium lies between HK$200 and HK$1,600.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 4: Screening & Unintended Consequences */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q4: A bank cannot tell safe borrowers from risky borrowers, so it offers Contract A (low interest rate, high collateral) and Contract B (high interest rate, low collateral). Safe borrowers rarely default, while risky borrowers expect to lose pledged collateral often. What is a major unintended side effect of relying heavily on collateral screening?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Creditworthy but asset-poor borrowers who lack pledgeable wealth may be forced into the high-interest contract or excluded from financing altogether.",
+                      "Safe borrowers will deliberately default so the bank takes their high collateral.",
+                      "Risky borrowers will earn higher profits than safe borrowers under Contract A.",
+                      "Screening guarantees zero credit losses across every macroeconomic downturn."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w10-q4", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w10-q4"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w10-q4"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Collateral separates types when safe borrowers are wealthy, because safe borrowers rarely forfeit collateral. However, asset-poor safe borrowers violate the wealth feasibility constraint and cannot post high collateral, causing credit rationing or mispricing.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 5: Monitoring Inputs vs Rewarding Outputs */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q5: A logistics firm wants to curb driver shirking (moral hazard) after contracts are signed. Instead of auditing daily driving logs (monitoring inputs), management switches to bonuses tied strictly to parcels delivered per hour (rewarding outputs). Which unintended distortion is most likely to appear?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Drivers may game the measured metric—rushing deliveries, driving unsafely, or neglecting unmeasured vehicle maintenance and customer care.",
+                      "Supervision costs immediately rise to 100% of revenue because output pay requires constant ride-alongs.",
+                      "Drivers become indifferent between high and low bonuses and stop delivering parcels.",
+                      "External traffic and weather noise stop affecting measured output completely."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w10-q5", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w10-q5"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w10-q5"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Rewarding narrow outputs economizes on direct monitoring costs, but introduces two risks: external noise (traffic/weather luck shifts risk onto risk-averse workers) and multitask distortion—workers optimize the rewarded metric while neglecting unmeasured dimensions like safety and quality.
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             {selectedWeek.id === 6 && (
               <div className="space-y-4 text-xs">
                 {/* Question 1 */}
@@ -2002,6 +2241,175 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
       {/* ========================================================================= */}
       {learningMode === "formal" && (
         <div className="space-y-6 text-slate-800 text-sm leading-relaxed animate-fadeIn">
+          {/* WEEK 10 FORMAL DERIVATIONS */}
+          {selectedWeek.id === 10 && (
+            <div className="space-y-6">
+              {/* Derivation 1: Lemons Unraveling (Discrete & Continuous) */}
+              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base">
+                      1. Formal Derivation: Adverse Selection &amp; Market Unraveling (Discrete &amp; Continuous)
+                    </h3>
+                    <p className="text-slate-600 text-xs">
+                      Proves why endogenous seller exit destroys pooling equilibria in both two-type and continuous Uniform[0, 100] markets.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-blue-100 px-2 py-0.5 rounded text-blue-800 font-bold">
+                    Akerlof (1970)
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-blue-900">A. Discrete Two-Type Smartphone Market</div>
+                    <p className="text-slate-700">
+                      Let fraction &lambda; = 0.5 be High Quality (buyer value V<sub>H</sub> = HK$10,000, seller reservation c<sub>H</sub> = HK$7,500) and (1 - &lambda;) = 0.5 be Low Quality (V<sub>L</sub> = HK$2,000, c<sub>L</sub> = HK$1,500).
+                    </p>
+                    <div className="p-2 bg-white border border-slate-200 rounded font-mono text-[11px] text-slate-900">
+                      Pool Value: E[V] = 0.5(10,000) + 0.5(2,000) = HK$6,000<br />
+                      Participation Check: p = 6,000 &lt; c<sub>H</sub> = 7,500 &rArr; H exits!<br />
+                      Updated Equilibrium: &lambda;&apos; = 0 &rArr; p* = V<sub>L</sub> = HK$2,000
+                    </div>
+                  </div>
+
+                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-blue-900">B. Continuous Quality q ~ U[0, 100]</div>
+                    <p className="text-slate-700">
+                      Suppose buyers value quality q at V(q) = q while sellers value their own item at c(q) = &alpha;q (e.g., &alpha; = 0.8 &lt; 1, so gains from trade exist for every q &gt; 0).
+                    </p>
+                    <div className="p-2 bg-white border border-slate-200 rounded font-mono text-[11px] text-slate-900">
+                      At price p, sellers participate iff &alpha;q &le; p &hArr; q &le; p/&alpha;<br />
+                      Conditional Buyer Expected Value: E[q | q &le; q&#772;] = q&#772; / 2<br />
+                      Equilibrium Fixed Point: p = E[V] = (p / &alpha;) / 2 = p / (2&alpha;)<br />
+                      For any &alpha; &gt; 0.5 (e.g., 0.8), p / (2&alpha;) &lt; p &rArr; p* = 0!
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Derivation 2: Costly Signalling & Separating Equilibrium */}
+              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base">
+                      2. Formal Derivation: Separating Signal Constraints &amp; HK Phone Warranty Math
+                    </h3>
+                    <p className="text-slate-600 text-xs">
+                      Establishes the Incentive Compatibility (IC) inequalities required for a separating equilibrium without Bayes&apos; rule overhead.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-emerald-100 px-2 py-0.5 rounded text-emerald-800 font-bold">
+                    Spence (1973)
+                  </span>
+                </div>
+
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
+                  <div className="font-bold text-blue-900">Separating Incentive Compatibility (IC) System:</div>
+                  <div className="text-slate-800 text-[11px]">
+                    Let p<sub>H</sub> be the market price paid for signalled high-quality units, p<sub>L</sub> the baseline price for unsignalled units, and c<sub>H</sub>, c<sub>L</sub> the signal cost per unit for High and Low types:<br />
+                    1. High-Type Willingness to Signal: &nbsp; U<sub>H</sub>(s) = p<sub>H</sub> - c<sub>H</sub> &ge; U<sub>H</sub>(n) = p<sub>L</sub> &nbsp; &hArr; &nbsp; (p<sub>H</sub> - p<sub>L</sub>) &ge; c<sub>H</sub><br />
+                    2. Low-Type Deterrence Condition: &nbsp; U<sub>L</sub>(n) = p<sub>L</sub> &ge; U<sub>L</sub>(s) = p<sub>H</sub> - c<sub>L</sub> &nbsp; &hArr; &nbsp; (p<sub>H</sub> - p<sub>L</sub>) &le; c<sub>L</sub><br />
+                    <span className="text-emerald-800 font-bold">Necessary &amp; Sufficient Separating Window: &nbsp; c<sub>H</sub> &le; (p<sub>H</sub> - p<sub>L</sub>) &le; c<sub>L</sub></span>
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1">
+                    <div className="font-bold text-slate-900">Application: HK Phone 2-Year Free Replacement Warranty (W = HK$4,000)</div>
+                    <p className="text-slate-700">
+                      Suppose HK Phone upgrades engineering so failure rate drops from 40% to <strong>f<sub>H</sub> = 5%</strong>, while low-grade imitators remain at <strong>f<sub>L</sub> = 40%</strong>. With replacement cost W = HK$4,000:
+                    </p>
+                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-950 font-semibold text-[11px]">
+                      c<sub>H</sub> = 0.05 &times; HK$4,000 = HK$200 / unit &nbsp; vs. &nbsp; c<sub>L</sub> = 0.40 &times; HK$4,000 = HK$1,600 / unit (8&times; higher!)
+                    </div>
+                    <p className="text-slate-600 text-[11px]">
+                      Any brand premium &Delta;p &isin; [HK$200, HK$1,600] strictly satisfies both IC constraints, separating HK Phone cleanly. Unintended hazard: <em>buyer carelessness</em> increases effective failure f<sub>H</sub> after purchase &rarr; mitigate via abuse exclusions or modest deductibles.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Derivation 3: Screening Menu Design & Wealth Feasibility */}
+              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base">
+                      3. Formal Derivation: Screening Contract Menu &amp; Collateral Wealth Exclusion
+                    </h3>
+                    <p className="text-slate-600 text-xs">
+                      How an uninformed principal (bank/insurer) designs a self-selecting menu and when wealth constraints break first-best screening.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-amber-100 px-2 py-0.5 rounded text-amber-800 font-bold">
+                    Rothschild-Stiglitz
+                  </span>
+                </div>
+
+                <div className="space-y-3 text-xs">
+                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
+                    <div className="font-bold text-slate-900">Loan Menu (r, K) = (Interest Rate, Collateral Requirement)</div>
+                    <p className="text-slate-700">
+                      Let success probabilities satisfy p<sub>S</sub> &gt; p<sub>R</sub> (safe borrowers repay more often than risky borrowers). Expected borrower cost under (r, K) for a unit loan is:
+                    </p>
+                    <div className="p-2 bg-white border border-slate-200 rounded font-mono text-[11px] text-blue-900">
+                      Expected Repayment Cost E[Cost<sub>i</sub>(r, K)] = p<sub>i</sub>(1 + r) + (1 - p<sub>i</sub>)K
+                    </div>
+                    <p className="text-slate-700">
+                      Menu pairs Contract A (low r<sub>A</sub>, high K<sub>A</sub>) with Contract B (high r<sub>B</sub>, low K<sub>B</sub>):
+                    </p>
+                    <div className="p-2 bg-white border border-slate-200 rounded font-mono text-[11px] text-slate-900">
+                      Safe IC: &nbsp; p<sub>S</sub>(1 + r<sub>A</sub>) + (1 - p<sub>S</sub>)K<sub>A</sub> &le; p<sub>S</sub>(1 + r<sub>B</sub>) + (1 - p<sub>S</sub>)K<sub>B</sub><br />
+                      Risky IC: &nbsp; p<sub>R</sub>(1 + r<sub>B</sub>) + (1 - p<sub>R</sub>)K<sub>B</sub> &le; p<sub>R</sub>(1 + r<sub>A</sub>) + (1 - p<sub>R</sub>)K<sub>A</sub><br />
+                      Feasibility Bound (Asset-Poor Distortion): &nbsp; Collateral K<sub>A</sub> &le; Borrower Liquid Wealth W<sub>i</sub>
+                    </div>
+                    <p className="text-slate-600 text-[11px]">
+                      If a safe borrower has W<sub>S</sub> &lt; K<sub>A</sub>, she cannot choose Contract A and is forced into high-rate Contract B or excluded from credit entirely.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Derivation 4: Moral Hazard Contracts & 6-Step Canvas */}
+              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-base">
+                      4. Moral Hazard Incentives &amp; The 6-Step Information-Problem Canvas
+                    </h3>
+                    <p className="text-slate-600 text-xs">
+                      Comparing Monitoring Inputs vs. Rewarding Outputs alongside the executive decision checklist.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono bg-purple-100 px-2 py-0.5 rounded text-purple-800 font-bold">
+                    Principal-Agent
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                    <div className="font-bold text-slate-900">Monitoring Inputs vs. Rewarding Outputs</div>
+                    <ul className="list-disc pl-4 space-y-1 text-slate-700 text-[11px]">
+                      <li><strong>Monitor Inputs:</strong> High audit/supervision cost M, low agent risk premium, best when output noise &sigma;&sup2; is huge and tasks are multi-dimensional.</li>
+                      <li><strong>Reward Outputs (w = &alpha; + &beta;Y):</strong> Saves audit cost M, but shifts variance &beta;&sup2;&sigma;&sup2; onto risk-averse agents and creates <em>multitasking distortion</em> (metric gaming on measured Y while neglecting unmeasured dimensions).</li>
+                    </ul>
+                  </div>
+                  <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg space-y-1">
+                    <div className="font-bold text-indigo-950">6-Step Information-Problem Canvas</div>
+                    <ol className="list-decimal pl-4 space-y-0.5 text-indigo-900 text-[11px]">
+                      <li><strong>Hidden Fact:</strong> Identify precisely what one side knows that the other does not.</li>
+                      <li><strong>Timing:</strong> Ex-ante hidden type (Adverse Selection) vs. Ex-post hidden action (Moral Hazard).</li>
+                      <li><strong>Who Moves First:</strong> Informed signals first vs. Uninformed screens first.</li>
+                      <li><strong>Incentive Test:</strong> Does the mechanism separate types/align effort via differential cost?</li>
+                      <li><strong>Side Effects:</strong> Check new moral hazard, asset-poor exclusion, or metric gaming.</li>
+                      <li><strong>Decision &amp; Safeguard:</strong> Specify final terms + guardrails (deductibles, audits, clauses).</li>
+                    </ol>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* WEEK 9 FORMAL DERIVATIONS */}
           {selectedWeek.id === 9 && (
             <div className="space-y-6">

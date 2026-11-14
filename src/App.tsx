@@ -8,6 +8,7 @@ import { RepeatedGameSimulator } from "./components/RepeatedGameSimulator";
 import { AuctionSimulator } from "./components/AuctionSimulator";
 import { MechanismDesignSimulator } from "./components/MechanismDesignSimulator";
 import { BargainingSimulator } from "./components/BargainingSimulator";
+import { AsymmetricInfoSimulator } from "./components/AsymmetricInfoSimulator";
 
 // --- Clean Inline Lucide Icons ---
     const Icon = ({ name, className = "w-5 h-5", ...props }) => {
@@ -964,6 +965,70 @@ import { BargainingSimulator } from "./components/BargainingSimulator";
       ]
     };
 
+    const WEEK10_RECAP = {
+      weekId: 10,
+      title: "Course Recap: Asymmetric Information — Adverse Selection, Moral Hazard, Signalling, and Screening",
+      chineseTitle: "課堂精華回顧：資訊不對稱 — 逆向選擇、道德風險、信號傳遞與甄別機制",
+      duration: "3 Hours • Hidden Information & Mechanism Design Lab",
+      markdownPath: "./recaps/week10-recap.md",
+      academicTakeaway: "Before dividing value, ask whether the parties even know the same relevant facts.",
+      chineseTakeaway: "在分配合作剩餘之前，先問清楚雙方是否掌握相同的關鍵事實。",
+      readTime: "12 min read • Executive Synthesis (28 Slides)",
+      intro: "Week 10 uncovers a deeper friction that precedes value division: what happens when one side holds critical information that the other side cannot observe? We classify asymmetric information by timing—Adverse Selection (hidden type or quality before contracting) versus Moral Hazard (hidden action or effort after contracting). Using the HK$10,000 / HK$2,000 used device market and continuous unraveling, we prove why price changes participation and why remedies like warranties, collateral menus, input monitoring, and output bonuses must pass separating credibility checks while guarding against newly created unintended distortions.",
+      sections: [
+        {
+          id: "w10-lemons",
+          title: "Opening Decision: The Unknown Used Device Market & Unraveling",
+          chineseTitle: "開篇抉擇：資訊不透明的二手手機市場與逆向淘汰崩潰",
+          content: [
+            "Suppose 50% of used phones are High Quality (worth HK$10,000) and 50% are Low Quality lemons (worth HK$2,000). Initial pooled expected value is HK$6,000.",
+            "If high-quality owners require more than HK$6,000 to sell, they exit the market when buyers offer HK$6,000, leaving only lemons behind.",
+            "Rational buyers anticipate this adverse selection, revise expectations to 100% lemons, and market price crashes to HK$2,000.",
+            "Teaching Point: Price affects participation, and participation changes the expected quality underlying the next price."
+          ]
+        },
+        {
+          id: "w10-diagnosis",
+          title: "Adverse Selection (Before Agreement) vs. Moral Hazard (After Agreement)",
+          chineseTitle: "逆向選擇（簽約前隱藏類型）與道德風險（簽約後隱藏行動）",
+          content: [
+            "Adverse Selection (Ex-Ante Hidden Type): Hidden product quality, borrower risk, or worker ability before agreement. Remedies: Signal, Screen, Certify.",
+            "Moral Hazard (Ex-Post Hidden Action): Unobservable effort, care, or reckless risk-taking after agreement. Remedies: Monitor Inputs, Reward Output, Share Risk.",
+            "Monitoring vs. Rewards: Input monitoring gives direct verification at high audit cost; output pay reduces monitoring cost but exposes agents to noise and encourages metric gaming."
+          ]
+        },
+        {
+          id: "w10-signalling-screening",
+          title: "Signalling vs. Screening (Pooling vs. Separating)",
+          chineseTitle: "信號傳遞 vs. 甄別機制（混同均衡與分離均衡）",
+          formula: "U_H(s) >= U_H(n)  AND  U_L(n) >= U_L(s)",
+          derivation: "In Signalling, the informed side takes an observable costly action (warranty, collateral, certification, education) first. Separation succeeds iff the signal is affordable for High types yet prohibitively costly for Low types to imitate.",
+          managerialRule: "In Screening, the uninformed side offers a choice menu (e.g. Contract A low rate + high collateral vs. Contract B high rate + low collateral) so types self-select—checking whether wealth limits exclude good asset-poor borrowers."
+        },
+        {
+          id: "w10-unintended",
+          title: "Unintended Consequences & Supporting Institutions",
+          chineseTitle: "意外後果檢驗與四大市場信任制度",
+          content: [
+            "Generous Warranty solves hidden quality (adverse selection) but induces buyer carelessness & return abuse (moral hazard).",
+            "High Collateral screens borrower safety but excludes creditworthy, asset-poor borrowers.",
+            "Output-Based Pay induces effort but drives metric gaming and neglect of unmeasured quality dimensions.",
+            "Institutions—Customer Reviews, Independent Certification, Auditing, and Repeat-Play Reputation—restore trust only if the verifier itself is credible and unconflicted."
+          ]
+        },
+        {
+          id: "w10-canvas",
+          title: "The 6-Step Information-Problem Canvas & Common Errors",
+          chineseTitle: "資訊不對稱實戰六步畫布與五大常見誤區",
+          content: [
+            "1. Who knows what? -> 2. Before or after agreement? -> 3. Behavioral prediction (price/participation/effort).",
+            "4. Design mechanism (signal/screen/monitor/certify) -> 5. Credibility check (why wrong type can't imitate) -> 6. Unintended consequence check.",
+            "Avoid 5 Errors: Treating pool quality as fixed after exit, calling any expense a credible signal, confusing adverse selection with moral hazard, assuming monitoring always beats output pay, and ignoring secondary distortions."
+          ]
+        }
+      ]
+    };
+
     // --- Complete 12-Week Curriculum Data Architecture ---
 
     const CURRICULUM_DATA = [
@@ -1510,38 +1575,48 @@ import { BargainingSimulator } from "./components/BargainingSimulator";
       },
       {
         id: 10,
-        title: "Asymmetric Information & Costly Signaling",
-        chineseTitle: "資訊不對稱、逆向選擇與信號傳遞",
-        status: "upcoming",
-        duration: "3 Hours • Capital Markets & Trust Theory",
+        title: "Asymmetric Information — Adverse Selection, Moral Hazard, Signalling & Screening",
+        chineseTitle: "資訊不對稱：逆向選擇、道德風險、信號傳遞與甄別機制",
+        status: "active",
+        duration: "3 Hours • Hidden Information & Mechanism Design Lab",
         preReadingUrl: "https://x.com/kochiuyu/status/2040243779912057131",
+        recap: WEEK10_RECAP,
         coreConcepts: [
-          "Adverse Selection & Akerlof's Market for Lemons",
-          "Spence's Costly Signaling Equilibrium",
-          "Screening Mechanisms & Menu Offerings",
-          "Warranties, Brand Guarantees, and Performance Bonds",
-          "Venture Capital Staged Financing & SAFE Notes"
+          "Used Device Market Unraveling (Akerlof Lemons & Continuous Truncation)",
+          "Adverse Selection (Ex-Ante Hidden Type) vs. Moral Hazard (Ex-Post Hidden Action)",
+          "Monitoring Inputs vs. Rewarding Outputs (Cost, Noise & Metric Gaming)",
+          "Costly Signalling & Separating Conditions (U_H(s) ≥ U_H(n) & U_L(n) ≥ U_L(s))",
+          "Screening Contract Menus (Interest Rate vs. Collateral & Wealth Confounders)",
+          "Pooling vs. Separating Outcomes & Supporting Trust Institutions",
+          "The 6-Step Information-Problem Canvas & Unintended Consequences"
         ],
         businessCases: [
-          "Carvana & Beepi 150-Point Certified Inspection Guarantees",
-          "Moody's & S&P Corporate Credit Rating Signals",
-          "Series A/B Staged Tranches in High-Tech Startups",
-          "Pharmaceutical Pre-Clinical Trial Disclosure Signaling"
+          "Rebuild Trust in the HK Phone (Warranty Signalling vs. Buyer Moral Hazard)",
+          "Unknown Used Smartphone Market (HK$10,000 High vs. HK$2,000 Lemon Crash)",
+          "Commercial Bank Loan Menu Screening (Collateral vs. Asset-Poor Exclusion)",
+          "Enterprise Sales Compensation (Direct Audits vs. Commission Gaming)",
+          "IPO Quality Certification, Independent Audits & Seller Reputation"
         ],
         slidePath: "./slides/week10.pdf",
-        pageCount: 40,
-                caseAnalysis: {
-          title: "Quality Guarantees & Costly Signaling in Enterprise Cloud Migrations",
-          subtitle: "Spence Signaling & Separating Equilibria Under Asymmetric Reliability",
-          scenario: "An enterprise cloud hosting market contains High-Reliability providers (H) with 99.999% uptime and Low-Reliability providers (L) with 99.9% uptime. Clients cannot directly inspect server architecture and are willing to pay 0M for High and M for Low. A provider can offer a contractual Service Level Agreement (SLA) with financial penalty bond D for any outage. Due to differing failure frequencies, providing a penalty bond of size D costs the Low provider sh.5*D but costs the High provider only sh.1*D.",
-          prompt: "Determine the minimum SLA penalty bond D* that establishes a separating equilibrium where High-Reliability providers credibly signal quality and earn 0M.",
+        pageCount: 28,
+        executiveSummary: [
+          "Diagnose Information Timing First: Distinguish Adverse Selection (hidden type or quality before agreement) from Moral Hazard (hidden action or effort after agreement).",
+          "Expect Participation Feedback Loops: Price affects seller participation, and seller exit shifts expected pool quality downward—treating a 50–50 pool as fixed after high-quality exit is a classic analytical failure.",
+          "Enforce Separating Credibility: A signal only separates strong from weak types when it satisfies U_H(s) ≥ U_H(n) AND U_L(n) ≥ U_L(s); weak types must find imitation strictly unprofitable.",
+          "Balance Screening Against Exclusion: Contract menus (e.g., low rate/high collateral vs. high rate/low collateral) trigger self-selection, yet high collateral can unintentionally exclude creditworthy, asset-poor borrowers.",
+          "Audit Every Unintended Consequence: Warranties invite buyer carelessness, output pay triggers metric gaming, and strict KPIs deter risk-averse talent—always run the 6-Step Information-Problem Canvas."
+        ],
+        caseAnalysis: {
+          title: "Rebuild Trust in the HK Phone: Costly Signalling Under Skeptical Buyers",
+          subtitle: "Overcoming Legacy Quality Doubts Without Triggering Buyer Moral Hazard",
+          scenario: "HK Phone has completely overhauled its engineering and manufacturing, raising true reliability so that hardware failure rates fell from 40% to just 5%. However, customers remember past defects and cannot observe current internal build quality before purchasing. High-quality phones are worth HK$6,000 to informed buyers, while low-reliability units are worth only HK$2,500. Without proof, buyers treat HK Phone as low-quality and refuse to pay premium prices.",
+          prompt: "Using the 6-Step Information-Problem Canvas, diagnose the exact asymmetric information failure, design a credible separating signal, prove why a low-quality rival (40% defect rate) cannot cheaply imitate it, and identify one unintended post-purchase consequence along with its contractual fix.",
           solution: {
-            equilibrium: "Separating SLA Penalty Bond D* = 2M.",
-            breakdown: "For Low providers not to mimic High: Profit(Mimic) <= Profit(Low) => 0M - 0.5*D <= M => 0.5*D >= M => D >= 2M. For High providers, cost of D = 2M is 0.1*12 = .2M, leaving net profit 0M - .2M = .8M > M.",
-            managerialTakeaway: "To be credible, a signal must be differential in cost: it must be prohibitively expensive for a low-quality mimic to replicate, while profitable for the genuine high-quality player."
+            equilibrium: "Separating Equilibrium via a Costly 2-Year Comprehensive Replacement Warranty (+ Independent Lab Certification)",
+            breakdown: "1. Diagnosis: Ex-ante Adverse Selection (buyers cannot observe current true reliability prior to purchase; note that Bayes' rule is not needed to verify separation). 2. Mechanism: Offer a binding 2-Year Free Replacement Warranty worth W = HK$4,000 per claim, backed by escrow or third-party certification. 3. Why Imitation Fails: For HK Phone (5% failure rate), expected warranty liability is 0.05 × HK$4,000 = HK$200/unit—easily absorbed by the HK$3,500 price premium. For a low-quality rival (40% failure rate), expected claim liability is 0.40 × HK$4,000 = HK$1,600/unit (8× higher!), wiping out imitation gains once production cost margins are accounted for (satisfying U_L(n) ≥ U_L(s)).",
+            managerialTakeaway: "Unintended Consequence Check: A no-questions-asked free replacement policy creates Ex-Post Buyer Moral Hazard (careless handling, cracked screens, or intentional damage near month 24). Pair the warranty signal with liquid/impact exclusion clauses or a modest service deductible so the reliability signal separates quality without subsidizing consumer negligence."
           }
-        },
-        upcomingNote: "Case analysis focuses on how high-quality firms separate themselves from low-quality imitators."
+        }
       },
       {
         id: 11,
@@ -2259,6 +2334,86 @@ import { BargainingSimulator } from "./components/BargainingSimulator";
         ],
         correctIndex: 0,
         rationale: "Bargaining over price alone treats the surplus pie as fixed, locking parties in zero-sum battles where agreement is impossible when reservation prices do not overlap. By introducing multi-attribute terms where the parties' relative valuations differ—trading dedicated support (valued at $15k by client, costing $3k to vendor = +$12k net value) and a 3-year commitment (valued at $12k by vendor, costing $2k to client = +$10k net value)—the total pie expands by $22k. This converts a previously negative ZOPA into a strongly positive surplus region where both parties gain substantially."
+      },
+      {
+        id: "q39",
+        weekId: 10,
+        weekTag: "Week 10: Asymmetric Info — Market Unraveling",
+        title: "The Used Smartphone Market & Adverse Selection Exit",
+        scenario: "In an unverified secondary smartphone market, 50% of devices are High Quality (worth HK$10,000 to buyers) and 50% are Low Quality 'lemons' (worth HK$2,000 to buyers). Buyers cannot tell quality prior to purchase. High-quality sellers will not part with their phones for less than HK$7,500, whereas low-quality sellers accept any offer above HK$1,500.",
+        question: "If buyers initially calculate expected value at HK$6,000 and offer HK$6,000, what happens to market participation and the final equilibrium price?",
+        options: [
+          "High-quality sellers exit the market because HK$6,000 is below their HK$7,500 reservation price; rational buyers recognize only lemons remain and revise their willingness to pay down to HK$2,000.",
+          "Half of all high-quality sellers and half of all low-quality sellers continue trading peacefully at HK$6,000 forever.",
+          "Low-quality sellers exit the market first because they earn insufficient profit margin at HK$6,000.",
+          "Buyers raise their offer to HK$10,000 so that every seller is guaranteed a positive surplus."
+        ],
+        correctIndex: 0,
+        rationale: "Price affects participation, and participation alters the underlying pool quality. At an offer of HK$6,000 (the 50–50 expected value), high-quality sellers walk away (HK$6,000 < HK$7,500). Only low-quality sellers remain willing to sell. Rational buyers anticipate this exit, update their belief to 100% lemons, and drop their price ceiling to HK$2,000. Treating the initial 50–50 expected quality as fixed after sellers exit is a classic analytical fallacy."
+      },
+      {
+        id: "q40",
+        weekId: 10,
+        weekTag: "Week 10: Asymmetric Info — Diagnosis Timing",
+        title: "Distinguishing Adverse Selection from Moral Hazard",
+        scenario: "A commercial bank experiences surging loan defaults across its small-business portfolio. The Chief Risk Officer investigates two suspected drivers: (1) high-risk borrowers disproportionately applied for the bank's low-documentation loan product, and (2) some formerly prudent borrowers diverted cash into speculative crypto trading immediately after receiving the funds.",
+        question: "How should the bank classify these two distinct informational problems, and which remedy matches each?",
+        options: [
+          "Driver 1 is Adverse Selection (hidden type before the loan is signed -> remedy via screening menus or collateral); Driver 2 is Moral Hazard (hidden action after the loan is funded -> remedy via covenant monitoring or staged disbursements).",
+          "Both drivers are identical forms of Moral Hazard because both involve borrowers losing bank money.",
+          "Driver 1 is Moral Hazard because applying for a loan is an action; Driver 2 is Adverse Selection because trading crypto reveals a fixed personality trait.",
+          "Neither problem involves asymmetric information as long as interest rates are public."
+        ],
+        correctIndex: 0,
+        rationale: "Always classify asymmetric information by timing relative to the agreement. Hidden type or quality BEFORE contracting (risky borrowers selecting into an unsecured loan) is Adverse Selection, addressed via screening, signalling, or certification. Hidden action or reckless behavior AFTER contracting (diverting funds post-disbursement) is Moral Hazard, addressed via input monitoring, covenants, output incentives, or risk sharing."
+      },
+      {
+        id: "q41",
+        weekId: 10,
+        weekTag: "Week 10: Asymmetric Info — Separating Signalling",
+        title: "When Is a Quality Signal Truly Credible?",
+        scenario: "A smartphone manufacturer wants to convince skeptical consumers that its new flagship model has a low 5% hardware failure rate (worth HK$6,000) rather than the legacy 40% failure rate of inferior rivals (worth HK$2,500). Management considers either spending HK$3M on celebrity billboards or offering a binding HK$4,000 free replacement warranty.",
+        question: "Which conditions define a separating equilibrium where signal s credibly distinguishes High types (H) from Low types (L) over no-signal (n)?",
+        options: [
+          "Both incentive constraints must hold: U_H(s) ≥ U_H(n) so the High type adopts the signal, AND U_L(n) ≥ U_L(s) so the Low type finds imitating the signal strictly unprofitable.",
+          "Any expensive action—including generic advertising—automatically proves high quality even if low-quality firms can afford the exact same expenditure.",
+          "Only U_H(s) ≥ U_H(n) matters; whether a Low type wants to copy the signal does not affect market beliefs.",
+          "Low types must strictly prefer the signal (U_L(s) > U_L(n)) so that everyone pools on the same warranty."
+        ],
+        correctIndex: 0,
+        rationale: "If both High and Low types adopt the same action (like generic advertising that costs the same regardless of defect rate), the outcome is a Pooling Equilibrium that reveals zero information. Separation requires differential costs: the replacement warranty costs the High type only 0.05 × HK$4,000 = HK$200 per unit (preserving profit, U_H(s) ≥ U_H(n)), while costing the Low type 0.40 × HK$4,000 = HK$1,600 per unit, making imitation unprofitable (U_L(n) ≥ U_L(s))."
+      },
+      {
+        id: "q42",
+        weekId: 10,
+        weekTag: "Week 10: Asymmetric Info — Screening Menus & Confounders",
+        title: "Loan Contract Menus & Asset-Poor Exclusion",
+        scenario: "To screen unseen borrower risk, a lender designs a two-option menu: Contract A offers a low 4% interest rate but requires 80% pledged physical collateral; Contract B charges a higher 11% interest rate with only 10% collateral required. Safe founders have a low default probability and keep their collateral, whereas risky founders face high default probability and fear losing pledged assets.",
+        question: "What strategic risk must the lender audit when deploying high-collateral screening menus?",
+        options: [
+          "High collateral requirements can unintentionally exclude creditworthy borrowers who lack pledgeable personal wealth ('asset-poor good borrowers'), distorting participation even when they have strong projects.",
+          "Safe borrowers will always pick the 11% interest rate contract simply to avoid paperwork.",
+          "Collateral menus eliminate all moral hazard automatically after the loan is funded.",
+          "Lenders earn higher profit whenever borrowers default and forfeit low-value collateral."
+        ],
+        correctIndex: 0,
+        rationale: "Under Screening, the uninformed lender designs Contract A (low rate, high collateral) and Contract B (high rate, low collateral) so types self-select cleanly if U_safe(A) ≥ U_safe(B) and U_risky(B) ≥ U_risky(A). However, a critical unintended consequence arises when liquidity or wealth constraints bind: genuinely safe, high-potential entrepreneurs without substantial existing assets fail the collateral threshold and are excluded or forced into expensive contracts."
+      },
+      {
+        id: "q43",
+        weekId: 10,
+        weekTag: "Week 10: Asymmetric Info — Unintended Consequences",
+        title: "Why Remedies Create Secondary Distortions",
+        scenario: "An electronics retailer introduces an unconditional '2-Year No-Questions-Asked Free Replacement Guarantee' to solve buyer distrust over hidden manufacturing defects. Product sales surge, yet warranty claim rates spike unexpectedly—especially for cracked displays and liquid spills—far exceeding factory engineering defect logs.",
+        question: "What classic mechanism-design dynamic explains this claim surge, and how should management redesign the policy?",
+        options: [
+          "The generous warranty solved ex-ante Adverse Selection but triggered ex-post Buyer Moral Hazard (consumer carelessness and claim abuse); management should add physical-abuse exclusions or modest co-pays/deductibles.",
+          "Buyers became smarter about factory failure rates after purchasing the phone.",
+          "Offering a warranty causes manufacturing tolerances on the assembly line to degrade mechanically.",
+          "The warranty created a pooling equilibrium because competitors reduced their interest rates."
+        ],
+        correctIndex: 0,
+        rationale: "Information remedies change incentives both before and after contracting. While an unconditional replacement guarantee credibly signals factory quality (curing Adverse Selection), shifting 100% of breakage cost onto the manufacturer eliminates the customer's incentive to buy a protective case or handle the device carefully (Ex-Post Buyer Moral Hazard). Smart contracts preserve separating power over genuine manufacturing defects while using exclusions or modest deductibles to restore buyer care."
       }
     ];
 
@@ -2295,7 +2450,12 @@ import { BargainingSimulator } from "./components/BargainingSimulator";
       { id: "comp_29", label: "Apply backward induction to finite alternating-offer games to determine subgame perfect equilibrium proposals", category: "Finite Bargaining (W9)" },
       { id: "comp_30", label: "Solve Rubinstein infinite-horizon bargaining equilibria under asymmetric discount factors x₁* = (1-δ₂)/(1-δ₁δ₂)", category: "Rubinstein Dynamics (W9)" },
       { id: "comp_31", label: "Analyze first-mover proposal advantages and frictionless convergence to 50-50 Nash splits as δ → 1", category: "Equilibrium Limits (W9)" },
-      { id: "comp_32", label: "Structure multi-attribute package deals (exclusivity, payment terms, earnouts) to expand cooperative surplus beyond fixed-pie impasses", category: "Deal Structuring (W9)" }
+      { id: "comp_32", label: "Structure multi-attribute package deals (exclusivity, payment terms, earnouts) to expand cooperative surplus beyond fixed-pie impasses", category: "Deal Structuring (W9)" },
+      { id: "comp_33", label: "Diagnose lemons market unraveling by recalculating expected pool quality after high-quality sellers exit", category: "Asymmetric Information (W10)" },
+      { id: "comp_34", label: "Distinguish ex-ante Adverse Selection (hidden type before agreement) from ex-post Moral Hazard (hidden action after agreement)", category: "Information Timing (W10)" },
+      { id: "comp_35", label: "Verify separating signalling conditions U_H(s) ≥ U_H(n) and U_L(n) ≥ U_L(s) to block weak-type imitation", category: "Signalling Credibility (W10)" },
+      { id: "comp_36", label: "Design screening contract menus (rate vs. collateral) while auditing for asset-poor borrower exclusion", category: "Screening Menus (W10)" },
+      { id: "comp_37", label: "Audit information remedies via the 6-Step Canvas to catch secondary moral hazard and metric-gaming distortions", category: "Mechanism Audit (W10)" }
     ];
 
     // --- Curated Reference Tools & Mini-Games ---
@@ -3666,7 +3826,11 @@ const MIXED_STRATEGY_PRESETS = [
                 {/* SUBTAB 3: INTERACTIVE SIMULATOR */}
                 {weekSubTab === "simulator" && (
                   <div className="space-y-6">
-                    {selectedWeekId === 9 ? (
+                    {selectedWeekId === 10 ? (
+                      <div className="space-y-4">
+                        <AsymmetricInfoSimulator />
+                      </div>
+                    ) : selectedWeekId === 9 ? (
                       <div className="space-y-4">
                         <BargainingSimulator />
                       </div>
@@ -3775,6 +3939,17 @@ const MIXED_STRATEGY_PRESETS = [
                               Strategic Move Game Tree (Branching Out: Commitment vs. No Commitment)
                             </div>
                             <CommitmentGameTree initialK={1.0} />
+                          </div>
+                        )}
+
+                        {/* If Week 10, render interactive asymmetric information simulator */}
+                        {selectedWeek?.id === 10 && (
+                          <div className="space-y-2">
+                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
+                              Asymmetric Information Lab (Lemons Market, Signalling, Screening &amp; Moral Hazard)
+                            </div>
+                            <AsymmetricInfoSimulator />
                           </div>
                         )}
 
@@ -3992,13 +4167,13 @@ const MIXED_STRATEGY_PRESETS = [
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
                   <div>
                     <div className="text-xs font-semibold text-blue-700 uppercase tracking-wider">
-                      Executive Knowledge Checks · Modules 1 to 6
+                      Executive Knowledge Checks · Modules 1 to 10
                     </div>
                     <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
                       Game Theory Strategic Decision Quizzes
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                      Test your understanding across all course modules: dominant strategies, backward induction, IESDS, mixed equilibria, commitment devices, and repeated games.
+                      Test your understanding across all course modules: dominant strategies, backward induction, IESDS, mixed equilibria, commitment devices, repeated games, auctions, bargaining, and asymmetric information.
                     </p>
                   </div>
 
@@ -4042,9 +4217,10 @@ const MIXED_STRATEGY_PRESETS = [
                   >
                     All Modules ({QUIZ_QUESTIONS.length})
                   </button>
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(wId => {
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(wId => {
                     const count = QUIZ_QUESTIONS.filter(q => q.weekId === wId).length;
                     const weekBadge =
+                      wId === 10 ? "★ Asymmetric Info" :
                       wId === 9 ? "★ Bargaining" :
                       wId === 8 ? "★ Mechanism Design" :
                       wId === 7 ? "★ Auctions I" :

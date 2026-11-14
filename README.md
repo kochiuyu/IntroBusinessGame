@@ -56,6 +56,11 @@ The platform includes bespoke, interactive visualizers for each strategic domain
   - *Finite Horizon Backward Induction:* Dynamic tree tracking proposal power and continuation payoffs from $T=1$ (Ultimatum) through $T=4$ alternating rounds.
   - *Rubinstein Patience Engine:* Asymmetric discount factor solver ($x_1^* = \frac{1-\delta_2}{1-\delta_1\delta_2}$), real-world presets (Fintech startup runway vs. patient bank), and frictionless limit convergence ($\delta \to 1$).
   - *Multi-Issue Package Trades & ZOPA:* Multi-attribute deal bundling (unit price, territorial exclusivity, milestone cash advances, co-marketing) expanding total cooperative surplus $F$ beyond fixed-pie impasses.
+- **Week 10 — Asymmetric Information & Mechanism Design Simulator:**
+  - *Market for Lemons Unraveling Engine:* Interactive discrete used-smartphone pool (HK$10k High / HK$2k Low) and continuous $U[0, 100]$ iterative quality truncation demonstrating how endogenous seller exit collapses pooling prices.
+  - *Costly Signalling & Warranty Lab:* Evaluating Separating Equilibrium IC constraints ($c_H \le \Delta p \le c_L$) for HK Phone's 2-year free replacement warranty (5% vs. 40% failure rates) alongside buyer-carelessness moral hazard and deductibles.
+  - *Screening Contract Menu & Wealth Constraint Explorer:* Designing self-selecting loan contracts (low rate / high collateral vs. high rate / low collateral) and stress-testing credit exclusion of asset-poor safe borrowers.
+  - *Moral Hazard Control & 6-Step Canvas:* Quantitative trade-off simulator balancing Input Monitoring vs. Output Pay (external noise and metric gaming) plus an interactive 6-Step Information-Problem Canvas.
 
 ### 3. Real-World Business Cases & Strategic Dossiers
 Deep-dive case studies spanning multiple industries:
@@ -64,6 +69,7 @@ Deep-dive case studies spanning multiple industries:
 - **Digital Platforms:** Google Search Ad Generalized Second Price (GSP) auctions, eBay proxy bidding.
 - **Energy & Resources:** Offshore wind seabed leases, oil drilling block tenders, OPEC production quotas.
 - **Fintech & M&A:** Hong Kong fintech financing vs commercial bank runway bargaining, synergy division, earnout structures.
+- **Consumer Electronics & Credit Markets:** HK Phone warranty signalling vs. low-grade imitators, used vehicle quality certification (Carvana), credit rating incentives (Moody's & S&P), collateral screening.
 - **Retail & FMCG:** Dynamic promotional markdowns (Varian's model of sales), food-delivery coupon battles.
 
 ### 4. Self-Contained Executive Diagnostic Quizzes
@@ -90,7 +96,7 @@ Deep-dive case studies spanning multiple industries:
 | **7** | **Auctions I: Bidding, Information & Rules** | First-Price; Second-Price/Vickrey; English; Dutch; Revenue Equivalence; Winner's Curse | **Active** |
 | **8** | **Auctions II: Mechanism Design & Ad Auctions** | Winner's curse remedy; cartel collusion breakdown; Myerson reserve r*; Google GSP ads; SMRA spectrum | **Active** |
 | **9** | **Bargaining, Negotiation & Value Capture** | Nash bargaining; Rubinstein alternating offers; patience $\delta$; package deals; 5-part canvas | **Active** |
-| **10** | **Asymmetric Information & Costly Signaling** | Adverse selection; Spence job market signaling; warranties; screening mechanisms | *Upcoming* |
+| **10** | **Asymmetric Information & Mechanism Design** | Lemons unraveling; adverse selection vs. moral hazard; warranties & signalling; screening menus; 6-step canvas | **Active** |
 | **11** | **Platform Competition & Network Effects** | Two-sided markets; cross-side externalities; multihoming; chicken-and-egg problem | *Upcoming* |
 | **12** | **Coopetition & The Strategic Playbook** | Value Net (Brandenburger & Nalebuff); ecosystem governance; course synthesis | *Upcoming* |
 
