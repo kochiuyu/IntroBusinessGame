@@ -20,30 +20,30 @@
   animation: fadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Quarto-style Academic Callout Boxes */
+/* Editorial Academic Callout Boxes */
 .callout {
-  border-left-width: 4px;
-  border-radius: 0.5rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.75rem;
   padding: 1rem 1.25rem;
   margin: 1.25rem 0;
 }
 .callout-note {
-  border-left-color: #3b82f6;
-  background-color: #eff6ff;
+  border-color: #bfdbfe;
+  background-color: #f8fafc;
   color: #1e3a8a;
 }
 .callout-tip {
-  border-left-color: #10b981;
-  background-color: #ecfdf5;
+  border-color: #a7f3d0;
+  background-color: #f0fdf4;
   color: #064e3b;
 }
 .callout-warning {
-  border-left-color: #f59e0b;
+  border-color: #fde68a;
   background-color: #fffbeb;
   color: #78350f;
 }
 .callout-important {
-  border-left-color: #ef4444;
+  border-color: #fecaca;
   background-color: #fef2f2;
   color: #7f1d1d;
 }
@@ -67,22 +67,24 @@
 /* Markdown Recap Reader Prose Styles */
 .prose-recap {
   color: #334155;
-  line-height: 1.7;
+  line-height: 1.72;
+  font-size: 0.9375rem;
+  max-width: 72ch;
 }
 
 .prose-recap h1 {
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #0f172a;
   letter-spacing: -0.02em;
   padding-bottom: 0.75rem;
   margin-top: 0.5rem;
   margin-bottom: 1.25rem;
-  border-bottom: 2px solid #e2e8f0;
+  border-bottom: 1px solid #e2e8f0;
 }
 
 .prose-recap h2 {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   font-weight: 700;
   color: #0f172a;
   letter-spacing: -0.01em;
@@ -94,7 +96,7 @@
 
 .prose-recap h3 {
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 600;
   color: #1e293b;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
@@ -142,7 +144,7 @@
   margin-top: 0.35rem;
   margin-bottom: 0.35rem;
   color: #334155;
-  line-height: 1.6;
+  line-height: 1.65;
 }
 
 .prose-recap li > ul,
@@ -155,11 +157,11 @@
 .prose-recap blockquote {
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
-  padding: 0.75rem 1.25rem;
-  border-left: 4px solid #3b82f6;
+  padding: 0.875rem 1.25rem;
+  border: 1px solid #e2e8f0;
   background-color: #f8fafc;
-  border-radius: 0 0.5rem 0.5rem 0;
-  color: #1e3a8a;
+  border-radius: 0.75rem;
+  color: #1e293b;
   font-style: italic;
 }
 

@@ -8,7 +8,7 @@
 
 ## 1. Executive Summary & Core Philosophy
 
-Week 0 establishes the guiding mental model and strategic diagnosis framework applied across the entire 12-week MBA/Executive course:
+Week 0 establishes the guiding mental model and strategic diagnosis framework applied across the entire executive course (Weeks 1–10 core modules plus Week 11 Course Conclusion & Synthesis):
 - **Think Strategically, Not in Isolation:** Your decision changes the incentives of others. Their strategic response changes your optimal decision.
 - **What Game Theory Is:** A disciplined, mathematical, and conceptual framework to reason when business outcomes depend on interacting decisions. It enables leaders to anticipate strategic responses, detect stable outcomes and strategic traps, and structure incentives to reshape behavior.
 - **What Game Theory Is NOT:** 
@@ -20,7 +20,7 @@ Week 0 establishes the guiding mental model and strategic diagnosis framework ap
 
 ## 2. The 5-Step Strategic Diagnosis Framework
 
-Throughout all 12 weeks, every business scenario is solved through this standardized 5-step diagnostic discipline:
+Throughout all 10 core weeks and the Week 11 synthesis, every business scenario is solved through this standardized 5-step diagnostic discipline:
 
 ```
 1. Decision --> Who must decide what?
@@ -52,17 +52,17 @@ Throughout all 12 weeks, every business scenario is solved through this standard
 2. **Strategic Preemption & Commitment:** When does a billion-dollar capital expenditure deter rival entry, and when does it backfire? (Weeks 2 & 5)
 3. **Auctions & Allocations:** How should a company bid for spectrum, land, or search ads without falling prey to the Winner's Curse? (Weeks 7 & 8)
 4. **Bargaining Power:** What determines value capture in M&A acquisitions, supplier negotiations, or VC term sheets? (Week 9)
-5. **Platform Competition:** How do digital ecosystems manage cross-side network effects, multihoming, and coopetition? (Weeks 11 & 12)
+5. **Asymmetric Information & Mechanism Design:** How do markets prevent lemons collapse and design credible warranties, screening menus, and effort incentives? (Week 10)
+6. **Whole-Course Integration:** How do executives diagnose which model governs a complex live dilemma across timing, repetition, bidding, and contracts? (Week 11)
 
 ---
 
 ## 5. Course Playbook & Assessment Structure
 
-- **Weeks 1–3: Map the Game** (Players, strategies, payoffs, best responses, Nash equilibrium, timing)
-- **Weeks 4–6: Shape Behaviour** (Randomisation/mixed strategies, commitment, credibility, repeated games & cooperation)
-- **Weeks 7–10: Design Deals & Markets** (Auctions, bargaining & BATNA, asymmetric information & costly signalling)
-- **Weeks 11–12: Integrate the Playbook** (Platforms, coopetition, digital ecosystems, synthesis)
-- **Week 13: Final Examination** (Open-book, case-based strategic problems)
+- **Weeks 1–3: Map the Game** (Players, strategies, payoffs, best responses, Nash equilibrium, Cournot/Bertrand, sequential trees)
+- **Weeks 4–6: Shape Behaviour** (Randomisation/mixed strategies, commitment devices, credibility, repeated games & trigger thresholds)
+- **Weeks 7–10: Design Deals & Information** (Auction formats, Myerson reserves & GSP ads, bargaining & BATNA, adverse selection, moral hazard, signalling & screening)
+- **Week 11: Course Conclusion & Executive Synthesis** (Master diagnostic flowchart, 10-week formula synthesis, and cross-topic capstone analysis)
 
 ### Grading & Academic Integrity
 - **Continuous Assessment (40%):** Weekly in-class cases, strategic mapping, simulations, negotiations, and discussions.

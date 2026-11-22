@@ -1301,343 +1301,51 @@ export const BUSINESS_CASES_DATA: CaseDossier[] = [
   },
 
   // ==========================================
-  // WEEK 11: Platform Strategy, Ecosystems & Two-Sided Markets
+  // WEEK 11: Course Conclusion & Executive Strategic Synthesis
   // ==========================================
   {
     id: "case-11-1",
     weekId: 11,
     caseNumber: 1,
-    title: "Apple App Store vs. Epic Games Antitrust Battle",
-    subtitle: "Walled Garden Platform Holdup, Anti-Steering Rules, and Monopsony Rents",
-    industry: "Video Games, Mobile Platforms & Digital Marketplaces",
-    players: ["Apple Inc.", "Epic Games (Fortnite)", "Digital App Developers", "U.S. Federal Courts"],
-    timeframe: "August 2020 – 2024",
-    stakes: "The 30% 'Apple Tax' commission on over $85 Billion in annual App Store digital goods sales",
+    title: "Cross-Course Executive Synthesis: Global Enterprise Telecom & Hardware Tender",
+    subtitle: "Integrating Simultaneous Commitment, SMRA Bidding, Rubinstein Bargaining & Warranty Signalling",
+    industry: "Enterprise Communications, Supply Chain & Infrastructure",
+    players: ["ApexTel (Regional Carrier)", "CoreEquip (OEM Supplier)", "LowCost Clone (Challenger OEM)", "Sovereign Spectrum Authority"],
+    timeframe: "Course Capstone Synthesis (Weeks 1–10)",
+    stakes: "Multi-billion spectrum acquisition, OEM equipment warranty trust, bilateral supply terms, and post-tender retail margins",
     context:
-      "In August 2020, Epic Games secretly introduced a direct payment system inside Fortnite on iOS, bypassing Apple's In-App Purchase (IAP) to avoid the 30% fee. Apple immediately banned Fortnite from the App Store. Epic responded within hours with a pre-produced 'Nineteen Eighty-Fortnite' parody video and a 65-page federal antitrust complaint.",
+      "Following a national Simultaneous Multi-Round Ascending (SMRA) spectrum auction (Week 8), the winning carrier ApexTel must procure specialized rugged base-station hardware and enterprise handsets. CoreEquip has recently invested heavily in dedicated QA engineering to drop its defect rate to 5%, yet historical reliability issues cause buyers to lump it together with 40%-defect discount clones (Week 10). Meanwhile, ApexTel enters bilateral financing talks with CoreEquip (Week 9) before launching duopoly retail service packages across metropolitan corridors (Weeks 1, 5, 6).",
     strategicDilemma:
-      "Apple had to choose: accommodate Epic and large gaming publishers with discounted commission tiers (e.g. 12% like Epic Games Store), or enforce complete platform exclusivity and anti-steering rules to defend its $20B+ annual high-margin App Store services revenue.",
+      "No single isolated game matrix resolves this four-stage roadmap. Management must sequence complementary tools: preventing exposure risk during the tender, breaking out of a lemons equilibrium with CoreEquip, structuring a multi-issue supply deal under asymmetric patience, and protecting long-horizon retail margins without tripping regulatory or noisy-monitoring price wars.",
     gameModelMapping: {
-      modelType: "Bilateral Monopoly Platform Lock-in Game with Anti-Steering Constraints",
-      players: "Platform Gatekeeper (Apple), High-Value Multi-Homing Developer (Epic Games)",
-      actionSpaces: "Epic: {Bypass Platform Fee & Sue, Accept 30% Fee}. Apple: {Expel & Enforce Walled Garden, Negotiate Custom Split}",
-      informationStructure: "High legal visibility under public antitrust litigation in U.S. District Court (Judge Yvonne Gonzalez Rogers)",
-      equilibriumConcept: "Two-Sided Bottleneck Equilibrium (Armstrong Platform Model)",
+      modelType: "Multi-Stage Integrative Game (SMRA Mechanism + Costly Signalling + Rubinstein Bargaining + Repeated Duopoly)",
+      players: "Regulator, Carrier (ApexTel), Verified OEM (CoreEquip), Low-Quality Imitator, Retail Duopoly Rival",
+      actionSpaces: "CoreEquip: {Offer Binding 2-Year Warranty + Deductible, Spend Uninformative Ads}. ApexTel: {Screen via Escalating Credit Menu, Bargain Multi-Issue Bundle}",
+      informationStructure: "Mixed regime: public SMRA bids and observable factory capacity (Weeks 5 & 8) paired with hidden OEM hardware defect rates pre-contract (Week 10)",
+      equilibriumConcept: "Cross-Framework Incentive Compatibility: SMRA Truthful Package Assembly + Separating Warranty Signal + Forgiving Trigger Duopoly",
       strategicLogic:
-        "Because consumers single-home on iOS while developers must multi-home (must be on both iOS and Android to reach consumers), Apple acts as a 'competitive bottleneck'. This bottleneck grants the platform tremendous pricing power over developers, which Apple defends to prevent unraveling across other high-margin developers."
+        "1. Auction (W7–W8): Simultaneous SMRA rounds with activity rules prevent stranded regional blocks. 2. Asymmetric Info (W10): Offering a 2-year replacement warranty costs CoreEquip 8x less per unit than a 40%-defect clone (0.05W vs. 0.40W), separating quality while abuse exclusions curb moral hazard. 3. Bargaining (W9): Bundling exclusivity and milestone cash advances enlarges total cooperative surplus F above both sides' BATNAs. 4. Retail Rivalry (W5–W6): Visible dedicated capacity deters reckless entry while calibrated forgiveness stabilizes ongoing duopoly pricing despite noisy churn signals."
     },
     empiricalOutcome:
-      "The U.S. District Court ruled Apple was not an illegal monopolist under federal antitrust law, but found Apple's anti-steering rules violated California's Unfair Competition Law, forcing Apple to permit external web checkout links. Meanwhile, the European Union's Digital Markets Act (DMA) mandated third-party app stores on iOS.",
+      "Organizations that match each friction to its proper game—rather than forcing a single-shot price-war mentality across every negotiation, tender, and contract—capture higher bilateral surplus, preserve buyer trust, and sustain cooperative industry margins.",
     executiveTakeaway:
-      "When platform gatekeepers extract rents higher than developer tolerance, top tier developers will coordinate with regulators to break platform lock-in. Defensive platform rules eventually attract statutory antitrust remedies.",
+      "Strategic mastery comes from structural diagnosis: diagnose timing, repetition, allocation rules, and information asymmetry before acting—and verify that solving one problem does not create a secondary incentive distortion.",
     sources: [
       {
         type: "academic",
-        title: "Competition in Two-Sided Markets",
-        authorsOrSource: "Armstrong, Mark",
-        year: 2006,
-        referenceId: "RAND Journal of Economics, 37(3), 668-691",
-        url: "https://doi.org/10.1111/j.1756-2171.2006.tb00037.x",
-        annotation: "The canonical theoretical model of competitive bottlenecks, single-homing consumers, and developer rent extraction."
-      },
-      {
-        type: "industryReport",
-        title: "Epic Games, Inc. v. Apple Inc. Findings of Fact and Conclusions of Law",
-        authorsOrSource: "U.S. District Court for the Northern District of California",
-        year: 2021,
-        referenceId: "Case No. 4:20-cv-05640-YGR, 559 F. Supp. 3d 898",
-        annotation: "The official 185-page trial decision detailing iOS operating margins, App Store gross margins (>75%), and anti-steering rules."
-      },
-      {
-        type: "businessCase",
-        title: "Apple Inc. and the App Store: Monopoly or Marketplace?",
-        authorsOrSource: "Yoffie, D. B., & Wagonfeld, A.",
-        year: 2022,
-        referenceId: "Harvard Business School Case #722-421",
-        annotation: "Comprehensive analysis of Epic's Trojan-horse strategy, App Store financials, and global antitrust exposure."
-      }
-    ]
-  },
-  {
-    id: "case-11-2",
-    weekId: 11,
-    caseNumber: 2,
-    title: "Sony PlayStation vs. Microsoft Xbox Game Pass Subscription War",
-    subtitle: "Direct-to-Consumer Cannibalization vs. Buyout of Critical Exclusives",
-    industry: "Video Game Consoles & Cloud Gaming",
-    players: ["Sony Interactive Entertainment (PlayStation)", "Microsoft Gaming (Xbox)", "Activision Blizzard"],
-    timeframe: "2020 – 2023",
-    stakes: "Control of the $180B global gaming industry and the future transition from hardware consoles to cloud subscriptions",
-    context:
-      "Sony historically dominated console hardware sales (PS4 outsold Xbox One by more than 2:1) by funding prestigious, single-player exclusive games (God of War, The Last of Us) sold at $70 retail. Falling far behind in console hardware, Microsoft launched Xbox Game Pass—a 'Netflix for games' subscription offering all first-party titles day-and-date for $10–$17/month.",
-    strategicDilemma:
-      "Sony could match Game Pass by putting its own $200M AAA blockbusters onto a subscription service day-one (cannibalizing lucrative full-game retail sales), or defend the $70 retail purchase model while Microsoft acquired multi-platform publishers.",
-    gameModelMapping: {
-      modelType: "Asymmetric Platform Dynamic Pricing Game with Vertical Content Foreclosure",
-      players: "Hardware Leader (Sony), Capital-Rich Challenger (Microsoft)",
-      actionSpaces: "Microsoft: {Acquire Activision for $69B, Retain Third-Party Licensing}. Sony: {Launch Matching Day-One Tier, Block Merger via Regulators}",
-      informationStructure: "High transparency during worldwide regulatory antitrust hearings (FTC, UK CMA, European Commission)",
-      equilibriumConcept: "Vertical Foreclosure Equilibrium (Ordover, Saloner, Salop Model)",
-      strategicLogic:
-        "Microsoft's $68.7B acquisition of Activision Blizzard was a strategic play to acquire cross-platform leverage (Call of Duty). If Microsoft made Call of Duty exclusive to Xbox Game Pass, millions of PlayStation users would switch ecosystems. Sony used regulatory antitrust filings to force Microsoft into signing a legally binding 10-year Call of Duty licensing pact."
-    },
-    empiricalOutcome:
-      "Microsoft completed the acquisition of Activision in October 2023 after making licensing concessions to Sony, Nintendo, and cloud gaming providers. Sony launched PlayStation Plus tiers to offer catalog access while steadfastly refusing to cannibalize new AAA releases day-and-date.",
-    executiveTakeaway:
-      "Challenger platforms use subscription pricing models and vertical M&A to overturn established hardware ecosystems. Dominant incumbents must use targeted regulatory remedies to safeguard critical multi-homing content.",
-    sources: [
-      {
-        type: "academic",
-        title: "Equilibrium Vertical Foreclosure",
-        authorsOrSource: "Ordover, J. A., Saloner, G., & Salop, S. C.",
-        year: 1990,
-        referenceId: "American Economic Review, 80(1), 127-142",
-        url: "https://www.jstor.org/stable/2006739",
-        annotation: "Mathematical model showing how vertical mergers allow integrated firms to raise rivals' costs and foreclose market access."
-      },
-      {
-        type: "industryReport",
-        title: "Anticipated acquisition by Microsoft Corporation of Activision Blizzard, Inc. Final Report",
-        authorsOrSource: "UK Competition and Markets Authority (CMA)",
-        year: 2023,
-        referenceId: "CMA Final Merger Determination Report",
-        annotation: "Exhaustive global regulatory investigation detailing console hardware market shares, cloud gaming thresholds, and Call of Duty multi-homing data."
-      },
-      {
-        type: "businessCase",
-        title: "Microsoft's Acquisition of Activision Blizzard: Playing to Win?",
-        authorsOrSource: "Collis, D. J., & Snively, C.",
-        year: 2023,
-        referenceId: "Harvard Business School Case #723-455",
-        annotation: "Dissects Phil Spencer's Xbox Game Pass flywheel, mobile gaming ambitions, and the multi-jurisdiction regulatory struggle."
-      }
-    ]
-  },
-
-  // ==========================================
-  // WEEK 12: High-Tech Ecosystems, Network Effects & Standards
-  // ==========================================
-  {
-    id: "case-12-1",
-    weekId: 12,
-    caseNumber: 1,
-    title: "Cloud Hyperscaler Moats: AWS vs. Azure vs. Google Cloud",
-    subtitle: "Data Egress Fees, Proprietary Managed APIs, and Enterprise Switching Friction",
-    industry: "Enterprise Cloud Infrastructure (IaaS / PaaS)",
-    players: ["Amazon Web Services (AWS)", "Microsoft Azure", "Google Cloud Platform (GCP)"],
-    timeframe: "2010 – Present",
-    stakes: "$600B+ enterprise IT cloud transition and enterprise software platform lock-in",
-    context:
-      "Enterprise cloud compute and storage are essentially commoditized Linux virtual machines and object storage. Yet cloud providers historically maintained operating margins exceeding 30% for AWS.",
-    strategicDilemma:
-      "Enterprise customers wish to multi-cloud (distributing workloads across AWS, Azure, and GCP to prevent vendor lock-in and negotiate lower pricing). Hyperscalers face the choice: facilitate seamless interoperability or engineer artificial switching costs.",
-    gameModelMapping: {
-      modelType: "Oligopolistic Pricing with Endogenous Switching Costs and Lock-in (Klemperer Model)",
-      players: "N = 3 Hyperscalers, Representative Enterprise CIO",
-      actionSpaces: "Cloud i: {Zero Ingress / High Egress Pricing + Proprietary SDKs, Universal Interoperability}",
-      informationStructure: "Transparent list prices, but highly opaque long-term enterprise egress fee liabilities and refactoring costs",
-      equilibriumConcept: "Two-Period Lock-in Equilibrium (Klemperer Switching Cost Model)",
-      strategicLogic:
-        "Phase 1 (Competition for the market): Hyperscalers offer generous free cloud credits ($100k-$500k) and zero ingress fees to induce initial migration. Phase 2 (Exploitation of the installed base): Once enterprise data repositories and proprietary services (DynamoDB, Redshift, BigQuery) are deeply embedded, high egress bandwidth fees and massive codebase refactoring costs create insurmountable switching costs."
-    },
-    empiricalOutcome:
-      "Enterprises rarely migrate core data out of their primary cloud provider. Under intense regulatory scrutiny from the UK CMA and EU Data Act in 2024, AWS and Google Cloud announced the waiver of egress fees when a customer permanently leaves, though software architecture inertia remains the real structural lock-in.",
-    executiveTakeaway:
-      "In high-tech ecosystems, switching costs convert price competition into sticky rents. Win customers early via subsidized onboarding, then anchor their data within high-friction proprietary services.",
-    sources: [
-      {
-        type: "academic",
-        title: "Markets with Consumer Switching Costs",
-        authorsOrSource: "Klemperer, Paul",
-        year: 1995,
-        referenceId: "Quarterly Journal of Economics, 110(2), 515-539",
-        url: "https://doi.org/10.2307/2118448",
-        annotation: "The foundational theoretical framework demonstrating how switching costs soften post-entry price competition and generate captive rents."
-      },
-      {
-        type: "industryReport",
-        title: "Cloud Services Market Study Final Report",
-        authorsOrSource: "UK Competition and Markets Authority (CMA)",
-        year: 2023,
-        referenceId: "CMA Market Study Report on Public Cloud Infrastructure",
-        annotation: "Detailed regulatory findings on egress fees, committed spend discounts, and software licensing restrictions by AWS and Azure."
-      },
-      {
-        type: "businessCase",
-        title: "Amazon Web Services",
-        authorsOrSource: "Iansiti, M., & Lakhani, K. R.",
-        year: 2018,
-        referenceId: "Harvard Business School Case #618-028",
-        annotation: "Explores the operational birth of AWS, its platform ecosystem growth, and how compute and database layers drive retention."
-      }
-    ]
-  },
-  {
-    id: "case-12-2",
-    weekId: 12,
-    caseNumber: 2,
-    title: "Open Source LLMs (Meta Llama) vs. Closed Proprietary APIs (OpenAI/Google)",
-    subtitle: "Commoditizing Your Complement to Destroy Rival Rents",
-    industry: "Frontier Artificial Intelligence & Foundation Models",
-    players: ["Meta Platforms (Mark Zuckerberg)", "OpenAI / Microsoft", "Alphabet (Google DeepMind)"],
-    timeframe: "2023 – Present",
-    stakes: "Value distribution across the generative AI stack ($1 Trillion estimated future economic impact)",
-    context:
-      "OpenAI and Google invest billions to train state-of-the-art closed models (GPT-4, Gemini) and monetize them via paid token APIs and monthly consumer subscriptions. In early 2023, Meta made the bold strategic move to release Llama with open weights under a permissive commercial license.",
-    strategicDilemma:
-      "Meta spends billions on Nvidia H100 clusters to train Llama. Meta could monetize Llama behind a proprietary API paywall like OpenAI. Instead, Zuckerberg chose to release the model weights openly to the global open-source community.",
-    gameModelMapping: {
-      modelType: "Complementary Innovation Game (Brandenburger & Nalebuff 'Co-opetition' / Spolsky Principle)",
-      players: "Proprietary Model Seller (OpenAI/Google), Complementary Platform (Meta)",
-      actionSpaces: "Meta: {Open Source Weights for Free, Closed API Monopolization}. OpenAI: {Maintain Closed Moat, Open Source}",
-      informationStructure: "Open public model release on Hugging Face; observable enterprise developer adoption",
-      equilibriumConcept: "Complement Commoditization Equilibrium (Gans & Stern Strategy of Openness)",
-      strategicLogic:
-        "Meta does not sell cloud infrastructure or raw API tokens; Meta monetizes social engagement, consumer hardware (Ray-Ban Meta, Quest), and targeted advertising. By giving away frontier-class model weights for free, Meta commoditizes foundation models, driving the market price of intelligence toward zero. This destroys OpenAI's and Google's ability to extract monopoly rents while allowing Meta to benefit from millions of open-source optimizations."
-    },
-    empiricalOutcome:
-      "Llama became the global developer standard, downloaded hundreds of millions of times and fine-tuned across thousands of enterprise, scientific, and consumer applications. Meta successfully prevented closed API vendors from becoming indispensable tollbooth gatekeepers over the AI ecosystem.",
-    executiveTakeaway:
-      "When a critical layer of technology threatens to become a proprietary bottleneck controlled by your rivals, open-source that layer. 'Commoditize your complement' is game theory's most lethal asymmetric weapon.",
-    sources: [
-      {
-        type: "academic",
-        title: "The Simple Economics of Open Source",
-        authorsOrSource: "Lerner, J., & Tirole, J.",
-        year: 2002,
-        referenceId: "Journal of Industrial Economics, 50(2), 197-234",
-        url: "https://doi.org/10.1111/1467-6451.00174",
-        annotation: "Nobel-winning analysis of open-source economic incentives, signaling benefits, and complementary asset monetization."
+        title: "Thinking Strategically & The Art of Strategy",
+        authorsOrSource: "Dixit, A. K., & Nalebuff, B. J.",
+        year: 2008,
+        referenceId: "W. W. Norton & Company / ISBN 978-0393066241",
+        annotation: "Integrative playbook synthesizing backward induction, credible commitment, mixed randomization, and bargaining leverage."
       },
       {
         type: "academic",
-        title: "Co-opetition: A Revolutionary Mindset That Combines Competition and Cooperation",
-        authorsOrSource: "Brandenburger, A. M., & Nalebuff, B. J.",
-        year: 1996,
-        referenceId: "Crown Business / ISBN 978-0385516006",
-        annotation: "The foundational framework defining the 'Value Net' and the strategic power of transforming rivals into complementors."
-      },
-      {
-        type: "industryReport",
-        title: "Stanford HAI Artificial Intelligence Index Report 2024",
-        authorsOrSource: "Stanford Institute for Human-Centered Artificial Intelligence",
-        year: 2024,
-        referenceId: "Stanford HAI Annual Index Chapter on Foundation Models",
-        annotation: "Empirical benchmarking of open-weight vs. closed-API foundation models, enterprise adoption curves, and training compute costs."
-      }
-    ]
-  },
-
-  // ==========================================
-  // WEEK 13: Capstone: Strategic Synthesis & Corporate Playbook
-  // ==========================================
-  {
-    id: "case-13-1",
-    weekId: 13,
-    caseNumber: 1,
-    title: "ASML Extreme Ultraviolet (EUV) Monopolistic Supply Chain",
-    subtitle: "Customer Co-Investment and Sunk Co-Development Alliances",
-    industry: "Semiconductor Capital Equipment & Photolithography",
-    players: ["ASML Holding N.V.", "Intel", "Samsung Electronics", "TSMC", "Carl Zeiss SMT"],
-    timeframe: "2012 – Present",
-    stakes: "100% global monopoly on the photolithography machines required to manufacture all sub-7nm microchips",
-    context:
-      "Developing Extreme Ultraviolet (EUV) lithography required overcoming physical barriers once deemed impossible: vaporizing tin droplets with high-power CO2 lasers 50,000 times per second in a vacuum to generate 13.5nm wavelength light. Developing EUV required over $10 billion and two decades of relentless R&D without guaranteed success.",
-    strategicDilemma:
-      "In 2012, ASML faced bankruptcy if EUV failed. Chipmakers desperately needed EUV to continue Moore's Law but were reluctant to fund ASML unilaterally without ownership, while ASML feared chipmakers would hold it up after R&D was completed.",
-    gameModelMapping: {
-      modelType: "Bilateral Co-Investment Mechanism with Equity Alliances and Holdup Mitigation",
-      players: "Equipment Maker (ASML), Three Key Global Chipmakers (Intel, TSMC, Samsung)",
-      actionSpaces: "Chipmakers: {Take Minority Equity Stakes & Fund R&D, Wait for Off-the-Shelf Availability}. ASML: {Commit Solely to EUV, Retain DUV}",
-      informationStructure: "High mutual technological visibility via joint engineering teams embedded at Veldhoven",
-      equilibriumConcept: "Contractual Hold-Up Elimination via Cross-Shareholding (Klein-Crawford-Alchian Model)",
-      strategicLogic:
-        "In 2012, ASML instituted the Customer Co-Investment Program: Intel (15%), TSMC (5%), and Samsung (3%) collectively acquired a 23% minority equity stake in ASML and contributed €1.38 billion directly to EUV R&D. By converting customers into shareholders who shared technology risk, ASML aligned all parties' incentives, eliminating opportunistic hold-up."
-    },
-    empiricalOutcome:
-      "ASML achieved a 100% global monopoly on EUV lithography machines. Japanese rivals Nikon and Canon surrendered leading-edge lithography completely. Today, every advanced AI chip and mobile processor worldwide depends entirely on ASML machines, giving the company a market capitalization exceeding $350 billion.",
-    executiveTakeaway:
-      "When capital requirements and technological hold-up risk threaten project viability, bind your primary customers into equity co-investors. Shared equity eliminates bilateral opportunism and creates a bulletproof industry standard.",
-    sources: [
-      {
-        type: "academic",
-        title: "Vertical Integration, Appropriable Rents, and the Competitive Contracting Process",
-        authorsOrSource: "Klein, B., Crawford, R. G., & Alchian, A. A.",
-        year: 1978,
-        referenceId: "Journal of Law and Economics, 21(2), 297-326",
-        url: "https://doi.org/10.1086/466922",
-        annotation: "The seminal theoretical paper establishing how specialized capital investments create hold-up problems solved by vertical integration or equity ties."
-      },
-      {
-        type: "businessCase",
-        title: "ASML: The Lithography Monopoly",
-        authorsOrSource: "Miller, Chris",
-        year: 2022,
-        referenceId: "Chip War: The Fight for the World's Most Critical Technology (Scribner) / ISBN 978-1982172008",
-        annotation: "Comprehensive historical investigation of ASML's 2012 Customer Co-Investment Program and global supply chain integration."
-      },
-      {
-        type: "industryReport",
-        title: "ASML Holding N.V. Annual Report and Form 20-F",
-        authorsOrSource: "ASML Holding N.V.",
-        year: 2023,
-        referenceId: "SEC File No. 000-25248",
-        annotation: "Audited corporate report detailing High-NA EUV machine deliveries, gross margins (51.3%), and multi-year order backlog."
-      }
-    ]
-  },
-  {
-    id: "case-13-2",
-    weekId: 13,
-    caseNumber: 2,
-    title: "TSMC vs. Samsung vs. Intel: The Trillion-Dollar Foundry Hegemony",
-    subtitle: "Dynamic Learning Curves, Customer Neutrality, and the Integrated Device Manufacturer (IDM) Conflict",
-    industry: "Advanced Semiconductor Fabrication",
-    players: ["TSMC", "Intel Corporation", "Samsung Electronics"],
-    timeframe: "1987 – Present",
-    stakes: "Geopolitical and commercial control over global leading-edge microchip production",
-    context:
-      "For three decades, Intel was the world's most profitable semiconductor company, leveraging its integrated device manufacturer (IDM) model to design and fabricate its own microprocessors. TSMC was founded on Morris Chang's novel promise: 'We will never design chips; we will only manufacture them for our customers.'",
-    strategicDilemma:
-      "Both Samsung and Intel design their own consumer products (Galaxy phones and Intel CPUs) while simultaneously attempting to win external foundry customers (such as Apple, Nvidia, Qualcomm). Can a firm successfully compete against its own customers while asking them for proprietary chip schematics?",
-    gameModelMapping: {
-      modelType: "Repeated Asymmetric Cooperation with Moral Hazard and Information Leakage",
-      players: "Pure-Play Neutral Foundry (TSMC), Conflicted IDM Competitors (Intel, Samsung), Chip Designers (Apple, Nvidia, Qualcomm)",
-      actionSpaces: "Chip Designers: {Fabricate with TSMC, Fabricate with Conflicted IDM}. Foundries: {Absolute IP Neutrality, Cross-Subsidize Internal Design}",
-      informationStructure: "High risk of IP leakage when handing circuit layout designs (GDSII files) to direct product rivals",
-      equilibriumConcept: "Reputational Commitment Equilibrium in Asymmetric Repeated Games",
-      strategicLogic:
-        "Even when Samsung or Intel offered lower foundry prices, fabless designers feared sharing next-generation circuit designs with an entity that sells competing consumer devices. TSMC's strict, unwavering institutional neutrality ('We never compete with our customers') solved the moral hazard game, enabling TSMC to aggregate production volume from all designers and outpace rivals on the cumulative learning curve."
-    },
-    empiricalOutcome:
-      "Apple pulled all A-series chip manufacturing from Samsung and committed exclusively to TSMC. Nvidia, AMD, Qualcomm, and Broadcom followed. TSMC's production volume outpaced Intel and Samsung combined, granting TSMC unmatchable yield learning and cementing its role as the world's most critical manufacturing node.",
-    executiveTakeaway:
-      "In ecosystem strategy, neutrality is a superpower. When you commit never to compete with your clients, you aggregate market-wide volume, accelerating your progress down the learning curve until competitors cannot catch up.",
-    sources: [
-      {
-        type: "academic",
-        title: "The Theory of Industrial Organization",
-        authorsOrSource: "Tirole, Jean",
-        year: 1988,
-        referenceId: "MIT Press / ISBN 978-0262200714",
-        annotation: "The canonical graduate reference on market structure, dynamic entry barriers, learning-by-doing, and vertical conflicts."
-      },
-      {
-        type: "businessCase",
-        title: "TSMC: Dominating the Semiconductor Foundry Business",
-        authorsOrSource: "Pisano, G. P., & Shih, W. C.",
-        year: 2016,
-        referenceId: "Harvard Business School Case #616-051",
-        url: "https://www.hbsp.harvard.edu/product/616051-PDF-ENG",
-        annotation: "Deep-dive case examining Morris Chang's operational governance, fabless ecosystem creation, and Capex commitment discipline."
-      },
-      {
-        type: "industryReport",
-        title: "Geopolitics of the Semiconductor Supply Chain",
-        authorsOrSource: "Boston Consulting Group (BCG) & Semiconductor Industry Association (SIA)",
-        year: 2021,
-        referenceId: "BCG-SIA Global Supply Chain Vulnerability Report",
-        annotation: "Comprehensive economic audit documenting geographic concentration of sub-10nm foundry capacity in Taiwan."
+        title: "Mechanism Design and Asymmetric Information Markets",
+        authorsOrSource: "Akerlof, G., Spence, M., Milgrom, P., & Rubinstein, A.",
+        year: 2001,
+        referenceId: "Nobel Economic Sciences Lecture Compendium",
+        annotation: "Foundational theoretical unification of market unraveling, costly separating signals, auction linkage, and alternating-offer patience."
       }
     ]
   }

@@ -9,6 +9,7 @@ import { AuctionSimulator } from "./components/AuctionSimulator";
 import { MechanismDesignSimulator } from "./components/MechanismDesignSimulator";
 import { BargainingSimulator } from "./components/BargainingSimulator";
 import { AsymmetricInfoSimulator } from "./components/AsymmetricInfoSimulator";
+import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench";
 
 // --- Clean Inline Lucide Icons ---
     const Icon = ({ name, className = "w-5 h-5", ...props }) => {
@@ -104,7 +105,7 @@ import { AsymmetricInfoSimulator } from "./components/AsymmetricInfoSimulator";
       academicTakeaway: "Make better decisions when other decision-makers are thinking too: diagnose the problem, define the players and payoffs, and choose the representation that matches reality.",
       chineseTakeaway: "當其他決策者也在深謀遠慮時，做出更優決策：先診斷策略問題，釐清參與者與回報，再選用符合真實時序與資訊結構的博弈模型。",
       readTime: "6 min read • Course Syllabus & Playbook",
-      intro: "Week 0 establishes the guiding mental model and strategic diagnosis framework applied across the entire 12-week executive course. Game theory is not a collection of manipulative tricks, nor is it abstract mathematics detached from business realities. It is a disciplined conceptual framework to reason systematically when competitive outcomes depend on interacting decisions.",
+      intro: "Week 0 establishes the guiding mental model and strategic diagnosis framework applied across the entire executive course (Weeks 1–10 core modules plus Week 11 Course Conclusion & Executive Synthesis). Game theory is not a collection of manipulative tricks, nor is it abstract mathematics detached from business realities. It is a disciplined conceptual framework to reason systematically when competitive outcomes depend on interacting decisions.",
       sections: [
         {
           id: "w0-core-philosophy",
@@ -1029,13 +1030,49 @@ import { AsymmetricInfoSimulator } from "./components/AsymmetricInfoSimulator";
       ]
     };
 
-    // --- Complete 12-Week Curriculum Data Architecture ---
+    const WEEK11_RECAP = {
+      weekId: 11,
+      title: "Course Recap: Course Conclusion & Executive Strategic Synthesis",
+      chineseTitle: "課程總結與高階策略實戰整合",
+      duration: "Capstone Synthesis • 10-Week Executive Playbook",
+      markdownPath: "./recaps/week11-recap.md",
+      academicTakeaway: "Diagnose the strategic architecture before selecting the model—and audit how every remedy shifts secondary incentives.",
+      chineseTakeaway: "先精準診斷局勢的時序、重複度與資訊結構，再挑選對應模型；並始終檢驗方案是否引發次生激勵扭曲。",
+      readTime: "10 min read • Whole-Course Synthesis (Weeks 1–10)",
+      intro: "Week 11 concludes Strategic Thinking by unifying Weeks 1 through 10 into a single operational diagnostic playbook. Across Phase I (Map the Game: W1–W3), Phase II (Shape Behavior: W4–W6), and Phase III (Design Deals & Information: W7–W10), executives learn how to classify messy multi-stage business challenges, cross-reference core equilibrium formulas, and verify that solving one strategic failure does not trigger unintended incentives elsewhere.",
+      sections: [
+        {
+          id: "w11-three-phases",
+          title: "The Three-Phase Executive Architecture (Weeks 1–10)",
+          chineseTitle: "三大階段全局架構（第1至10週）",
+          content: [
+            "Phase I — Map the Game (Weeks 1–3): Identify players, actions, payoffs, timing, dominant strategies, IESDS, Cournot vs. Bertrand oligopoly, and backward induction.",
+            "Phase II — Shape Behavior (Weeks 4–6): Deploy Indifference-principle mixing when pure strategies cycle, irreversible sunk capital K to establish credible threats, and discount-factor cooperation with calibrated forgiveness.",
+            "Phase III — Design Deals & Information (Weeks 7–10): Select optimal auction formats, Myerson reserves, and SMRA rules; negotiate net cooperative surplus via BATNA and Rubinstein patience; solve hidden types (Adverse Selection) and hidden actions (Moral Hazard)."
+          ]
+        },
+        {
+          id: "w11-diagnostic",
+          title: "Five-Gate Master Game-Selection Checklist",
+          chineseTitle: "五道關卡實戰模型診斷樹",
+          content: [
+            "1. Timing: Are choices simultaneous (Normal Form Matrix) or observed in sequence (Extensive Form Tree)?",
+            "2. Horizon: Is the encounter one-shot or ongoing with future retaliation power (Discount Factor delta)?",
+            "3. Stability: Does IESDS or pure Nash settle the game, or do cyclic best responses require Indifference randomization?",
+            "4. Allocation vs. Split: Are multiple rivals bidding via auction rules (FPA, Vickrey, GSP, SMRA) or are two parties dividing bilateral surplus (Nash / Rubinstein)?",
+            "5. Information: Do parties share key facts, or is type hidden before signing (Signalling/Screening) vs. effort hidden after signing (Monitoring/Output Pay)?"
+          ]
+        }
+      ]
+    };
+
+    // --- Complete 12-Module Curriculum Data Architecture (Week 0 + Weeks 1-10 + Week 11 Synthesis) ---
 
     const CURRICULUM_DATA = [
       {
         id: 0,
         title: "Course Overview: Strategic Foundations & Course Architecture",
-        chineseTitle: "課程全景導覽：策略基礎與12週架構",
+        chineseTitle: "課程全景導覽：10週核心架構與課程總結",
         status: "active",
         duration: "Foundational Overview • Whole-Course Roadmap",
         preReadingUrl: "https://x.com/kochiuyu/status/2040084294102929468",
@@ -1047,14 +1084,14 @@ import { AsymmetricInfoSimulator } from "./components/AsymmetricInfoSimulator";
           "Simultaneous vs. Sequential Representations",
           "Normal Form Matrix vs. Extensive Form Tree",
           "Players, Actions, Payoffs & Information",
-          "12-Week Strategic Learning Journey",
+          "10-Week Core Curriculum + Capstone Synthesis",
           "Competitive Advantage & Sustainable Moats"
         ],
         businessCases: [
           "Duopoly Price Wars vs. Non-Price Competition",
           "First-Mover Commitment vs. Second-Mover Option Value",
-          "Platform Ecosystems & Asymmetric Information",
-          "Reputation Building & Repeated Market Interactions"
+          "Auction Mechanisms, Bargaining & Asymmetric Information",
+          "Reputation Building & Cross-Framework Synthesis"
         ],
         slidePath: "./slides/week00.pdf",
         pageCount: 32,
@@ -1620,108 +1657,39 @@ import { AsymmetricInfoSimulator } from "./components/AsymmetricInfoSimulator";
       },
       {
         id: 11,
-        title: "Platform Competition & Coopetition",
-        chineseTitle: "雙邊平台競爭與競合策略",
-        status: "upcoming",
-        duration: "3 Hours • Digital Ecosystems Seminar",
-        preReadingUrl: "https://x.com/kochiuyu/status/2040246062154457395",
-        coreConcepts: [
-          "Two-Sided Networks & Cross-Side Feedback Loops",
-          "The Chicken-and-Egg Launch Problem & Subsidization",
-          "Multi-Homing vs. Single-Homing Switching Costs",
-          "Exclusive Dealing Contracts & Ecosystem Enclosure",
-          "Coopetition: Value Net Framework (Brandenburger & Nalebuff)"
-        ],
-        businessCases: [
-          "Apple App Store vs. Epic Games (30% Commission Battle)",
-          "Sony PlayStation vs. Microsoft Xbox (Exclusive Studio Buys)",
-          "Visa vs. Mastercard vs. Apple Pay (Interchange Fee Dynamics)",
-          "Uber vs. DoorDash vs. Instacart (Driver Multi-Homing)"
-        ],
-        slidePath: "./slides/week11.pdf",
-        pageCount: 54,
-                caseAnalysis: {
-          title: "Two-Sided Platform Subsidies: Ride-Hailing Driver Lock-In",
-          subtitle: "Cross-Side Network Externalities & Chicken-and-Egg Launch Dynamics",
-          scenario: "Two competing urban mobility platforms (CityRide and UrbanGo) enter a new metropolitan market. Passengers value platform density (number of active drivers), while drivers value fare requests (number of active passengers). If drivers multi-home (use both apps), price competition drives platform margins to zero. If CityRide pays exclusive weekly driver retention bonuses of 00/driver, it tips the market into single-homing.",
-          prompt: "Analyze the strategic condition under which subsidizing the driver side of the two-sided market creates a sustainable competitive moat on the passenger side.",
-          solution: {
-            equilibrium: "Platform subsidizes drivers whenever cross-side network externality on passengers exceeds driver acquisition cost.",
-            breakdown: "In two-sided platforms, the side with higher price elasticity or stronger cross-side positive externality is subsidized, while the locked-in side is monetized. Exclusive driver supply starves rival platform of passenger responsiveness, tipping riders to CityRide.",
-            managerialTakeaway: "Identify which platform side produces the strongest cross-side network feedback loop; subsidize that side aggressively to create high switching costs and winner-take-most market leadership."
-          }
-        },
-        upcomingNote: "Explores antitrust regulatory actions and platform monetization boundaries."
-      },
-      {
-        id: 12,
-        title: "Strategic Synthesis & Executive Decision Frameworks",
-        chineseTitle: "高階決策框架與綜合商業實戰演練",
-        status: "upcoming",
-        duration: "3 Hours • Capstone Boardroom Simulation",
-        preReadingUrl: "https://x.com/kochiuyu/status/2040251736380846094",
-        coreConcepts: [
-          "Integrative Multi-Stage War Gaming",
-          "Dynamic Competitive Response Roadmaps",
-          "Ecosystem Lock-In & Defensive Moat Fortification",
-          "Decision Matrices Under Knightian Uncertainty",
-          "Synthesizing Game Theory into Corporate Board Governance"
-        ],
-        businessCases: [
-          "Cloud Computing Hyperscalers: AWS vs. Azure vs. Google Cloud",
-          "Generative AI Race: Microsoft/OpenAI vs. Google vs. Anthropic",
-          "Autonomous Mobility Fleets: Waymo vs. Tesla CyberCab",
-          "Semiconductor Geopolitical Shoring: TSMC, Intel, Samsung"
-        ],
-        slidePath: "./slides/week12.pdf",
-        pageCount: 60,
-                caseAnalysis: {
-          title: "Hyperscaler AI Ecosystem War: Strategic Synthesis & Multi-Market Preemption",
-          subtitle: "Executive Decision Synthesis Across Simultaneous & Sequential Dimensions",
-          scenario: "Three tech hyperscalers (CloudCorp, ApexCompute, and DataNet) compete simultaneously across custom AI silicon fabrication, proprietary model licensing, and enterprise cloud distribution. Committing multi-billion capital into proprietary silicon lowers long-term LLM inference marginal costs, but risks obsolescence if standardized open-source chips emerge.",
-          prompt: "Synthesize the 5 strategic game forms (Extensive Tree, Normal Matrix, Repeated Folk Theorem, Signaling, Platform Coopetition) into an executive investment roadmap.",
-          solution: {
-            equilibrium: "Hybrid Strategy: Early irreversible silicon commitment paired with open platform APIs for third-party developers.",
-            breakdown: "1. Sequential move: Lock in fab capacity (first-mover advantage). 2. Simultaneous pricing: Price platform subscriptions at marginal cost to deter entrant hyperscalers. 3. Repeated interaction: Maintain tacit capacity discipline in core enterprise cloud regions.",
-            managerialTakeaway: "True business strategy is rarely a single static game matrix. High-level executives must sequence multiple interdependent games across time, balancing commitment with strategic agility."
-          }
-        },
-        upcomingNote: "Final capstone case presentations and executive strategy portfolios."
-      },
-      {
-        id: 13,
-        title: "Final Strategy Assessment & Capstone Synthesis",
-        chineseTitle: "期末綜合評估、實戰沙盤推演與決策總結",
-        status: "upcoming",
-        duration: "3 Hours • Boardroom Strategy Capstone",
+        title: "Course Conclusion & Executive Strategic Synthesis",
+        chineseTitle: "課程總結與高階策略實戰整合",
+        status: "active",
+        duration: "Course Synthesis • Complete Weeks 1–10 Integration",
         preReadingUrl: "https://x.com/kochiuyu/status/2040255996518703307",
+        recap: WEEK11_RECAP,
         coreConcepts: [
-          "Holistic Game-Theoretic Framework Synthesis",
-          "Executive Boardroom Case Defense",
-          "Multi-Competitor War Gaming Simulations",
-          "Strategic Risk Assessment Under Uncertainty",
-          "Translating Analytical Models into Market Leadership"
+          "Master Game-Selection Diagnostic Flowchart (W1–W10)",
+          "Unified Three-Phase Strategic Architecture (Map, Shape, Design)",
+          "10-Week Governing Formulas & Thresholds Reference Ledger",
+          "Commitment Credibility vs. Mixed-Strategy Randomisation",
+          "Auction Design, Rubinstein Patience & Asymmetric Information Integration",
+          "Second-Order Incentive Audit (Detecting Secondary Distortions)"
         ],
         businessCases: [
-          "Comprehensive Duopoly Market Entry & Defense",
-          "Global Tech Supply Chain Negotiation & Sunk Costs",
-          "Platform Ecosystem Governance & Regulatory Strategy",
-          "Capstone Executive Board Presentation"
+          "Sovereign 5G SMRA Spectrum Bidding & Post-Auction Repeated Pricing",
+          "Cash-Constrained SaaS M&A Under Code Quality Asymmetry",
+          "Hardware Capacity Commitment, Warranty Signalling & Promo Randomisation",
+          "Integrated Enterprise Telecom & OEM Hardware Tender"
         ],
-        slidePath: "./slides/week13.pdf",
-        pageCount: 50,
-                caseAnalysis: {
-          title: "Capstone Boardroom Simulation: Multi-Stage Strategy Defense",
-          subtitle: "Final Capstone Synthesis & Executive Strategic Audit",
-          scenario: "An executive strategy committee presents its multi-year competitive roadmap to the Board of Directors. The firm faces an aggressive low-cost foreign entrant, shifting enterprise customer demands, and potential platform antitrust scrutiny.",
-          prompt: "Synthesize backward induction, credible commitment devices, signaling mechanisms, and repeated interaction into an executive defense against market commoditization.",
+        slidePath: "",
+        pageCount: 0,
+        caseAnalysis: {
+          title: "Capstone Cross-Course Integration: Multi-Stage Telecom Spectrum, OEM Trust & Supply Bargaining",
+          subtitle: "Synthesizing Auctions (W8), Asymmetric Information (W10), Bargaining (W9) & Repeated Competition (W5–W6)",
+          scenario: "After winning regional 5G licenses in a Simultaneous Multi-Round Ascending (SMRA) spectrum auction, carrier ApexTel negotiates hardware supply with verified OEM CoreEquip. CoreEquip cut internal defect rates to 5% (vs. 40% among discount clones), yet skeptical buyers suspect legacy defects. Meanwhile, ApexTel holds strong financing runway (δ = 0.94 vs. CoreEquip's δ = 0.65) and enters a duopoly retail corridor with uncertain churn shocks afterward.",
+          prompt: "Design a four-part executive playbook resolving spectrum exposure, warranty separation, bilateral surplus division, and noisy post-launch retail competition without triggering secondary distortions.",
           solution: {
-            equilibrium: "Comprehensive Boardroom Equilibrium Defense Portfolio.",
-            breakdown: "1. Backward Induction: Audit all contractual and capacity commitments. 2. Strategic Signaling: Establish verified quality warranties that low-cost rivals cannot copy. 3. Dynamic Repeated Interaction: Use transparent pricing indices to deter predatory price wars.",
-            managerialTakeaway: "Mastery of strategic thinking transforms tactical reactivity into proactive market architecture. Always evaluate your actions through the eyes of rational rivals and the equilibria they create."
+            equilibrium: "Integrated Multi-Stage Equilibrium: SMRA Bundle Assembly + Warranty Signal (with Abuse Exclusions) + Multi-Issue Package + Forgiving Trigger Duopoly",
+            breakdown: "1. Spectrum Tender (W8): SMRA simultaneous rounds with activity rules mitigate regional exposure risk. 2. Hardware Trust (W10): Offering a 2-year free replacement warranty costs CoreEquip 8× less per claim (0.05W vs. 0.40W) than a 40%-defect clone—establishing clean separation when paired with physical-abuse exclusions to block ex-post buyer carelessness. 3. Bilateral Deal (W9): To offset impatient seller concessions under Rubinstein (δ = 0.65), structure multi-issue trades (upfront milestone cash + volume commitments) expanding cooperative surplus F. 4. Retail Duopoly (W6): Use bounded punishment/calibrated forgiveness rather than eternal Grim Trigger so noisy churn fluctuations do not ignite irreversible price wars.",
+            managerialTakeaway: "Mastering business game theory means diagnosing which model governs each stage—timing, horizon, bidding rules, patience, and hidden facts—and verifying that solving one strategic failure does not create a secondary distortion."
           }
-        },
-        upcomingNote: "Final capstone examination and comprehensive executive strategy synthesis. Review all weekly pre-readings on X before the session."
+        }
       }
     ];
 
@@ -2414,6 +2382,86 @@ import { AsymmetricInfoSimulator } from "./components/AsymmetricInfoSimulator";
         ],
         correctIndex: 0,
         rationale: "Information remedies change incentives both before and after contracting. While an unconditional replacement guarantee credibly signals factory quality (curing Adverse Selection), shifting 100% of breakage cost onto the manufacturer eliminates the customer's incentive to buy a protective case or handle the device carefully (Ex-Post Buyer Moral Hazard). Smart contracts preserve separating power over genuine manufacturing defects while using exclusions or modest deductibles to restore buyer care."
+      },
+      {
+        id: "q44",
+        weekId: 11,
+        weekTag: "Week 11: Course Synthesis — Commitment & Credibility",
+        title: "Distinguishing Cheap Talk From Credible Deterrence",
+        scenario: "An incumbent logistics carrier announces on national television that it will slash freight rates by 50% forever if any rival opens a competing hub. However, the incumbent holds flexible short-term truck leases, carries no dedicated excess sorting capacity, and loses far more profit from a price war than from sharing the corridor.",
+        question: "Combining sequential backward induction and strategic moves, how should a rational challenger evaluate this announcement?",
+        options: [
+          "Discount the announcement as non-credible cheap talk and enter—because once entry is sunk, a profit-maximizing incumbent prefers accommodation over fighting unless prior irreversible capital commitments changed post-entry payoffs.",
+          "Stay out automatically, because public CEO promises are legally enforceable subgame contracts.",
+          "Switch immediately to a First-Price Sealed-Bid shading rule to undercut the incumbent's truck leases.",
+          "Assume the incumbent will randomize 50-50 between fighting and accommodating."
+        ],
+        correctIndex: 0,
+        rationale: "Sequential backward induction strips away empty threats: at the post-entry subgame node, only marginal future payoffs govern choice. Without a prior, observable, costly-to-reverse commitment (K) that turns aggressive defense into the incumbent's best response, verbal bluster cannot deter a rational entrant."
+      },
+      {
+        id: "q45",
+        weekId: 11,
+        weekTag: "Week 11: Course Synthesis — Repeated Play & Noisy Signals",
+        title: "Calibrating Punishment Under Imperfect Monitoring",
+        scenario: "Two regional cloud storage vendors compete monthly over an indefinite horizon with high discount factors (δ = 0.88). Custom enterprise discounting is hidden behind private rebates, so sudden customer churn might mean a rival secretly cheated—or might simply reflect random enterprise budget cycles.",
+        question: "Which cooperative enforcement rule best preserves long-term industry profits in this noisy environment?",
+        options: [
+          "Use bounded temporary punishment paired with calibrated forgiveness (e.g., matching one-period retaliation before resetting), rather than permanent Grim Trigger—because accidental shocks would otherwise trigger irreversible value destruction.",
+          "Deploy an unforgiving Grim Trigger rule that permanently collapses prices on the first dip in quarterly sales.",
+          "Establish a strict 12-month termination clause on market cooperation so both firms know the exact final period.",
+          "Guarantee below-cost pricing in Period 1 to eliminate all future discount factor requirements."
+        ],
+        correctIndex: 0,
+        rationale: "While Grim Trigger achieves the lowest deterministic defection threshold, noisy monitoring introduces false triggers. Bounded retaliation or Win-Stay, Lose-Shift recovery preserves deterrence against sustained cheating while preventing random external shocks from trapping both firms in eternal Bertrand ruin."
+      },
+      {
+        id: "q46",
+        weekId: 11,
+        weekTag: "Week 11: Course Synthesis — Auctions & Collusion Defense",
+        title: "Matching Auction Architecture to Bidders' Primary Threat",
+        scenario: "A municipal treasury must auction commercial broadband licenses across two distinct assets: Asset X has well-understood private local cash flows, yet the few qualified bidders hold regular trade-association dinners and risk forming a cartel. Asset Y carries high shared geological/demand uncertainty where bidders fear overpaying above rival estimates.",
+        question: "How should the auction designer select rules across Asset X and Asset Y?",
+        options: [
+          "Use a sealed First-Price format (with an optimal reserve price) for Asset X to maximize secret cartel defection incentives, and an open ascending English format for Asset Y so transparent dropout prices reveal valuation signals and reduce the Winner's Curse.",
+          "Use an open ascending English auction for Asset X to stop cartels, and a sealed First-Price auction for Asset Y to eliminate the Winner's Curse.",
+          "Eliminate reserve prices entirely on both assets, since lower reserves always guarantee higher auction proceeds.",
+          "Force all bidders to bid identically at their maximum naive signal under generalized second price rules."
+        ],
+        correctIndex: 0,
+        rationale: "Under private values, open ascending auctions help cartels police defectors in real time, whereas sealed First-Price auctions make secret undercutting profitable and shatter bidding rings. Under common-value uncertainty, open English formats provide information linkage across bidders, mitigating Winner's Curse shading and raising expected seller proceeds."
+      },
+      {
+        id: "q47",
+        weekId: 11,
+        weekTag: "Week 11: Course Synthesis — Bargaining Power & Signalling",
+        title: "Negotiating Exit Value Under Impatience & Quality Skepticism",
+        scenario: "A hardware-enabled robotics startup has 4 months of cash remaining and enters bilateral M&A talks with an unhurried industrial conglomerate. Worse, the buyer doubts whether the startup's motor assemblies truly maintain a 2% failure rate versus an industry average of 20%, fearing hidden pre-acquisition lemons.",
+        question: "Which integrated negotiating and contracting package addresses both asymmetric patience and hidden-quality discounting?",
+        options: [
+          "Raise outside alternatives (BATNA) and cash runway first to avoid conceding >85% of net surplus under Rubinstein impatience, then signal motor reliability via a verifiable holdback escrow warranty backed by independent testing rather than uninformative price cuts.",
+          "Accept the buyer's opening 50-50 split of gross revenue without disclosing outside financing options.",
+          "Spend remaining cash on brand billboards to prove low failure rates, since high ad expenditure always guarantees separating equilibrium.",
+          "Sign an unconditional warranty covering physical customer abuse alongside no-audit milestone payments."
+        ],
+        correctIndex: 0,
+        rationale: "Combining Rubinstein bargaining and costly signalling: severe cash burn lowers δ_1 and surrenders almost all bilateral surplus to the patient buyer—raising BATNA/runway restores leverage. On quality distrust, only an incentive-compatible mechanism that costs 10x less for a 2%-defect firm than a 20%-defect firm prevents a lemons valuation discount."
+      },
+      {
+        id: "q48",
+        weekId: 11,
+        weekTag: "Week 11: Course Synthesis — Second-Order Incentive Audits",
+        title: "Auditing Unintended Consequences Across Contracts",
+        scenario: "A FinTech lender solves hidden pre-loan borrower risk by demanding 90% personal real-estate collateral for low-interest loans, while incentivizing loan officers exclusively on weekly loan origination counts without tracking 24-month default rates.",
+        question: "What two unintended secondary distortions predictably emerge from this combined design?",
+        options: [
+          "Heavy collateral screening unintentionally excludes creditworthy but asset-poor founders from financing (participation distortion), while narrow origination bonuses trigger moral-hazard metric gaming—pushing loan officers to approve fragile volume while neglecting unmeasured credit quality.",
+          "Safe wealthy borrowers switch to high-interest unsecured loans, and loan officers begin rejecting all applicants.",
+          "Collateral requirements convert the lending desk into a mixed-strategy Inspection Game with 50-50 approval weights.",
+          "Zero credit losses occur forever because collateral and volume bonuses fully eliminate both adverse selection and moral hazard."
+        ],
+        correctIndex: 0,
+        rationale: "Completing the second-order check across contracts reveals two classic unintended effects: binding wealth constraints lock out profitable asset-poor safe borrowers during screening, and rewarding an easy-to-count output metric (loan volume) induces agent moral hazard that erodes unmeasured long-run portfolio solvency."
       }
     ];
 
@@ -2455,7 +2503,10 @@ import { AsymmetricInfoSimulator } from "./components/AsymmetricInfoSimulator";
       { id: "comp_34", label: "Distinguish ex-ante Adverse Selection (hidden type before agreement) from ex-post Moral Hazard (hidden action after agreement)", category: "Information Timing (W10)" },
       { id: "comp_35", label: "Verify separating signalling conditions U_H(s) ≥ U_H(n) and U_L(n) ≥ U_L(s) to block weak-type imitation", category: "Signalling Credibility (W10)" },
       { id: "comp_36", label: "Design screening contract menus (rate vs. collateral) while auditing for asset-poor borrower exclusion", category: "Screening Menus (W10)" },
-      { id: "comp_37", label: "Audit information remedies via the 6-Step Canvas to catch secondary moral hazard and metric-gaming distortions", category: "Mechanism Audit (W10)" }
+      { id: "comp_37", label: "Audit information remedies via the 6-Step Canvas to catch secondary moral hazard and metric-gaming distortions", category: "Mechanism Audit (W10)" },
+      { id: "comp_38", label: "Classify unfamiliar executive dilemmas across timing, repetition, allocation rules, and information gates", category: "Course Synthesis (W11)" },
+      { id: "comp_39", label: "Synthesize multi-stage business deals combining commitment, bidding mechanisms, Rubinstein patience, and signalling", category: "Course Synthesis (W11)" },
+      { id: "comp_40", label: "Conduct second-order incentive audits to verify mechanism fixes do not trigger unintended distortions", category: "Course Synthesis (W11)" }
     ];
 
     // --- Curated Reference Tools & Mini-Games ---
@@ -3363,6 +3414,42 @@ const MIXED_STRATEGY_PRESETS = [
       );
     }
 
+    const SIDEBAR_WEEK_GROUPS = [
+      {
+        label: "Foundations",
+        items: [{ id: 0, shortTitle: "Strategic Diagnosis" }],
+      },
+      {
+        label: "Phase I · Map the Game",
+        items: [
+          { id: 1, shortTitle: "Prisoner's Dilemma" },
+          { id: 2, shortTitle: "Sequential Games" },
+          { id: 3, shortTitle: "Nash Equilibrium" },
+        ],
+      },
+      {
+        label: "Phase II · Shape Behavior",
+        items: [
+          { id: 4, shortTitle: "Mixed Strategies" },
+          { id: 5, shortTitle: "Strategic Commitment" },
+          { id: 6, shortTitle: "Repeated Games" },
+        ],
+      },
+      {
+        label: "Phase III · Deals & Info",
+        items: [
+          { id: 7, shortTitle: "Auctions I: Rules" },
+          { id: 8, shortTitle: "Auctions II: Design" },
+          { id: 9, shortTitle: "Bargaining & Deals" },
+          { id: 10, shortTitle: "Asymmetric Information" },
+        ],
+      },
+      {
+        label: "Capstone",
+        items: [{ id: 11, shortTitle: "Course Synthesis" }],
+      },
+    ];
+
     function App() {
       const [activeTab, setActiveTab] = useState<"overview" | "modules" | "tools" | "quizzes">("modules");
       const [selectedWeekId, setSelectedWeekId] = useState<number>(4);
@@ -3372,15 +3459,18 @@ const MIXED_STRATEGY_PRESETS = [
       const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
       const [quizWeekFilter, setQuizWeekFilter] = useState<number | "all">("all");
       const [showExerciseSolution, setShowExerciseSolution] = useState<boolean>(false);
+      const [mobileRailOpen, setMobileRailOpen] = useState<boolean>(false);
 
       const selectedWeek = useMemo(() => {
         return CURRICULUM_DATA.find(w => w.id === selectedWeekId) || CURRICULUM_DATA[4];
       }, [selectedWeekId]);
 
-      // When switching week, reset exercise solution reveal
       useEffect(() => {
         setShowExerciseSolution(false);
-      }, [selectedWeekId]);
+        if (!selectedWeek.slidePath && weekSubTab === "slides") {
+          setWeekSubTab("notes");
+        }
+      }, [selectedWeekId, selectedWeek.slidePath, weekSubTab]);
 
       const filteredQuizQuestions = useMemo(() => {
         if (quizWeekFilter === "all") return QUIZ_QUESTIONS;
@@ -3395,968 +3485,965 @@ const MIXED_STRATEGY_PRESETS = [
         }).length;
       }, [quizAnswers]);
 
+      const selectWeekFromRail = (weekId: number) => {
+        setSelectedWeekId(weekId);
+        setActiveTab("modules");
+        setMobileRailOpen(false);
+      };
+
+      const renderSidebarContent = () => (
+        <nav aria-label="Course Weeks" className="space-y-5">
+          {SIDEBAR_WEEK_GROUPS.map((group) => (
+            <div key={group.label} className="space-y-1">
+              <div className="px-2.5 text-[11px] font-semibold text-slate-400 tracking-wide">
+                {group.label}
+              </div>
+              <div className="space-y-0.5">
+                {group.items.map((item) => {
+                  const isActive = activeTab === "modules" && selectedWeekId === item.id;
+                  return (
+                    <button
+                      type="button"
+                      key={item.id}
+                      onClick={() => selectWeekFromRail(item.id)}
+                      className={`w-full px-2.5 py-2 rounded-lg text-left text-[13px] transition-colors flex items-center gap-2.5 whitespace-nowrap ${
+                        isActive
+                          ? "bg-blue-50 text-blue-900 font-semibold"
+                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium"
+                      }`}
+                    >
+                      <span
+                        className={`font-mono tabular-nums text-xs w-6 shrink-0 ${
+                          isActive ? "text-blue-700 font-semibold" : "text-slate-400"
+                        }`}
+                      >
+                        W{item.id}
+                      </span>
+                      <span className="truncate">{item.shortTitle}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+      );
+
       return (
         <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans selection:bg-blue-500/20 selection:text-blue-900">
-          {/* Top Academic Navigation Bar */}
-          <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3 shadow-xs">
-            <div className="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-              <div className="flex items-center justify-between">
+          {/* Clean Three-Zone Top Bar */}
+          <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 h-14 flex items-center">
+            <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-8">
+              {/* Zone 1: Single-line Brand Title (+ mobile menu button) */}
+              <div className="flex items-center gap-3 min-w-0">
                 <button
-                  onClick={() => setActiveTab("overview")}
-                  className="flex items-center space-x-3 text-left focus:outline-none"
+                  type="button"
+                  onClick={() => setMobileRailOpen(true)}
+                  className="lg:hidden p-1.5 -ml-1.5 text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-100"
+                  aria-label="Open course weeks menu"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-sm shadow-xs">
-                    <Icon name="target" className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <h1 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-snug">
-                      Strategic Thinking: Game Theory for Business Strategy
-                    </h1>
-                    <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-                      <span>Executive Masterclass</span>
-                      <span aria-hidden="true">·</span>
-                      <span>Prof. Chiu Yu Ko</span>
-                    </div>
-                  </div>
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("overview")}
+                  className="text-sm sm:text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus:outline-none"
+                >
+                  Strategic Thinking: Game Theory
                 </button>
               </div>
 
-              {/* Navigation Items & Quick Jump */}
-              <div className="flex items-center flex-wrap gap-2">
-                <div className="flex items-center p-0.5 bg-slate-100 rounded-lg text-xs font-medium">
-                  <button
-                    onClick={() => setActiveTab("overview")}
-                    className={`px-3 py-1.5 rounded-md transition-colors ${
-                      activeTab === "overview"
-                        ? "bg-white text-slate-900 shadow-xs font-semibold"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    Overview
-                  </button>
-                  <button
-                    onClick={() => setActiveTab("modules")}
-                    className={`px-3 py-1.5 rounded-md transition-colors ${
-                      activeTab === "modules"
-                        ? "bg-white text-slate-900 shadow-xs font-semibold"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    Weekly Modules
-                  </button>
-                  <button
-                    onClick={() => setActiveTab("tools")}
-                    className={`px-3 py-1.5 rounded-md transition-colors ${
-                      activeTab === "tools"
-                        ? "bg-white text-slate-900 shadow-xs font-semibold"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    Tools & Solvers
-                  </button>
-                  <button
-                    onClick={() => setActiveTab("quizzes")}
-                    className={`px-3 py-1.5 rounded-md transition-colors ${
-                      activeTab === "quizzes"
-                        ? "bg-white text-slate-900 shadow-xs font-semibold"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    Quizzes
-                  </button>
-                </div>
-
-                {/* Direct Week Selector Dropdown & Slides Button: only appear when considering weekly modules */}
-                {activeTab === "modules" && (
-                  <>
-                    <select
-                      value={selectedWeekId}
-                      onChange={(e) => {
-                        setSelectedWeekId(Number(e.target.value));
-                        setActiveTab("modules");
-                      }}
-                      className="text-xs bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 rounded-lg px-2.5 py-1.5 font-medium transition-colors focus:outline-none"
-                      aria-label="Jump to week"
-                    >
-                      {CURRICULUM_DATA.map((w) => {
-                        const displayTitle = w.title.replace(/^Week\s*\d+:\s*/i, "");
-                        return (
-                          <option key={w.id} value={w.id}>
-                            Week {w.id}: {displayTitle.length > 32 ? `${displayTitle.slice(0, 32)}...` : displayTitle}
-                          </option>
-                        );
-                      })}
-                    </select>
-
+              {/* Zone 2: Clean Single-Line Nav Links */}
+              <nav className="hidden md:flex items-center gap-6 text-[13px] font-medium">
+                {(
+                  [
+                    { id: "overview", label: "Overview" },
+                    { id: "modules", label: "Weekly Study" },
+                    { id: "tools", label: "Tools & Solvers" },
+                    { id: "quizzes", label: "Quizzes" },
+                  ] as const
+                ).map((navItem) => {
+                  const active = activeTab === navItem.id;
+                  return (
                     <button
-                      onClick={() => setSlideModalWeek(selectedWeekId)}
-                      className="px-3 py-1.5 text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 rounded-lg flex items-center gap-1.5 transition-colors shadow-xs"
-                      title="View slide deck PDF"
+                      type="button"
+                      key={navItem.id}
+                      onClick={() => setActiveTab(navItem.id)}
+                      className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 ${
+                        active
+                          ? "border-blue-700 text-slate-900 font-semibold"
+                          : "border-transparent text-slate-500 hover:text-slate-900"
+                      }`}
                     >
-                      <Icon name="book" className="w-3.5 h-3.5" />
-                      Slides (PDF)
+                      {navItem.label}
                     </button>
-                  </>
+                  );
+                })}
+              </nav>
+
+              {/* Zone 3: Single Primary Contextual Action */}
+              <div className="flex items-center shrink-0">
+                {activeTab === "modules" ? (
+                  selectedWeek?.slidePath ? (
+                    <button
+                      type="button"
+                      onClick={() => setSlideModalWeek(selectedWeekId)}
+                      className="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    >
+                      View Slides
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setWeekSubTab("simulator")}
+                      className="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    >
+                      Synthesis Lab
+                    </button>
+                  )
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("modules")}
+                    className="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                  >
+                    Open Week {selectedWeekId}
+                  </button>
                 )}
               </div>
             </div>
           </header>
 
-          {/* Main Content Area */}
-          <main className="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-            
-            {/* VIEW 1: COURSE OVERVIEW */}
-            {activeTab === "overview" && (
-              <div className="space-y-8 animate-fadeIn">
-                {/* Course Header Banner */}
-                <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs">
-                  <div className="text-xs font-semibold text-blue-700 uppercase tracking-wider">
-                    Executive Master & MBA Strategic Decision Sciences
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1 tracking-tight">
-                    Strategic Thinking: Game Theory for Business Strategy (商業策略博弈論)
-                  </h2>
-                  <p className="text-sm sm:text-base text-slate-600 mt-2 leading-relaxed max-w-3xl">
-                    A rigorous 12-week curriculum on applied game theory in executive strategy, competitive pricing, strategic commitment, mechanism design, and platform competition.
-                  </p>
-                  
-                  <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs text-slate-500">
-                    <div>
-                      <strong className="text-slate-700">Level:</strong> Executive Master & MBA
-                    </div>
-                    <div>
-                      <strong className="text-slate-700">Curriculum:</strong> Executive Strategic Decision Sciences
-                    </div>
-                    <div>
-                      <strong className="text-slate-700">Format:</strong> 12 Lecture Modules · Case Analyses · Interactive Solvers
-                    </div>
-                  </div>
+          {/* Mobile Secondary Nav Bar (clean single row when md:hidden) */}
+          <div className="md:hidden border-b border-slate-200 bg-white px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs font-medium">
+            {(
+              [
+                { id: "overview", label: "Overview" },
+                { id: "modules", label: `Week ${selectedWeekId}` },
+                { id: "tools", label: "Solvers" },
+                { id: "quizzes", label: "Quizzes" },
+              ] as const
+            ).map((navItem) => (
+              <button
+                type="button"
+                key={navItem.id}
+                onClick={() => setActiveTab(navItem.id)}
+                className={`whitespace-nowrap shrink-0 py-0.5 ${
+                  activeTab === navItem.id ? "text-blue-700 font-semibold" : "text-slate-600"
+                }`}
+              >
+                {navItem.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Mobile Slide-Out Week Drawer */}
+          {mobileRailOpen && (
+            <div className="fixed inset-0 z-50 lg:hidden flex">
+              <div
+                className="fixed inset-0 bg-slate-900/40"
+                onClick={() => setMobileRailOpen(false)}
+              />
+              <aside className="relative w-72 max-w-[85vw] bg-white h-full overflow-y-auto p-5 border-r border-slate-200 shadow-xl space-y-5">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
+                  <span className="font-bold text-sm text-slate-900">Course Modules</span>
+                  <button
+                    type="button"
+                    onClick={() => setMobileRailOpen(false)}
+                    className="p-1 text-slate-400 hover:text-slate-700 rounded"
+                    aria-label="Close menu"
+                  >
+                    <Icon name="x" className="w-4 h-4" />
+                  </button>
                 </div>
+                {renderSidebarContent()}
+              </aside>
+            </div>
+          )}
 
-                {/* 3 Pillars Framework */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-                    <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-sm mb-3">
-                      1
+          {/* Main Workspace: Persistent Left Rail + Calm Editorial Canvas */}
+          <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col lg:flex-row gap-8 items-start">
+            {/* Desktop Left Week Sidebar Rail */}
+            <aside className="hidden lg:block w-60 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2">
+              {renderSidebarContent()}
+            </aside>
+
+            {/* Primary Content Canvas */}
+            <main className="flex-1 min-w-0 w-full">
+
+              {/* VIEW 1: STREAMLINED COURSE OVERVIEW */}
+              {activeTab === "overview" && (
+                <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-10 space-y-10 animate-fadeIn">
+                  {/* Editorial Course Hero */}
+                  <div className="space-y-4 max-w-3xl">
+                    <div className="text-xs font-medium text-slate-500">
+                      Executive Master &amp; MBA · Prof. Chiu Yu Ko · 12 Modules
                     </div>
-                    <h3 className="font-bold text-slate-900 text-sm">Diagnose the Strategic Game</h3>
-                    <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                      Identify decision-makers, action spaces, timeline of moves (sequential vs simultaneous), information availability, and external payoff consequences.
+                    <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight text-balance leading-tight">
+                      Strategic Thinking: Game Theory for Business Strategy
+                    </h1>
+                    <p className="text-[15px] text-slate-600 leading-relaxed">
+                      A focused 10-week core curriculum plus a capstone synthesis covering competitive pricing, strategic commitment, repeated interaction, auctions, bargaining, and asymmetric information.
                     </p>
+                    <div className="pt-2 flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedWeekId(0);
+                          setActiveTab("modules");
+                          setWeekSubTab("notes");
+                        }}
+                        className="px-4 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors"
+                      >
+                        Start with Week 0
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedWeekId(11);
+                          setActiveTab("modules");
+                          setWeekSubTab("simulator");
+                        }}
+                        className="px-4 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
+                      >
+                        Open Week 11 Synthesis Lab
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-                    <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-sm mb-3">
-                      2
-                    </div>
-                    <h3 className="font-bold text-slate-900 text-sm">Represent the Interactions</h3>
-                    <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                      Map choices into formal game trees with information sets or strategic normal-form bimatrices with explicit payoff valuations.
-                    </p>
-                  </div>
-
-                  <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold text-sm mb-3">
-                      3
-                    </div>
-                    <h3 className="font-bold text-slate-900 text-sm">Solve with Game Theory</h3>
-                    <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                      Derive subgame perfect backward induction, eliminate strictly dominated strategies, and calculate pure and mixed Nash equilibria with the Indifference Principle.
-                    </p>
-                  </div>
-                </div>
-
-                {/* 12-Week Curriculum Table */}
-                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-                  <div className="p-4 sm:p-5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm sm:text-base font-bold text-slate-900">
-                        12-Week Curriculum & Course Syllabus
-                      </h3>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Click on any week to read the full lecture notes or view the slides directly.
+                  {/* 3-Step Analytical Method */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-slate-200">
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-mono tabular-nums text-blue-700 font-semibold">01. Diagnose</div>
+                      <h2 className="text-sm font-semibold text-slate-900">Map Players &amp; Timing</h2>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        Identify decision-makers, action sets, move order (simultaneous vs. sequential), and private information.
                       </p>
                     </div>
-                    <span className="text-xs font-medium text-slate-500 font-mono">
-                      13 Modules
-                    </span>
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-mono tabular-nums text-blue-700 font-semibold">02. Represent</div>
+                      <h2 className="text-sm font-semibold text-slate-900">Formalize Payoffs</h2>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        Structure choices into normal-form matrices or extensive game trees with explicit continuation payoffs.
+                      </p>
+                    </div>
+                    <div className="space-y-1.5">
+                      <div className="text-xs font-mono tabular-nums text-blue-700 font-semibold">03. Solve</div>
+                      <h2 className="text-sm font-semibold text-slate-900">Predict Equilibrium</h2>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        Apply backward induction, IESDS, Nash equilibrium, and mechanism design before committing capital.
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-slate-200 bg-slate-50/50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                          <th className="py-3 px-4 w-16">Week</th>
-                          <th className="py-3 px-4">Topic & Module</th>
-                          <th className="py-3 px-4 hidden md:table-cell">Key Strategic Concepts</th>
-                          <th className="py-3 px-4 text-right">Materials</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100 text-xs">
-                        {CURRICULUM_DATA.map((week) => (
-                          <tr
-                            key={week.id}
-                            className={`hover:bg-slate-50/80 transition-colors ${
-                              week.id === selectedWeekId ? "bg-blue-50/30" : ""
-                            }`}
-                          >
-                            <td className="py-3.5 px-4 font-mono font-bold text-slate-600">
+                  {/* Phase-Grouped Syllabus Index */}
+                  <div className="pt-8 border-t border-slate-200 space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                      <div>
+                        <h2 className="text-lg font-bold text-slate-900">
+                          Course Syllabus (Weeks 0–11)
+                        </h2>
+                        <p className="text-sm text-slate-500">
+                          Select any week to open concise notes, interactive simulators, or slide decks.
+                        </p>
+                      </div>
+                      <span className="text-xs font-mono tabular-nums text-slate-400">
+                        10 Core Modules · 1 Synthesis
+                      </span>
+                    </div>
+
+                    <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
+                      {CURRICULUM_DATA.map((week) => (
+                        <div
+                          key={week.id}
+                          className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div className="flex items-start gap-4 min-w-0">
+                            <span className="font-mono tabular-nums text-xs font-semibold text-slate-400 w-7 pt-1 shrink-0">
                               W{week.id}
-                            </td>
-                            <td className="py-3.5 px-4">
+                            </span>
+                            <div className="min-w-0 space-y-0.5">
                               <button
+                                type="button"
                                 onClick={() => {
                                   setSelectedWeekId(week.id);
                                   setActiveTab("modules");
+                                  setWeekSubTab("notes");
                                 }}
-                                className="text-left font-semibold text-slate-900 hover:text-blue-700 block transition-colors"
+                                className="text-left text-sm font-semibold text-slate-900 hover:text-blue-700 transition-colors block"
                               >
                                 {week.title}
                               </button>
-                              <div className="text-[11px] text-slate-500 mt-0.5">
-                                {week.chineseTitle}
+                              <div className="text-xs text-slate-500">
+                                {week.chineseTitle} · {week.coreConcepts.slice(0, 2).join(" · ")}
                               </div>
-                            </td>
-                            <td className="py-3.5 px-4 text-slate-600 hidden md:table-cell">
-                              <div className="flex flex-wrap gap-1">
-                                {week.coreConcepts.slice(0, 3).map((concept, idx) => (
-                                  <span key={idx} className="text-[11px] text-slate-600">
-                                    {concept}{idx < 2 ? " · " : ""}
-                                  </span>
-                                ))}
-                              </div>
-                            </td>
-                            <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                              <div className="flex items-center justify-end gap-2">
-                                <button
-                                  onClick={() => {
-                                    setSelectedWeekId(week.id);
-                                    setActiveTab("modules");
-                                    setWeekSubTab("notes");
-                                  }}
-                                  className="px-2.5 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded transition-colors"
-                                >
-                                  Read Notes
-                                </button>
-                                <button
-                                  onClick={() => setSlideModalWeek(week.id)}
-                                  className="px-2.5 py-1 text-[11px] font-medium bg-slate-900 hover:bg-slate-800 text-white rounded transition-colors"
-                                >
-                                  Slides (PDF)
-                                </button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* VIEW 2: WEEKLY MODULES (TEACH) */}
-            {activeTab === "modules" && (
-              <div className="space-y-6 animate-fadeIn">
-                {/* Week Header & Breadcrumbs (Modeled directly after lae-companion/week-04.html) */}
-                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs">
-                  {/* Top Switcher Strip */}
-                  <div className="flex items-center justify-between text-xs text-slate-500 pb-3 mb-3 border-b border-slate-100">
-                    {selectedWeekId > 0 ? (
-                      <button
-                        onClick={() => setSelectedWeekId(selectedWeekId - 1)}
-                        className="hover:text-slate-900 font-medium flex items-center gap-1 transition-colors"
-                      >
-                        ← Week {selectedWeekId - 1}
-                      </button>
-                    ) : (
-                      <span className="text-slate-300">← Start</span>
-                    )}
-
-                    <div className="font-mono text-slate-400">
-                      Week {selectedWeekId} of 12
-                    </div>
-
-                    {selectedWeekId < 12 ? (
-                      <button
-                        onClick={() => setSelectedWeekId(selectedWeekId + 1)}
-                        className="hover:text-slate-900 font-medium flex items-center gap-1 transition-colors"
-                      >
-                        Week {selectedWeekId + 1} →
-                      </button>
-                    ) : (
-                      <span className="text-slate-300">End →</span>
-                    )}
-                  </div>
-
-                  {/* Module Title */}
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                    <div>
-                      <div className="text-xs font-semibold text-blue-700 uppercase tracking-wider">
-                        Week {selectedWeek.id} · {selectedWeek.duration}
-                      </div>
-                      <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1 tracking-tight">
-                        {selectedWeek.title}
-                      </h2>
-                      <div className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-                        {selectedWeek.chineseTitle}
-                      </div>
-                    </div>
-
-                    {/* Primary Slides PDF Button */}
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        onClick={() => setSlideModalWeek(selectedWeek.id)}
-                        className="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg flex items-center gap-1.5 transition-colors shadow-xs"
-                      >
-                        <Icon name="book" className="w-3.5 h-3.5" />
-                        Slides: {selectedWeek.slidePath.split("/").pop()} ({selectedWeek.pageCount} Slides)
-                      </button>
-                      <a
-                        href={selectedWeek.slidePath}
-                        download
-                        className="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg flex items-center gap-1 transition-colors"
-                        title="Download PDF"
-                      >
-                        <Icon name="download" className="w-3.5 h-3.5" />
-                      </a>
-                    </div>
-                  </div>
-
-                  {/* Subtabs for Module Content */}
-                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-1 overflow-x-auto text-xs">
-                    <button
-                      onClick={() => setWeekSubTab("notes")}
-                      className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
-                        weekSubTab === "notes"
-                          ? "bg-slate-900 text-white"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                      }`}
-                    >
-                      <Icon name="fileText" className="w-3.5 h-3.5" />
-                      Lecture Notes & Recap
-                    </button>
-                    <button
-                      onClick={() => setWeekSubTab("slides")}
-                      className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
-                        weekSubTab === "slides"
-                          ? "bg-slate-900 text-white"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                      }`}
-                    >
-                      <Icon name="layers" className="w-3.5 h-3.5" />
-                      Slide Viewer ({selectedWeek.pageCount} Slides)
-                    </button>
-                    <button
-                      onClick={() => setWeekSubTab("simulator")}
-                      className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
-                        weekSubTab === "simulator"
-                          ? "bg-slate-900 text-white"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                      }`}
-                    >
-                      <Icon name="sparkles" className="w-3.5 h-3.5" />
-                      Interactive Simulator
-                    </button>
-                    <button
-                      onClick={() => setWeekSubTab("exercise")}
-                      className={`px-3 py-1.5 rounded-md font-medium transition-colors flex items-center gap-1.5 ${
-                        weekSubTab === "exercise"
-                          ? "bg-slate-900 text-white"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
-                      }`}
-                    >
-                      <Icon name="helpCircle" className="w-3.5 h-3.5" />
-                      Case Exercise & Solution
-                    </button>
-                  </div>
-                </div>
-
-                {/* SUBTAB 1: LECTURE NOTES & RECAP */}
-                {weekSubTab === "notes" && (
-                  <LectureNotesView
-                    selectedWeek={selectedWeek}
-                    onSelectWeek={(id) => setSelectedWeekId(id)}
-                  />
-                )}
-
-                {/* SUBTAB 2: SLIDE VIEWER */}
-                {weekSubTab === "slides" && (
-                  <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs space-y-4 p-4 sm:p-6">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-                      <div>
-                        <h3 className="font-bold text-slate-900 text-sm">
-                          Lecture Slides: {selectedWeek.title}
-                        </h3>
-                        <p className="text-xs text-slate-500">
-                          {selectedWeek.slidePath.split("/").pop()} · {selectedWeek.pageCount} Pages
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <a
-                          href={selectedWeek.slidePath}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md flex items-center gap-1 transition-colors"
-                        >
-                          <Icon name="externalLink" className="w-3.5 h-3.5" />
-                          Open in Tab
-                        </a>
-                        <a
-                          href={selectedWeek.slidePath}
-                          download
-                          className="px-3 py-1.5 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-md flex items-center gap-1 transition-colors"
-                        >
-                          <Icon name="download" className="w-3.5 h-3.5" />
-                          Download PDF
-                        </a>
-                      </div>
-                    </div>
-
-                    <div className="w-full bg-slate-100 rounded-lg overflow-hidden border border-slate-200 h-[650px] sm:h-[800px]">
-                      <iframe
-                        src={selectedWeek.slidePath}
-                        title={`Slides for Week ${selectedWeek.id}`}
-                        className="w-full h-full border-0"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {/* SUBTAB 3: INTERACTIVE SIMULATOR */}
-                {weekSubTab === "simulator" && (
-                  <div className="space-y-6">
-                    {selectedWeekId === 10 ? (
-                      <div className="space-y-4">
-                        <AsymmetricInfoSimulator />
-                      </div>
-                    ) : selectedWeekId === 9 ? (
-                      <div className="space-y-4">
-                        <BargainingSimulator />
-                      </div>
-                    ) : selectedWeekId === 8 ? (
-                      <div className="space-y-4">
-                        <MechanismDesignSimulator />
-                      </div>
-                    ) : selectedWeekId === 7 ? (
-                      <div className="space-y-4">
-                        <AuctionSimulator />
-                      </div>
-                    ) : selectedWeekId === 6 ? (
-                      <div className="space-y-4">
-                        <RepeatedGameSimulator />
-                      </div>
-                    ) : selectedWeekId === 5 ? (
-                      <div className="space-y-4">
-                        <CommitmentGameTree initialK={1.0} />
-                      </div>
-                    ) : selectedWeekId === 4 ? (
-                      <div className="space-y-4">
-                        <MixedStrategyVisualizer initialPresetId="coffee_chain" />
-                      </div>
-                    ) : selectedWeekId === 3 ? (
-                      <div className="space-y-4">
-                        <DominanceSolvableMatrix initialPresetId="classic_3x3" />
-                      </div>
-                    ) : selectedWeekId === 2 ? (
-                      <div className="space-y-4">
-                        <GameTreeDiagram initialPresetId="entry_deterrence" />
-                      </div>
-                    ) : (
-                      <PayoffMatrixSimulator initialPresetId="coffee_chain" />
-                    )}
-                  </div>
-                )}
-
-                {/* SUBTAB 4: REVIEW EXERCISE */}
-                {weekSubTab === "exercise" && (
-                  <div className="space-y-6">
-                    {selectedWeek?.caseAnalysis ? (
-                      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs space-y-6 animate-fadeIn">
-                        <div>
-                          <div className="text-xs font-semibold text-blue-700 uppercase tracking-wider">
-                            Strategic Decision Challenge · Week {selectedWeek.id}
-                          </div>
-                          <h3 className="text-lg sm:text-xl font-bold text-slate-900 mt-1">
-                            {selectedWeek?.caseAnalysis?.title}
-                          </h3>
-                          {selectedWeek?.caseAnalysis?.subtitle && (
-                            <p className="text-xs sm:text-sm text-slate-500 mt-0.5 font-medium">
-                              {selectedWeek.caseAnalysis.subtitle}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* Executive Scenario Narrative */}
-                        <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-2">
-                          <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                            Executive Scenario Context
-                          </div>
-                          <p className="text-sm text-slate-800 leading-relaxed">
-                            {selectedWeek?.caseAnalysis?.scenario}
-                          </p>
-                        </div>
-
-                        {/* If Week 2, render interactive extensive game tree */}
-                        {selectedWeek?.id === 2 && (
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-                              Extensive-Form Game Tree (Backward Induction Solver)
-                            </div>
-                            <GameTreeDiagram initialPresetId="entry_deterrence" />
-                          </div>
-                        )}
-
-                        {/* If Week 3, render interactive dominance solvable matrix */}
-                        {selectedWeek?.id === 3 && (
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                              Interactive Payoff Matrix: Dominance Solvability & IESDS Solver
-                            </div>
-                            <DominanceSolvableMatrix initialPresetId="classic_3x3" />
-                          </div>
-                        )}
-
-                        {/* If Week 4, render interactive mixed strategy visualizer */}
-                        {selectedWeek?.id === 4 && (
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-purple-600"></span>
-                              Interactive Mixed Strategy Simulator: Indifference Probabilities & Cycling
-                            </div>
-                            <MixedStrategyVisualizer initialPresetId="coffee_chain" />
-                          </div>
-                        )}
-
-                        {/* If Week 5, render interactive 3-stage strategic commitment tree */}
-                        {selectedWeek?.id === 5 && (
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-purple-600"></span>
-                              Strategic Move Game Tree (Branching Out: Commitment vs. No Commitment)
-                            </div>
-                            <CommitmentGameTree initialK={1.0} />
-                          </div>
-                        )}
-
-                        {/* If Week 10, render interactive asymmetric information simulator */}
-                        {selectedWeek?.id === 10 && (
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
-                              Asymmetric Information Lab (Lemons Market, Signalling, Screening &amp; Moral Hazard)
-                            </div>
-                            <AsymmetricInfoSimulator />
-                          </div>
-                        )}
-
-                        {/* If Week 9, render interactive bargaining simulator */}
-                        {selectedWeek?.id === 9 && (
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-                              Bargaining & Negotiation Simulator (Nash, Finite Horizon, Rubinstein & Package Deals)
-                            </div>
-                            <BargainingSimulator />
-                          </div>
-                        )}
-
-                        {/* If Week 8, render interactive mechanism design simulator */}
-                        {selectedWeek?.id === 8 && (
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-purple-600"></span>
-                              GSP Search Ad Auction & Mechanism Design Lab
-                            </div>
-                            <MechanismDesignSimulator initialTab="gsp" />
-                          </div>
-                        )}
-
-                        {/* If Week 7, render interactive auction simulator */}
-                        {selectedWeek?.id === 7 && (
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                              Auction Mechanics & Bidding Strategy Lab (FPSB vs. SPSB vs. English vs. Dutch)
-                            </div>
-                            <AuctionSimulator />
-                          </div>
-                        )}
-
-                        {/* If Week 6, render interactive repeated game simulator */}
-                        {selectedWeek?.id === 6 && (
-                          <div className="space-y-2">
-                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                              <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
-                              Repeated Game & Discount Factor Simulator (Grim Trigger vs. Tit for Tat)
-                            </div>
-                            <RepeatedGameSimulator />
-                          </div>
-                        )}
-
-                        {/* Payoff Matrix if applicable */}
-                        {selectedWeek?.caseAnalysis?.matrix && (
-                          <div className="bg-blue-50/40 border border-blue-200 rounded-xl p-4 sm:p-5 space-y-3">
-                            <div className="text-xs font-bold text-blue-900 uppercase tracking-wider">
-                              Interactive Normal-Form Payoff Matrix: {selectedWeek.caseAnalysis.matrix.player1} vs. {selectedWeek.caseAnalysis.matrix.player2}
-                            </div>
-                            <div className="overflow-x-auto">
-                              <table className="w-full text-xs text-center border-collapse">
-                                <thead>
-                                  <tr className="border-b border-blue-200">
-                                    <th className="p-2 text-left text-slate-600 font-semibold bg-blue-100/50">
-                                      {selectedWeek.caseAnalysis.matrix.player1} ↓ \ {selectedWeek.caseAnalysis.matrix.player2} →
-                                    </th>
-                                    {selectedWeek.caseAnalysis.matrix.actions.map((act: string, aIdx: number) => (
-                                      <th key={aIdx} className="p-2 font-bold text-slate-800 bg-blue-100/50">
-                                        {act}
-                                      </th>
-                                    ))}
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {selectedWeek.caseAnalysis.matrix.actions.map((rowAct: string, rIdx: number) => (
-                                    <tr key={rIdx} className="border-b border-blue-100">
-                                      <td className="p-2 text-left font-bold text-slate-800 bg-blue-50/30">{rowAct}</td>
-                                      {selectedWeek.caseAnalysis.matrix.payoffs[rIdx].map((payoff: [string, string], cIdx: number) => (
-                                        <td key={cIdx} className="p-3 bg-white font-mono text-slate-900 border border-blue-100">
-                                          <span className="text-blue-700 font-bold">{payoff[0]}</span>, <span className="text-emerald-700 font-bold">{payoff[1]}</span>
-                                        </td>
-                                      ))}
-                                    </tr>
-                                  ))}
-                                </tbody>
-                              </table>
                             </div>
                           </div>
-                        )}
 
-                        {/* Extensive Tree flow if applicable */}
-                        {selectedWeek?.caseAnalysis?.treeDescription && selectedWeek?.id !== 2 && (
-                          <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-                            <div className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                              Extensive-Form Game Tree Structure
-                            </div>
-                            <p className="text-xs text-slate-700 font-mono leading-relaxed bg-white p-3 rounded-lg border border-slate-200">
-                              {selectedWeek.caseAnalysis.treeDescription}
-                            </p>
-                          </div>
-                        )}
-
-                        {/* Challenge Prompt */}
-                        {selectedWeek?.caseAnalysis?.prompt && (
-                          <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-5 text-sm text-amber-950 space-y-1.5">
-                            <div className="text-xs font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
-                              <span>⚡</span> Strategic Decision Challenge
-                            </div>
-                            <p className="leading-relaxed font-medium">
-                              {selectedWeek.caseAnalysis.prompt}
-                            </p>
-                          </div>
-                        )}
-
-                        {/* Solution Section */}
-                        {selectedWeek?.caseAnalysis?.solution && (
-                          <div className="pt-2">
+                          <div className="flex items-center gap-4 pl-11 sm:pl-0 shrink-0 text-xs font-medium">
                             <button
-                              onClick={() => setShowExerciseSolution(!showExerciseSolution)}
-                              className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+                              type="button"
+                              onClick={() => {
+                                setSelectedWeekId(week.id);
+                                setActiveTab("modules");
+                                setWeekSubTab("notes");
+                              }}
+                              className="text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap"
                             >
-                              <Icon name={showExerciseSolution ? "eyeOff" : "eye"} className="w-4 h-4" />
-                              {showExerciseSolution ? "Hide Model Solution" : "Reveal Model Solution & Economic Derivation"}
+                              Read Notes
                             </button>
-
-                            {showExerciseSolution && (
-                              <div className="mt-4 p-5 bg-blue-50/70 border border-blue-200 rounded-xl space-y-4 animate-fadeIn text-xs sm:text-sm">
-                                <div>
-                                  <div className="text-[11px] font-bold text-blue-900 uppercase tracking-wider">
-                                    Equilibrium Solution:
-                                  </div>
-                                  <p className="font-mono text-blue-900 mt-1 font-semibold">{selectedWeek.caseAnalysis.solution.equilibrium}</p>
-                                </div>
-                                <div>
-                                  <div className="text-[11px] font-bold text-blue-900 uppercase tracking-wider">
-                                    Step-by-Step Derivation & Best Responses:
-                                  </div>
-                                  <p className="text-blue-950/90 leading-relaxed mt-1">{selectedWeek.caseAnalysis.solution.breakdown}</p>
-                                </div>
-                                <div className="pt-3 border-t border-blue-200/70">
-                                  <div className="text-[11px] font-bold text-blue-900 uppercase tracking-wider">
-                                    Executive Managerial Takeaway:
-                                  </div>
-                                  <p className="text-blue-950 leading-relaxed mt-1 font-medium">{selectedWeek.caseAnalysis.solution.managerialTakeaway}</p>
-                                </div>
-                              </div>
+                            {week.slidePath ? (
+                              <button
+                                type="button"
+                                onClick={() => setSlideModalWeek(week.id)}
+                                className="text-blue-700 hover:text-blue-900 transition-colors whitespace-nowrap"
+                              >
+                                Slides (PDF)
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedWeekId(week.id);
+                                  setActiveTab("modules");
+                                  setWeekSubTab("simulator");
+                                }}
+                                className="text-blue-700 hover:text-blue-900 transition-colors whitespace-nowrap"
+                              >
+                                Synthesis Lab
+                              </button>
                             )}
                           </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* VIEW 2: WEEKLY STUDY WORKSPACE */}
+              {activeTab === "modules" && (
+                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-8 lg:p-10 space-y-6 animate-fadeIn">
+                  {/* Quiet Editorial Module Header */}
+                  <div className="space-y-5 pb-5 border-b border-slate-200">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+                          <span className="font-mono tabular-nums text-blue-700 font-semibold">
+                            Week {selectedWeek.id} of 11
+                          </span>
+                          <span aria-hidden="true">·</span>
+                          <span>{selectedWeek.duration}</span>
+                        </div>
+                        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight text-balance">
+                          {selectedWeek.title}
+                        </h1>
+                        <p className="text-xs sm:text-sm text-slate-500">
+                          {selectedWeek.chineseTitle}
+                        </p>
+                      </div>
+
+                      {/* Primary Resource Action + Prev/Next */}
+                      <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                        {selectedWeek.slidePath ? (
+                          <a
+                            href={selectedWeek.slidePath}
+                            download
+                            className="px-3 py-1.5 text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                          >
+                            <Icon name="download" className="w-3.5 h-3.5" />
+                            PDF ({selectedWeek.pageCount}p)
+                          </a>
+                        ) : (
+                          <a
+                            href="./recaps/all-weeks-compendium.md"
+                            download
+                            className="px-3 py-1.5 text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                          >
+                            <Icon name="download" className="w-3.5 h-3.5" />
+                            Compendium (.md)
+                          </a>
                         )}
-                      </div>
-                    ) : (
-                      <div className="bg-white border border-slate-200 rounded-xl p-8 shadow-xs text-center space-y-4 animate-fadeIn">
-                        <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mx-auto text-xl font-bold">
-                          📋
-                        </div>
-                        <div>
-                          <h3 className="text-base font-bold text-slate-900">
-                            Executive Case Analysis · Week {selectedWeek.id}
-                          </h3>
-                          <p className="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                            The interactive case study challenge for {selectedWeek.title} is scheduled for release alongside the lecture module.
-                          </p>
-                        </div>
-                        <div className="flex items-center justify-center gap-2 pt-2">
+
+                        <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden text-xs">
                           <button
-                            onClick={() => setWeekSubTab("notes")}
-                            className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors"
+                            type="button"
+                            disabled={selectedWeekId <= 0}
+                            onClick={() => setSelectedWeekId(selectedWeekId - 1)}
+                            className="px-2.5 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                            aria-label="Previous week"
                           >
-                            View Lecture Notes
+                            ←
                           </button>
                           <button
-                            onClick={() => setSelectedWeekId(1)}
-                            className="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors"
+                            type="button"
+                            disabled={selectedWeekId >= 11}
+                            onClick={() => setSelectedWeekId(selectedWeekId + 1)}
+                            className="px-2.5 py-1.5 border-l border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                            aria-label="Next week"
                           >
-                            Try Week 1 Case (Coca-Cola vs. Pepsi)
+                            →
                           </button>
                         </div>
                       </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* VIEW 3: TOOLS & SOLVERS */}
-            {activeTab === "tools" && (
-              <div className="space-y-6 animate-fadeIn">
-                <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
-                  <button
-                    onClick={() => setToolsSubTab("matrix")}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                      toolsSubTab === "matrix" ? "bg-slate-900 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                    }`}
-                  >
-                    2×2 Payoff Matrix & Mixed Strategy Solver
-                  </button>
-                  <button
-                    onClick={() => setToolsSubTab("tikz")}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
-                      toolsSubTab === "tikz" ? "bg-slate-900 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                    }`}
-                  >
-                    GameTikz Studio (LaTeX TikZ Generator)
-                  </button>
-                </div>
-
-                {toolsSubTab === "matrix" && (
-                  <PayoffMatrixSimulator initialPresetId="coffee_chain" />
-                )}
-
-                {toolsSubTab === "tikz" && (
-                  <GameTikzStudioView />
-                )}
-              </div>
-            )}
-
-            {/* VIEW 4: QUIZZES */}
-            {activeTab === "quizzes" && (
-              <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-xs space-y-6 animate-fadeIn">
-                {/* Header & Overall Performance Banner */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
-                  <div>
-                    <div className="text-xs font-semibold text-blue-700 uppercase tracking-wider">
-                      Executive Knowledge Checks · Modules 1 to 10
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-bold text-slate-900 mt-1">
-                      Game Theory Strategic Decision Quizzes
-                    </h3>
-                    <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                      Test your understanding across all course modules: dominant strategies, backward induction, IESDS, mixed equilibria, commitment devices, repeated games, auctions, bargaining, and asymmetric information.
-                    </p>
-                  </div>
 
-                  {/* Score Tracker */}
-                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 shrink-0 text-center sm:text-right space-y-1">
-                    <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                      Overall Progress
-                    </div>
-                    <div className="text-lg font-bold text-slate-900 font-mono">
-                      <span className="text-emerald-600">{totalQuizCorrect}</span> / {totalQuizAnswered}{" "}
-                      <span className="text-xs font-normal text-slate-400">
-                        ({QUIZ_QUESTIONS.length} Questions)
-                      </span>
-                    </div>
-                    {totalQuizAnswered > 0 && (
-                      <div className="flex items-center justify-end gap-2 text-[11px]">
-                        <span className="text-slate-500 font-medium">
-                          Accuracy: {Math.round((totalQuizCorrect / totalQuizAnswered) * 100)}%
-                        </span>
-                        <button
-                          onClick={() => setQuizAnswers({})}
-                          className="text-red-600 hover:text-red-700 font-semibold underline ml-1"
-                        >
-                          Reset
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {/* Module Filter Strip */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-                  <span className="text-slate-400 font-semibold mr-1 shrink-0">Filter Module:</span>
-                  <button
-                    onClick={() => setQuizWeekFilter("all")}
-                    className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 ${
-                      quizWeekFilter === "all"
-                        ? "bg-slate-900 text-white font-semibold shadow-xs"
-                        : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                    }`}
-                  >
-                    All Modules ({QUIZ_QUESTIONS.length})
-                  </button>
-                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(wId => {
-                    const count = QUIZ_QUESTIONS.filter(q => q.weekId === wId).length;
-                    const weekBadge =
-                      wId === 10 ? "★ Asymmetric Info" :
-                      wId === 9 ? "★ Bargaining" :
-                      wId === 8 ? "★ Mechanism Design" :
-                      wId === 7 ? "★ Auctions I" :
-                      wId === 6 ? "★ Repeated Games" :
-                      wId === 5 ? "Strategic Moves" :
-                      wId === 4 ? "Mixed Strategies" :
-                      wId === 3 ? "Nash Equilibrium" :
-                      wId === 2 ? "Sequential Trees" : "Intro Dilemmas";
-                    return (
+                    {/* Single Primary Workspace Tab Strip */}
+                    <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit max-w-full overflow-x-auto text-xs font-medium">
                       <button
-                        key={wId}
-                        onClick={() => setQuizWeekFilter(wId)}
-                        className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 ${
-                          quizWeekFilter === wId
-                            ? "bg-blue-600 text-white font-semibold shadow-xs"
-                            : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                        type="button"
+                        onClick={() => setWeekSubTab("notes")}
+                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          weekSubTab === "notes"
+                            ? "bg-white text-slate-900 shadow-xs font-semibold"
+                            : "text-slate-600 hover:text-slate-900"
                         }`}
                       >
-                        Week {wId}: {weekBadge} ({count})
+                        Notes &amp; Proofs
                       </button>
-                    );
-                  })}
+                      {selectedWeek.slidePath && (
+                        <button
+                          type="button"
+                          onClick={() => setWeekSubTab("slides")}
+                          className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                            weekSubTab === "slides"
+                              ? "bg-white text-slate-900 shadow-xs font-semibold"
+                              : "text-slate-600 hover:text-slate-900"
+                          }`}
+                        >
+                          Slides ({selectedWeek.pageCount})
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setWeekSubTab("simulator")}
+                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          weekSubTab === "simulator"
+                            ? "bg-white text-slate-900 shadow-xs font-semibold"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        Interactive Lab
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setWeekSubTab("exercise")}
+                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          weekSubTab === "exercise"
+                            ? "bg-white text-slate-900 shadow-xs font-semibold"
+                            : "text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        Case Challenge
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* SUBTAB 1: LECTURE NOTES & RECAP */}
+                  {weekSubTab === "notes" && (
+                    <LectureNotesView
+                      selectedWeek={selectedWeek}
+                      onSelectWeek={(id) => setSelectedWeekId(id)}
+                      onNavigateToWeek={(wId, tab) => {
+                        setSelectedWeekId(wId);
+                        if (tab) setWeekSubTab(tab);
+                      }}
+                    />
+                  )}
+
+                  {/* SUBTAB 2: SLIDE VIEWER */}
+                  {weekSubTab === "slides" && (
+                    selectedWeek.slidePath ? (
+                      <div className="space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div className="text-xs text-slate-500">
+                            {selectedWeek.slidePath.split("/").pop()} · {selectedWeek.pageCount} Slides
+                          </div>
+                          <div className="flex items-center gap-3 text-xs font-medium">
+                            <a
+                              href={selectedWeek.slidePath}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="text-slate-600 hover:text-slate-900"
+                            >
+                              Open in Tab ↗
+                            </a>
+                            <a
+                              href={selectedWeek.slidePath}
+                              download
+                              className="px-3 py-1.5 bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors"
+                            >
+                              Download PDF
+                            </a>
+                          </div>
+                        </div>
+
+                        <div className="w-full bg-slate-100 rounded-xl overflow-hidden border border-slate-200 h-[650px] sm:h-[780px]">
+                          <iframe
+                            src={selectedWeek.slidePath}
+                            title={`Slides for Week ${selectedWeek.id}`}
+                            className="w-full h-full border-0"
+                          />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="py-12 text-center space-y-4">
+                        <h3 className="text-base font-semibold text-slate-900">
+                          Week {selectedWeek.id} Uses Interactive Synthesis Tools Instead of Slides
+                        </h3>
+                        <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                          Explore the interactive Diagnostic Flowchart, 10-Week Formula Cheat Sheet, and Capstone Drills in the Interactive Lab.
+                        </p>
+                        <div className="flex items-center justify-center gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setWeekSubTab("simulator")}
+                            className="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800 transition-colors"
+                          >
+                            Open Synthesis Workbench
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setWeekSubTab("notes")}
+                            className="px-4 py-2 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg hover:bg-slate-50 transition-colors"
+                          >
+                            Read Notes
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  )}
+
+                  {/* SUBTAB 3: INTERACTIVE SIMULATOR */}
+                  {weekSubTab === "simulator" && (
+                    <div className="space-y-6">
+                      {selectedWeekId === 11 ? (
+                        <CourseSynthesisWorkbench
+                          onNavigateToWeek={(wId, tab) => {
+                            setSelectedWeekId(wId);
+                            if (tab) setWeekSubTab(tab);
+                          }}
+                        />
+                      ) : selectedWeekId === 10 ? (
+                        <AsymmetricInfoSimulator />
+                      ) : selectedWeekId === 9 ? (
+                        <BargainingSimulator />
+                      ) : selectedWeekId === 8 ? (
+                        <MechanismDesignSimulator />
+                      ) : selectedWeekId === 7 ? (
+                        <AuctionSimulator />
+                      ) : selectedWeekId === 6 ? (
+                        <RepeatedGameSimulator />
+                      ) : selectedWeekId === 5 ? (
+                        <CommitmentGameTree initialK={1.0} />
+                      ) : selectedWeekId === 4 ? (
+                        <MixedStrategyVisualizer initialPresetId="coffee_chain" />
+                      ) : selectedWeekId === 3 ? (
+                        <DominanceSolvableMatrix initialPresetId="classic_3x3" />
+                      ) : selectedWeekId === 2 ? (
+                        <GameTreeDiagram initialPresetId="entry_deterrence" />
+                      ) : (
+                        <PayoffMatrixSimulator initialPresetId="coffee_chain" />
+                      )}
+                    </div>
+                  )}
+
+                  {/* SUBTAB 4: CASE CHALLENGE */}
+                  {weekSubTab === "exercise" && (
+                    <div className="space-y-8">
+                      {selectedWeek?.caseAnalysis ? (
+                        <div className="space-y-8 animate-fadeIn">
+                          <div className="space-y-2 max-w-3xl">
+                            <div className="text-xs font-medium text-blue-700">
+                              Decision Challenge · Week {selectedWeek.id}
+                            </div>
+                            <h2 className="text-xl font-bold text-slate-900 text-balance">
+                              {selectedWeek.caseAnalysis.title}
+                            </h2>
+                            {selectedWeek.caseAnalysis.subtitle && (
+                              <p className="text-sm text-slate-500">
+                                {selectedWeek.caseAnalysis.subtitle}
+                              </p>
+                            )}
+                          </div>
+
+                          {/* Executive Scenario */}
+                          <div className="space-y-2 max-w-3xl">
+                            <div className="text-xs font-semibold text-slate-500">
+                              Scenario Context
+                            </div>
+                            <p className="text-[15px] text-slate-800 leading-relaxed">
+                              {selectedWeek.caseAnalysis.scenario}
+                            </p>
+                          </div>
+
+                          {/* Contextual Interactive Model */}
+                          {selectedWeek.id === 2 && <GameTreeDiagram initialPresetId="entry_deterrence" />}
+                          {selectedWeek.id === 3 && <DominanceSolvableMatrix initialPresetId="classic_3x3" />}
+                          {selectedWeek.id === 4 && <MixedStrategyVisualizer initialPresetId="coffee_chain" />}
+                          {selectedWeek.id === 5 && <CommitmentGameTree initialK={1.0} />}
+                          {selectedWeek.id === 6 && <RepeatedGameSimulator />}
+                          {selectedWeek.id === 7 && <AuctionSimulator />}
+                          {selectedWeek.id === 8 && <MechanismDesignSimulator initialTab="gsp" />}
+                          {selectedWeek.id === 9 && <BargainingSimulator />}
+                          {selectedWeek.id === 10 && <AsymmetricInfoSimulator />}
+
+                          {/* Payoff Matrix if applicable */}
+                          {selectedWeek.caseAnalysis.matrix && (
+                            <div className="space-y-3">
+                              <div className="text-xs font-semibold text-slate-700">
+                                Payoff Matrix: {selectedWeek.caseAnalysis.matrix.player1} vs. {selectedWeek.caseAnalysis.matrix.player2}
+                              </div>
+                              <div className="overflow-x-auto">
+                                <table className="w-full max-w-2xl text-xs text-center border-collapse border border-slate-200">
+                                  <thead>
+                                    <tr className="border-b border-slate-200 bg-slate-50">
+                                      <th className="p-3 text-left text-slate-600 font-semibold border-r border-slate-200">
+                                        {selectedWeek.caseAnalysis.matrix.player1} \ {selectedWeek.caseAnalysis.matrix.player2}
+                                      </th>
+                                      {selectedWeek.caseAnalysis.matrix.actions.map((act: string, aIdx: number) => (
+                                        <th key={aIdx} className="p-3 font-semibold text-slate-800 border-r last:border-r-0 border-slate-200">
+                                          {act}
+                                        </th>
+                                      ))}
+                                    </tr>
+                                  </thead>
+                                  <tbody className="divide-y divide-slate-200">
+                                    {selectedWeek.caseAnalysis.matrix.actions.map((rowAct: string, rIdx: number) => (
+                                      <tr key={rIdx}>
+                                        <td className="p-3 text-left font-semibold text-slate-800 bg-slate-50/60 border-r border-slate-200">
+                                          {rowAct}
+                                        </td>
+                                        {selectedWeek.caseAnalysis.matrix.payoffs[rIdx].map((payoff: [string, string], cIdx: number) => (
+                                          <td key={cIdx} className="p-3 bg-white font-mono tabular-nums text-slate-900 border-r last:border-r-0 border-slate-200">
+                                            <span className="text-blue-700 font-semibold">{payoff[0]}</span>,{" "}
+                                            <span className="text-emerald-700 font-semibold">{payoff[1]}</span>
+                                          </td>
+                                        ))}
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Extensive Tree description */}
+                          {selectedWeek.caseAnalysis.treeDescription && selectedWeek.id !== 2 && (
+                            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 max-w-3xl">
+                              <div className="text-xs font-semibold text-slate-600">
+                                Extensive-Form Sequence
+                              </div>
+                              <p className="text-xs text-slate-700 font-mono leading-relaxed">
+                                {selectedWeek.caseAnalysis.treeDescription}
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Challenge Question */}
+                          {selectedWeek.caseAnalysis.prompt && (
+                            <div className="p-5 bg-amber-50/60 border border-amber-200 rounded-xl space-y-1.5 max-w-3xl">
+                              <div className="text-xs font-semibold text-amber-900">
+                                Your Strategic Question
+                              </div>
+                              <p className="text-[15px] text-slate-900 leading-relaxed font-medium">
+                                {selectedWeek.caseAnalysis.prompt}
+                              </p>
+                            </div>
+                          )}
+
+                          {/* Model Solution Toggle */}
+                          {selectedWeek.caseAnalysis.solution && (
+                            <div className="pt-2 border-t border-slate-200 space-y-4 max-w-3xl">
+                              <button
+                                type="button"
+                                onClick={() => setShowExerciseSolution(!showExerciseSolution)}
+                                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                              >
+                                <Icon name={showExerciseSolution ? "eyeOff" : "eye"} className="w-4 h-4" />
+                                {showExerciseSolution ? "Hide Model Solution" : "Reveal Model Solution"}
+                              </button>
+
+                              {showExerciseSolution && (
+                                <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-4 animate-fadeIn text-sm">
+                                  <div>
+                                    <div className="text-xs font-semibold text-blue-700">
+                                      Equilibrium Solution
+                                    </div>
+                                    <p className="font-mono text-slate-900 mt-1 font-semibold">
+                                      {selectedWeek.caseAnalysis.solution.equilibrium}
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <div className="text-xs font-semibold text-slate-600">
+                                      Derivation &amp; Best Responses
+                                    </div>
+                                    <p className="text-slate-700 leading-relaxed mt-1">
+                                      {selectedWeek.caseAnalysis.solution.breakdown}
+                                    </p>
+                                  </div>
+                                  <div className="pt-3 border-t border-slate-200">
+                                    <div className="text-xs font-semibold text-slate-600">
+                                      Executive Takeaway
+                                    </div>
+                                    <p className="text-slate-900 leading-relaxed mt-1 font-medium">
+                                      {selectedWeek.caseAnalysis.solution.managerialTakeaway}
+                                    </p>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="py-12 text-center space-y-4">
+                          <h3 className="text-base font-semibold text-slate-900">
+                            Executive Case Analysis · Week {selectedWeek.id}
+                          </h3>
+                          <p className="text-sm text-slate-500 max-w-md mx-auto">
+                            Explore the full lecture notes or jump directly to Week 1&apos;s pricing dilemma case.
+                          </p>
+                          <div className="flex items-center justify-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => setWeekSubTab("notes")}
+                              className="px-3.5 py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-lg transition-colors"
+                            >
+                              Read Lecture Notes
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSelectedWeekId(1)}
+                              className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors"
+                            >
+                              Try Week 1 Case
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
+              )}
 
-                {/* Questions List */}
-                <div className="space-y-6">
-                  {filteredQuizQuestions.map((q, idx) => {
-                    const selected = quizAnswers[q.id];
-                    const isAnswered = selected !== undefined;
-                    const isCorrect = isAnswered && selected === q.correctIndex;
+              {/* VIEW 3: TOOLS & SOLVERS */}
+              {activeTab === "tools" && (
+                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-8 space-y-6 animate-fadeIn">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                    <div>
+                      <div className="text-xs font-medium text-slate-500">Interactive Strategic Calculators</div>
+                      <h1 className="text-xl font-bold text-slate-900 mt-0.5">Tools &amp; Solvers</h1>
+                    </div>
+                    <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit text-xs font-medium">
+                      <button
+                        type="button"
+                        onClick={() => setToolsSubTab("matrix")}
+                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
+                          toolsSubTab === "matrix" ? "bg-white text-slate-900 shadow-xs font-semibold" : "text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        2×2 Matrix Solver
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setToolsSubTab("tikz")}
+                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
+                          toolsSubTab === "tikz" ? "bg-white text-slate-900 shadow-xs font-semibold" : "text-slate-600 hover:text-slate-900"
+                        }`}
+                      >
+                        GameTikz Studio
+                      </button>
+                    </div>
+                  </div>
 
-                    return (
-                      <div key={q.id} className="p-5 sm:p-6 bg-slate-50 border border-slate-200 rounded-xl space-y-4">
-                        {/* Question Header Strip */}
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-blue-700 font-mono text-xs bg-blue-50 px-2.5 py-0.5 rounded border border-blue-200">
-                              Question {idx + 1}
+                  {toolsSubTab === "matrix" && <PayoffMatrixSimulator initialPresetId="coffee_chain" />}
+                  {toolsSubTab === "tikz" && <GameTikzStudioView />}
+                </div>
+              )}
+
+              {/* VIEW 4: QUIZZES */}
+              {activeTab === "quizzes" && (
+                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-8 lg:p-10 space-y-8 animate-fadeIn">
+                  {/* Editorial Quiz Header */}
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-200">
+                    <div className="space-y-1 max-w-2xl">
+                      <div className="text-xs font-medium text-slate-500">
+                        Modules 1–10 &amp; Capstone Synthesis
+                      </div>
+                      <h1 className="text-xl sm:text-2xl font-bold text-slate-900 text-balance">
+                        Strategic Decision Quizzes
+                      </h1>
+                      <p className="text-sm text-slate-600 leading-relaxed">
+                        Self-contained scenario drills testing backward induction, Nash equilibria, mixed strategies, commitment, auctions, bargaining, and asymmetric information.
+                      </p>
+                    </div>
+
+                    <div className="shrink-0 sm:text-right space-y-1">
+                      <div className="text-xs text-slate-500 font-medium">Score</div>
+                      <div className="text-lg font-bold text-slate-900 font-mono tabular-nums">
+                        <span className="text-emerald-700">{totalQuizCorrect}</span> / {totalQuizAnswered}{" "}
+                        <span className="text-xs font-normal text-slate-400">
+                          ({QUIZ_QUESTIONS.length} total)
+                        </span>
+                      </div>
+                      {totalQuizAnswered > 0 && (
+                        <div className="flex items-center sm:justify-end gap-3 text-xs">
+                          <span className="text-slate-500 tabular-nums">
+                            {Math.round((totalQuizCorrect / totalQuizAnswered) * 100)}% accuracy
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setQuizAnswers({})}
+                            className="text-rose-700 hover:text-rose-900 font-medium underline"
+                          >
+                            Reset
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Clean Module Filter */}
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setQuizWeekFilter("all")}
+                      className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 whitespace-nowrap ${
+                        quizWeekFilter === "all"
+                          ? "bg-slate-900 text-white font-semibold"
+                          : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                      }`}
+                    >
+                      All ({QUIZ_QUESTIONS.length})
+                    </button>
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(wId => {
+                      const count = QUIZ_QUESTIONS.filter(q => q.weekId === wId).length;
+                      const weekBadge =
+                        wId === 11 ? "Synthesis" :
+                        wId === 10 ? "Asymmetric Info" :
+                        wId === 9 ? "Bargaining" :
+                        wId === 8 ? "Mechanisms" :
+                        wId === 7 ? "Auctions I" :
+                        wId === 6 ? "Repeated Games" :
+                        wId === 5 ? "Commitment" :
+                        wId === 4 ? "Mixed" :
+                        wId === 3 ? "Nash Eq" :
+                        wId === 2 ? "Sequential" : "Dilemmas";
+                      return (
+                        <button
+                          type="button"
+                          key={wId}
+                          onClick={() => setQuizWeekFilter(wId)}
+                          className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 whitespace-nowrap ${
+                            quizWeekFilter === wId
+                              ? "bg-blue-700 text-white font-semibold"
+                              : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                          }`}
+                        >
+                          W{wId}: {weekBadge} ({count})
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Clean Editorial Question Stream */}
+                  <div className="divide-y divide-slate-200">
+                    {filteredQuizQuestions.map((q, idx) => {
+                      const selected = quizAnswers[q.id];
+                      const isAnswered = selected !== undefined;
+                      const isCorrect = isAnswered && selected === q.correctIndex;
+
+                      return (
+                        <article key={q.id} className="py-7 first:pt-2 last:pb-0 space-y-4 max-w-3xl">
+                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <span className="text-slate-500 font-medium">
+                              Question {idx + 1} · {q.weekTag}
                             </span>
-                            <span className="text-xs font-semibold text-slate-600">
-                              {q.weekTag}
-                            </span>
+                            {isAnswered && (
+                              <span
+                                className={`font-semibold ${
+                                  isCorrect ? "text-emerald-700" : "text-rose-700"
+                                }`}
+                              >
+                                {isCorrect ? "✓ Correct" : "✗ Review Rationale"}
+                              </span>
+                            )}
+                          </div>
+
+                          {q.title && (
+                            <h3 className="text-base font-bold text-slate-900 leading-snug">
+                              {q.title}
+                            </h3>
+                          )}
+
+                          {q.scenario && (
+                            <p className="text-sm text-slate-600 leading-relaxed bg-slate-50/80 border border-slate-200 rounded-lg p-4">
+                              {q.scenario}
+                            </p>
+                          )}
+
+                          <p className="text-[15px] font-semibold text-slate-900 leading-snug">
+                            {q.question}
+                          </p>
+
+                          <div className="space-y-2">
+                            {q.options.map((opt, optIdx) => (
+                              <button
+                                type="button"
+                                key={optIdx}
+                                onClick={() => setQuizAnswers(prev => ({ ...prev, [q.id]: optIdx }))}
+                                className={`w-full text-left p-3.5 rounded-lg text-sm border transition-colors flex items-start justify-between gap-3 ${
+                                  selected === optIdx
+                                    ? optIdx === q.correctIndex
+                                      ? "bg-emerald-50 border-emerald-400 text-emerald-950 font-medium"
+                                      : "bg-rose-50 border-rose-300 text-rose-950 font-medium"
+                                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                                }`}
+                              >
+                                <div className="flex items-start gap-2.5">
+                                  <span className="font-mono text-xs text-slate-400 shrink-0 mt-0.5">
+                                    {String.fromCharCode(65 + optIdx)}.
+                                  </span>
+                                  <span>{opt}</span>
+                                </div>
+                                {selected === optIdx && (
+                                  <span className="font-mono text-xs font-bold shrink-0">
+                                    {optIdx === q.correctIndex ? "✓" : "✗"}
+                                  </span>
+                                )}
+                              </button>
+                            ))}
                           </div>
 
                           {isAnswered && (
-                            <span className={`font-bold px-2.5 py-0.5 rounded text-xs self-start sm:self-auto ${
-                              isCorrect ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-red-100 text-red-800 border border-red-300"
-                            }`}>
-                              {isCorrect ? "✓ Correct Answer" : "✗ Incorrect (Review Strategic Rationale)"}
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Question Title */}
-                        {q.title && (
-                          <h4 className="text-sm font-bold text-slate-900">
-                            {q.title}
-                          </h4>
-                        )}
-
-                        {/* Executive Scenario Context Box */}
-                        {q.scenario && (
-                          <div className="bg-white border border-slate-200/80 rounded-lg p-3.5 text-xs text-slate-700 leading-relaxed space-y-1">
-                            <span className="font-bold text-slate-800 uppercase tracking-wider text-[10px] block text-blue-800">
-                              🏢 Executive Scenario Context:
-                            </span>
-                            <p>{q.scenario}</p>
-                          </div>
-                        )}
-
-                        {/* Question Prompt */}
-                        <p className="text-sm font-semibold text-slate-900 leading-snug">
-                          {q.question}
-                        </p>
-
-                        {/* Options */}
-                        <div className="space-y-2 pt-1">
-                          {q.options.map((opt, optIdx) => (
-                            <button
-                              key={optIdx}
-                              onClick={() => setQuizAnswers(prev => ({ ...prev, [q.id]: optIdx }))}
-                              className={`w-full text-left p-3 rounded-lg text-xs font-medium border transition-all flex items-start justify-between gap-3 ${
-                                selected === optIdx
-                                  ? optIdx === q.correctIndex
-                                    ? "bg-emerald-50 border-emerald-400 text-emerald-950 font-semibold shadow-xs"
-                                    : "bg-red-50 border-red-300 text-red-950 font-semibold"
-                                  : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100/70"
-                              }`}
-                            >
-                              <div className="flex items-start gap-2.5">
-                                <span className="font-mono font-bold text-slate-400 shrink-0 mt-0.5">
-                                  {String.fromCharCode(65 + optIdx)}.
-                                </span>
-                                <span>{opt}</span>
+                            <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700 space-y-1 animate-fadeIn">
+                              <div className="text-xs font-semibold text-slate-900">
+                                Strategic Rationale
                               </div>
-                              {selected === optIdx && (
-                                <span className="font-bold font-mono text-xs shrink-0">
-                                  {optIdx === q.correctIndex ? "✓" : "✗"}
-                                </span>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-
-                        {/* Strategic Rationale Explanation */}
-                        {isAnswered && (
-                          <div className="p-3.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-700 space-y-1.5 animate-fadeIn">
-                            <div className="font-bold text-slate-900 flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
-                              <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                              Strategic Rationale & Economic Analysis:
+                              <p className="leading-relaxed">{q.rationale}</p>
                             </div>
-                            <p className="leading-relaxed pl-3 border-l-2 border-blue-500 text-slate-800">
-                              {q.rationale}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                          )}
+                        </article>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
-            )}
-          </main>
+              )}
+            </main>
+          </div>
 
           {/* Fullscreen Slide Modal */}
           {slideModalWeek !== null && (
-            <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
+            <div className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
               <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-5xl h-[92vh] flex flex-col overflow-hidden">
                 <div className="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                   <div>
                     <h4 className="text-sm font-bold text-slate-900">
                       Week {slideModalWeek} Slide Deck · {CURRICULUM_DATA.find(w => w.id === slideModalWeek)?.title}
                     </h4>
-                    <p className="text-xs text-slate-500">
-                      Executive Education Curriculum
-                    </p>
+                    <p className="text-xs text-slate-500">Executive Education Curriculum</p>
                   </div>
                   <div className="flex items-center gap-2">
                     <a
@@ -4368,6 +4455,7 @@ const MIXED_STRATEGY_PRESETS = [
                       Download
                     </a>
                     <button
+                      type="button"
                       onClick={() => setSlideModalWeek(null)}
                       className="p-1.5 text-slate-400 hover:text-slate-700 rounded-md transition-colors"
                       aria-label="Close modal"
@@ -4387,15 +4475,13 @@ const MIXED_STRATEGY_PRESETS = [
             </div>
           )}
 
-          {/* Clean Academic Footer */}
-          <footer className="mt-auto border-t border-slate-200 bg-white py-6 px-4 text-center text-xs text-slate-500">
-            <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-              <div>
-                <strong>Strategic Thinking: Game Theory for Business Strategy</strong>
-              </div>
-              <div>
-                Executive Strategic Decision Sciences
-              </div>
+          {/* Quiet Academic Footer */}
+          <footer className="mt-auto border-t border-slate-200 bg-white py-5 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+              <span className="font-medium text-slate-700">
+                Strategic Thinking: Game Theory for Business Strategy
+              </span>
+              <span>Executive Strategic Decision Sciences · Weeks 0–11</span>
             </div>
           </footer>
         </div>

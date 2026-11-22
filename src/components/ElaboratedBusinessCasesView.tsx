@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import {
   BUSINESS_CASES_DATA,
   getWeekBusinessCases,
   CaseDossier,
   CaseCitation,
 } from "../data/businessCasesData";
+import { EditorialSection } from "./EditorialSection";
 
 interface ElaboratedBusinessCasesViewProps {
   currentWeekId: number;
@@ -21,11 +22,10 @@ export const ElaboratedBusinessCasesView: React.FC<ElaboratedBusinessCasesViewPr
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [showAllWeeksExplorer, setShowAllWeeksExplorer] = useState<boolean>(false);
   const [copiedStatus, setCopiedStatus] = useState<boolean>(false);
+  const [expandSignal, setExpandSignal] = useState<{ mode: "expand" | "collapse"; seq: number } | null>(null);
 
-  // If the active week changes and the selected index is out of bounds, reset
   const activeCase: CaseDossier | undefined = weekCases[selectedCaseIndex] || weekCases[0];
 
-  // Filter cross-curriculum cases if explorer is open
   const allFilteredCases = useMemo(() => {
     if (!searchQuery.trim()) return BUSINESS_CASES_DATA;
     const q = searchQuery.toLowerCase();
@@ -92,586 +92,394 @@ ${activeCase.sources
     setTimeout(() => setCopiedStatus(false), 2000);
   };
 
-  const getBadgeForIndustry = (industry: string) => {
-    if (industry.includes("Semiconductor") || industry.includes("Hardware")) {
-      return "bg-indigo-100 text-indigo-800 border-indigo-200";
-    }
-    if (industry.includes("Cloud") || industry.includes("AI") || industry.includes("Tech")) {
-      return "bg-purple-100 text-purple-800 border-purple-200";
-    }
-    if (industry.includes("Aviation") || industry.includes("Logistics") || industry.includes("Shipping")) {
-      return "bg-sky-100 text-sky-800 border-sky-200";
-    }
-    if (industry.includes("Telecom") || industry.includes("Spectrum")) {
-      return "bg-cyan-100 text-cyan-800 border-cyan-200";
-    }
-    if (industry.includes("CleanTech") || industry.includes("Energy") || industry.includes("Auto")) {
-      return "bg-emerald-100 text-emerald-800 border-emerald-200";
-    }
-    if (industry.includes("Finance") || industry.includes("M&A") || industry.includes("Venture")) {
-      return "bg-amber-100 text-amber-900 border-amber-200";
-    }
-    return "bg-blue-100 text-blue-800 border-blue-200";
-  };
-
-  const getCitationTypePill = (type: CaseCitation["type"]) => {
+  const getCitationLabel = (type: CaseCitation["type"]) => {
     switch (type) {
       case "academic":
-        return {
-          label: "Academic Paper",
-          icon: "🎓",
-          badgeClass: "bg-purple-100 text-purple-800 border-purple-200",
-        };
+        return "Academic Paper";
       case "businessCase":
-        return {
-          label: "HBS / Business Case",
-          icon: "💼",
-          badgeClass: "bg-blue-100 text-blue-800 border-blue-200",
-        };
+        return "HBS / Business Case";
       case "industryReport":
-        return {
-          label: "Industry & Regulatory",
-          icon: "📊",
-          badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
-        };
+        return "Industry & Regulatory";
     }
   };
 
   return (
-    <div className="space-y-6 text-slate-800 text-sm leading-relaxed animate-fadeIn">
-      {/* Top Controls Header */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-5 shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">
-              Week {currentWeekId} Executive Playbook
-            </span>
-            <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-              4-Pillar Analytical Mapping & Multi-Tier Sources
-            </span>
+    <div className="space-y-6 text-slate-800 animate-fadeIn">
+      {/* Quiet Editorial Header & Controls */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-200">
+        <div className="space-y-1">
+          <div className="text-xs font-medium text-slate-500">
+            Week {currentWeekId} · Applied Business Case Dossiers
           </div>
-          <h2 className="text-xl font-bold text-white tracking-tight">
-            Strategic Business Case Dossiers
-          </h2>
-          <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-            Empirical real-world market conflicts rigorously deconstructed through game theory. Every case features detailed market context, explicit strategic dilemma, formal model mappings, observable outcomes, and verifiable citations.
+          <h3 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight text-balance">
+            Real-World Case Studies
+          </h3>
+          <p className="text-sm text-slate-600 max-w-2xl leading-relaxed">
+            Key dilemma and executive takeaway first—expand context, formal model mapping, empirical outcome, and sources as needed.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start md:self-center shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <button
+            type="button"
+            onClick={() =>
+              setExpandSignal((prev) => ({
+                mode: prev?.mode === "expand" ? "collapse" : "expand",
+                seq: (prev?.seq || 0) + 1,
+              }))
+            }
+            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
+          >
+            {expandSignal?.mode === "expand" ? "Collapse All" : "Expand All"}
+          </button>
+          <button
+            type="button"
             onClick={() => setShowAllWeeksExplorer(!showAllWeeksExplorer)}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-lg border transition-all flex items-center gap-1.5 ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
               showAllWeeksExplorer
-                ? "bg-indigo-600 text-white border-indigo-500 shadow-xs"
-                : "bg-slate-800 text-slate-200 border-slate-700 hover:bg-slate-700 hover:text-white"
+                ? "bg-slate-900 text-white border-slate-900"
+                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
             }`}
           >
-            <span>{showAllWeeksExplorer ? "✕ Close Explorer" : "🔍 Cross-Curriculum Case Explorer"}</span>
+            {showAllWeeksExplorer ? "Close Case Index" : "Browse All Cases"}
           </button>
-
           <button
+            type="button"
             onClick={handleCopyCaseBrief}
             disabled={!activeCase}
-            className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all flex items-center gap-1.5"
-            title="Copy structured case brief with all 4 pillars and sources"
+            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition-colors whitespace-nowrap"
           >
-            <span>{copiedStatus ? "✓ Copied!" : "📋 Copy Dossier"}</span>
+            {copiedStatus ? "Copied Brief" : "Copy Brief"}
           </button>
         </div>
       </div>
 
-      {/* CROSS-CURRICULUM EXPLORER DRAWER */}
+      {/* Cross-Curriculum Case Explorer Drawer */}
       {showAllWeeksExplorer && (
-        <div className="bg-slate-50 border border-indigo-200 rounded-xl p-4 space-y-3 animate-fadeIn">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2">
+        <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-4 animate-fadeIn">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 className="font-bold text-slate-900 text-xs uppercase tracking-wider flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
-                Search All 28+ Executive Business Cases Across Curriculum (Weeks 0–13)
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                Filter by corporate player (e.g. TSMC, Apple, Netflix, Boeing, Disney, Google), industry, or economic concept.
+              <h4 className="font-semibold text-slate-900 text-sm">
+                Curriculum Case Index (Weeks 0–11)
+              </h4>
+              <p className="text-xs text-slate-500">
+                Search by company, industry, or game-theoretic concept.
               </p>
             </div>
             <div className="relative">
               <input
                 type="text"
-                placeholder="Search cases, companies, or sources..."
+                placeholder="Search cases, companies..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                className="w-full sm:w-64 px-3 py-1.5 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2 top-1.5 text-xs text-slate-400 hover:text-slate-600"
+                  className="absolute right-2.5 top-1.5 text-xs text-slate-400 hover:text-slate-700"
+                  aria-label="Clear search"
                 >
-                  ✕
+                  ×
                 </button>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-80 overflow-y-auto pr-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-80 overflow-y-auto pr-1">
             {allFilteredCases.map((c) => (
-              <div
+              <button
+                type="button"
                 key={c.id}
                 onClick={() => {
-                  if (onSelectWeek) {
-                    onSelectWeek(c.weekId);
-                  }
+                  onSelectWeek?.(c.weekId);
                   setSelectedCaseIndex(c.caseNumber - 1);
                   setShowAllWeeksExplorer(false);
                 }}
-                className={`p-2.5 rounded-lg border text-left cursor-pointer transition-all ${
+                className={`p-3.5 rounded-lg border text-left transition-colors ${
                   c.weekId === currentWeekId && activeCase?.id === c.id
-                    ? "bg-indigo-50 border-indigo-400 ring-1 ring-indigo-400"
-                    : "bg-white border-slate-200 hover:border-indigo-300 hover:bg-slate-50"
+                    ? "bg-blue-50/70 border-blue-300"
+                    : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70"
                 }`}
               >
-                <div className="flex items-center justify-between gap-1 mb-1">
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-100 text-slate-700">
-                    Week {c.weekId} • Case {c.caseNumber}
-                  </span>
-                  <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold border ${getBadgeForIndustry(c.industry)}`}>
-                    {c.industry.split("/")[0].trim()}
-                  </span>
+                <div className="text-[11px] font-medium text-slate-500 mb-1">
+                  Week {c.weekId} · Case {c.caseNumber} · {c.industry.split("/")[0].trim()}
                 </div>
-                <div className="font-bold text-xs text-slate-900 line-clamp-1">{c.title}</div>
-                <div className="text-[10px] text-slate-500 line-clamp-1">{c.subtitle}</div>
-                <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 border-t border-slate-100 pt-1">
-                  <span>{c.players.slice(0, 2).join(" vs. ")}</span>
-                  <span className="text-indigo-600 font-medium">View Dossier →</span>
-                </div>
-              </div>
+                <div className="font-semibold text-xs text-slate-900 line-clamp-1">{c.title}</div>
+                <div className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">{c.players.slice(0, 2).join(" vs. ")}</div>
+              </button>
             ))}
           </div>
         </div>
       )}
 
-      {/* Week Cases Tab Selector */}
+      {/* Case Switcher (when week has multiple cases) */}
       {weekCases.length > 1 && (
-        <div className="flex items-center gap-2 border-b border-slate-200 pb-2 overflow-x-auto">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">
-            Week {currentWeekId} Cases:
-          </span>
+        <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-lg w-fit max-w-full overflow-x-auto">
           {weekCases.map((c, idx) => (
             <button
+              type="button"
               key={c.id}
               onClick={() => setSelectedCaseIndex(idx)}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all flex items-center gap-2 ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                 selectedCaseIndex === idx
-                  ? "bg-indigo-900 text-white shadow-sm ring-1 ring-indigo-950"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 border border-slate-200"
+                  ? "bg-white text-slate-900 shadow-xs font-semibold"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                selectedCaseIndex === idx ? "bg-white text-indigo-900" : "bg-slate-300 text-slate-700"
-              }`}>
-                {c.caseNumber}
-              </span>
-              <span className="truncate max-w-[200px] sm:max-w-[280px]">{c.title}</span>
+              Case {c.caseNumber}: {c.title.length > 36 ? `${c.title.slice(0, 36)}…` : c.title}
             </button>
           ))}
         </div>
       )}
 
-      {/* ACTIVE CASE STUDY DOSSIER */}
+      {/* Active Case Dossier */}
       {activeCase ? (
         <div className="space-y-6">
-          {/* 1. DOSSIER HEADER CARD */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-900 text-white">
-                  Case {activeCase.caseNumber}
-                </span>
-                <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${getBadgeForIndustry(activeCase.industry)}`}>
-                  {activeCase.industry}
-                </span>
-                <span className="text-xs text-slate-500 font-medium">
-                  📅 {activeCase.timeframe}
-                </span>
+          {/* Concise Dossier Lead (Always Visible) */}
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                <span className="font-semibold text-slate-700">Case {activeCase.caseNumber}</span>
+                <span aria-hidden="true">·</span>
+                <span>{activeCase.industry}</span>
+                <span aria-hidden="true">·</span>
+                <span>{activeCase.timeframe}</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-slate-700 font-medium">Stakes: {activeCase.stakes}</span>
               </div>
-              <div className="text-xs font-medium text-slate-500 flex items-center gap-1.5">
-                <span className="font-bold text-slate-700">Financial / Strategic Stakes:</span>
-                <span className="text-slate-900 font-semibold">{activeCase.stakes}</span>
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-slate-950 leading-snug">
+              <h4 className="text-xl font-bold text-slate-900 leading-snug text-balance">
                 {activeCase.title}
-              </h3>
-              <p className="text-sm font-medium text-indigo-950/80 mt-0.5">
-                {activeCase.subtitle}
-              </p>
-            </div>
-
-            {/* Key Players Strip */}
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-              <span className="text-slate-500 font-semibold uppercase tracking-wider text-[10px]">
-                Key Corporate & Market Actors:
-              </span>
-              {activeCase.players.map((p, idx) => (
-                <span
-                  key={idx}
-                  className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-medium border border-slate-200"
-                >
-                  {p}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* 2. THE 4-PILLAR ANALYTICAL FRAMEWORK */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            {/* PILLAR 1: CONTEXT */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center font-bold text-xs">
-                    1
-                  </span>
-                  <h4 className="font-bold text-slate-900 text-sm uppercase tracking-wide">
-                    Strategic Context & Market Conditions
-                  </h4>
-                </div>
-                <div className="text-xs text-slate-700 leading-relaxed whitespace-pre-line space-y-2">
-                  {activeCase.context}
-                </div>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5">
-                <span className="text-blue-600 font-bold">ℹ️</span>
-                <span>Establishes market boundaries, technological parameters, and initial asset positions.</span>
+              </h4>
+              <p className="text-sm text-slate-600">{activeCase.subtitle}</p>
+              <div className="text-xs text-slate-500 pt-1">
+                <span className="font-medium text-slate-700">Actors:</span>{" "}
+                {activeCase.players.join(" · ")}
               </div>
             </div>
 
-            {/* PILLAR 2: STRATEGIC DILEMMA */}
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between">
-              <div className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-lg bg-rose-100 text-rose-800 flex items-center justify-center font-bold text-xs">
-                    2
-                  </span>
-                  <h4 className="font-bold text-slate-900 text-sm uppercase tracking-wide">
-                    Strategic Dilemma & Payoff Conflict
-                  </h4>
+            {/* Key Takeaway & Strategic Dilemma Side by Side */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t border-slate-200">
+              <div className="space-y-1.5">
+                <div className="text-xs font-semibold text-blue-700">
+                  Executive Takeaway
                 </div>
-                <div className="p-3.5 bg-rose-50/70 border border-rose-200/80 rounded-xl text-xs text-rose-950 font-medium leading-relaxed">
+                <p className="text-[15px] font-medium text-slate-900 leading-relaxed">
+                  “{activeCase.executiveTakeaway}”
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <div className="text-xs font-semibold text-slate-700">
+                  Core Strategic Dilemma
+                </div>
+                <p className="text-sm text-slate-700 leading-relaxed">
                   {activeCase.strategicDilemma}
-                </div>
-              </div>
-              <div className="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center gap-1.5">
-                <span className="text-rose-600 font-bold">⚖️</span>
-                <span>Uncovers the incentive friction that prevents simple unilateral maximization.</span>
+                </p>
               </div>
             </div>
           </div>
 
-          {/* PILLAR 3: GAME THEORETIC MODEL MAPPING (FULL WIDTH ACCORDION/CARD) */}
-          <div className="bg-gradient-to-br from-indigo-900/5 via-slate-50 to-purple-900/5 border border-indigo-200/80 rounded-2xl p-5 shadow-xs space-y-4">
-            <div className="flex items-center justify-between border-b border-indigo-100 pb-3">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">
-                  3
-                </span>
-                <div>
-                  <h4 className="font-bold text-indigo-950 text-sm uppercase tracking-wide">
-                    Game-Theoretic Model Mapping
-                  </h4>
-                  <p className="text-[11px] text-indigo-800/80">
-                    Exact translation of corporate reality into rigorous mathematical game components
-                  </p>
-                </div>
-              </div>
-              <span className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-indigo-100 text-indigo-900 border border-indigo-200">
-                {activeCase.gameModelMapping.modelType}
-              </span>
-            </div>
+          {/* Collapsible Deep-Dive Sections */}
+          <div className="border-t border-slate-200">
+            <EditorialSection
+              title="1. Market Context & Strategic Conditions"
+              summary="Industry structure, asset positions, and timing before strategic interaction begins."
+              defaultOpen={false}
+              expandSignal={expandSignal}
+            >
+              <p className="text-[15px] text-slate-700 leading-relaxed max-w-3xl whitespace-pre-line">
+                {activeCase.context}
+              </p>
+            </EditorialSection>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {/* Box 1: Players & Roles */}
-              <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1">
-                <div className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                  Players & Objective Functions
+            <EditorialSection
+              title={`2. Game-Theoretic Model Mapping — ${activeCase.gameModelMapping.modelType}`}
+              summary={`Equilibrium concept: ${activeCase.gameModelMapping.equilibriumConcept}`}
+              defaultOpen={true}
+              expandSignal={expandSignal}
+            >
+              <dl className="divide-y divide-slate-200 border border-slate-200 rounded-xl bg-slate-50/50 text-sm">
+                <div className="p-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
+                  <dt className="text-xs font-semibold text-slate-500">Players & Objectives</dt>
+                  <dd className="mt-1 sm:mt-0 sm:col-span-2 text-slate-800">{activeCase.gameModelMapping.players}</dd>
                 </div>
-                <div className="text-xs font-semibold text-slate-900">
-                  {activeCase.gameModelMapping.players}
+                <div className="p-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
+                  <dt className="text-xs font-semibold text-slate-500">Action Spaces & Timing</dt>
+                  <dd className="mt-1 sm:mt-0 sm:col-span-2 text-slate-800">{activeCase.gameModelMapping.actionSpaces}</dd>
                 </div>
-              </div>
+                <div className="p-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
+                  <dt className="text-xs font-semibold text-slate-500">Information Structure</dt>
+                  <dd className="mt-1 sm:mt-0 sm:col-span-2 text-slate-800">{activeCase.gameModelMapping.informationStructure}</dd>
+                </div>
+                <div className="p-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
+                  <dt className="text-xs font-semibold text-slate-500">Equilibrium Concept</dt>
+                  <dd className="mt-1 sm:mt-0 sm:col-span-2 font-medium text-blue-900">{activeCase.gameModelMapping.equilibriumConcept}</dd>
+                </div>
+                <div className="p-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
+                  <dt className="text-xs font-semibold text-slate-500">Strategic Mechanism</dt>
+                  <dd className="mt-1 sm:mt-0 sm:col-span-2 text-slate-700 leading-relaxed">{activeCase.gameModelMapping.strategicLogic}</dd>
+                </div>
+              </dl>
+            </EditorialSection>
 
-              {/* Box 2: Strategy / Action Space */}
-              <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1">
-                <div className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                  Action Spaces & Decision Timing
-                </div>
-                <div className="text-xs font-semibold text-slate-900">
-                  {activeCase.gameModelMapping.actionSpaces}
-                </div>
-              </div>
-
-              {/* Box 3: Information Structure */}
-              <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1">
-                <div className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                  Information & Observability
-                </div>
-                <div className="text-xs font-semibold text-slate-900">
-                  {activeCase.gameModelMapping.informationStructure}
-                </div>
-              </div>
-
-              {/* Box 4: Equilibrium Concept */}
-              <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1">
-                <div className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
-                  Equilibrium Solution Concept
-                </div>
-                <div className="text-xs font-semibold text-indigo-950">
-                  {activeCase.gameModelMapping.equilibriumConcept}
-                </div>
-              </div>
-
-              {/* Box 5 & 6 (Merged): Strategic Logic & Incentive Mechanics */}
-              <div className="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1 md:col-span-2">
-                <div className="text-[10px] uppercase font-bold text-indigo-600 tracking-wider">
-                  Equilibrium Mechanism & Incentive Structure
-                </div>
-                <div className="text-xs text-slate-700 leading-relaxed font-medium">
-                  {activeCase.gameModelMapping.strategicLogic}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* PILLAR 4: EMPIRICAL OUTCOME & EXECUTIVE TAKEAWAY */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-            {/* Empirical Outcome (2 cols) */}
-            <div className="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center font-bold text-xs">
-                  4
-                </span>
-                <h4 className="font-bold text-slate-900 text-sm uppercase tracking-wide">
-                  Empirical Outcome & Market Verification
-                </h4>
-              </div>
-              <div className="text-xs text-slate-700 leading-relaxed space-y-2">
+            <EditorialSection
+              title="3. Empirical Outcome & Market Verification"
+              summary="What happened in practice and how market behavior matched equilibrium predictions."
+              defaultOpen={false}
+              expandSignal={expandSignal}
+            >
+              <p className="text-[15px] text-slate-700 leading-relaxed max-w-3xl whitespace-pre-line">
                 {activeCase.empiricalOutcome}
-              </div>
-            </div>
+              </p>
+            </EditorialSection>
 
-            {/* Executive Takeaway (1 col) */}
-            <div className="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between space-y-3">
-              <div>
-                <div className="flex items-center gap-1.5 text-amber-900 font-bold text-xs uppercase tracking-wider mb-2">
-                  <span>💡</span> Executive Strategic Takeaway
+            <EditorialSection
+              title={`4. Verified Sources & Citations (${activeCase.sources.length})`}
+              summary="Academic papers, business school cases, and industry filings supporting this dossier."
+              defaultOpen={false}
+              expandSignal={expandSignal}
+            >
+              <div className="space-y-4">
+                <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit text-xs">
+                  {(
+                    [
+                      { id: "all", label: `All (${activeCase.sources.length})` },
+                      { id: "academic", label: "Academic" },
+                      { id: "businessCase", label: "HBS / Case" },
+                      { id: "industryReport", label: "Industry" },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      type="button"
+                      key={tab.id}
+                      onClick={() => setSourceFilter(tab.id)}
+                      className={`px-2.5 py-1 rounded-md font-medium transition-colors whitespace-nowrap ${
+                        sourceFilter === tab.id
+                          ? "bg-white text-slate-900 shadow-xs font-semibold"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
                 </div>
-                <p className="text-xs text-slate-900 font-semibold leading-relaxed">
-                  "{activeCase.executiveTakeaway}"
-                </p>
-              </div>
-              <div className="text-[11px] text-amber-800/80 pt-3 border-t border-amber-200/60 font-medium">
-                Applied heuristic for leadership teams and strategic planning committees.
-              </div>
-            </div>
-          </div>
 
-          {/* 3. VERIFIED MULTI-TIER SOURCE LIBRARY */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
-              <div>
-                <h4 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                  <span>📚</span> Verified Multi-Tier Sources & Empirical Grounding
-                </h4>
-                <p className="text-[11px] text-slate-500">
-                  Every case is cross-referenced with peer-reviewed academic papers, Harvard Business School cases, and audited industry/regulatory documents.
-                </p>
-              </div>
-
-              {/* Source Filter Tabs */}
-              <div className="flex items-center gap-1 text-[11px] bg-slate-100 p-1 rounded-lg">
-                <button
-                  onClick={() => setSourceFilter("all")}
-                  className={`px-2.5 py-1 rounded font-semibold transition-colors ${
-                    sourceFilter === "all" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
-                  }`}
-                >
-                  All ({activeCase.sources.length})
-                </button>
-                <button
-                  onClick={() => setSourceFilter("academic")}
-                  className={`px-2.5 py-1 rounded font-semibold transition-colors flex items-center gap-1 ${
-                    sourceFilter === "academic" ? "bg-white text-purple-900 shadow-xs" : "text-slate-600 hover:text-purple-900"
-                  }`}
-                >
-                  <span>🎓</span> Academic
-                </button>
-                <button
-                  onClick={() => setSourceFilter("businessCase")}
-                  className={`px-2.5 py-1 rounded font-semibold transition-colors flex items-center gap-1 ${
-                    sourceFilter === "businessCase" ? "bg-white text-blue-900 shadow-xs" : "text-slate-600 hover:text-blue-900"
-                  }`}
-                >
-                  <span>💼</span> HBS / Case
-                </button>
-                <button
-                  onClick={() => setSourceFilter("industryReport")}
-                  className={`px-2.5 py-1 rounded font-semibold transition-colors flex items-center gap-1 ${
-                    sourceFilter === "industryReport" ? "bg-white text-emerald-900 shadow-xs" : "text-slate-600 hover:text-emerald-900"
-                  }`}
-                >
-                  <span>📊</span> Industry
-                </button>
-              </div>
-            </div>
-
-            {/* Sources Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filteredSources.map((source, sIdx) => {
-                const typePill = getCitationTypePill(source.type);
-                return (
-                  <div
-                    key={sIdx}
-                    className="border border-slate-200 rounded-xl p-3.5 bg-slate-50/60 hover:bg-slate-50 transition-colors flex flex-col justify-between space-y-2.5"
-                  >
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className={`px-2 py-0.5 rounded text-[10px] font-bold border flex items-center gap-1 ${typePill.badgeClass}`}>
-                          <span>{typePill.icon}</span>
-                          {typePill.label}
+                <div className="divide-y divide-slate-200 border border-slate-200 rounded-xl bg-white">
+                  {filteredSources.map((source, sIdx) => (
+                    <div key={sIdx} className="p-4 space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                        <span>
+                          {getCitationLabel(source.type)} · {source.year}
+                          {source.referenceId ? ` · ${source.referenceId}` : ""}
                         </span>
-                        <span className="text-[10px] text-slate-500 font-medium">
-                          {source.year}
-                        </span>
+                        {source.url && (
+                          <a
+                            href={source.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-medium text-blue-700 hover:text-blue-900"
+                          >
+                            Source Link ↗
+                          </a>
+                        )}
                       </div>
-
-                      <div className="font-bold text-xs text-slate-900 leading-snug">
+                      <div className="font-semibold text-sm text-slate-900">
                         {source.title}
                       </div>
-
-                      <div className="text-[11px] text-slate-600 font-medium">
-                        {source.authorsOrSource}
-                      </div>
-
-                      {source.referenceId && (
-                        <div className="text-[10px] font-mono text-slate-500 bg-white border border-slate-200 rounded px-1.5 py-0.5 inline-block">
-                          {source.referenceId}
-                        </div>
-                      )}
-
-                      <div className="text-[11px] text-slate-600 bg-white/80 border border-slate-200/80 rounded-lg p-2 leading-relaxed">
-                        <strong className="text-slate-900">Annotation:</strong> {source.annotation}
-                      </div>
+                      <div className="text-xs text-slate-600">{source.authorsOrSource}</div>
+                      <p className="text-xs text-slate-600 leading-relaxed pt-1">
+                        {source.annotation}
+                      </p>
                     </div>
-
-                    {source.url && (
-                      <div className="pt-2 border-t border-slate-200">
-                        <a
-                          href={source.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-[11px] font-semibold text-indigo-700 hover:text-indigo-900 flex items-center gap-1 transition-colors"
-                        >
-                          <span>Reference Link</span>
-                          <span className="text-[9px]">↗</span>
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 4. WEEK 5 SPECIAL DECISION MATRIX (IF WEEK 5) */}
-          {currentWeekId === 5 && (
-            <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-              <h3 className="font-bold text-slate-900 text-base">
-                Executive Decision Matrix: Commitment vs. Flexibility (Week 5 Slide 17)
-              </h3>
-              <p className="text-slate-600 text-xs">
-                When should a C-suite executive commit resources irrevocably, and when should they preserve agility?
-              </p>
-
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-xs">
-                  <thead>
-                    <tr className="bg-slate-100 border border-slate-200 text-slate-700">
-                      <th className="p-2.5 border border-slate-200 text-left font-bold w-1/2">
-                        Commitment Is More Valuable When...
-                      </th>
-                      <th className="p-2.5 border border-slate-200 text-left font-bold w-1/2">
-                        Flexibility Is More Valuable When...
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="text-slate-700">
-                    <tr>
-                      <td className="p-2.5 border border-slate-200">
-                        • Rival response is highly sensitive to future incentives (strategic substitutes)
-                      </td>
-                      <td className="p-2.5 border border-slate-200 bg-slate-50/50">
-                        • Demand, technology, or regulations are deeply volatile
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="p-2.5 border border-slate-200">
-                        • Scarce resources or first-mover moats can be secured early (e.g. EUV lithography, spectrum)
-                      </td>
-                      <td className="p-2.5 border border-slate-200 bg-slate-50/50">
-                        • Digital or hardware assets face rapid technological obsolescence
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="p-2.5 border border-slate-200">
-                        • Reversal would destroy executive or institutional credibility
-                      </td>
-                      <td className="p-2.5 border border-slate-200 bg-slate-50/50">
-                        • Staged learning, prototyping, and real-option value are critical
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="p-2.5 border border-slate-200">
-                        • Rivals cannot easily imitate or bypass the commitment
-                      </td>
-                      <td className="p-2.5 border border-slate-200 bg-slate-50/50">
-                        • Competitors can cheaply duplicate or bypass the barrier
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            </EditorialSection>
 
-          {/* 5. GENERAL EXECUTIVE STRATEGIC CHECKLIST */}
-          <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-            <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
-              <span>📋</span> Executive Strategic Checklist for Game Formulation
-            </h3>
-            <ul className="text-xs text-slate-700 space-y-2">
-              <li className="flex items-start gap-2">
-                <span className="text-emerald-600 font-bold">✓</span>
-                <span><strong>Clarify the Order of Play:</strong> Are rivals making simultaneous guesses (normal form) or observing moves sequentially with commitment (extensive form)?</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-emerald-600 font-bold">✓</span>
-                <span><strong>Audit Rival Observability:</strong> If competitors cannot independently audit or verify your move, it carries zero deterrence or signaling power.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-emerald-600 font-bold">✓</span>
-                <span><strong>Separate Past Sunk Costs from Marginal Incentives:</strong> Disregard historical CapEx unless it permanently changes tomorrow's marginal cost curve.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-emerald-600 font-bold">✓</span>
-                <span><strong>Evaluate at the Future Decision Node:</strong> Never believe your own announcement—calculate if your organization will actually execute when tested at the subgame node.</span>
-              </li>
-            </ul>
+            {currentWeekId === 5 && (
+              <EditorialSection
+                title="Executive Decision Matrix: Commitment vs. Flexibility"
+                summary="When to lock in irreversible resources versus preserving strategic agility."
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse text-xs sm:text-sm border border-slate-200">
+                    <thead>
+                      <tr className="bg-slate-50 border-b border-slate-200 text-slate-700">
+                        <th className="p-3 border-r border-slate-200 text-left font-semibold w-1/2">
+                          Commitment Is More Valuable When
+                        </th>
+                        <th className="p-3 text-left font-semibold w-1/2">
+                          Flexibility Is More Valuable When
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200 text-slate-700">
+                      <tr>
+                        <td className="p-3 border-r border-slate-200">
+                          Rival response is highly sensitive to future incentives (strategic substitutes)
+                        </td>
+                        <td className="p-3">
+                          Demand, technology, or regulations are deeply volatile
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="p-3 border-r border-slate-200">
+                          Scarce resources or first-mover moats can be secured early (EUV lithography, spectrum)
+                        </td>
+                        <td className="p-3">
+                          Digital or hardware assets face rapid technological obsolescence
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="p-3 border-r border-slate-200">
+                          Reversal would destroy executive or institutional credibility
+                        </td>
+                        <td className="p-3">
+                          Staged learning, prototyping, and real-option value are critical
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="p-3 border-r border-slate-200">
+                          Rivals cannot easily imitate or bypass the commitment
+                        </td>
+                        <td className="p-3">
+                          Competitors can cheaply duplicate or bypass the barrier
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </EditorialSection>
+            )}
+
+            <EditorialSection
+              title="Executive Checklist for Case Diagnosis"
+              summary="Four rapid checks before committing capital or reacting to a competitor."
+              defaultOpen={false}
+              expandSignal={expandSignal}
+            >
+              <ul className="space-y-2.5 text-sm text-slate-700 leading-relaxed max-w-3xl">
+                <li>
+                  <strong className="text-slate-900">1. Order of Play:</strong> Clarify whether rivals move simultaneously (normal form) or sequentially with observable commitment (extensive form).
+                </li>
+                <li>
+                  <strong className="text-slate-900">2. Observability:</strong> If competitors cannot independently audit your move, it carries zero deterrence or signalling value.
+                </li>
+                <li>
+                  <strong className="text-slate-900">3. Sunk Costs vs. Marginal Incentives:</strong> Ignore historical spend unless it permanently changes tomorrow&apos;s marginal cost curve.
+                </li>
+                <li>
+                  <strong className="text-slate-900">4. Subgame Credibility:</strong> Verify whether your organization will still execute the threatened action when tested at the future decision node.
+                </li>
+              </ul>
+            </EditorialSection>
           </div>
         </div>
       ) : (
-        <div className="p-8 text-center bg-slate-50 rounded-xl border border-slate-200 text-slate-500">
+        <div className="p-8 text-center bg-slate-50 rounded-xl border border-slate-200 text-slate-500 text-sm">
           No case studies found for this week.
         </div>
       )}

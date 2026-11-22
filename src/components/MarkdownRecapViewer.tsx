@@ -20,13 +20,14 @@ const WEEKS_METADATA = [
   { id: 8, title: "Week 8: Auctions II — Mechanism Design", tag: "Winner's Curse, Cartels & GSP" },
   { id: 9, title: "Week 9: Bargaining & Negotiation", tag: "Nash vs Rubinstein & Deal Structuring" },
   { id: 10, title: "Week 10: Asymmetric Information", tag: "Adverse Selection, Moral Hazard & Signalling" },
+  { id: 11, title: "Week 11: Course Conclusion & Synthesis", tag: "10-Week Executive Integration" },
 ];
 
 export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
   currentWeekId,
   onSelectWeek,
 }) => {
-  // Selected scope: 0-5 for individual weeks, or -1 for All Weeks Combined Compendium
+  // Selected scope: 0-11 for individual weeks, or -1 for All Weeks Combined Compendium
   const [activeScope, setActiveScope] = useState<number>(() => {
     return currentWeekId in FULL_RECAPS_MARKDOWN ? currentWeekId : -1;
   });
@@ -259,17 +260,17 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
                 : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
             }`}
           >
-            <span>📚 Complete Course Compendium (All 6 Weeks)</span>
+            <span>📚 Complete Course Compendium (Weeks 0–11)</span>
           </button>
         </div>
 
-        {/* Notice for upcoming weeks */}
-        {currentWeekId > 5 && activeScope === -1 && (
+        {/* Notice if a week lacks a dedicated markdown recap */}
+        {!(currentWeekId in FULL_RECAPS_MARKDOWN) && activeScope === -1 && (
           <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-xs text-blue-900 flex items-center justify-between gap-2 animate-fadeIn">
             <div className="flex items-center gap-2">
               <span className="text-base">ℹ️</span>
               <span>
-                <strong>Week {currentWeekId} Curriculum Notice:</strong> The official markdown recap for Week {currentWeekId} is in preparation for the upcoming lecture session. Currently displaying the Complete Course Compendium (Weeks 0–5).
+                <strong>Week {currentWeekId} Curriculum Notice:</strong> Currently displaying the Complete Course Compendium (Weeks 0–11).
               </span>
             </div>
             <button
@@ -364,11 +365,10 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
       {headings.length > 0 && viewMode === "formatted" && (
         <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-3 text-xs">
           <div className="flex items-center justify-between mb-2">
-            <span className="font-bold text-slate-800 flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
-              Table of Contents (Jump to Section)
+            <span className="font-semibold text-slate-800 text-xs">
+              Table of Contents
             </span>
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[11px] text-slate-500 tabular-nums">
               {headings.length} sections
             </span>
           </div>
@@ -391,15 +391,15 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
       )}
 
       {/* DOCUMENT CONTAINER */}
-      <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-8 shadow-xs">
+      <div className="pt-4 border-t border-slate-200">
         {/* Source File Badge */}
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 text-[11px] text-slate-500 font-mono">
           <div>
             Source File:{" "}
             <span className="text-slate-800 font-semibold">
               {activeScope === -1
-                ? "public/recaps/week0[0-5]-recap.md (Compendium)"
-                : `public/recaps/week0${activeScope}-recap.md`}
+                ? "public/recaps/all-weeks-compendium.md (Weeks 0–11)"
+                : `public/recaps/week${String(activeScope).padStart(2, "0")}-recap.md`}
             </span>
           </div>
           <div className="text-slate-400 text-[10px]">

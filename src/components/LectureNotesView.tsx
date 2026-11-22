@@ -11,6 +11,8 @@ import { AuctionSimulator } from "./AuctionSimulator";
 import { MechanismDesignSimulator } from "./MechanismDesignSimulator";
 import { BargainingSimulator } from "./BargainingSimulator";
 import { AsymmetricInfoSimulator } from "./AsymmetricInfoSimulator";
+import { CourseSynthesisWorkbench } from "./CourseSynthesisWorkbench";
+import { EditorialSection } from "./EditorialSection";
 
 interface LectureNotesViewProps {
   selectedWeek: {
@@ -25,12 +27,12 @@ interface LectureNotesViewProps {
     businessCases: string[];
   };
   onSelectWeek?: (weekId: number) => void;
+  onNavigateToWeek?: (weekId: number, subTab?: "notes" | "simulator" | "exercise") => void;
 }
 
-export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek, onSelectWeek }) => {
+export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek, onSelectWeek, onNavigateToWeek }) => {
   const [learningMode, setLearningMode] = useState<"beginner" | "formal" | "cases" | "fullRecap">("beginner");
   const [showJargonBuster, setShowJargonBuster] = useState(false);
-  const [copiedMarkdown, setCopiedMarkdown] = useState(false);
 
   // Week 5 Interactive Simulator State
   const [capacityK, setCapacityK] = useState<number>(1);
@@ -39,6 +41,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
   // Self-test quiz state: weekId -> questionIndex -> selectedOption
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
   const [quizRevealed, setQuizRevealed] = useState<Record<string, boolean>>({});
+  const [expandSignal, setExpandSignal] = useState<{ mode: "expand" | "collapse"; seq: number } | null>(null);
 
   const handleSelectQuiz = (qKey: string, optionIdx: number) => {
     setQuizAnswers(prev => ({ ...prev, [qKey]: optionIdx }));
@@ -47,130 +50,120 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
 
   const fullMarkdown = FULL_RECAPS_MARKDOWN[selectedWeek.id] || ALL_WEEKS_COMBINED_MARKDOWN;
 
-  const handleCopyMarkdown = () => {
-    if (fullMarkdown) {
-      navigator.clipboard.writeText(fullMarkdown);
-      setCopiedMarkdown(true);
-      setTimeout(() => setCopiedMarkdown(false), 2000);
-    }
-  };
-
-  const handleDownloadMarkdown = () => {
-    if (!fullMarkdown) return;
-    const blob = new Blob([fullMarkdown], { type: "text/markdown;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = selectedWeek.id in FULL_RECAPS_MARKDOWN
-      ? `week${selectedWeek.id.toString().padStart(2, "0")}-recap.md`
-      : "game-theory-full-course-compendium.md";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-8 shadow-xs space-y-6">
-      {/* TOP ACADEMIC & EXECUTIVE BANNER */}
+    <div className="space-y-6">
+      {/* CORE TAKEAWAY LEAD (Unboxed Editorial Framing) */}
       {selectedWeek.recap && (
-        <div className="border-l-4 border-blue-600 bg-blue-50/60 p-4 sm:p-5 rounded-r-lg space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-bold text-blue-900 uppercase tracking-wider flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-              Core Academic Maxim
-            </span>
-            <span className="text-xs font-mono text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded">
-              Strategic Maxim
-            </span>
+        <div className="pb-5 border-b border-slate-200 space-y-1.5 max-w-3xl">
+          <div className="text-xs font-semibold text-blue-700">
+            Core Takeaway
           </div>
-          <p className="font-semibold text-slate-900 text-sm sm:text-base leading-snug">
-            "{selectedWeek.recap.academicTakeaway}"
+          <p className="font-semibold text-slate-900 text-base sm:text-lg leading-snug text-balance">
+            “{selectedWeek.recap.academicTakeaway}”
           </p>
-          <p className="text-xs text-blue-900/80 italic">
+          <p className="text-xs text-slate-500">
             {selectedWeek.recap.chineseTakeaway}
           </p>
         </div>
       )}
 
       {/* LEARNING MODE SELECTOR TABS & ACTION BAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
-        {/* Navigation Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto text-xs pb-1 sm:pb-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
+        {/* Mode Tabs */}
+        <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit max-w-full overflow-x-auto text-xs font-medium">
           <button
+            type="button"
             onClick={() => setLearningMode("beginner")}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
               learningMode === "beginner"
-                ? "bg-emerald-700 text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                ? "bg-white text-slate-900 shadow-xs font-semibold"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <span>🌱</span> Beginner Intuition & Plain English
+            Plain English
           </button>
 
           <button
+            type="button"
             onClick={() => setLearningMode("formal")}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
               learningMode === "formal"
-                ? "bg-blue-800 text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                ? "bg-white text-slate-900 shadow-xs font-semibold"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <span>📐</span> Step-by-Step Math & Game Proofs
+            Math &amp; Proofs
           </button>
 
           <button
+            type="button"
             onClick={() => setLearningMode("cases")}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
               learningMode === "cases"
-                ? "bg-indigo-800 text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                ? "bg-white text-slate-900 shadow-xs font-semibold"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <span>🏢</span> Business Cases & Executive Playbook
+            Business Cases
           </button>
 
           <button
+            type="button"
             onClick={() => setLearningMode("fullRecap")}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
               learningMode === "fullRecap"
-                ? "bg-slate-900 text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                ? "bg-white text-slate-900 shadow-xs font-semibold"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <span>📜</span> Full Course Recap (.md)
+            Course Compendium (.md)
           </button>
         </div>
 
         {/* Quick Tools */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+          {(learningMode === "beginner" || learningMode === "formal") && (
+            <button
+              type="button"
+              onClick={() =>
+                setExpandSignal((prev) => ({
+                  mode: prev?.mode === "expand" ? "collapse" : "expand",
+                  seq: (prev?.seq || 0) + 1,
+                }))
+              }
+              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors whitespace-nowrap"
+            >
+              {expandSignal?.mode === "expand" ? "Collapse All" : "Expand All"}
+            </button>
+          )}
           <button
+            type="button"
             onClick={() => setShowJargonBuster(!showJargonBuster)}
-            className={`px-2.5 py-1.5 text-xs font-semibold rounded-lg border transition-colors flex items-center gap-1 ${
+            className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
               showJargonBuster
-                ? "bg-amber-100 text-amber-900 border-amber-300"
-                : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                ? "bg-amber-50 text-amber-900 border-amber-300"
+                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
             }`}
-            title="Click to view beginner explanations of game theory terms"
+            title="View plain-English definitions of core game theory terms"
           >
-            <span>💡</span>
-            <span className="hidden sm:inline">Beginner</span> Jargon Buster
+            {showJargonBuster ? "Hide Glossary" : "Key Terms Glossary"}
           </button>
         </div>
       </div>
 
-      {/* BEGINNER JARGON BUSTER ACCORDION / DRAWER */}
+      {/* KEY TERMS GLOSSARY DRAWER */}
       {showJargonBuster && (
-        <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-4 sm:p-5 text-xs text-amber-950 space-y-3 animate-fadeIn">
-          <div className="flex items-center justify-between border-b border-amber-200 pb-2">
-            <div className="font-bold text-sm flex items-center gap-1.5 text-amber-900">
-              <span>💡</span> Game Theory Jargon Buster (Zero-Math Plain English)
+        <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-5 text-xs text-slate-700 space-y-4 animate-fadeIn">
+          <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+            <div className="font-semibold text-sm text-slate-900">
+              Key Terms in Plain English
             </div>
             <button
+              type="button"
               onClick={() => setShowJargonBuster(false)}
-              className="text-amber-700 hover:text-amber-950 font-bold px-2 py-0.5 rounded hover:bg-amber-100"
+              className="text-slate-500 hover:text-slate-900 font-medium px-2 py-0.5 rounded hover:bg-slate-100"
             >
-              Close ✕
+              Close ×
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -249,143 +242,125 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
           {/* WEEK 5 BEGINNER INTUITION */}
           {selectedWeek.id === 5 && (
             <div className="space-y-6">
-              {/* Beginner Overview Card */}
-              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
-                  <span>🌱</span> Week 5 in Plain English: Why Tying Your Own Hands Makes You Stronger
-                </div>
-                <p className="text-emerald-950 text-xs sm:text-sm">
-                  In everyday life, flexibility is good: having more options usually feels safe. But in <strong>strategic competition</strong>, flexibility can be your biggest weakness! If your opponent knows you have an easy escape route or a way to back down, they will push forward and force you to retreat.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">1. The Empty Threat Trap</strong>
-                    Threatening to "fight a bloody war" is useless if your rival knows that once they enter, fighting hurts you more than sharing.
-                  </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">2. The Cortés Commitment</strong>
-                    Hernán Cortés burned his own ships so his soldiers couldn't retreat. Knowing there was no exit, they fought with 100% resolve—and the enemy knew it.
-                  </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">3. Sunk Cost vs Commitment</strong>
-                    Saying "we already spent millions" doesn't scare anyone unless that spending lowered your future fighting costs or added penalties for quitting!
-                  </div>
-                </div>
-              </div>
-
-              {/* The Opening Dilemma Story */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                  <span>📖</span> The Story of the Coffee Monopolist & The New Competitor (Slides 3, 11)
-                </h3>
-                <p className="text-slate-600 text-xs sm:text-sm">
-                  Imagine you own the only coffee shop in town, making <strong>$5,000/day</strong>. A new competitor is considering setting up a shop across the street.
-                </p>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-2">
-                  <div className="bg-red-50/60 border border-red-200 rounded-lg p-4 space-y-2 text-xs">
-                    <div className="font-bold text-red-900 text-sm">Scenario A: You Make a Verbal Threat ("Cheap Talk")</div>
-                    <p className="text-slate-700">
-                      You tell the competitor: <em>"If you open here, I will slash my prices to 50 cents, give away free pastries, and run a brutal price war!"</em>
-                    </p>
-                    <div className="bg-white p-2.5 rounded border border-red-200 font-mono text-[11px] space-y-1">
-                      <div>Competitor thinks: "Suppose I open anyway. What will you do?"</div>
-                      <div>• If you Fight: Price war gives you <strong>-$1,000</strong>.</div>
-                      <div>• If you Accommodate: Share the market for <strong>+$2,000</strong>.</div>
-                      <div className="text-red-700 font-bold">2,000 &gt; -1,000 ⇒ You will 100% accommodate! Your threat is a bluff!</div>
-                    </div>
-                    <div className="text-red-800 font-medium">
-                      Result: The competitor opens. You accommodate. You earn $2,000 instead of $5,000.
-                    </div>
-                  </div>
-
-                  <div className="bg-blue-50/60 border border-blue-200 rounded-lg p-4 space-y-2 text-xs">
-                    <div className="font-bold text-blue-900 text-sm">Scenario B: You Make a Strategic Commitment (Cost K = 1)</div>
-                    <p className="text-slate-700">
-                      Before they make their decision, you sign a binding 1-year contract pre-paying for massive industrial espresso machines and beans ($K = 1$).
-                    </p>
-                    <div className="bg-white p-2.5 rounded border border-blue-200 font-mono text-[11px] space-y-1">
-                      <div>Because your beans and machines are already paid for:</div>
-                      <div>• Fighting cost drops! Post-entry Fight gives you <strong>$0</strong>.</div>
-                      <div>• Accommodating and letting machines sit idle yields <strong>-$1,000</strong>.</div>
-                      <div className="text-blue-700 font-bold">0 &gt; -1 ⇒ Now fighting is genuinely your BEST choice!</div>
-                    </div>
-                    <div className="text-blue-900 font-medium">
-                      Result: The competitor sees this and Stays Out. You keep the monopoly and earn <strong>$5 - $1 = $4,000</strong> (Double Scenario A!).
-                    </div>
-                  </div>
-                </div>
-
-                <div className="callout callout-tip text-xs">
-                  <strong>The Core Takeaway for Beginners:</strong>
-                  {" "}By spending $1 upfront and removing your own ability to comfortably share the market, you made your fighting threat <strong>credible</strong>. The competitor stays out, and you protect your profit!
-                </div>
-
-                {/* Interactive 3-Stage Commitment Tree */}
-                <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
-                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                    Interactive Game Tree: Branching Out Commitment ($K$) vs. No Commitment
-                  </div>
-                  <CommitmentGameTree initialK={1.0} />
-                </div>
-              </div>
-
-              {/* Beginner Trap Alert */}
-              <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-                  <span>⚠️</span> Beginner Pitfall Alert: The Sunk-Cost Trap (Slides 8, 24)
-                </div>
-                <p className="text-xs sm:text-sm text-slate-700">
-                  Many business students and managers mistakenly say: <em>"We already spent $20 million on this factory, so rivals will be afraid to compete with us!"</em>
-                </p>
-                <div className="bg-white border border-amber-200 rounded-lg p-3 text-xs text-slate-800 space-y-2">
-                  <div className="font-bold text-amber-900">Why that is often WRONG:</div>
-                  <p>
-                    If the $20 million was spent on something that cannot be changed (like general office renovations or legal fees), that money is <strong>sunk</strong>. Whether you fight tomorrow or surrender tomorrow, that $20 million is gone either way:
+              {/* Concise Takeaways First */}
+              <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="text-xs font-semibold text-blue-700">Week 5 Takeaways</div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Why Tying Your Own Hands Makes You Stronger
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    In competitive strategy, keeping an easy escape route can weaken you: if rivals know you prefer to back down, they will push forward. Irreversible commitments change your future payoffs so standing firm becomes your best move.
                   </p>
-                  <div className="font-mono text-center bg-slate-50 p-2 rounded border border-slate-200 text-xs">
-                    (Payoff of Fighting - $20M) vs. (Payoff of Surrendering - $20M)
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 text-xs">
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">1. Empty Threat Trap</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Threatening a price war fails when rivals know fighting hurts you more than accommodating once they enter.
+                    </span>
                   </div>
-                  <p>
-                    Because the $-20M$ appears on BOTH sides, it cancels out completely! Your future decision is still just: "Do I prefer fighting or surrendering today?"
-                  </p>
-                  <div className="font-semibold text-emerald-800">
-                    The Rule: Past money only acts as a commitment if it lowers your FUTURE marginal cost of fighting or creates a severe PENALTY if you back down.
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">2. Cortés Commitment</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Removing your own retreat forces your rival to yield before confrontation begins.
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">3. Sunk Cost vs. Commitment</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Past spending only deters entry if it lowers future fighting costs or penalizes backing down.
+                    </span>
                   </div>
                 </div>
               </div>
 
-              {/* Four Pillars Explained Simply */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                  <span>🧱</span> The 4 Pillars of a Real Commitment (Slide 14)
-                </h3>
-                <p className="text-slate-600 text-xs">
-                  How can you tell if an action is a real commitment or just empty talk? Check these four rules:
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
-                    <span className="px-1.5 py-0.5 bg-blue-100 text-blue-800 font-bold rounded text-[10px]">Pillar 1</span>
-                    <div className="font-bold text-slate-900">Prior (Done First)</div>
-                    <p className="text-slate-600 text-[11px]">You must do it BEFORE your competitor makes their choice. You cannot commit retroactively.</p>
+              <div className="border-t border-slate-200">
+                <EditorialSection
+                  title="Story & Interactive Model: The Coffee Monopolist vs. New Entrant"
+                  summary="Compare verbal bluffing against pre-committing capital (K = 1) using the interactive 3-stage game tree."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <p className="text-slate-600 text-sm max-w-3xl leading-relaxed">
+                    Imagine you own the only coffee shop in town, making <strong>$5,000/day</strong>. A new competitor is considering setting up a shop across the street.
+                  </p>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="bg-rose-50/40 border border-rose-200 rounded-lg p-4 space-y-2 text-xs">
+                      <div className="font-semibold text-rose-900 text-sm">Scenario A: Verbal Threat (“Cheap Talk”)</div>
+                      <p className="text-slate-700 leading-relaxed">
+                        You threaten to slash prices to 50 cents if they open. Once they enter, fighting loses <strong>-$1,000</strong> while accommodating earns <strong>+$2,000</strong>.
+                      </p>
+                      <div className="text-rose-800 font-medium">
+                        Result: The competitor enters, you accommodate, and earn $2,000.
+                      </div>
+                    </div>
+
+                    <div className="bg-blue-50/40 border border-blue-200 rounded-lg p-4 space-y-2 text-xs">
+                      <div className="font-semibold text-blue-900 text-sm">Scenario B: Strategic Commitment (K = 1)</div>
+                      <p className="text-slate-700 leading-relaxed">
+                        Before they decide, you sign a binding 1-year pre-paid equipment contract ($K = 1$). Now fighting yields <strong>$0</strong> while sitting idle yields <strong>-$1,000</strong>.
+                      </p>
+                      <div className="text-blue-900 font-medium">
+                        Result: Fighting becomes credible; rival stays out and you net $4,000.
+                      </div>
+                    </div>
                   </div>
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
-                    <span className="px-1.5 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded text-[10px]">Pillar 2</span>
-                    <div className="font-bold text-slate-900">Observable</div>
-                    <p className="text-slate-600 text-[11px]">The competitor must be able to see or verify it. A secret contract has zero deterrence power!</p>
+
+                  <div className="pt-2">
+                    <CommitmentGameTree initialK={1.0} />
                   </div>
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
-                    <span className="px-1.5 py-0.5 bg-amber-100 text-amber-800 font-bold rounded text-[10px]">Pillar 3</span>
-                    <div className="font-bold text-slate-900">Costly to Reverse</div>
-                    <p className="text-slate-600 text-[11px]">If you can easily cancel it without penalty, it's not a commitment. Canceling must hurt badly.</p>
+                </EditorialSection>
+
+                <EditorialSection
+                  title="Common Pitfall: Confusing Sunk Costs with Credible Commitments"
+                  summary="Why past spending ($20M) cancels out on both future branches unless it changes marginal fighting incentives."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <div className="text-sm text-slate-700 space-y-3 max-w-3xl leading-relaxed">
+                    <p>
+                      Many managers claim: <em>“We already spent $20 million on this factory, so rivals know we won&apos;t back down.”</em>
+                    </p>
+                    <p>
+                      If that spending was unrecoverable overhead, it is <strong>sunk</strong>: whether you fight or surrender tomorrow, the $20M is gone either way and cancels out of the comparison.
+                    </p>
+                    <p className="font-medium text-slate-900">
+                      Rule: Past spending only deters rivals if it lowers your future marginal cost of fighting or attaches a contract penalty to backing down.
+                    </p>
                   </div>
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
-                    <span className="px-1.5 py-0.5 bg-purple-100 text-purple-800 font-bold rounded text-[10px]">Pillar 4</span>
-                    <div className="font-bold text-slate-900">Payoff-Relevant</div>
-                    <p className="text-slate-600 text-[11px]">It must actually change your future incentives so that carrying out your threat is your best move.</p>
+                </EditorialSection>
+
+                <EditorialSection
+                  title="The 4 Pillars of a Credible Commitment"
+                  summary="Prior, Observable, Costly to Reverse, and Payoff-Relevant."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                      <div className="font-semibold text-blue-700">1. Prior</div>
+                      <div className="font-semibold text-slate-900">Executed First</div>
+                      <p className="text-slate-600 leading-relaxed">Must occur before the competitor makes their move.</p>
+                    </div>
+                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                      <div className="font-semibold text-blue-700">2. Observable</div>
+                      <div className="font-semibold text-slate-900">Publicly Verifiable</div>
+                      <p className="text-slate-600 leading-relaxed">A secret contract carries zero deterrence power.</p>
+                    </div>
+                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                      <div className="font-semibold text-blue-700">3. Irreversible</div>
+                      <div className="font-semibold text-slate-900">Costly to Undo</div>
+                      <p className="text-slate-600 leading-relaxed">Easy cancellation renders any commitment hollow.</p>
+                    </div>
+                    <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                      <div className="font-semibold text-blue-700">4. Payoff-Relevant</div>
+                      <div className="font-semibold text-slate-900">Flips Incentives</div>
+                      <p className="text-slate-600 leading-relaxed">Must make carrying out the threat strictly rational later.</p>
+                    </div>
                   </div>
-                </div>
+                </EditorialSection>
               </div>
             </div>
           )}
@@ -393,82 +368,87 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
           {/* WEEK 4 BEGINNER INTUITION */}
           {selectedWeek.id === 4 && (
             <div className="space-y-6">
-              {/* Beginner Overview Card */}
-              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
-                  <span>🌱</span> Week 4 in Plain English: Why Being Predictable Gets You Exploited
+              <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="text-xs font-semibold text-blue-700">Week 4 Takeaways</div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Why Being Predictable Gets You Exploited
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    In many competitive situations, there is no single &ldquo;best move.&rdquo; Like Rock-Paper-Scissors or a soccer penalty kick, any predictable habit gets targeted immediately by a smart rival.
+                  </p>
                 </div>
-                <p className="text-emerald-950 text-xs sm:text-sm">
-                  In many competitive situations, there is no single "best move." Think of <strong>Rock-Paper-Scissors</strong> or a <strong>Soccer Penalty Kick</strong>: if the striker always kicks to the top-right corner, the goalkeeper dives top-right and saves it every time! If you have a predictable habit, your rival will target it.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">1. The Cycling Trap</strong>
-                    Move A beats B, Move B beats C, Move C beats A. Playing any pure action 100% of the time leaves you vulnerable to a counter-punch.
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 text-xs">
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">1. The Cycling Trap</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Move A beats B, B beats C, and C beats A. Playing any pure action 100% of the time invites a counter-punch.
+                    </span>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">2. Strategic Randomness</strong>
-                    Mixing your moves with precise mathematical odds is not careless gambling—it is a protective shield that removes any target for your rival.
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">2. Strategic Randomness</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Calibrated mixing probabilities act as a protective shield that eliminates predictable patterns.
+                    </span>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">3. The Indifference Secret</strong>
-                    You pick your mixing odds not to make yourself happy, but to make your RIVAL completely indifferent between their options!
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">3. The Indifference Secret</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Pick your mixing odds so your rival earns the exact same payoff across options and cannot exploit you.
+                    </span>
                   </div>
                 </div>
               </div>
 
-              {/* The Coffee Chain Mystery */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                  <span>☕</span> The Coffee Chain Promotion Mystery (Slides 5–13)
-                </h3>
-                <p className="text-slate-600 text-xs sm:text-sm">
-                  Two rival coffee chains choose between promoting on <strong>Monday</strong> or <strong>Wednesday</strong>. Monday has twice as many office workers and baseline customers.
-                </p>
+              <div className="border-t border-slate-200">
+                <EditorialSection
+                  title="Story &amp; Interactive Model: The Coffee Chain Promotion Mystery"
+                  summary="Why optimal promotions favor Wednesday (75%) over higher-traffic Monday (25%)."
+                  meta="Slides 5–13"
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <p className="text-slate-600 text-sm max-w-3xl leading-relaxed">
+                    Two rival coffee chains choose between promoting on <strong>Monday</strong> or <strong>Wednesday</strong>. Monday has twice as many office workers and baseline customers.
+                  </p>
 
-                <div className="callout callout-warning text-xs">
-                  <strong>The Beginner Puzzle:</strong> If Monday has significantly more customers than Wednesday, shouldn't you promote on Monday most of the time?
-                  <div className="mt-1 font-semibold text-slate-800">
-                    Surprise Game Theory Result: The optimal strategy is to promote on Wednesday <strong>75%</strong> of the time, and Monday only <strong>25%</strong> of the time!
+                  <div className="callout callout-warning text-xs max-w-3xl">
+                    <strong>The Puzzle:</strong> If Monday has significantly more customers than Wednesday, shouldn&apos;t you promote on Monday most of the time?
+                    <div className="mt-1 font-semibold text-slate-900">
+                      Result: The optimal strategy promotes on Wednesday <strong>75%</strong> of the time and Monday only <strong>25%</strong>.
+                    </div>
                   </div>
-                </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2 text-xs text-slate-700">
-                  <div className="font-bold text-slate-900 text-sm">Why does this happen? The Intuition:</div>
-                  <p>
-                    Because Monday is the bigger opportunity, your rival prepares their defense on Monday <strong>60%</strong> of the time.
-                  </p>
-                  <p>
-                    Knowing that the rival has heavily guarded Monday, you don't want to run headfirst into their defense! Instead, you take advantage of their unguarded flank by promoting on Wednesday <strong>75%</strong> of the time to collect easy profits without facing a defense.
-                  </p>
-                  <div className="text-blue-900 font-bold pt-1">
-                    "When your rival puts all their shields on Monday, attack on Wednesday."
+                  <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2 text-xs text-slate-700 max-w-3xl">
+                    <div className="font-semibold text-slate-900 text-sm">Why this happens:</div>
+                    <p>
+                      Because Monday is the bigger prize, your rival defends Monday <strong>60%</strong> of the time. Knowing their guard is concentrated there, you harvest the unguarded Wednesday flank <strong>75%</strong> of the time.
+                    </p>
+                    <div className="text-blue-800 font-semibold pt-1">
+                      &ldquo;When your rival puts all their shields on Monday, attack on Wednesday.&rdquo;
+                    </div>
                   </div>
-                </div>
 
-                {/* Interactive Mixed Strategy Visualizer */}
-                <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
-                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-purple-600"></span>
-                    Interactive Mixed Strategy Simulator: Indifference Probabilities & Cycling
+                  <div className="pt-2">
+                    <MixedStrategyVisualizer initialPresetId="coffee_chain" />
                   </div>
-                  <MixedStrategyVisualizer initialPresetId="coffee_chain" />
-                </div>
-              </div>
+                </EditorialSection>
 
-              {/* Beginner Trap: What Randomization Is and Isn't */}
-              <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-                  <span>⚠️</span> Beginner Pitfall Alert: "Doesn't Randomizing Just Mean Flipping a 50/50 Coin?"
-                </div>
-                <div className="text-xs text-slate-700 space-y-2">
-                  <p>
-                    <strong>NO!</strong> Flipping a 50/50 coin only works in symmetric games like Rock-Paper-Scissors or Matching Pennies.
-                  </p>
-                  <p>
-                    In business, payoffs are asymmetric: Monday is bigger than Wednesday; defending costs money; audits take time. The probabilities must be <strong>calibrated</strong> using the <em>Indifference Principle</em> so your competitor cannot exploit you!
-                  </p>
-                </div>
+                <EditorialSection
+                  title="Common Pitfall: Doesn&apos;t Randomizing Mean Flipping a 50/50 Coin?"
+                  summary="Why asymmetric business stakes require calibrated Indifference probabilities instead of equal coin flips."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <div className="text-sm text-slate-700 space-y-2 max-w-3xl leading-relaxed">
+                    <p>
+                      <strong>No.</strong> A 50/50 coin flip only works in symmetric games like Matching Pennies or Rock-Paper-Scissors.
+                    </p>
+                    <p>
+                      In business, payoffs are asymmetric: Monday differs from Wednesday, defending costs money, and audits take time. Your odds must be calibrated via the <em>Indifference Principle</em> so rivals cannot target either flank.
+                    </p>
+                  </div>
+                </EditorialSection>
               </div>
             </div>
           )}
@@ -476,69 +456,74 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
           {/* WEEK 6 BEGINNER INTUITION */}
           {selectedWeek.id === 6 && (
             <div className="space-y-6">
-              {/* Beginner Overview Card */}
-              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
-                  <span>🌱</span> Week 6 in Plain English: How Tomorrow's Profit Disciplines Today's Cheating
+              <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="text-xs font-semibold text-blue-700">Week 6 Takeaways</div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    How Tomorrow&apos;s Profit Disciplines Today&apos;s Cheating
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    When you compete against the same rival repeatedly without a fixed ending date, the shadow of future retaliation convinces rational executives to protect margins today rather than trigger an endless price war.
+                  </p>
                 </div>
-                <p className="text-emerald-950 text-xs sm:text-sm">
-                  In a one-time business deal, cheating your rival or slashing prices often feels tempting because there are no future consequences. But when you face the exact same competitor week after week, <strong>the shadow of the future</strong> changes everything. The fear of triggering an endless price war tomorrow convinces rational executives to protect high profit margins today!
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">1. The Known End Trap</strong>
-                    If everyone knows the exact last day (Period T), cheating in the final round is guaranteed. Anticipating this, everyone cheats at T-1, unraveling cooperation from Day 1!
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 text-xs">
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">1. The Known-End Trap</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      If everyone knows the exact final round T, defection starts at T and unravels backward to Day 1.
+                    </span>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">2. The Shadow of the Future (δ)</strong>
-                    The discount factor δ measures patience and continuation probability. When δ ≥ 1/3 in the pricing game, the long-term pain of price wars overcomes the quick cash from cheating.
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">2. Shadow of the Future (&delta;)</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Cooperation holds when &delta; &ge; (T &minus; R) / (T &minus; P), e.g., &delta; &ge; 1/3 in the pricing stage game.
+                    </span>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">3. Grim Trigger vs. Tit for Tat</strong>
-                    Grim Trigger threatens permanent war upon a single mistake (maximum deterrence, but fragile). Tit for Tat copies the rival's previous move (responsive and forgiving).
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">3. Grim Trigger vs. Tit for Tat</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Grim Trigger maximizes deterrence but shatters under noise; Tit for Tat mirrors moves and allows recovery.
+                    </span>
                   </div>
                 </div>
               </div>
 
-              {/* The Duopoly Pricing Stage Game & Intuition */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                  <span>🏪</span> The Duopoly Price Competition Dilemma (Slides 3, 10–13)
-                </h3>
-                <p className="text-slate-600 text-xs sm:text-sm">
-                  Two competing firms choose between <strong>Maintain Margin ($4, $4)</strong> and <strong>Secret Discount ($2, $2)</strong>. In a single round, undercutting grabs customer market share (+1 temptation gain), but when both discount, margins collapse from 4 to 2.
-                </p>
-
-                <div className="callout callout-warning text-xs">
-                  <strong>The Executive Rule (Slide 12):</strong>
-                  <div className="mt-1 font-semibold text-slate-800">
-                    Cooperation is sustainable under Grim Trigger if and only if: <strong>δ ≥ (T - R) / (T - P) = (5 - 4) / (5 - 2) = 1/3</strong>.
-                  </div>
-                </div>
-
-                {/* Interactive Simulator Embedded */}
-                <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
-                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                    Interactive Repeated Game Simulator: Discount Factors, Triggers & Multi-Round Retaliation
-                  </div>
-                  <RepeatedGameSimulator />
-                </div>
-              </div>
-
-              {/* Beginner Trap: Why Promises Collapse Without Punishment */}
-              <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-                  <span>⚠️</span> Beginner Pitfall Alert: "Can't We Just Promise Each Other Not to Discount?"
-                </div>
-                <div className="text-xs text-slate-700 space-y-2">
-                  <p>
-                    <strong>NO!</strong> Pure verbal promises without a credible enforcement mechanism are cheap talk. If there is no punishment or future consequence, private greed inevitably triggers unilateral price cuts.
+              <div className="border-t border-slate-200">
+                <EditorialSection
+                  title="Story &amp; Interactive Model: The Duopoly Price Competition Dilemma"
+                  summary="Simulate discount factors, trigger rules, and multi-round retaliation across repeated periods."
+                  meta="Slides 3, 10–13"
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <p className="text-slate-600 text-sm max-w-3xl leading-relaxed">
+                    Two competing firms choose between <strong>Maintain Margin ($4, $4)</strong> and <strong>Secret Discount ($2, $2)</strong>. Undercutting grabs a quick +1 gain, but mutual discounting collapses margins from 4 to 2.
                   </p>
-                  <p>
-                    Tacit cooperation works <em>only</em> because each firm knows that cheating today triggers swift, observable, and painful retaliation tomorrow.
-                  </p>
-                </div>
+
+                  <div className="callout callout-warning text-xs max-w-3xl">
+                    <strong>The Executive Rule:</strong> Cooperation is sustainable under Grim Trigger if and only if <strong>&delta; &ge; (T &minus; R) / (T &minus; P) = (5 &minus; 4) / (5 &minus; 2) = 1/3</strong>.
+                  </div>
+
+                  <div className="pt-2">
+                    <RepeatedGameSimulator />
+                  </div>
+                </EditorialSection>
+
+                <EditorialSection
+                  title="Common Pitfall: Can&apos;t We Just Promise Not to Discount?"
+                  summary="Why verbal pledges without credible future retaliation unravel immediately."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <div className="text-sm text-slate-700 space-y-2 max-w-3xl leading-relaxed">
+                    <p>
+                      <strong>No.</strong> Pure verbal promises without enforceable punishment are cheap talk. Each firm still profits privately by undercutting first.
+                    </p>
+                    <p>
+                      Tacit cooperation holds <em>only</em> when both sides know defection triggers swift, observable, and painful retaliation in future rounds.
+                    </p>
+                  </div>
+                </EditorialSection>
               </div>
             </div>
           )}
@@ -546,76 +531,82 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
           {/* WEEK 7 BEGINNER INTUITION */}
           {selectedWeek.id === 7 && (
             <div className="space-y-6">
-              {/* Beginner Overview Card */}
-              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
-                  <span>🌱</span> Week 7 in Plain English: How Auction Rules Shape Bidding and Value
+              <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="text-xs font-semibold text-blue-700">Week 7 Takeaways</div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    How Auction Rules Shape Bidding and Value
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Auctions map bids into allocations and payments. Whether you should bid your exact true valuation or shade downward depends entirely on the payment rule and whether asset values are private or shared.
+                  </p>
                 </div>
-                <p className="text-emerald-950 text-xs sm:text-sm">
-                  In everyday retail, prices are fixed. But for high-stakes business assets—such as 5G spectrum bands, digital search ad clicks, corporate procurement contracts, and commercial licenses—sellers do not know buyers' private willingness to pay. <strong>Auctions are economic mechanisms that map bids into allocations (who gets the asset) and payments (what the winner pays)</strong>. The rules of the auction fundamentally dictate how aggressively you should bid!
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">1. Second-Price Dominance</strong>
-                    In a Vickrey (Second-Price) auction, the winner pays the second-highest bid. Bidding your exact true value is weakly dominant: your bid determines <em>whether</em> you win, not <em>what</em> you pay!
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 text-xs">
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">1. Second-Price Dominance</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      In Vickrey auctions, your bid decides whether you win while the runner-up sets the price—making b = v weakly dominant.
+                    </span>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">2. First-Price Bid Shading</strong>
-                    In a First-Price auction, the winner pays their own bid. Bidding your full valuation yields zero profit! Rational bidders shade bids below value: b*(v) = [(n-1)/n] · v.
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">2. First-Price Bid Shading</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Paying your own bid yields zero profit if you bid full value; optimal shading balances win odds vs. margin: b*(v) = [(n&minus;1)/n]v.
+                    </span>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                    <strong className="text-emerald-900 block mb-1">3. The Winner's Curse</strong>
-                    In shared-value assets (oil fields, spectrum), winning reveals your estimate was the most optimistic error among all bidders. Failing to shade down leads to negative profits!
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">3. The Winner&apos;s Curse</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      In shared-value assets, winning signals your estimate was the most optimistic error unless you shade down beforehand.
+                    </span>
                   </div>
                 </div>
               </div>
 
-              {/* Opening Decision & 4 Formats Card */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                  <span>⚖️</span> The Opening Dilemma: A License Worth HK$100,000
-                </h3>
-                <p className="text-slate-600 text-xs sm:text-sm">
-                  Suppose your company values an exclusive operating license at <strong>HK$100,000</strong>. You submit a sealed bid against a rival:
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-                  <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
-                    <div className="font-bold text-blue-900 mb-1">Rule A: First-Price Sealed Bid</div>
-                    <p className="text-slate-700 text-[11px]">
-                      Highest bid wins, winner pays <strong>own bid</strong>. If you bid HK$100,000, your surplus is HK$0. You must strategically shade your bid downward.
+              <div className="border-t border-slate-200">
+                <EditorialSection
+                  title="Dilemma &amp; Interactive Lab: A License Worth HK$100,000"
+                  summary="Compare First-Price vs. Second-Price bidding strategies and run the 4-format auction simulator."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <p className="text-slate-600 text-sm max-w-3xl leading-relaxed">
+                    Suppose your company values an exclusive operating license at <strong>HK$100,000</strong> and submits a sealed bid against a rival:
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    <div className="p-4 bg-blue-50/40 border border-blue-200 rounded-lg space-y-1">
+                      <div className="font-semibold text-blue-900 text-sm">Rule A: First-Price Sealed Bid</div>
+                      <p className="text-slate-700 leading-relaxed">
+                        Highest bid wins and pays their <strong>own bid</strong>. Bidding HK$100,000 leaves HK$0 surplus, so you must shade downward.
+                      </p>
+                    </div>
+                    <div className="p-4 bg-emerald-50/40 border border-emerald-200 rounded-lg space-y-1">
+                      <div className="font-semibold text-emerald-900 text-sm">Rule B: Second-Price Sealed Bid</div>
+                      <p className="text-slate-700 leading-relaxed">
+                        Highest bid wins and pays the <strong>second-highest bid</strong>. Bidding exactly HK$100,000 wins whenever profitable without overpaying.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="pt-2">
+                    <AuctionSimulator />
+                  </div>
+                </EditorialSection>
+
+                <EditorialSection
+                  title="Common Pitfall: Should I Always Bid My True Valuation?"
+                  summary="Why truthful bidding fails in First-Price and Dutch auctions."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <div className="text-sm text-slate-700 space-y-2 max-w-3xl leading-relaxed">
+                    <p>
+                      <strong>No.</strong> Truthful bidding (b = v) is optimal <em>only</em> in Second-Price (Vickrey) and English ascending auctions.
+                    </p>
+                    <p>
+                      In First-Price or Dutch formats, bidding your true value guarantees zero profit if you win (v &minus; v = 0). You must shade your bid to balance win probability against margin.
                     </p>
                   </div>
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
-                    <div className="font-bold text-emerald-900 mb-1">Rule B: Second-Price Sealed Bid</div>
-                    <p className="text-slate-700 text-[11px]">
-                      Highest bid wins, winner pays <strong>second-highest bid</strong>. Bidding your exact HK$100,000 valuation ensures you win whenever profitable and never overpay!
-                    </p>
-                  </div>
-                </div>
-
-                {/* Interactive Simulator Embedded */}
-                <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
-                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-                    Interactive Auction Mechanics Simulator: 4 Canonical Formats, Vickrey Proof & Winner's Curse
-                  </div>
-                  <AuctionSimulator />
-                </div>
-              </div>
-
-              {/* Beginner Trap: Why Bidding True Value Fails in First-Price */}
-              <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-                  <span>⚠️</span> Beginner Pitfall Alert: "Should I Always Bid My True Valuation?"
-                </div>
-                <div className="text-xs text-slate-700 space-y-2">
-                  <p>
-                    <strong>ABSOLUTELY NOT!</strong> Truthful bidding (b = v) is optimal <em>only</em> in Second-Price (Vickrey) and English ascending auctions.
-                  </p>
-                  <p>
-                    In a First-Price or Dutch auction, bidding your true value guarantees that your profit margin is <strong>zero</strong> if you win: Surplus = Valuation - Bid = v - v = 0! You must shade your bid to balance the probability of winning against your profit margin.
-                  </p>
-                </div>
+                </EditorialSection>
               </div>
             </div>
           )}
@@ -623,100 +614,68 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
           {/* WEEK 8 BEGINNER OVERVIEW & INTUITION */}
           {selectedWeek.id === 8 && (
             <div className="space-y-6">
-              {/* Beginner Overview Card */}
-              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
-                  <span>🌱</span> Week 8 in Plain English: How Smart Mechanism Design Stops Companies from Overpaying or Cheating
-                </div>
-                <p className="text-emerald-950 text-xs sm:text-sm">
-                  In Week 7, we focused on how individual bidders should shade or reveal their private values. In Week 8, we step into the shoes of the <strong>Mechanism Designer</strong> (the procurement director, the government auctioneer, or digital ad platforms like Google). We tackle the two biggest real-world auction failures: <strong>The Winner&apos;s Curse</strong> (bidders going bankrupt because they overpaid for shared assets) and <strong>Bid-Rigging Cartels</strong> (contractors secretly colluding to steal public money).
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
-                    <strong className="text-emerald-900 block font-bold">1. Cartel Busting</strong>
-                    <p className="text-slate-600 text-[11px]">
-                      Open auctions protect bidding rings through visible retaliation; switching to sealed bids creates an irresistible urge to cheat, destroying the cartel from within!
-                    </p>
-                  </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
-                    <strong className="text-emerald-900 block font-bold">2. Optimal Reserve Prices</strong>
-                    <p className="text-slate-600 text-[11px]">
-                      Setting r* = (V_max + v_0) / 2 balances higher clearing prices against unsold inventory risk—regardless of how many bidders compete.
-                    </p>
-                  </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
-                    <strong className="text-emerald-900 block font-bold">3. Digital Ad Auctions (GSP)</strong>
-                    <p className="text-slate-600 text-[11px]">
-                      In Google search ad auctions, truthful bidding is NOT dominant: advertisers deliberately shade bids to win lower slots at steep per-click discounts.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Interactive Simulator Embedded */}
-                <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
-                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
-                    Interactive Mechanism Design Lab: Cartels, Optimal Reserves & Google GSP Ads
-                  </div>
-                  <MechanismDesignSimulator />
-                </div>
-              </div>
-
-              {/* Beginner Pitfall Alert */}
-              <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-                  <span>⚠️</span> Beginner Pitfall Alert: &quot;Is an Open Ascending Auction Always Superior to a Sealed Bid?&quot;
-                </div>
-                <div className="text-xs text-slate-700 space-y-2">
-                  <p>
-                    <strong>NO! It depends fundamentally on which market failure you fear more:</strong>
+              <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="text-xs font-semibold text-blue-700">Week 8 Takeaways</div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    How Mechanism Design Prevents Overpaying and Cartels
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Stepping into the seller or auctioneer role shifts the focus to designing rules that break bid-rigging rings, balance reserve prices against no-sale risk, and price multi-slot digital ad positions.
                   </p>
-                  <ul className="list-disc pl-5 space-y-1">
-                    <li>
-                      <strong>If you fear the Winner&apos;s Curse (common values):</strong> Open ascending (English) auctions are superior because seeing rivals drop out reveals information dynamically, comforting bidders and driving up bids.
-                    </li>
-                    <li>
-                      <strong>If you fear Bid-Rigging Cartels (corruption &amp; collusion):</strong> Open ascending auctions are disastrous because rings can instantly monitor and punish defectors. You must switch to First-Price Sealed-Bid (FPSB) to incentivize rogue cartel members to break rank!
-                    </li>
-                  </ul>
                 </div>
-              </div>
-            </div>
-          )}
-
-          {/* WEEKS 11+ EXECUTIVE MODULES OVERVIEW */}
-          {selectedWeek.id > 10 && (
-            <div className="space-y-6">
-              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
-                  <span>🌱</span> Week {selectedWeek.id} in Plain English: {selectedWeek.title}
-                </div>
-                <p className="text-emerald-950 text-xs sm:text-sm leading-relaxed">
-                  {selectedWeek.recap?.intro || "Applied strategic game theory framework for executive decision analysis."}
-                </p>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-                  {selectedWeek.coreConcepts.slice(0, 3).map((concept, idx) => (
-                    <div key={idx} className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                      <strong className="text-emerald-900 block mb-1">Pillar {idx + 1}</strong>
-                      {concept}
-                    </div>
-                  ))}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 text-xs">
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">1. Cartel Busting</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Open auctions let cartels police defectors live; sealed-bid auctions tempt members to cheat and break the ring.
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">2. Optimal Reserve Prices</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Setting r* = (V_max + v_0) / 2 maximizes expected revenue regardless of how many bidders enter.
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">3. Digital Ad Auctions (GSP)</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      In multi-slot search ads, shading down to win a cheaper lower slot can beat bidding truthfully for Slot 1.
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                <h3 className="font-bold text-slate-900 text-sm">Key Executive Models for Week {selectedWeek.id}:</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  {selectedWeek.coreConcepts.map((concept, idx) => (
-                    <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
-                      <div className="font-bold text-blue-900">{concept}</div>
-                      <p className="text-slate-600 text-[11px]">
-                        Applied strategic game theory framework for executive decision analysis.
-                      </p>
-                    </div>
-                  ))}
-                </div>
+              <div className="border-t border-slate-200">
+                <EditorialSection
+                  title="Interactive Lab: Cartels, Optimal Reserves &amp; Google GSP Ads"
+                  summary="Test collusion incentives, reserve-price revenue curves, and multi-slot ad bidding."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <MechanismDesignSimulator />
+                </EditorialSection>
+
+                <EditorialSection
+                  title="Common Pitfall: Is an Open Ascending Auction Always Superior?"
+                  summary="Trade-off between mitigating the Winner's Curse and preventing bid-rigging cartels."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <div className="text-sm text-slate-700 space-y-2 max-w-3xl leading-relaxed">
+                    <p>
+                      <strong>No. Format choice depends on which market failure you fear more:</strong>
+                    </p>
+                    <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+                      <li>
+                        <strong>If you fear the Winner&apos;s Curse (common values):</strong> Open ascending (English) auctions help because observing rival dropouts reveals information dynamically and supports higher bids.
+                      </li>
+                      <li>
+                        <strong>If you fear Bid-Rigging Cartels:</strong> Open ascending auctions help rings monitor and punish defectors immediately. Switch to First-Price Sealed-Bid (FPSB) to induce secret cheating.
+                      </li>
+                    </ul>
+                  </div>
+                </EditorialSection>
               </div>
             </div>
           )}
@@ -724,63 +683,68 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
           {/* WEEK 9 BEGINNER OVERVIEW & INTUITION */}
           {selectedWeek.id === 9 && (
             <div className="space-y-6">
-              {/* Beginner Overview Card */}
-              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
-                  <span>🌱</span> Week 9 in Plain English: Bargaining and Negotiation — Surplus, Patience, and Deal Structure
+              <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="text-xs font-semibold text-blue-700">Week 9 Takeaways</div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Bargaining Power: Surplus, Outside Options, and Patience
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    In bilateral negotiations that create cooperative surplus F, an equal 50&ndash;50 split is rarely the whole story. Disagreement floors (BATNAs), relative patience (&delta;), and multi-issue bundling govern both who captures value and how big the pie grows.
+                  </p>
                 </div>
-                <p className="text-emerald-950 text-xs sm:text-sm">
-                  In Week 8, we studied how sellers design auctions for multiple competing buyers. In Week 9, we sit across the table in a <strong>bilateral negotiation</strong>. When two parties can create a cooperative surplus <strong>F</strong> (such as an M&amp;A merger, a fintech licensing deal, or a joint venture) that exists only if they shake hands, the central strategic question is: <strong>How should the value be split?</strong> We learn why an equal 50–50 split is only a benchmark, how patience (the discount factor &delta;) translates directly into bargaining power, and how smart executives bundle non-price terms to enlarge the pie.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
-                    <strong className="text-emerald-900 block font-bold">1. Disagreement Points (BATNA)</strong>
-                    <p className="text-slate-600 text-[11px]">
-                      Your outside option sets your baseline floor. Parties split only the <em>net surplus</em> [F - (d₁ + d₂)]. Improving your BATNA transfers value dollar-for-dollar from your opponent&apos;s pocket!
-                    </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 text-xs">
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">1. Disagreement Points (BATNA)</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Parties split only the net surplus [F &minus; (d₁ + d₂)]. Improving your BATNA transfers value from your counterparty.
+                    </span>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
-                    <strong className="text-emerald-900 block font-bold">2. Patience is Power (Rubinstein)</strong>
-                    <p className="text-slate-600 text-[11px]">
-                      In alternating offers, the party who can afford to wait captures the lion&apos;s share. A startup with 3 months of cash runway loses 90% of the pie to a patient bank.
-                    </p>
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">2. Patience is Power (Rubinstein)</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      In alternating offers, the side that can wait longer captures the larger share—cash-burn urgency severely erodes leverage.
+                    </span>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
-                    <strong className="text-emerald-900 block font-bold">3. Multi-Issue Package Trades</strong>
-                    <p className="text-slate-600 text-[11px]">
-                      Arguing over price alone is a zero-sum trap. Bundling territorial exclusivity, milestone cash advances, and warranties expands the total surplus beyond fixed constraints.
-                    </p>
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">3. Multi-Issue Package Trades</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Bundling exclusivity, payment milestones, and warranties expands cooperative surplus past single-price deadlocks.
+                    </span>
                   </div>
-                </div>
-
-                {/* Interactive Simulator Embedded */}
-                <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
-                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                    Interactive Bargaining Lab: Nash Solutions, Backward Induction, Rubinstein &amp; Package Deals
-                  </div>
-                  <BargainingSimulator />
                 </div>
               </div>
 
-              {/* Beginner Pitfall Alert */}
-              <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-                  <span>⚠️</span> Beginner Pitfall Alert: &quot;Isn&apos;t a 50–50 Split Always Fair and Inevitable?&quot;
-                </div>
-                <div className="text-xs text-slate-700 space-y-2">
-                  <p>
-                    <strong>NO! A naive 50–50 split of the gross pie ignores real strategic power:</strong>
-                  </p>
-                  <ul className="list-disc pl-5 space-y-1">
-                    <li>
-                      <strong>Threat Point Asymmetry:</strong> If Party A already has an outside offer worth $40M and Party B has $0, splitting a $50M pie 50–50 would give Party A $25M (worse than walking away!). The Nash solution splits the <em>net surplus</em> ($10M) 50–50, so Party A gets $40M + $5M = $45M.
-                    </li>
-                    <li>
-                      <strong>Patience Asymmetry:</strong> In alternating offers, if one party has a ticking clock (cash burn, debt covenant deadline), the patient party can credibly reject offers until the desperate party yields almost everything.
-                    </li>
-                  </ul>
-                </div>
+              <div className="border-t border-slate-200">
+                <EditorialSection
+                  title="Interactive Bargaining Lab: Nash Solutions, Rubinstein &amp; Package Deals"
+                  summary="Explore BATNA shifts, finite alternating-offer backward induction, discount factors, and multi-issue deal design."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <BargainingSimulator />
+                </EditorialSection>
+
+                <EditorialSection
+                  title="Common Pitfall: Isn&apos;t a 50&ndash;50 Split Always Inevitable?"
+                  summary="Why threat-point asymmetry and impatient cash burn break naive equal splits."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <div className="text-sm text-slate-700 space-y-2 max-w-3xl leading-relaxed">
+                    <p>
+                      <strong>No. A naive 50&ndash;50 split of the gross pie ignores real strategic leverage:</strong>
+                    </p>
+                    <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+                      <li>
+                        <strong>Threat Point Asymmetry:</strong> If Party A holds an outside offer worth $40M and Party B has $0, splitting a $50M pie 50&ndash;50 leaves Party A worse off than walking away. Nash splits only the $10M <em>net surplus</em>, giving Party A $45M.
+                      </li>
+                      <li>
+                        <strong>Patience Asymmetry:</strong> Under alternating offers, if one party faces a ticking clock (runway burn or debt deadline), the patient side can hold out until the urgent side yields.
+                      </li>
+                    </ul>
+                  </div>
+                </EditorialSection>
               </div>
             </div>
           )}
@@ -788,63 +752,134 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
           {/* WEEK 10 BEGINNER OVERVIEW & INTUITION */}
           {selectedWeek.id === 10 && (
             <div className="space-y-6">
-              {/* Beginner Overview Card */}
-              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
-                  <span>🌱</span> Week 10 in Plain English: Asymmetric Information — Adverse Selection, Moral Hazard, Signalling &amp; Screening
+              <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="text-xs font-semibold text-blue-700">Week 10 Takeaways</div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Asymmetric Information: Lemons, Signals, Screening &amp; Moral Hazard
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    When one side knows hidden quality before signing or hidden effort after signing, naive pricing collapses markets and incentives misfire. Diagnose timing first, then deploy costly signals, screening menus, or balanced monitoring.
+                  </p>
                 </div>
-                <p className="text-emerald-950 text-xs sm:text-sm">
-                  Before bargaining over how to split value (Week 9), ask a more basic question: <strong>do both sides even know the same relevant facts?</strong> When sellers know true quality better than buyers, or employees know their true effort better than employers, markets can collapse or incentives can backfire. Week 10 gives you the structural diagnosis to distinguish <strong>hidden types before a contract</strong> from <strong>hidden actions after a contract</strong>—and design warranties, contracts, and pay systems that actually work.
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
-                    <strong className="text-emerald-900 block font-bold">1. The Lemons Spiral (Market Unraveling)</strong>
-                    <p className="text-slate-600 text-[11px]">
-                      Suppose 50% of used phones are worth HK$10,000 and 50% are worth HK$2,000. Buyers offer the average (HK$6,000). Good sellers refuse to sell at a discount and exit—leaving only HK$2,000 lemons!
-                    </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 text-xs">
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">1. The Lemons Spiral</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Offering average value drives high-quality sellers out of the pool, collapsing market prices to low-quality lemons.
+                    </span>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
-                    <strong className="text-emerald-900 block font-bold">2. Timing Test: Type vs. Action</strong>
-                    <p className="text-slate-600 text-[11px]">
-                      <strong>Adverse Selection</strong> happens <em>before</em> the deal (hidden quality &rarr; fix with signals, screening, or certification). <strong>Moral Hazard</strong> happens <em>after</em> the deal (hidden effort &rarr; fix with input monitoring or output pay).
-                    </p>
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">2. Timing Test: Type vs. Action</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Ex-ante hidden type is Adverse Selection (signals/screening); ex-post hidden action is Moral Hazard (monitoring/output pay).
+                    </span>
                   </div>
-                  <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs space-y-1">
-                    <strong className="text-emerald-900 block font-bold">3. Costly Signalling &amp; Screening</strong>
-                    <p className="text-slate-600 text-[11px]">
-                      Cheap talk fails because low-quality imitators copy it. A credible signal (like a free replacement warranty) must be <strong>strictly cheaper</strong> for a reliable seller than for a low-quality copycat.
-                    </p>
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">3. Costly Signalling</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      A signal only separates quality if it is strictly cheaper for reliable providers than for low-quality imitators.
+                    </span>
                   </div>
-                </div>
-
-                {/* Interactive Simulator Embedded */}
-                <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
-                  <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
-                    Interactive Asymmetric Information Lab: Lemons Unraveling, Signalling, Screening &amp; Moral Hazard
-                  </div>
-                  <AsymmetricInfoSimulator />
                 </div>
               </div>
 
-              {/* Beginner Pitfall Alert */}
-              <div className="border border-amber-200 bg-amber-50/40 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-amber-900 font-bold text-sm">
-                  <span>⚠️</span> Beginner Pitfall Alert: &quot;Can&apos;t We Just Price at Average Quality or Spend Big on Ads?&quot;
-                </div>
-                <div className="text-xs text-slate-700 space-y-2">
-                  <p>
-                    <strong>NO! Two classic executive mistakes break asymmetric-information markets:</strong>
+              <div className="border-t border-slate-200">
+                <EditorialSection
+                  title="Interactive Asymmetric Information Lab: Lemons, Signalling &amp; Moral Hazard"
+                  summary="Test lemons unraveling thresholds, replacement warranty separation, collateral screening, and principal-agent pay."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <AsymmetricInfoSimulator />
+                </EditorialSection>
+
+                <EditorialSection
+                  title="Common Pitfall: Can&apos;t We Price at Average Quality or Spend Big on Ads?"
+                  summary="Why fixed pool averages fail once high types exit, and why cheap-to-copy ads create pooling."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <div className="text-sm text-slate-700 space-y-2 max-w-3xl leading-relaxed">
+                    <p>
+                      <strong>No. Two classic mistakes break asymmetric-information markets:</strong>
+                    </p>
+                    <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+                      <li>
+                        <strong>Treating Pool Quality as Fixed After Exit:</strong> Buyers cannot keep assuming 50% high quality once an average offer falls below high-quality sellers&apos; reservation price and triggers exit.
+                      </li>
+                      <li>
+                        <strong>Mistaking Any Expensive Spend for a Credible Signal:</strong> Flashy ads cost the same for low- and high-defect sellers. Only differential-cost actions like warranties separate quality—and even then require guardrails against buyer carelessness.
+                      </li>
+                    </ul>
+                  </div>
+                </EditorialSection>
+              </div>
+            </div>
+          )}
+
+          {/* WEEK 11 BEGINNER OVERVIEW & COURSE SYNTHESIS */}
+          {selectedWeek.id === 11 && (
+            <div className="space-y-6">
+              <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="text-xs font-semibold text-blue-700">Week 11 Synthesis</div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    Integrating the Entire 10-Week Strategic Playbook
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    Executive problems combine simultaneous pricing, sequential commitments, auctions, bargaining, and hidden information at once. Classify the game structure across these three phases before choosing your mathematical tool.
                   </p>
-                  <ul className="list-disc pl-5 space-y-1">
-                    <li>
-                      <strong>Treating Pool Quality as Fixed After Exit:</strong> Buyers cannot keep assuming 50% high quality once the offer price drops below high-quality sellers&apos; reservation value. Price affects participation, and participation changes the expected quality behind the next price.
-                    </li>
-                    <li>
-                      <strong>Mistaking Any Expensive Spend for a Credible Signal:</strong> Flashy advertising costs the same for a 40%-defect imitator and a 5%-defect brand, so it creates a <em>pooling</em> outcome where buyers learn nothing. Only actions with differential cost (like a replacement warranty) separate quality—and you must still guard against <em>new</em> moral hazard (buyer carelessness).
-                    </li>
-                  </ul>
                 </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 text-xs">
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">Phase I (W1–W3): Map the Game</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Define Players, Actions, Payoffs, and Timing—separating normal-form traps from sequential trees.
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">Phase II (W4–W6): Shape Behavior</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Prevent exploitation via mixing (W4), credible sunk commitments (W5), and patient cooperation &delta; &ge; &delta;* (W6).
+                    </span>
+                  </div>
+                  <div className="space-y-1">
+                    <strong className="text-slate-900 block">Phase III (W7–W10): Design Deals &amp; Info</strong>
+                    <span className="text-slate-600 leading-relaxed block">
+                      Engineer bidding and reserves (W7–W8), bargain via BATNA &amp; &delta; (W9), and separate hidden quality/effort (W10).
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="border-t border-slate-200">
+                <EditorialSection
+                  title="Interactive Course Synthesis Workbench: Flowchart, Formula Ledger &amp; Capstone"
+                  summary="Step through the diagnostic decision tree, inspect all 10 weeks of formulas, and drill cross-topic questions."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <CourseSynthesisWorkbench onNavigateToWeek={onNavigateToWeek} />
+                </EditorialSection>
+
+                <EditorialSection
+                  title="Executive Synthesis Alert: Treating Every Problem Like a Hammer"
+                  summary="Why diagnosing before choosing math—and checking second-order side effects—prevents costly errors."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <div className="text-sm text-slate-700 space-y-2 max-w-3xl leading-relaxed">
+                    <ul className="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+                      <li>
+                        <strong>Diagnosing After Selecting the Math:</strong> Applying a simultaneous 2&times;2 matrix when a rival already made an irreversible move—or ignoring hidden pre-deal quality—produces confident, wrong prescriptions.
+                      </li>
+                      <li>
+                        <strong>Stopping Before Second-Order Incentive Checks:</strong> Warranties cure lemons yet create moral hazard; collateral screening excludes asset-poor founders; Grim Trigger fails under noisy demand shocks.
+                      </li>
+                    </ul>
+                  </div>
+                </EditorialSection>
               </div>
             </div>
           )}
@@ -852,259 +887,232 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
           {/* WEEKS 0, 1, 2, 3 BEGINNER INTUITION */}
           {selectedWeek.id < 4 && (
             <div className="space-y-6">
-              <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-5 space-y-3">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold text-base">
-                  <span>🌱</span> Week {selectedWeek.id} in Plain English: {selectedWeek.title}
+              <div className="bg-slate-50/70 border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="text-xs font-semibold text-blue-700">Week {selectedWeek.id} Takeaways</div>
+                  <h2 className="text-lg font-bold text-slate-900">
+                    {selectedWeek.title}
+                  </h2>
+                  <p className="text-sm text-slate-600 leading-relaxed">
+                    {selectedWeek.id === 0 && "Traditional optimization asks what price or product is best in isolation. Game theory asks how intelligent competitors will react—and what equilibrium emerges once everyone responds."}
+                    {selectedWeek.id === 1 && "Individual rationality can produce collective ruin. Even when both competitors prefer high prices, the private temptation to undercut traps both sides in a margin-destroying price war."}
+                    {selectedWeek.id === 2 && "Sequential games teach you to look forward and reason backward. Instead of asking what feels good today, forecast what rivals will rationally choose at the final branch."}
+                    {selectedWeek.id === 3 && "In simultaneous moves, a Nash Equilibrium is the resting point where nobody regrets their choice after seeing what rivals picked—otherwise someone deviates to exploit you."}
+                  </p>
                 </div>
-                <p className="text-emerald-950 text-xs sm:text-sm">
-                  {selectedWeek.id === 0 && "In traditional business analysis, managers often ask: 'What is the best product or price for our company?' Game theory teaches us that this question is incomplete! The real question is: 'When we launch this product or discount, how will our competitors react, and what will that equilibrium look like?'"}
-                  {selectedWeek.id === 1 && "The fundamental lesson of Week 1 is that individual rationality can lead to collective ruin. Even when both competitors know they would be far better off maintaining high prices or not spamming coupons, the private incentive to undercut the rival traps both in a destructive price war."}
-                  {selectedWeek.id === 2 && "Sequential games teach you to look at the end of the story first. When you negotiate, make an investment, or launch a product sequentially, don't ask what feels good today. Ask: 'At the final stage, what will the other person be forced to do?' Then plan your first step based on that foresight."}
-                  {selectedWeek.id === 3 && "In simultaneous games, you must make your move without seeing what rivals did. A Nash Equilibrium is the strategic center of gravity: a combination of moves where nobody has any regret after the choices are revealed. If you are not in a Nash equilibrium, someone will inevitably deviate to exploit the other!"}
-                </p>
 
-                {/* Plain English Takeaways */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 text-xs">
                   {selectedWeek.id === 0 && (
                     <>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">1. Not a Solo Maze</strong>
-                        Competitive strategy is not an optimization puzzle with fixed rules; your rivals are intelligent agents trying to outthink you.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">1. Not a Solo Maze</strong>
+                        <span className="text-slate-600 leading-relaxed block">Rivals are intelligent agents adapting to your moves rather than fixed background numbers.</span>
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">2. Diagnostic Discipline</strong>
-                        Diagnose before prescribing: specify players, strategies, and exact payoff consequences before taking action.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">2. Diagnostic Discipline</strong>
+                        <span className="text-slate-600 leading-relaxed block">Specify players, strategies, timing, and payoffs before prescribing action.</span>
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">3. Avoid Unforced Blunders</strong>
-                        Game theory’s greatest value is preventing fatal strategic errors, like starting a price war you can't win.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">3. Avoid Unforced Blunders</strong>
+                        <span className="text-slate-600 leading-relaxed block">Spot competitive traps like unwinnable price wars before launching them.</span>
                       </div>
                     </>
                   )}
                   {selectedWeek.id === 1 && (
                     <>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">1. The Prisoner's Dilemma</strong>
-                        Both players have a dominant incentive to defect, producing a worse outcome than mutual cooperation.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">1. The Prisoner&apos;s Dilemma</strong>
+                        <span className="text-slate-600 leading-relaxed block">Strict dominance pulls both rivals to defect despite worse joint payoffs.</span>
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">2. Price War Trap</strong>
-                        Cutting price attracts customers today, but triggers retaliation tomorrow, leaving both firms with diminished margins.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">2. Price War Trap</strong>
+                        <span className="text-slate-600 leading-relaxed block">Cutting price wins volume briefly, triggers retaliation, and shrinks margins for all.</span>
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">3. Communication Limits</strong>
-                        Talk without enforceable contracts does not solve defection: each firm still has a private temptation to break promises.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">3. Limits of Cheap Talk</strong>
+                        <span className="text-slate-600 leading-relaxed block">Promises without enforceable penalties collapse when private incentives conflict.</span>
                       </div>
                     </>
                   )}
                   {selectedWeek.id === 2 && (
                     <>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">1. Look Forward, Reason Back</strong>
-                        Always start analyzing at the final decision branch to prune non-credible future paths.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">1. Look Forward, Reason Back</strong>
+                        <span className="text-slate-600 leading-relaxed block">Solve final decision branches first to prune empty threats.</span>
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">2. First-Mover Advantage</strong>
-                        Moving first helps when you can pre-empt scarce resources or commit to aggressive scale.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">2. First-Mover Advantage</strong>
+                        <span className="text-slate-600 leading-relaxed block">Moving first wins when preempting scarce capacity or committing visibly.</span>
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">3. Second-Mover Advantage</strong>
-                        Moving second helps when following lets you copy proven innovations at zero R&D risk.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">3. Second-Mover Advantage</strong>
+                        <span className="text-slate-600 leading-relaxed block">Moving second wins when following avoids R&amp;D risk or observes demand first.</span>
                       </div>
                     </>
                   )}
                   {selectedWeek.id === 3 && (
                     <>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">1. Best-Response Analysis</strong>
-                        For each move your rival could pick, underline your highest payoff. Intersections reveal Nash equilibria.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">1. Best-Response Analysis</strong>
+                        <span className="text-slate-600 leading-relaxed block">Underline best replies for each rival move; intersections locate Nash equilibria.</span>
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">2. Pruning Dominated Moves</strong>
-                        Never play a dominated action—no matter what the rival does, another move is strictly superior.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">2. Pruning Dominated Moves</strong>
+                        <span className="text-slate-600 leading-relaxed block">Iteratively eliminate strictly inferior options that never pay off.</span>
                       </div>
-                      <div className="bg-white p-3 rounded-lg border border-emerald-200 shadow-2xs">
-                        <strong className="text-emerald-900 block mb-1">3. Coordination Games</strong>
-                        Some games have multiple equilibria (e.g. driving on the left vs right); focal points determine which one emerges.
+                      <div className="space-y-1">
+                        <strong className="text-slate-900 block">3. Coordination Games</strong>
+                        <span className="text-slate-600 leading-relaxed block">Multiple equilibria rely on focal points and shared expectations.</span>
                       </div>
                     </>
                   )}
                 </div>
               </div>
 
-              {/* WEEK 0 STORY */}
-              {selectedWeek.id === 0 && (
-                <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                  <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                    <span>📖</span> The Story of the Price Cut That Broke the Market
-                  </h3>
-                  <p className="text-slate-600 text-xs sm:text-sm">
-                    Imagine an executive who notices quarterly sales dipped 5%. A junior analyst recommends: <em>"If we drop our unit price from $10 to $8, classical economics says sales volume will jump 25%, and our revenue will grow by $50,000!"</em>
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-2">
-                    <div className="bg-red-50/60 border border-red-200 rounded-lg p-4 space-y-2 text-xs">
-                      <div className="font-bold text-red-900 text-sm">The Solo-Player Blindspot (Traditional Thinking)</div>
-                      <p className="text-slate-700">
-                        The analyst treats the market like a weather forecast: passive and non-reactive. They assume competitors will just sit there and watch their customers leave.
-                      </p>
-                      <div className="bg-white p-2.5 rounded border border-red-200 text-[11px] text-red-800 font-medium">
-                        Fatal Error: Treating active, intelligent rivals as frozen background parameters.
+              <div className="border-t border-slate-200">
+                {selectedWeek.id === 0 && (
+                  <EditorialSection
+                    title="Story: The Price Cut That Broke the Market"
+                    summary="Why assuming competitors stand still turns a projected revenue boost into margin collapse."
+                    defaultOpen={false}
+                    expandSignal={expandSignal}
+                  >
+                    <p className="text-slate-600 text-sm max-w-3xl leading-relaxed">
+                      An executive notices quarterly sales dipped 5%. A junior analyst recommends cutting price from $10 to $8, forecasting a 25% volume jump and +$50,000 revenue.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      <div className="bg-rose-50/40 border border-rose-200 rounded-lg p-4 space-y-1.5">
+                        <div className="font-semibold text-rose-900 text-sm">Traditional Solo-Player Blindspot</div>
+                        <p className="text-slate-700 leading-relaxed">
+                          Treats competitors like passive weather parameters who will sit idle while losing customers.
+                        </p>
+                      </div>
+                      <div className="bg-emerald-50/40 border border-emerald-200 rounded-lg p-4 space-y-1.5">
+                        <div className="font-semibold text-emerald-900 text-sm">Game-Theoretic Diagnosis</div>
+                        <p className="text-slate-700 leading-relaxed">
+                          Predicts the rival cuts to $7.90 within hours—volume stays flat while margins collapse for both firms.
+                        </p>
                       </div>
                     </div>
-                    <div className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-4 space-y-2 text-xs">
-                      <div className="font-bold text-emerald-900 text-sm">The Game-Theoretic Diagnosis (Strategic Thinking)</div>
-                      <p className="text-slate-700">
-                        A game theorist immediately asks: <em>"When we cut price to $8, what is the rival's best response?"</em> The rival cuts to $7.90 within hours! Volume doesn't rise, but margins collapse for both firms.
-                      </p>
-                      <div className="bg-white p-2.5 rounded border border-emerald-200 text-[11px] text-emerald-800 font-medium">
-                        Golden Rule: Never assess an action by its immediate effect alone—assess it by the equilibrium it creates!
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+                  </EditorialSection>
+                )}
 
-              {/* WEEK 1 STORY */}
-              {selectedWeek.id === 1 && (
-                <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                  <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                    <span>📖</span> The Story of the Two Corner Gas Stations
-                  </h3>
-                  <p className="text-slate-600 text-xs sm:text-sm">
-                    Two gas stations sit directly opposite each other on a highway. Both could sell fuel at <strong>$4.00/gallon</strong> and make $10,000 profit each week. But both owners are smart, rational people.
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-2">
-                    <div className="bg-red-50/60 border border-red-200 rounded-lg p-4 space-y-2 text-xs">
-                      <div className="font-bold text-red-900 text-sm">The Irresistible Temptation (Dominant Strategy)</div>
-                      <p className="text-slate-700">
-                        Station A thinks: <em>"If Station B stays at $4.00, I can cut to $3.60 and steal 80% of highway drivers, making $14,000! If Station B cuts to $3.60, I MUST cut to $3.60 too or I go bankrupt!"</em>
-                      </p>
-                      <div className="bg-white p-2.5 rounded border border-red-200 text-[11px] text-red-800 font-medium">
-                        No matter what Station B does, cutting price is Station A's strictly dominant move!
+                {selectedWeek.id === 1 && (
+                  <EditorialSection
+                    title="Story: The Two Corner Gas Stations"
+                    summary="How strictly dominant undercutting traps two rational stations at lower profits."
+                    defaultOpen={false}
+                    expandSignal={expandSignal}
+                  >
+                    <p className="text-slate-600 text-sm max-w-3xl leading-relaxed">
+                      Two highway gas stations across the road could both sell fuel at <strong>$4.00/gallon</strong> and earn $10,000/week each.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      <div className="bg-rose-50/40 border border-rose-200 rounded-lg p-4 space-y-1.5">
+                        <div className="font-semibold text-rose-900 text-sm">Dominant Temptation</div>
+                        <p className="text-slate-700 leading-relaxed">
+                          Cutting to $3.60 steals drivers if the rival holds $4.00 ($14,000), and is essential to survive if the rival cuts too.
+                        </p>
+                      </div>
+                      <div className="bg-amber-50/40 border border-amber-200 rounded-lg p-4 space-y-1.5">
+                        <div className="font-semibold text-amber-900 text-sm">Mutual Ruin (Pareto Inefficiency)</div>
+                        <p className="text-slate-700 leading-relaxed">
+                          Both cut to $3.60, split highway drivers evenly, and earn $5,000 each instead of $10,000.
+                        </p>
                       </div>
                     </div>
-                    <div className="bg-amber-50/60 border border-amber-200 rounded-lg p-4 space-y-2 text-xs">
-                      <div className="font-bold text-amber-900 text-sm">The Mutual Ruin (Pareto Inefficiency)</div>
-                      <p className="text-slate-700">
-                        Because Station B reasons the exact same way, both stations cut to $3.60. Highway drivers split evenly, but now each station makes only $5,000 instead of $10,000!
-                      </p>
-                      <div className="bg-white p-2.5 rounded border border-amber-200 text-[11px] text-amber-800 font-medium">
-                        Individual rationality produces collective disaster. Why cheap talk fails: promises without penalties are broken the moment customers drive up.
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+                  </EditorialSection>
+                )}
 
-              {/* WEEK 2 STORY */}
-              {selectedWeek.id === 2 && (
-                <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                  <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                    <span>📖</span> The Story of the Acquisition Bluff (Playing Chess in Reverse)
-                  </h3>
-                  <p className="text-slate-600 text-xs sm:text-sm">
-                    A tech giant offers a startup founder $5M to acquire their AI product. The founder considers rejecting the offer to demand $8M, threatening: <em>"Give us $8M or we walk away and compete with you!"</em>
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-2">
-                    <div className="bg-blue-50/60 border border-blue-200 rounded-lg p-4 space-y-2 text-xs">
-                      <div className="font-bold text-blue-900 text-sm">Backward Induction at the Decision Tree End</div>
-                      <p className="text-slate-700">
-                        To find out if the bluff works, the giant works backward: <em>"Suppose we refuse the $8M. What will the startup founder do at the final branch?"</em>
-                      </p>
-                      <div className="bg-white p-2.5 rounded border border-blue-200 font-mono text-[11px] space-y-1">
-                        <div>• If startup walks away: Cash runway = 3 months ⇒ Bankruptcy ($0).</div>
-                        <div>• If startup accepts $5M: Payout = $5,000,000.</div>
-                        <div className="text-blue-900 font-bold">$5M &gt; $0 ⇒ The founder will accept $5M when cornered! The threat to walk away is non-credible!</div>
+                {selectedWeek.id === 2 && (
+                  <EditorialSection
+                    title="Story &amp; Interactive Tree: The Acquisition Bluff"
+                    summary="Use backward induction to separate hollow walk-away threats from credible subgame choices."
+                    defaultOpen={false}
+                    expandSignal={expandSignal}
+                  >
+                    <p className="text-slate-600 text-sm max-w-3xl leading-relaxed">
+                      A tech giant offers a startup founder $5M. The founder demands $8M and threatens to walk away and compete—until you inspect the final node.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      <div className="bg-blue-50/40 border border-blue-200 rounded-lg p-4 space-y-1.5">
+                        <div className="font-semibold text-blue-900 text-sm">At the Final Node</div>
+                        <p className="text-slate-700 leading-relaxed">
+                          With 3 months of runway, walking away pays $0 while accepting $5M pays $5M. Standing firm calls the bluff.
+                        </p>
+                      </div>
+                      <div className="bg-emerald-50/40 border border-emerald-200 rounded-lg p-4 space-y-1.5">
+                        <div className="font-semibold text-emerald-900 text-sm">Subgame Perfect Lesson</div>
+                        <p className="text-slate-700 leading-relaxed">
+                          Evaluate what choices remain when the final decision is on the table, not what was bluffed earlier.
+                        </p>
                       </div>
                     </div>
-                    <div className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-4 space-y-2 text-xs">
-                      <div className="font-bold text-emerald-900 text-sm">The Subgame Perfect Lesson</div>
-                      <p className="text-slate-700">
-                        The tech giant stands firm at $5M. The founder is forced to accept. By looking forward and reasoning backward, the giant prunes away the hollow threat before making a counter-offer.
-                      </p>
-                      <div className="bg-white p-2.5 rounded border border-emerald-200 text-[11px] text-emerald-800 font-medium">
-                        Kuhn's Rule: Evaluate what choices remain when the final gun is on the table, not what is promised at the cocktail party.
+                    <div className="pt-2">
+                      <GameTreeDiagram initialPresetId="acquisition_bluff" />
+                    </div>
+                  </EditorialSection>
+                )}
+
+                {selectedWeek.id === 3 && (
+                  <EditorialSection
+                    title="Story &amp; Interactive Matrix: The Secret Fall Product Keynote"
+                    summary="Find pure Nash equilibria via best-response intersections and practice IESDS pruning."
+                    defaultOpen={false}
+                    expandSignal={expandSignal}
+                  >
+                    <p className="text-slate-600 text-sm max-w-3xl leading-relaxed">
+                      Alpha and Beta must pick September or October for their annual launch event simultaneously. Avoiding date collisions yields $80M vs. splitting $40M.
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-1.5">
+                        <div className="font-semibold text-slate-900 text-sm">Best-Response Underline</div>
+                        <p className="text-slate-700 leading-relaxed">
+                          Both (September, October) and (October, September) align best responses so neither firm wishes to switch alone.
+                        </p>
+                      </div>
+                      <div className="bg-purple-50/40 border border-purple-200 rounded-lg p-4 space-y-1.5">
+                        <div className="font-semibold text-purple-900 text-sm">Resting State of Strategy</div>
+                        <p className="text-slate-700 leading-relaxed">
+                          Once a Nash equilibrium is reached, nobody regrets their choice unless payoffs change.
+                        </p>
                       </div>
                     </div>
-                  </div>
-
-                  {/* Interactive Visual Game Tree Diagram */}
-                  <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
-                    <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-                      Interactive Game Tree: Step-by-Step Backward Induction
+                    <div className="pt-2">
+                      <DominanceSolvableMatrix initialPresetId="classic_3x3" />
                     </div>
-                    <GameTreeDiagram initialPresetId="acquisition_bluff" />
-                  </div>
-                </div>
-              )}
+                  </EditorialSection>
+                )}
 
-              {/* WEEK 3 STORY */}
-              {selectedWeek.id === 3 && (
-                <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                  <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                    <span>📖</span> The Secret Fall Product Keynote: Finding Nash Equilibrium
-                  </h3>
-                  <p className="text-slate-600 text-xs sm:text-sm">
-                    Two smartphone makers (Alpha & Beta) must schedule their annual launch events for either September or October without knowing the rival's secret date.
-                  </p>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-2">
-                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2 text-xs">
-                      <div className="font-bold text-slate-900 text-sm">The Best-Response Underline Method</div>
-                      <p className="text-slate-700">
-                        If Beta picks September: Alpha's best response is October (to own the news cycle alone, earning $80M instead of splitting $40M). If Beta picks October: Alpha's best response is September ($80M).
-                      </p>
-                      <div className="bg-white p-2.5 rounded border border-slate-200 font-mono text-[11px] text-slate-800">
-                        (September, October) and (October, September) both have intersecting best responses!
+                <EditorialSection
+                  title={`Key Mental Models for Week ${selectedWeek.id}`}
+                  summary="Core concepts covered in this foundational module."
+                  defaultOpen={false}
+                  expandSignal={expandSignal}
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    {selectedWeek.coreConcepts.map((concept, idx) => (
+                      <div key={idx} className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                        <div className="font-semibold text-slate-900">{concept}</div>
+                        <p className="text-slate-600">
+                          A foundational concept in strategic decision-making and business game theory.
+                        </p>
                       </div>
-                    </div>
-                    <div className="bg-purple-50/60 border border-purple-200 rounded-lg p-4 space-y-2 text-xs">
-                      <div className="font-bold text-purple-900 text-sm">What Makes It a Nash Equilibrium?</div>
-                      <p className="text-slate-700">
-                        Suppose Alpha picked September and Beta picked October. When the announcements go public, neither CEO regrets their choice! Neither wants to unilaterally switch to the rival's month.
-                      </p>
-                      <div className="bg-white p-2.5 rounded border border-purple-200 text-[11px] text-purple-900 font-medium">
-                        Nash Equilibrium is the "Resting State" of business: Once reached, nobody moves unless external conditions change.
-                      </div>
-                    </div>
+                    ))}
                   </div>
-
-                  {/* Interactive Payoff Matrix: Dominance Solvability & IESDS */}
-                  <div className="mt-4 pt-3 border-t border-slate-200 space-y-2">
-                    <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                      Interactive Payoff Matrix: Dominance Solvable Games & IESDS Elimination
-                    </div>
-                    <DominanceSolvableMatrix initialPresetId="classic_3x3" />
-                  </div>
-                </div>
-              )}
-
-              {/* Intuitive Breakdown */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                <h3 className="font-bold text-slate-900 text-sm">Key Mental Models for Week {selectedWeek.id}:</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  {selectedWeek.coreConcepts.map((concept, idx) => (
-                    <div key={idx} className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
-                      <div className="font-bold text-blue-900">{concept}</div>
-                      <p className="text-slate-600 text-[11px]">
-                        A foundational concept in strategic decision-making and business game theory.
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                </EditorialSection>
               </div>
             </div>
           )}
 
           {/* BEGINNER SELF-CHECK MINI QUIZ */}
-          <div className="border border-indigo-200 bg-indigo-50/40 rounded-xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="font-bold text-indigo-950 text-sm flex items-center gap-1.5">
-                <span>🎯</span> Beginner Quick Check: Test Your Intuition!
-              </div>
-              <span className="text-[11px] text-indigo-700 font-medium">Instant Feedback & Explanation</span>
-            </div>
+          <div className="border-t border-slate-200">
+            <EditorialSection
+              title="Beginner Quick Check: Test Your Intuition"
+              summary="Instant self-check questions with step-by-step explanations."
+              defaultOpen={false}
+              expandSignal={expandSignal}
+            >
 
             {selectedWeek.id === 7 && (
               <div className="space-y-4 text-xs">
@@ -1802,6 +1810,180 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
               </div>
             )}
 
+            {selectedWeek.id === 11 && (
+              <div className="space-y-4 text-xs">
+                {/* Question 1: Commitment + Backward Induction */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q1 (W2 + W5 Synthesis): A dominant regional airline publicly vows to &quot;cut fares 60% and flood flights&quot; if a discount carrier enters, yet has not leased extra aircraft, signed non-refundable gate slots, or restructured union costs. Why does the discount carrier still enter?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Because without a prior, observable, costly-to-reverse commitment (K), backward induction shows accommodation remains more profitable after entry—making the verbal warning non-credible cheap talk.",
+                      "Because entrant airlines only look at simultaneous 2x2 matrices rather than sequential game trees.",
+                      "Because mixed-strategy randomization requires the entrant to enter 50% of cities automatically.",
+                      "Because Vickrey auction rules prohibit incumbents from adjusting ticket prices."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w11-q1", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w11-q1"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w11-q1"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Combining Week 2 (backward induction) and Week 5 (strategic moves): an incumbent threat only deters entry when an irreversible upfront action alters future subgame payoffs so fighting becomes strictly better than accommodating after entry occurs.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 2: Repeated Games + Noise */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q2 (W1 + W6 Synthesis): Two parcel-delivery rivals interact monthly over an indefinite horizon (&delta; = 0.85) with public list prices but noisy fuel-surcharge adjustments. Why is an unforgiving Grim Trigger rule risky compared to bounded punishment or calibrated forgiveness?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Under noisy monitoring, even when neither firm cheats intentionally, a random surcharge shock triggers permanent eternal retaliation under Grim Trigger—destroying future cooperative rents unnecessarily.",
+                      "Grim Trigger is mathematically invalid whenever the discount factor &delta; exceeds 0.50.",
+                      "Repeated games always unravel to mutual defection by backward induction even without any fixed end date.",
+                      "Calibrated forgiveness guarantees a monopolistic price above marginal cost in one-shot Bertrand games."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w11-q2", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w11-q2"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w11-q2"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! In deterministic environments, Grim Trigger offers maximum deterrence; in noisy corporate markets, irreversible eternal punishment turns accidental shocks or misread rebates into permanent margin-destroying price wars.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 3: Common Value Winner's Curse + Open Format Linkage */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q3 (W7 + W8 Synthesis): A sovereign seller auctions offshore drilling leases whose true reserve value is uncertain and identical for all bidders (common value), and suspects bidders may try to form a bidding ring. What core tradeoff separates Open Ascending vs. Sealed First-Price formats here?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Open ascending formats reveal dropout signals that soften the Winner's Curse (Linkage Principle) but make it easy for cartels to spot and punish defectors; sealed First-Price formats destabilize cartels via secret cheating yet expose naive bidders more severely to the Winner's Curse.",
+                      "Sealed First-Price auctions always raise higher expected revenue than English auctions even with symmetric risk-neutral private values.",
+                      "Open English auctions force bidders to shade bids strictly below valuation to avoid paying their own bid.",
+                      "Reserve prices below seller cost always maximize expected auction revenue in both formats."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w11-q3", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w11-q3"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w11-q3"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Revenue Equivalence breaks whenever common values (information linkage favors open formats) or collusion threats (secret defection breaks rings under sealed FPA) dominate. Rule design depends on diagnosing which friction threatens revenue more.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 4: Bargaining Patience + Asymmetric Info Signalling */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q4 (W9 + W10 Synthesis): An engineering supplier with strong balance-sheet runway seeks a licensing deal with an impatient buyer, while the buyer suspects the supplier&apos;s hardware components hide a 25% defect risk unless proven otherwise. Which combined move preserves both value capture and quality credibility?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Maintain transparent outside alternatives (high BATNA and &delta;) while offering a verifiable defect warranty with reasonable usage exclusions—creating a costly signal weak imitators cannot afford while capturing the majority of net cooperative surplus.",
+                      "Cut the asking price by 50% immediately so the buyer stops worrying about defects.",
+                      "Spend millions on generic brand billboards without offering warranties, since all high spending is an equally credible signal.",
+                      "Drop the BATNA floor deliberately so the buyer feels invited to split gross surplus 50-50."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w11-q4", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w11-q4"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w11-q4"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! In bilateral deals (W9), BATNA and patience govern division of surplus; in hidden-quality settings (W10), only a differential-cost signal (warranty + abuse guardrails) prevents a lemons discount without destroying value.
+                    </div>
+                  )}
+                </div>
+
+                {/* Question 5: Monitoring + Mixed Inspection + Unintended Effects */}
+                <div className="bg-white p-4 rounded-lg border border-indigo-200 space-y-2">
+                  <div className="font-bold text-slate-900">
+                    Q5 (W4 + W10 Synthesis): An operations VP wants warehouse compliance verified at low audit cost, yet random inspections follow a predictable every-Friday schedule, and bonuses depend solely on packages scanned per shift. What two failures emerge simultaneously?
+                  </div>
+                  <div className="space-y-1.5">
+                    {[
+                      "Predictable inspections are gamed with zero compliance Monday–Thursday (Week 4 cyclic exploitation), while narrow scan-volume bonuses trigger package mishandling and neglected safety checks (Week 10 multitasking moral hazard).",
+                      "Friday inspections force workers to bid above private valuation under Vickrey dominance.",
+                      "Fixed scan bonuses eliminate all output noise and create a symmetric Prisoner's Dilemma among auditors.",
+                      "Both problems convert simultaneously into an ex-ante lemons unraveling pool."
+                    ].map((opt, oIdx) => (
+                      <button
+                        key={oIdx}
+                        onClick={() => handleSelectQuiz("w11-q5", oIdx)}
+                        className={`w-full text-left p-2 rounded border transition-colors ${
+                          quizAnswers["w11-q5"] === oIdx
+                            ? oIdx === 0
+                              ? "bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold"
+                              : "bg-red-50 border-red-300 text-red-900"
+                            : "bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-700"
+                        }`}
+                      >
+                        {String.fromCharCode(65 + oIdx)}. {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {quizRevealed["w11-q5"] && (
+                    <div className="mt-2 p-2.5 bg-emerald-50 border border-emerald-200 rounded text-emerald-950 text-[11px]">
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Combine mixed-strategy unpredictability (Week 4 Indifference inspection probabilities) with multi-dimensional quality audits or balanced scorecards (Week 10 Principal-Agent safeguards) so workers neither schedule compliance solely on Fridays nor sabotage unmeasured quality.
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
             {selectedWeek.id === 6 && (
               <div className="space-y-4 text-xs">
                 {/* Question 1 */}
@@ -2232,6 +2414,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                 </div>
               </div>
             )}
+            </EditorialSection>
           </div>
         </div>
       )}
@@ -2241,28 +2424,74 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
       {/* ========================================================================= */}
       {learningMode === "formal" && (
         <div className="space-y-6 text-slate-800 text-sm leading-relaxed animate-fadeIn">
+          {/* WEEK 11 FORMAL DERIVATIONS & COURSE-WIDE MATHEMATICAL MAP */}
+          {selectedWeek.id === 11 && (
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. Phase I Synthesis (W1–W3): Simultaneous Nash vs. Sequential Subgame Perfection"
+                summary="Unifying best-response fixed points, IESDS survival invariance, and backward induction across market matrices and trees."
+                meta="Foundations"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
+                  <div className="font-semibold text-blue-900">Equilibrium Criteria Comparison:</div>
+                  <div className="text-slate-800 text-[11px] leading-relaxed">
+                    1. Simultaneous Nash: &nbsp; u<sub>i</sub>(s<sub>i</sub>*, s<sub>-i</sub>*) &ge; u<sub>i</sub>(s<sub>i</sub>, s<sub>-i</sub>*) &nbsp; &forall; i, &forall; s<sub>i</sub> &isin; S<sub>i</sub><br />
+                    2. Subgame Perfect Nash (SPNE): &nbsp; Restricted strategy profile must induce a Nash Equilibrium in EVERY subgame (eliminating empty threats).<br />
+                    3. Oligopoly Ordering: &nbsp; P<sub>Monopoly</sub> &gt; P<sub>Cournot</sub> &gt; P<sub>Bertrand</sub> = MC (Price competition erodes rents faster than capacity competition).
+                  </div>
+                </div>
+              </EditorialSection>
+
+              <EditorialSection
+                title="2. Phase II Synthesis (W4–W6): Indifference Probabilities, Commitment K &amp; Repeated Patience"
+                summary="Comparing one-shot randomization, sequential sunk incentives, and infinite-horizon sustainability thresholds."
+                meta="Behavioral Design"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
+                  <div className="text-slate-800 text-[11px] leading-relaxed">
+                    1. Mixed Equilibrium (W4): &nbsp; Your weight p* satisfies E[u<sub>rival</sub>(A | p*)] = E[u<sub>rival</sub>(B | p*)].<br />
+                    2. Credible Commitment (W5): &nbsp; Upfront cost K succeeds iff subgame incentive flips u<sub>Fight</sub>(K) &gt; u<sub>Accom</sub>(K) AND net payoff &pi;<sub>Deter</sub> - K &gt; &pi;<sub>Accom</sub>.<br />
+                    3. Grim Trigger (W6): &nbsp; Present gain (T - R) &le; PV future loss &delta;/(1 - &delta;) &middot; (R - P) &hArr; &delta; &ge; (T - R)/(T - P); asymmetric alliance bounded by max(&delta;<sub>1</sub>*, &delta;<sub>2</sub>*).
+                  </div>
+                </div>
+              </EditorialSection>
+
+              <EditorialSection
+                title="3. Phase III Synthesis (W7–W10): Unified Equations for Auctions, Deals &amp; Hidden Information"
+                summary="Connecting Bayesian bidding, Myerson reserves, Rubinstein discount power, and separating IC conditions."
+                meta="Mechanism &amp; Contracts"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
+                  <div className="text-slate-800 text-[11px] leading-relaxed">
+                    1. IPV Auctions (W7): &nbsp; b*<sub>SPA</sub>(v) = v (weak dominance); b*<sub>FPA</sub>(v) = [(n-1)/n]v; E[Rev] = [(n-1)/(n+1)]V<sub>max</sub>.<br />
+                    2. Reserve &amp; Ad Slots (W8): &nbsp; Myerson r* = (V<sub>max</sub> + v<sub>0</sub>)/2; GSP search ads allow profitable downward shading.<br />
+                    3. Bargaining (W9): &nbsp; Nash x<sub>1</sub>* = d<sub>1</sub> + &alpha;(F - d<sub>1</sub> - d<sub>2</sub>); Rubinstein x<sub>1</sub>* = (1 - &delta;<sub>2</sub>)/(1 - &delta;<sub>1</sub>&delta;<sub>2</sub>) &rarr; 1/2 as &delta; &rarr; 1.<br />
+                    4. Information Separation (W10): &nbsp; c<sub>H</sub> &le; (p<sub>H</sub> - p<sub>L</sub>) &le; c<sub>L</sub> ensures H signals while L refrains, conditional on auditing new moral-hazard or wealth-exclusion distortions.
+                  </div>
+                </div>
+              </EditorialSection>
+            </div>
+          )}
+
           {/* WEEK 10 FORMAL DERIVATIONS */}
           {selectedWeek.id === 10 && (
-            <div className="space-y-6">
-              {/* Derivation 1: Lemons Unraveling (Discrete & Continuous) */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      1. Formal Derivation: Adverse Selection &amp; Market Unraveling (Discrete &amp; Continuous)
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Proves why endogenous seller exit destroys pooling equilibria in both two-type and continuous Uniform[0, 100] markets.
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-blue-100 px-2 py-0.5 rounded text-blue-800 font-bold">
-                    Akerlof (1970)
-                  </span>
-                </div>
-
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. Formal Derivation: Adverse Selection &amp; Market Unraveling (Discrete &amp; Continuous)"
+                summary="Proves why endogenous seller exit destroys pooling equilibria in both two-type and continuous Uniform[0, 100] markets."
+                meta="Akerlof (1970)"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                   <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-blue-900">A. Discrete Two-Type Smartphone Market</div>
+                    <div className="font-semibold text-blue-900">A. Discrete Two-Type Smartphone Market</div>
                     <p className="text-slate-700">
                       Let fraction &lambda; = 0.5 be High Quality (buyer value V<sub>H</sub> = HK$10,000, seller reservation c<sub>H</sub> = HK$7,500) and (1 - &lambda;) = 0.5 be Low Quality (V<sub>L</sub> = HK$2,000, c<sub>L</sub> = HK$1,500).
                     </p>
@@ -2274,7 +2503,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
 
                   <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-blue-900">B. Continuous Quality q ~ U[0, 100]</div>
+                    <div className="font-semibold text-blue-900">B. Continuous Quality q ~ U[0, 100]</div>
                     <p className="text-slate-700">
                       Suppose buyers value quality q at V(q) = q while sellers value their own item at c(q) = &alpha;q (e.g., &alpha; = 0.8 &lt; 1, so gains from trade exist for every q &gt; 0).
                     </p>
@@ -2286,27 +2515,18 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </div>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Derivation 2: Costly Signalling & Separating Equilibrium */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      2. Formal Derivation: Separating Signal Constraints &amp; HK Phone Warranty Math
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Establishes the Incentive Compatibility (IC) inequalities required for a separating equilibrium without Bayes&apos; rule overhead.
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-emerald-100 px-2 py-0.5 rounded text-emerald-800 font-bold">
-                    Spence (1973)
-                  </span>
-                </div>
-
+              <EditorialSection
+                title="2. Formal Derivation: Separating Signal Constraints &amp; HK Phone Warranty Math"
+                summary="Establishes the Incentive Compatibility (IC) inequalities required for a separating equilibrium without Bayes' rule overhead."
+                meta="Spence (1973)"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
-                  <div className="font-bold text-blue-900">Separating Incentive Compatibility (IC) System:</div>
-                  <div className="text-slate-800 text-[11px]">
+                  <div className="font-semibold text-blue-900">Separating Incentive Compatibility (IC) System:</div>
+                  <div className="text-slate-800 text-[11px] leading-relaxed">
                     Let p<sub>H</sub> be the market price paid for signalled high-quality units, p<sub>L</sub> the baseline price for unsignalled units, and c<sub>H</sub>, c<sub>L</sub> the signal cost per unit for High and Low types:<br />
                     1. High-Type Willingness to Signal: &nbsp; U<sub>H</sub>(s) = p<sub>H</sub> - c<sub>H</sub> &ge; U<sub>H</sub>(n) = p<sub>L</sub> &nbsp; &hArr; &nbsp; (p<sub>H</sub> - p<sub>L</sub>) &ge; c<sub>H</sub><br />
                     2. Low-Type Deterrence Condition: &nbsp; U<sub>L</sub>(n) = p<sub>L</sub> &ge; U<sub>L</sub>(s) = p<sub>H</sub> - c<sub>L</sub> &nbsp; &hArr; &nbsp; (p<sub>H</sub> - p<sub>L</sub>) &le; c<sub>L</sub><br />
@@ -2314,89 +2534,67 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
                 </div>
 
-                <div className="space-y-2 text-xs">
-                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1">
-                    <div className="font-bold text-slate-900">Application: HK Phone 2-Year Free Replacement Warranty (W = HK$4,000)</div>
-                    <p className="text-slate-700">
-                      Suppose HK Phone upgrades engineering so failure rate drops from 40% to <strong>f<sub>H</sub> = 5%</strong>, while low-grade imitators remain at <strong>f<sub>L</sub> = 40%</strong>. With replacement cost W = HK$4,000:
-                    </p>
-                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-950 font-semibold text-[11px]">
-                      c<sub>H</sub> = 0.05 &times; HK$4,000 = HK$200 / unit &nbsp; vs. &nbsp; c<sub>L</sub> = 0.40 &times; HK$4,000 = HK$1,600 / unit (8&times; higher!)
-                    </div>
-                    <p className="text-slate-600 text-[11px]">
-                      Any brand premium &Delta;p &isin; [HK$200, HK$1,600] strictly satisfies both IC constraints, separating HK Phone cleanly. Unintended hazard: <em>buyer carelessness</em> increases effective failure f<sub>H</sub> after purchase &rarr; mitigate via abuse exclusions or modest deductibles.
-                    </p>
+                <div className="p-3.5 bg-white border border-slate-200 rounded-lg space-y-1.5 text-xs">
+                  <div className="font-semibold text-slate-900">Application: HK Phone 2-Year Free Replacement Warranty (W = HK$4,000)</div>
+                  <p className="text-slate-700">
+                    Suppose HK Phone upgrades engineering so failure rate drops from 40% to <strong>f<sub>H</sub> = 5%</strong>, while low-grade imitators remain at <strong>f<sub>L</sub> = 40%</strong>. With replacement cost W = HK$4,000:
+                  </p>
+                  <div className="p-2 bg-emerald-50/70 border border-emerald-200 rounded font-mono text-emerald-950 font-semibold text-[11px]">
+                    c<sub>H</sub> = 0.05 &times; HK$4,000 = HK$200 / unit &nbsp; vs. &nbsp; c<sub>L</sub> = 0.40 &times; HK$4,000 = HK$1,600 / unit (8&times; higher)
                   </div>
+                  <p className="text-slate-600 text-[11px]">
+                    Any brand premium &Delta;p &isin; [HK$200, HK$1,600] strictly satisfies both IC constraints, separating HK Phone cleanly. Unintended hazard: <em>buyer carelessness</em> increases effective failure f<sub>H</sub> after purchase &rarr; mitigate via abuse exclusions or modest deductibles.
+                  </p>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Derivation 3: Screening Menu Design & Wealth Feasibility */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      3. Formal Derivation: Screening Contract Menu &amp; Collateral Wealth Exclusion
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      How an uninformed principal (bank/insurer) designs a self-selecting menu and when wealth constraints break first-best screening.
-                    </p>
+              <EditorialSection
+                title="3. Formal Derivation: Screening Contract Menu &amp; Collateral Wealth Exclusion"
+                summary="How an uninformed principal (bank/insurer) designs a self-selecting menu and when wealth constraints break first-best screening."
+                meta="Rothschild-Stiglitz"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5 text-xs">
+                  <div className="font-semibold text-slate-900">Loan Menu (r, K) = (Interest Rate, Collateral Requirement)</div>
+                  <p className="text-slate-700">
+                    Let success probabilities satisfy p<sub>S</sub> &gt; p<sub>R</sub> (safe borrowers repay more often than risky borrowers). Expected borrower cost under (r, K) for a unit loan is:
+                  </p>
+                  <div className="p-2 bg-white border border-slate-200 rounded font-mono text-[11px] text-blue-900">
+                    Expected Repayment Cost E[Cost<sub>i</sub>(r, K)] = p<sub>i</sub>(1 + r) + (1 - p<sub>i</sub>)K
                   </div>
-                  <span className="text-xs font-mono bg-amber-100 px-2 py-0.5 rounded text-amber-800 font-bold">
-                    Rothschild-Stiglitz
-                  </span>
-                </div>
-
-                <div className="space-y-3 text-xs">
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Loan Menu (r, K) = (Interest Rate, Collateral Requirement)</div>
-                    <p className="text-slate-700">
-                      Let success probabilities satisfy p<sub>S</sub> &gt; p<sub>R</sub> (safe borrowers repay more often than risky borrowers). Expected borrower cost under (r, K) for a unit loan is:
-                    </p>
-                    <div className="p-2 bg-white border border-slate-200 rounded font-mono text-[11px] text-blue-900">
-                      Expected Repayment Cost E[Cost<sub>i</sub>(r, K)] = p<sub>i</sub>(1 + r) + (1 - p<sub>i</sub>)K
-                    </div>
-                    <p className="text-slate-700">
-                      Menu pairs Contract A (low r<sub>A</sub>, high K<sub>A</sub>) with Contract B (high r<sub>B</sub>, low K<sub>B</sub>):
-                    </p>
-                    <div className="p-2 bg-white border border-slate-200 rounded font-mono text-[11px] text-slate-900">
-                      Safe IC: &nbsp; p<sub>S</sub>(1 + r<sub>A</sub>) + (1 - p<sub>S</sub>)K<sub>A</sub> &le; p<sub>S</sub>(1 + r<sub>B</sub>) + (1 - p<sub>S</sub>)K<sub>B</sub><br />
-                      Risky IC: &nbsp; p<sub>R</sub>(1 + r<sub>B</sub>) + (1 - p<sub>R</sub>)K<sub>B</sub> &le; p<sub>R</sub>(1 + r<sub>A</sub>) + (1 - p<sub>R</sub>)K<sub>A</sub><br />
-                      Feasibility Bound (Asset-Poor Distortion): &nbsp; Collateral K<sub>A</sub> &le; Borrower Liquid Wealth W<sub>i</sub>
-                    </div>
-                    <p className="text-slate-600 text-[11px]">
-                      If a safe borrower has W<sub>S</sub> &lt; K<sub>A</sub>, she cannot choose Contract A and is forced into high-rate Contract B or excluded from credit entirely.
-                    </p>
+                  <p className="text-slate-700">
+                    Menu pairs Contract A (low r<sub>A</sub>, high K<sub>A</sub>) with Contract B (high r<sub>B</sub>, low K<sub>B</sub>):
+                  </p>
+                  <div className="p-2 bg-white border border-slate-200 rounded font-mono text-[11px] text-slate-900">
+                    Safe IC: &nbsp; p<sub>S</sub>(1 + r<sub>A</sub>) + (1 - p<sub>S</sub>)K<sub>A</sub> &le; p<sub>S</sub>(1 + r<sub>B</sub>) + (1 - p<sub>S</sub>)K<sub>B</sub><br />
+                    Risky IC: &nbsp; p<sub>R</sub>(1 + r<sub>B</sub>) + (1 - p<sub>R</sub>)K<sub>B</sub> &le; p<sub>R</sub>(1 + r<sub>A</sub>) + (1 - p<sub>R</sub>)K<sub>A</sub><br />
+                    Feasibility Bound (Asset-Poor Distortion): &nbsp; Collateral K<sub>A</sub> &le; Borrower Liquid Wealth W<sub>i</sub>
                   </div>
+                  <p className="text-slate-600 text-[11px]">
+                    If a safe borrower has W<sub>S</sub> &lt; K<sub>A</sub>, she cannot choose Contract A and is forced into high-rate Contract B or excluded from credit entirely.
+                  </p>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Derivation 4: Moral Hazard Contracts & 6-Step Canvas */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      4. Moral Hazard Incentives &amp; The 6-Step Information-Problem Canvas
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Comparing Monitoring Inputs vs. Rewarding Outputs alongside the executive decision checklist.
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-purple-100 px-2 py-0.5 rounded text-purple-800 font-bold">
-                    Principal-Agent
-                  </span>
-                </div>
-
+              <EditorialSection
+                title="4. Moral Hazard Incentives &amp; The 6-Step Information-Problem Canvas"
+                summary="Comparing Monitoring Inputs vs. Rewarding Outputs alongside the executive decision checklist."
+                meta="Principal-Agent"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
-                    <div className="font-bold text-slate-900">Monitoring Inputs vs. Rewarding Outputs</div>
+                  <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
+                    <div className="font-semibold text-slate-900">Monitoring Inputs vs. Rewarding Outputs</div>
                     <ul className="list-disc pl-4 space-y-1 text-slate-700 text-[11px]">
                       <li><strong>Monitor Inputs:</strong> High audit/supervision cost M, low agent risk premium, best when output noise &sigma;&sup2; is huge and tasks are multi-dimensional.</li>
                       <li><strong>Reward Outputs (w = &alpha; + &beta;Y):</strong> Saves audit cost M, but shifts variance &beta;&sup2;&sigma;&sup2; onto risk-averse agents and creates <em>multitasking distortion</em> (metric gaming on measured Y while neglecting unmeasured dimensions).</li>
                     </ul>
                   </div>
-                  <div className="p-3 bg-indigo-50 border border-indigo-200 rounded-lg space-y-1">
-                    <div className="font-bold text-indigo-950">6-Step Information-Problem Canvas</div>
-                    <ol className="list-decimal pl-4 space-y-0.5 text-indigo-900 text-[11px]">
+                  <div className="p-3.5 bg-blue-50/40 border border-blue-200 rounded-lg space-y-1">
+                    <div className="font-semibold text-blue-950">6-Step Information-Problem Canvas</div>
+                    <ol className="list-decimal pl-4 space-y-0.5 text-slate-700 text-[11px]">
                       <li><strong>Hidden Fact:</strong> Identify precisely what one side knows that the other does not.</li>
                       <li><strong>Timing:</strong> Ex-ante hidden type (Adverse Selection) vs. Ex-post hidden action (Moral Hazard).</li>
                       <li><strong>Who Moves First:</strong> Informed signals first vs. Uninformed screens first.</li>
@@ -2406,31 +2604,22 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </ol>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
             </div>
           )}
 
           {/* WEEK 9 FORMAL DERIVATIONS */}
           {selectedWeek.id === 9 && (
-            <div className="space-y-6">
-              {/* Derivation 1: Axiomatic Nash Bargaining Solution */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      1. Formal Derivation: Nash Bargaining Solution Maximization x₁* = d₁ + &alpha;(F - d₁ - d₂)
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Proves why maximizing the Nash Product uniquely divides the net surplus proportionally to bargaining power &alpha;.
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-blue-100 px-2 py-0.5 rounded text-blue-800 font-bold">
-                    Nash (1950)
-                  </span>
-                </div>
-
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. Formal Derivation: Nash Bargaining Solution Maximization x₁* = d₁ + &alpha;(F - d₁ - d₂)"
+                summary="Proves why maximizing the Nash Product uniquely divides the net surplus proportionally to bargaining power α."
+                meta="Nash (1950)"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
-                  <div className="font-bold text-blue-900">Optimization Problem:</div>
+                  <div className="font-semibold text-blue-900">Optimization Problem:</div>
                   <div className="text-slate-800 text-[11px]">
                     max (x₁ - d₁)&sup;&alpha; &middot; (x₂ - d₂)&sup1;&macr;&sup&alpha; &nbsp; subject to &nbsp; x₁ + x₂ = F, &nbsp; x₁ &ge; d₁, &nbsp; x₂ &ge; d₂.<br />
                     Where F is total cooperative surplus, d = (d₁, d₂) are threat points, and &alpha; &isin; (0, 1).
@@ -2439,7 +2628,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
 
                 <div className="space-y-3 text-xs">
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Step 1: Logarithmic Transformation &amp; Constraint Substitution</div>
+                    <div className="font-semibold text-slate-900">Step 1: Logarithmic Transformation &amp; Constraint Substitution</div>
                     <p className="text-slate-700">
                       Substitute the feasibility constraint x₂ = F - x₁ and take the monotonic natural logarithm &Omega;(x₁) = ln &Pi;(x₁):
                     </p>
@@ -2449,7 +2638,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
 
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Step 2: First-Order Condition (FOC)</div>
+                    <div className="font-semibold text-slate-900">Step 2: First-Order Condition (FOC)</div>
                     <p className="text-slate-700">
                       Differentiating &Omega;(x₁) with respect to x₁ and setting to zero:
                     </p>
@@ -2459,11 +2648,11 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
 
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Step 3: Algebraic Solution &amp; Net Surplus Division</div>
+                    <div className="font-semibold text-slate-900">Step 3: Algebraic Solution &amp; Net Surplus Division</div>
                     <p className="text-slate-700">
                       Cross-multiplying and solving for x₁:
                     </p>
-                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-900 font-bold space-y-1">
+                    <div className="p-2 bg-emerald-50/70 border border-emerald-200 rounded font-mono text-emerald-900 font-bold space-y-1">
                       <div>&alpha; &middot; (F - x₁ - d₂) = (1 - &alpha;) &middot; (x₁ - d₁)</div>
                       <div>&rArr; &alpha;F - &alpha;d₂ + (1 - &alpha;)d₁ = x₁</div>
                       <div>&rArr; x₁* = d₁ + &alpha; &middot; [F - (d₁ + d₂)]</div>
@@ -2474,34 +2663,25 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </p>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Derivation 2: Finite Alternating Offers */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      2. Formal Derivation: Finite Alternating Offers via Backward Induction (T=1, 2, 3)
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Proves why the party holding final offer power extracts terminal surplus, and how discount factor &delta; disciplines Round 1 proposals.
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-purple-100 px-2 py-0.5 rounded text-purple-800 font-bold">
-                    Ståhl (1972)
-                  </span>
-                </div>
-
+              <EditorialSection
+                title="2. Formal Derivation: Finite Alternating Offers via Backward Induction (T=1, 2, 3)"
+                summary="Proves why the party holding final offer power extracts terminal surplus, and how discount factor δ disciplines Round 1 proposals."
+                meta="Ståhl (1972)"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="space-y-3 text-xs">
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Case T = 1 (Ultimatum Game)</div>
+                    <div className="font-semibold text-slate-900">Case T = 1 (Ultimatum Game)</div>
                     <p className="text-slate-700">
                       Player 1 offers x₂ &ge; 0. Since Player 2 receives 0 upon rejection, Player 2 accepts any x₂ &gt; 0. Subgame perfection yields x₁* = F, x₂* = 0.
                     </p>
                   </div>
 
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Case T = 2 Rounds (P1 proposes Round 1, P2 proposes Round 2)</div>
+                    <div className="font-semibold text-slate-900">Case T = 2 Rounds (P1 proposes Round 1, P2 proposes Round 2)</div>
                     <p className="text-slate-700">
                       In Round 2, Player 2 captures F. In Round 1, that future payoff is discounted to &delta;₂F. To induce acceptance today, Player 1 must offer x₂ = &delta;₂F:
                     </p>
@@ -2511,37 +2691,28 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
 
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Case T = 3 Rounds</div>
+                    <div className="font-semibold text-slate-900">Case T = 3 Rounds</div>
                     <p className="text-slate-700">
                       Round 3 yields F to Player 1. In Round 2, Player 2 offers Player 1 &delta;₁F and keeps F(1 - &delta;₁). In Round 1, Player 1 must offer Player 2 &delta;₂[F(1 - &delta;₁)]:
                     </p>
-                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-900 font-bold">
+                    <div className="p-2 bg-emerald-50/70 border border-emerald-200 rounded font-mono text-emerald-900 font-bold">
                       x₁* = F &middot; [1 - &delta;₂(1 - &delta;₁)] = F &middot; (1 - &delta;₂ + &delta;₁&delta;₂)<br />
                       If &delta;₁ = &delta;₂ = &delta;: &nbsp; x₁* = F &middot; (1 - &delta; + &delta;&sup2;)
                     </div>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Derivation 3: Rubinstein Infinite-Horizon Model */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      3. Formal Derivation: Rubinstein Infinite-Horizon Equilibrium x₁* = (1 - &delta;₂) / (1 - &delta;₁&delta;₂)
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Proves the unique stationary subgame perfect equilibrium under infinite alternating offers with asymmetric discount factors.
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-emerald-100 px-2 py-0.5 rounded text-emerald-800 font-bold">
-                    Rubinstein (1982)
-                  </span>
-                </div>
-
+              <EditorialSection
+                title="3. Formal Derivation: Rubinstein Infinite-Horizon Equilibrium x₁* = (1 - &delta;₂) / (1 - &delta;₁&delta;₂)"
+                summary="Proves the unique stationary subgame perfect equilibrium under infinite alternating offers with asymmetric discount factors."
+                meta="Rubinstein (1982)"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="space-y-3 text-xs">
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Step 1: Stationarity &amp; Continuation Indifference Equations</div>
+                    <div className="font-semibold text-slate-900">Step 1: Stationarity &amp; Continuation Indifference Equations</div>
                     <p className="text-slate-700">
                       Let x₁* be Player 1&apos;s share when Player 1 proposes, and y₂* be Player 2&apos;s share when Player 2 proposes. In stationary SPE:
                     </p>
@@ -2552,7 +2723,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
 
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Step 2: Solving the Simultaneous System</div>
+                    <div className="font-semibold text-slate-900">Step 2: Solving the Simultaneous System</div>
                     <p className="text-slate-700">
                       Substitute y₂* into the equation for x₁*:
                     </p>
@@ -2563,8 +2734,8 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
 
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Step 3: Unique Equilibrium Shares</div>
-                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-900 font-bold space-y-1">
+                    <div className="font-semibold text-slate-900">Step 3: Unique Equilibrium Shares</div>
+                    <div className="p-2 bg-emerald-50/70 border border-emerald-200 rounded font-mono text-emerald-900 font-bold space-y-1">
                       <div>x₁* = (1 - &delta;₂) / (1 - &delta;₁&delta;₂)</div>
                       <div>x₂* = 1 - x₁* = [&delta;₂(1 - &delta;₁)] / (1 - &delta;₁&delta;₂)</div>
                     </div>
@@ -2573,68 +2744,48 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </p>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Derivation 4: Frictionless Limit Convergence */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      4. Formal Derivation: Frictionless Limit (&delta; &rarr; 1) &amp; Micro-founding Nash 50–50
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Shows how instantaneous non-cooperative bargaining proves Nash&apos;s axiomatic equal split.
-                    </p>
+              <EditorialSection
+                title="4. Formal Derivation: Frictionless Limit (&delta; &rarr; 1) &amp; Micro-founding Nash 50–50"
+                summary="Shows how instantaneous non-cooperative bargaining proves Nash's axiomatic equal split."
+                meta="Binmore-Rubinstein-Wolinsky (1986)"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="p-3.5 bg-white border border-slate-200 rounded-lg space-y-1.5 text-xs">
+                  <div className="font-semibold text-slate-900">Continuous Time Formulation</div>
+                  <p className="text-slate-700">
+                    Let the time between offer rounds be &Delta;t. The discount factor is &delta;ᵢ = e&macr;&supr;&supi;&sup;&Delta;&supt; &asymp; 1 - rᵢ&Delta;t as &Delta;t &rarr; 0:
+                  </p>
+                  <div className="p-2 bg-slate-50 rounded font-mono text-blue-900 font-semibold space-y-1">
+                    <div>x₁* = [1 - (1 - r₂&Delta;t)] / [1 - (1 - r₁&Delta;t)(1 - r₂&Delta;t)]</div>
+                    <div>&asymp; r₂&Delta;t / [(r₁ + r₂)&Delta;t] = r₂ / (r₁ + r₂)</div>
                   </div>
-                  <span className="text-xs font-mono bg-blue-100 px-2 py-0.5 rounded text-blue-800 font-bold">
-                    Binmore-Rubinstein-Wolinsky (1986)
-                  </span>
-                </div>
-
-                <div className="space-y-3 text-xs">
-                  <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Continuous Time Formulation</div>
-                    <p className="text-slate-700">
-                      Let the time between offer rounds be &Delta;t. The discount factor is &delta;ᵢ = e&macr;&supr;&supi;&sup;&Delta;&supt; &asymp; 1 - rᵢ&Delta;t as &Delta;t &rarr; 0:
-                    </p>
-                    <div className="p-2 bg-slate-50 rounded font-mono text-blue-900 font-semibold space-y-1">
-                      <div>x₁* = [1 - (1 - r₂&Delta;t)] / [1 - (1 - r₁&Delta;t)(1 - r₂&Delta;t)]</div>
-                      <div>&asymp; r₂&Delta;t / [(r₁ + r₂)&Delta;t] = r₂ / (r₁ + r₂)</div>
-                    </div>
-                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-900 font-bold mt-2">
-                      lim (&Delta;t &rarr; 0) x₁* = r₂ / (r₁ + r₂)<br />
-                      When discount rates are symmetric (r₁ = r₂): &nbsp; lim x₁* = 50%, &nbsp; lim x₂* = 50%
-                    </div>
-                    <p className="text-[11px] text-slate-600 mt-1">
-                      The first-mover premium 1/(1+&delta;) - &delta;/(1+&delta;) = (1-&delta;)/(1+&delta;) vanishes completely, establishing Nash&apos;s static 50–50 division as the micro-founded non-cooperative limit.
-                    </p>
+                  <div className="p-2 bg-emerald-50/70 border border-emerald-200 rounded font-mono text-emerald-900 font-bold mt-2">
+                    lim (&Delta;t &rarr; 0) x₁* = r₂ / (r₁ + r₂)<br />
+                    When discount rates are symmetric (r₁ = r₂): &nbsp; lim x₁* = 50%, &nbsp; lim x₂* = 50%
                   </div>
+                  <p className="text-[11px] text-slate-600 mt-1">
+                    The first-mover premium 1/(1+&delta;) - &delta;/(1+&delta;) = (1-&delta;)/(1+&delta;) vanishes completely, establishing Nash&apos;s static 50–50 division as the micro-founded non-cooperative limit.
+                  </p>
                 </div>
-              </div>
+              </EditorialSection>
             </div>
           )}
 
           {/* WEEK 8 FORMAL DERIVATIONS */}
           {selectedWeek.id === 8 && (
-            <div className="space-y-6">
-              {/* Derivation 1: Myerson Optimal Reserve Price */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      1. Formal Derivation: Myerson&apos;s Revenue-Maximizing Reserve Price r* = (V_max + v_0) / 2
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Proves why sellers must set a reserve price strictly above cost, balancing the probability of sale against surplus extraction.
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-blue-100 px-2 py-0.5 rounded text-blue-800 font-bold">
-                    Myerson (1981)
-                  </span>
-                </div>
-
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. Formal Derivation: Myerson&apos;s Revenue-Maximizing Reserve Price r* = (V_max + v_0) / 2"
+                summary="Proves why sellers must set a reserve price strictly above cost, balancing the probability of sale against surplus extraction."
+                meta="Myerson (1981)"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
-                  <div className="font-bold text-blue-900">Model Setup:</div>
+                  <div className="font-semibold text-blue-900">Model Setup:</div>
                   <div className="text-slate-800 text-[11px]">
                     Let buyer private valuations be distributed uniformly on [0, V_max]: F(v) = v / V_max, f(v) = 1 / V_max.<br />
                     Seller&apos;s valuation of retaining the unsold item is v_0 &ge; 0. Seller sets reserve price r &ge; v_0.
@@ -2643,7 +2794,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
 
                 <div className="space-y-3 text-xs">
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Step 1: Probability of Sale as a Function of Reserve r</div>
+                    <div className="font-semibold text-slate-900">Step 1: Probability of Sale as a Function of Reserve r</div>
                     <p className="text-slate-700">
                       A buyer purchases if and only if v &ge; r. The probability of a successful sale is:
                     </p>
@@ -2653,7 +2804,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
 
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Step 2: Expected Seller Revenue Objective Function</div>
+                    <div className="font-semibold text-slate-900">Step 2: Expected Seller Revenue Objective Function</div>
                     <p className="text-slate-700">
                       If the item sells (prob 1 - F(r)), the seller receives price r; if it fails to sell (prob F(r)), the seller retains value v_0:
                     </p>
@@ -2663,47 +2814,37 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
 
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Step 3: First-Order Condition & Optimal Reserve Solution</div>
+                    <div className="font-semibold text-slate-900">Step 3: First-Order Condition &amp; Optimal Reserve Solution</div>
                     <p className="text-slate-700">
                       Differentiating E[R(r)] with respect to reserve price r and setting to 0:
                     </p>
-                    <div className="p-2 bg-emerald-50 border border-emerald-200 rounded font-mono text-emerald-900 font-bold">
+                    <div className="p-2 bg-emerald-50/70 border border-emerald-200 rounded font-mono text-emerald-900 font-bold">
                       dE[R]/dr = 1 - (2r / V_max) + (v_0 / V_max) = 0 &rArr; 2r = V_max + v_0 &rArr; r* = (V_max + v_0) / 2
                     </div>
                     <p className="text-slate-600 text-[11px] pt-1">
-                      <strong>Executive Insight:</strong> Even when seller cost is v_0 = 0, the optimal reserve is r* = V_max / 2. Crucially, r* is completely independent of the number of competing bidders n!
+                      <strong>Executive Insight:</strong> Even when seller cost is v_0 = 0, the optimal reserve is r* = V_max / 2. Crucially, r* is completely independent of the number of competing bidders n.
                     </p>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Derivation 2: Cartel Stability in Open vs Sealed */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      2. Formal Game-Theoretic Proof: Cartel Stability in Open vs. Sealed Auctions
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Shows why perfect real-time monitoring stabilizes bidding rings in English auctions, while sealed bids trigger dominant defection.
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-purple-100 px-2 py-0.5 rounded text-purple-800 font-bold">
-                    Antitrust Mechanism
-                  </span>
-                </div>
-
+              <EditorialSection
+                title="2. Formal Game-Theoretic Proof: Cartel Stability in Open vs. Sealed Auctions"
+                summary="Shows why perfect real-time monitoring stabilizes bidding rings in English auctions, while sealed bids trigger dominant defection."
+                meta="Antitrust Mechanism"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  {/* Open Ascending */}
-                  <div className="p-4 bg-red-50/50 border border-red-200 rounded-xl space-y-2">
-                    <div className="font-bold text-red-950 flex items-center justify-between">
+                  <div className="p-4 bg-rose-50/40 border border-rose-200 rounded-lg space-y-2">
+                    <div className="font-semibold text-rose-950 flex items-center justify-between">
                       <span>Open English Format (Cartel Survives)</span>
-                      <span className="text-[10px] bg-red-100 text-red-800 px-1.5 py-0.5 rounded font-mono">&delta; &ge; 0</span>
+                      <span className="text-[11px] text-rose-800 font-mono">&delta; &ge; 0</span>
                     </div>
                     <p className="text-slate-700 leading-relaxed">
                       Cartel designates Firm A to win at low price b_cartel. If Firm B cheats by bidding b_cartel + &epsilon;, Firm A observes it instantly on the auction floor.
                     </p>
-                    <div className="p-2.5 bg-white border border-red-200 rounded font-mono text-[11px] text-red-900">
+                    <div className="p-2.5 bg-white border border-rose-200 rounded font-mono text-[11px] text-rose-900">
                       Payoff(Defect) = 0<br />
                       Firm A counter-bids up to valuation V, destroying Firm B&apos;s surplus.
                     </div>
@@ -2712,11 +2853,10 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </p>
                   </div>
 
-                  {/* Sealed-Bid FPSB */}
-                  <div className="p-4 bg-emerald-50/50 border border-emerald-200 rounded-xl space-y-2">
-                    <div className="font-bold text-emerald-950 flex items-center justify-between">
+                  <div className="p-4 bg-emerald-50/40 border border-emerald-200 rounded-lg space-y-2">
+                    <div className="font-semibold text-emerald-950 flex items-center justify-between">
                       <span>First-Price Sealed-Bid (Cartel Collapses)</span>
-                      <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-mono">Dominant Defection</span>
+                      <span className="text-[11px] text-emerald-800 font-mono">Dominant Defection</span>
                     </div>
                     <p className="text-slate-700 leading-relaxed">
                       All bids are sealed in envelopes. If Firm B secretly submits b_cartel + &epsilon;, it wins the contract instantly upon opening.
@@ -2726,30 +2866,21 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                       Firm A cannot change its bid retroactively.
                     </div>
                     <p className="text-slate-600 text-[11px]">
-                      Every cartel member anticipates this temptation, creating a Prisoner&apos;s Dilemma where all members defect preemptively into competitive bidding!
+                      Every cartel member anticipates this temptation, creating a Prisoner&apos;s Dilemma where all members defect preemptively into competitive bidding.
                     </p>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Derivation 3: GSP Position Auction Proof */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      3. Generalized Second Price (GSP) Position Auctions: Proof of Non-Truthful Dominance
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Mathematical counterexample and Locally Envy-Free Nash Equilibrium conditions for multi-slot search advertising.
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-indigo-100 px-2 py-0.5 rounded text-indigo-800 font-bold">
-                    Edelman, Ostrovsky &amp; Schwarz (2007)
-                  </span>
-                </div>
-
+              <EditorialSection
+                title="3. Generalized Second Price (GSP) Position Auctions: Proof of Non-Truthful Dominance"
+                summary="Mathematical counterexample and Locally Envy-Free Nash Equilibrium conditions for multi-slot search advertising."
+                meta="Edelman, Ostrovsky &amp; Schwarz (2007)"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
-                  <div className="font-bold text-blue-900">GSP Mechanism Mechanics:</div>
+                  <div className="font-semibold text-blue-900">GSP Mechanism Mechanics:</div>
                   <div className="text-slate-800 text-[11px]">
                     K ad slots with decaying clicks: &alpha;_1 &gt; &alpha;_2 &gt; ... &gt; &alpha;_K.<br />
                     Bidders ranked by bid: b_1 &gt; b_2 &gt; ... &gt; b_K.<br />
@@ -2759,17 +2890,17 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
 
                 <div className="space-y-2 text-xs">
                   <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1">
-                    <div className="font-bold text-slate-900">Proof by Counterexample: Truthful Bidding is Not Dominant</div>
-                    <p className="text-slate-700">
+                    <div className="font-semibold text-slate-900">Proof by Counterexample: Truthful Bidding is Not Dominant</div>
+                    <p className="text-slate-700 leading-relaxed">
                       Suppose &alpha;_1 = 200, &alpha;_2 = 120 clicks/hr. Valuations: v_A = $10, b_B = $8, b_C = $4.<br />
                       <strong>If Firm A bids truthfully (b_A = $10):</strong> Wins Slot 1, pays p_1 = b_B = $8. Profit = 200 &middot; ($10 - $8) = <strong>$400/hr</strong>.<br />
-                      <strong>If Firm A shades bid to b_A&apos; = $7 (below b_B = $8):</strong> Concedes Slot 1 to B; wins Slot 2, pays p_2 = b_C = $4. Profit = 120 &middot; ($10 - $4) = <strong>$720/hr</strong>!<br />
+                      <strong>If Firm A shades bid to b_A&apos; = $7 (below b_B = $8):</strong> Concedes Slot 1 to B; wins Slot 2, pays p_2 = b_C = $4. Profit = 120 &middot; ($10 - $4) = <strong>$720/hr</strong>.<br />
                       Since <strong>$720 &gt; $400</strong>, truthful bidding is strictly dominated by strategic shading.
                     </p>
                   </div>
 
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg space-y-1">
-                    <div className="font-bold text-emerald-950">Locally Envy-Free (Symmetric Nash) Conditions</div>
+                  <div className="p-3 bg-emerald-50/40 border border-emerald-200 rounded-lg space-y-1">
+                    <div className="font-semibold text-emerald-950">Locally Envy-Free (Symmetric Nash) Conditions</div>
                     <p className="text-slate-700 text-[11px]">
                       In equilibrium, no advertiser wishes to swap positions with the slot above or below:
                     </p>
@@ -2778,31 +2909,22 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </div>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
             </div>
           )}
 
           {/* WEEK 7 FORMAL DERIVATIONS */}
           {selectedWeek.id === 7 && (
-            <div className="space-y-6">
-              {/* Derivation 1: Vickrey Weak Dominance Proof */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      1. Formal Algebraic Proof: Weak Dominance of Truthful Bidding in Vickrey (Second-Price) Auctions
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Rigorous proof showing that bidding b = v dominates underbidding and overbidding for any rival bid profile.
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-emerald-100 px-2 py-0.5 rounded text-emerald-800 font-bold">
-                    Vickrey Separation Theorem
-                  </span>
-                </div>
-
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. Formal Algebraic Proof: Weak Dominance of Truthful Bidding in Vickrey (Second-Price) Auctions"
+                summary="Rigorous proof showing that bidding b = v dominates underbidding and overbidding for any rival bid profile."
+                meta="Vickrey Separation Theorem"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-1.5">
-                  <div className="font-bold text-blue-900">Payoff Function under Second-Price Sealed Bid:</div>
+                  <div className="font-semibold text-blue-900">Payoff Function under Second-Price Sealed Bid:</div>
                   <div className="text-slate-800 text-[11px]">
                     Let bidder i have private value v_i and submit bid b_i. Let r = max_{'{j \\ne i}'} b_j be the highest rival bid.<br />
                     π_i(b_i, r) = (v_i - r) if b_i &gt; r, and 0 if b_i &lt; r (with tie-breaking share if b_i = r).
@@ -2810,13 +2932,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  {/* Proof Case 1: Underbidding */}
-                  <div className="p-4 bg-amber-50/50 border border-amber-200 rounded-xl space-y-2">
-                    <div className="font-bold text-amber-950 flex items-center justify-between">
+                  <div className="p-4 bg-amber-50/40 border border-amber-200 rounded-lg space-y-2">
+                    <div className="font-semibold text-amber-950 flex items-center justify-between">
                       <span>Case A: Underbidding b_i' &lt; v_i</span>
-                      <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-mono">b &lt; v</span>
+                      <span className="text-[11px] text-amber-800 font-mono">b &lt; v</span>
                     </div>
-                    <div className="font-mono bg-white p-2.5 rounded-lg border border-amber-200 space-y-1 text-slate-800 text-[11px]">
+                    <div className="font-mono bg-white p-2.5 rounded border border-amber-200 space-y-1 text-slate-800 text-[11px]">
                       <div>1. If r &lt; b_i' &lt; v_i: Both b_i and b_i' win and pay r. Payoff = v_i - r.</div>
                       <div>2. If b_i' &lt; r &lt; v_i: Truthful bid v_i wins (payoff v_i - r &gt; 0). Underbid b_i' LOSES (payoff 0).</div>
                       <div>3. If b_i' &lt; v_i &lt; r: Both lose and pay 0.</div>
@@ -2826,13 +2947,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </div>
                   </div>
 
-                  {/* Proof Case 2: Overbidding */}
-                  <div className="p-4 bg-rose-50/50 border border-rose-200 rounded-xl space-y-2">
-                    <div className="font-bold text-rose-950 flex items-center justify-between">
+                  <div className="p-4 bg-rose-50/40 border border-rose-200 rounded-lg space-y-2">
+                    <div className="font-semibold text-rose-950 flex items-center justify-between">
                       <span>Case B: Overbidding b_i'' &gt; v_i</span>
-                      <span className="text-[10px] bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded font-mono">b &gt; v</span>
+                      <span className="text-[11px] text-rose-800 font-mono">b &gt; v</span>
                     </div>
-                    <div className="font-mono bg-white p-2.5 rounded-lg border border-rose-200 space-y-1 text-slate-800 text-[11px]">
+                    <div className="font-mono bg-white p-2.5 rounded border border-rose-200 space-y-1 text-slate-800 text-[11px]">
                       <div>1. If r &lt; v_i &lt; b_i'': Both win and pay r. Payoff = v_i - r.</div>
                       <div>2. If v_i &lt; r &lt; b_i'': Truthful bid loses (payoff 0). Overbid b_i'' WINS and pays r &gt; v_i (payoff v_i - r &lt; 0)!</div>
                       <div>3. If v_i &lt; b_i'' &lt; r: Both lose and pay 0.</div>
@@ -2843,32 +2963,21 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
                 </div>
 
-                <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-950">
-                  <strong>Dominance Conclusion:</strong> Bidding b_i = v_i weakly dominates every other feasible bid. The bidder does not need to forecast competitor valuations, the number of rivals, or risk preferences: truthful bidding is universally robust!
+                <div className="bg-emerald-50/60 border border-emerald-200 rounded-lg p-3.5 text-xs text-emerald-950">
+                  <strong>Dominance Conclusion:</strong> Bidding b_i = v_i weakly dominates every other feasible bid. The bidder does not need to forecast competitor valuations, the number of rivals, or risk preferences: truthful bidding is universally robust.
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Derivation 2: First-Price Bid Shading ODE */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      2. Bayesian Nash Equilibrium: First-Price Bid Shading Derivation
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Calculus optimization of winning probability vs. margin under uniform distribution [0, V_max].
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-blue-100 px-2 py-0.5 rounded text-blue-700 font-bold">
-                    b*(v) = [(n-1)/n] · v
-                  </span>
-                </div>
-
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
-                  <div className="font-bold text-slate-900 flex items-center gap-2">
-                    <span>📐</span> Step-by-Step Optimization Derivation:
-                  </div>
-                  <div className="font-mono text-slate-800 bg-white p-3.5 rounded-lg border border-slate-200 space-y-1.5 text-[11px]">
+              <EditorialSection
+                title="2. Bayesian Nash Equilibrium: First-Price Bid Shading Derivation"
+                summary="Calculus optimization of winning probability vs. margin under uniform distribution [0, V_max]."
+                meta="b*(v) = [(n-1)/n] · v"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2 text-xs">
+                  <div className="font-semibold text-slate-900">Step-by-Step Optimization Derivation</div>
+                  <div className="font-mono text-slate-800 bg-white p-3.5 rounded border border-slate-200 space-y-1.5 text-[11px]">
                     <div>Let v_i ~ i.i.d. U[0, V_max] with n risk-neutral bidders.</div>
                     <div>Assume symmetric strictly increasing bidding function b(v). Bidding b wins if b &gt; max_{'{j \\ne i}'} b(v_j) ⟺ v_j &lt; b^{'-1'}(b).</div>
                     <div>Winning Probability: P_win(b) = [F(b^{'-1'}(b))]^{'{n-1}'} = [b^{'-1'}(b) / V_max]^{'{n-1}'}.</div>
@@ -2883,90 +2992,83 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </div>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Derivation 3: Revenue Equivalence Theorem & The Winner's Curse */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-2">
-                  <div className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-                    <span>🏛️</span> Revenue Equivalence Theorem
-                  </div>
-                  <p className="text-slate-600 text-[11px]">
-                    Expected revenue comparison for n bidders ~ U[0, V_max]:
-                  </p>
-                  <div className="font-mono bg-slate-50 p-2.5 rounded border border-slate-200 text-indigo-950 font-bold text-[11px] space-y-1">
-                    <div>E[Rev_SPSB] = E[V_(n-1)] = [(n - 1)/(n + 1)] · V_max</div>
-                    <div>E[Rev_FPSB] = [(n - 1)/n] · E[V_(n)] = [(n - 1)/n] · [n/(n + 1)] · V_max</div>
-                    <div className="text-emerald-700 pt-1 border-t border-slate-200">
-                      E[Rev_SPSB] ≡ E[Rev_FPSB] = [(n - 1)/(n + 1)] · V_max
+              <EditorialSection
+                title="3. Revenue Equivalence Theorem &amp; Winner's Curse Conditioning"
+                summary="Expected revenue equivalence across canonical private-value auctions vs. common-value adverse selection."
+                meta="Vickrey (1961)"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                  <div className="border border-slate-200 rounded-lg p-4 bg-white space-y-2">
+                    <div className="font-semibold text-slate-900 text-sm">Revenue Equivalence Theorem</div>
+                    <p className="text-slate-600 text-[11px]">
+                      Expected revenue comparison for n bidders ~ U[0, V_max]:
+                    </p>
+                    <div className="font-mono bg-slate-50 p-2.5 rounded border border-slate-200 text-indigo-950 font-bold text-[11px] space-y-1">
+                      <div>E[Rev_SPSB] = E[V_(n-1)] = [(n - 1)/(n + 1)] · V_max</div>
+                      <div>E[Rev_FPSB] = [(n - 1)/n] · E[V_(n)] = [(n - 1)/n] · [n/(n + 1)] · V_max</div>
+                      <div className="text-emerald-700 pt-1 border-t border-slate-200">
+                        E[Rev_SPSB] ≡ E[Rev_FPSB] = [(n - 1)/(n + 1)] · V_max
+                      </div>
                     </div>
+                    <p className="text-slate-600 text-[11px]">
+                      Fails if bidders are risk averse: First-Price yields strictly higher revenue.
+                    </p>
                   </div>
-                  <p className="text-slate-600 text-[10px]">
-                    Fails if bidders are risk averse: First-Price yields strictly higher revenue.
-                  </p>
-                </div>
 
-                <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-2">
-                  <div className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-                    <span>⚠️</span> Winner's Curse Conditioning
-                  </div>
-                  <p className="text-slate-600 text-[11px]">
-                    In common values, true asset value is V. Private noisy signal s_i = V + ε_i:
-                  </p>
-                  <div className="font-mono bg-slate-50 p-2.5 rounded border border-slate-200 text-rose-950 font-bold text-[11px] space-y-1">
-                    <div>Naive: E[V | s_i] = s_i</div>
-                    <div className="text-red-700">Adverse Selection: E[V | Winning] = E[V | s_i = max_j s_j] &lt; s_i</div>
-                    <div className="text-emerald-800 pt-1 border-t border-slate-200">
-                      Rational Bid: b*(s_i) = E[V | s_i = max_j s_j] &lt; s_i
+                  <div className="border border-slate-200 rounded-lg p-4 bg-white space-y-2">
+                    <div className="font-semibold text-slate-900 text-sm">Winner&apos;s Curse Conditioning</div>
+                    <p className="text-slate-600 text-[11px]">
+                      In common values, true asset value is V. Private noisy signal s_i = V + ε_i:
+                    </p>
+                    <div className="font-mono bg-slate-50 p-2.5 rounded border border-slate-200 text-rose-950 font-bold text-[11px] space-y-1">
+                      <div>Naive: E[V | s_i] = s_i</div>
+                      <div className="text-red-700">Adverse Selection: E[V | Winning] = E[V | s_i = max_j s_j] &lt; s_i</div>
+                      <div className="text-emerald-800 pt-1 border-t border-slate-200">
+                        Rational Bid: b*(s_i) = E[V | s_i = max_j s_j] &lt; s_i
+                      </div>
                     </div>
+                    <p className="text-slate-600 text-[11px]">
+                      Rational bidding accounts for the informative event of winning.
+                    </p>
                   </div>
-                  <p className="text-slate-600 text-[10px]">
-                    Rational bidding accounts for the informative event of winning.
-                  </p>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Embedded Interactive Simulator */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                <div className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                  Interactive Mechanism Design & Bidding Calculator
-                </div>
+              <EditorialSection
+                title="Interactive Mechanism Design &amp; Bidding Calculator"
+                summary="Test reserve prices, bid shading, and winner's curse adjustments live."
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <AuctionSimulator />
-              </div>
+              </EditorialSection>
             </div>
           )}
 
           {/* WEEK 6 FORMAL DERIVATIONS */}
           {selectedWeek.id === 6 && (
-            <div className="space-y-6">
-              {/* Formal Mathematical Setup & Geometric Series Derivations */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <div>
-                    <h3 className="font-bold text-slate-900 text-base">
-                      1. Infinitely Repeated Game & Geometric-Series Continuation Values (Slides 10–12, 22–24)
-                    </h3>
-                    <p className="text-slate-600 text-xs">
-                      Rigorous algebraic solution of infinite discounted payoffs and the critical threshold δ*.
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono bg-blue-100 px-2 py-0.5 rounded text-blue-700 font-bold">
-                    Folk Theorem & Grim Trigger
-                  </span>
-                </div>
-
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. Infinitely Repeated Game &amp; Geometric-Series Continuation Values"
+                summary="Rigorous algebraic solution of infinite discounted payoffs and the critical threshold δ*."
+                meta="Slides 10–12, 22–24 · Folk Theorem"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  {/* Derivation 1: Cooperate Forever */}
-                  <div className="p-4 bg-emerald-50/50 border border-emerald-200 rounded-xl space-y-2">
-                    <div className="font-bold text-emerald-950 flex items-center justify-between">
+                  <div className="p-4 bg-emerald-50/40 border border-emerald-200 rounded-lg space-y-2">
+                    <div className="font-semibold text-emerald-950 flex items-center justify-between">
                       <span>Value of Cooperating Forever (V_C)</span>
-                      <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-mono">Mutual Margin</span>
+                      <span className="text-[11px] text-emerald-800 font-mono">Mutual Margin</span>
                     </div>
                     <p className="text-slate-600 text-[11px]">
                       Under mutual cooperation [Maintain, Maintain], each firm receives R = 4 in every period:
                     </p>
-                    <div className="font-mono bg-white p-2.5 rounded-lg border border-emerald-200 space-y-1 text-slate-800 text-[11px]">
+                    <div className="font-mono bg-white p-2.5 rounded border border-emerald-200 space-y-1 text-slate-800 text-[11px]">
                       <div>V_C = 4 + 4δ + 4δ² + 4δ³ + ...</div>
                       <div>δ V_C = 4δ + 4δ² + 4δ³ + ...</div>
                       <div className="text-slate-500 text-[10px] border-t border-slate-100 pt-1">Subtracting the second equation from the first:</div>
@@ -2977,16 +3079,15 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </div>
                   </div>
 
-                  {/* Derivation 2: Deviate Once */}
-                  <div className="p-4 bg-amber-50/50 border border-amber-200 rounded-xl space-y-2">
-                    <div className="font-bold text-amber-950 flex items-center justify-between">
+                  <div className="p-4 bg-amber-50/40 border border-amber-200 rounded-lg space-y-2">
+                    <div className="font-semibold text-amber-950 flex items-center justify-between">
                       <span>Value of Deviating Once under Grim Trigger (V_D)</span>
-                      <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-mono">Cheat & Punish</span>
+                      <span className="text-[11px] text-amber-800 font-mono">Cheat &amp; Punish</span>
                     </div>
                     <p className="text-slate-600 text-[11px]">
                       Unilateral cheat yields temptation T = 5 today, followed by permanent punishment P = 2 forever:
                     </p>
-                    <div className="font-mono bg-white p-2.5 rounded-lg border border-amber-200 space-y-1 text-slate-800 text-[11px]">
+                    <div className="font-mono bg-white p-2.5 rounded border border-amber-200 space-y-1 text-slate-800 text-[11px]">
                       <div>V_D = 5 + 2δ + 2δ² + 2δ³ + ...</div>
                       <div>V_D = 5 + 2δ(1 + δ + δ² + ...)</div>
                       <div className="text-slate-500 text-[10px] border-t border-slate-100 pt-1">Summing the discounted punishment stream:</div>
@@ -2997,12 +3098,9 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
                 </div>
 
-                {/* Solving the Inequality */}
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
-                  <div className="font-bold text-slate-900 flex items-center gap-2">
-                    <span>📐</span> Step-by-Step Inequality Solution for δ* (Slide 24):
-                  </div>
-                  <div className="font-mono text-slate-800 bg-white p-3 rounded-lg border border-slate-200 space-y-1.5 text-xs">
+                <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2 text-xs">
+                  <div className="font-semibold text-slate-900">Step-by-Step Inequality Solution for δ* (Slide 24)</div>
+                  <div className="font-mono text-slate-800 bg-white p-3 rounded border border-slate-200 space-y-1.5 text-xs">
                     <div>No-Deviation Condition:  V_C ≥ V_D</div>
                     <div className="text-blue-900 font-semibold">4 / (1 - δ) ≥ 5 + (2δ) / (1 - δ)</div>
                     <div className="text-slate-500 text-[11px]">Multiply both sides by (1 - δ) [since δ &lt; 1]:</div>
@@ -3019,81 +3117,78 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     <strong>Economic Proof:</strong> The continuation value of protecting the duopoly margin is large enough to offset the one-period gain of (5 - 4 = 1) if and only if firms discount the future by less than 66.7% per period (δ ≥ 1/3).
                   </p>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* General Formula & Asymmetric Generalization */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-2">
-                  <div className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-                    <span>⚡</span> General Grim-Trigger Formula (Slide 25)
+              <EditorialSection
+                title="2. General Grim-Trigger Formula &amp; Tit-for-Tat Alternating Check"
+                summary="Compare general threshold δ* = (T - R)/(T - P) against one-period alternating punishment."
+                meta="Slides 25, 28"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                  <div className="border border-slate-200 rounded-lg p-4 bg-white space-y-2">
+                    <div className="font-semibold text-slate-900 text-sm">General Grim-Trigger Formula (Slide 25)</div>
+                    <p className="text-slate-600 text-[11px]">
+                      For any symmetric stage game with Reward R, Temptation T, and Punishment P:
+                    </p>
+                    <div className="font-mono bg-slate-50 p-2.5 rounded border border-slate-200 text-indigo-950 font-bold text-xs text-center">
+                      δ* = (T - R) / (T - P)
+                    </div>
+                    <ul className="text-slate-600 text-[11px] space-y-1 list-disc list-inside pt-1">
+                      <li>Cooperation is <strong>easier</strong> when R is larger.</li>
+                      <li>Cooperation is <strong>harder</strong> when temptation gain (T - R) is larger.</li>
+                      <li>A lower punishment payoff P <strong>strengthens deterrence</strong>.</li>
+                    </ul>
                   </div>
-                  <p className="text-slate-600 text-[11px]">
-                    For any symmetric stage game with Reward R, Temptation T, and Punishment P:
-                  </p>
-                  <div className="font-mono bg-slate-50 p-2.5 rounded border border-slate-200 text-indigo-950 font-bold text-xs text-center">
-                    δ* = (T - R) / (T - P)
-                  </div>
-                  <ul className="text-slate-600 text-[11px] space-y-1 list-disc list-inside pt-1">
-                    <li>Cooperation is <strong>easier</strong> when R is larger.</li>
-                    <li>Cooperation is <strong>harder</strong> when temptation gain (T - R) is larger.</li>
-                    <li>A lower punishment payoff P <strong>strengthens deterrence</strong>.</li>
-                  </ul>
-                </div>
 
-                <div className="border border-slate-200 rounded-xl p-4 bg-white space-y-2">
-                  <div className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
-                    <span>🔄</span> Tit-for-Tat Exact Alternating Check (Slide 28)
+                  <div className="border border-slate-200 rounded-lg p-4 bg-white space-y-2">
+                    <div className="font-semibold text-slate-900 text-sm">Tit-for-Tat Exact Alternating Check (Slide 28)</div>
+                    <p className="text-slate-600 text-[11px]">
+                      After one deviation, play alternates [D, M] and [M, D], giving payoff sequence 5, 1, 5, 1, ...:
+                    </p>
+                    <div className="font-mono bg-slate-50 p-2.5 rounded border border-slate-200 text-blue-950 font-bold text-xs text-center">
+                      V_TFT = (5 + δ) / (1 - δ²)
+                    </div>
+                    <p className="text-slate-600 text-[11px]">
+                      Comparing V_C = 4(1 + δ)/(1 - δ²) ≥ (5 + δ)/(1 - δ²) yields 4 + 4δ ≥ 5 + δ ⟺ <strong>δ ≥ 1/3</strong>.
+                    </p>
                   </div>
-                  <p className="text-slate-600 text-[11px]">
-                    After one deviation, play alternates [D, M] and [M, D], giving payoff sequence 5, 1, 5, 1, ...:
-                  </p>
-                  <div className="font-mono bg-slate-50 p-2.5 rounded border border-slate-200 text-blue-950 font-bold text-xs text-center">
-                    V_TFT = (5 + δ) / (1 - δ²)
-                  </div>
-                  <p className="text-slate-600 text-[11px]">
-                    Comparing V_C = 4(1 + δ)/(1 - δ²) ≥ (5 + δ)/(1 - δ²) yields 4 + 4δ ≥ 5 + δ ⟺ <strong>δ ≥ 1/3</strong>.
-                  </p>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Embedded Interactive Simulator */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                <div className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-indigo-600"></span>
-                  Interactive Discount Factor & Repeated Game Simulator
-                </div>
+              <EditorialSection
+                title="Interactive Discount Factor &amp; Repeated Game Simulator"
+                summary="Test Grim Trigger vs. Tit for Tat thresholds across infinite and finite rounds."
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <RepeatedGameSimulator />
-              </div>
+              </EditorialSection>
             </div>
           )}
 
           {/* WEEK 5 FORMAL DERIVATIONS */}
           {selectedWeek.id === 5 && (
-            <div className="space-y-6">
-              {/* Baseline Game Tree */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="font-bold text-slate-900 text-base">
-                    1. The Strategic Move Game Tree: Commitment ($K$) vs. No Commitment (Slides 3, 11–13)
-                  </h3>
-                  <span className="text-xs font-mono bg-blue-100 px-2 py-0.5 rounded text-blue-700 font-bold">
-                    3-Stage Strategic Move Tree
-                  </span>
-                </div>
-
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. The Strategic Move Game Tree: Commitment (K) vs. No Commitment"
+                summary="Payoffs (Entrant u_E, Incumbent u_I) with the Incumbent moving first at Stage 0."
+                meta="Slides 3, 11–13 · 3-Stage Tree"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <p className="text-slate-600 text-xs">
-                  Payoffs are specified as: <strong>(Entrant $u_E$, Incumbent $u_I$)</strong>. The Incumbent moves first at Stage 0!
+                  Payoffs are specified as: <strong>(Entrant u_E, Incumbent u_I)</strong>. The Incumbent moves first at Stage 0.
                 </p>
 
-                {/* Visual 3-Stage Commitment Game Tree */}
                 <div>
                   <CommitmentGameTree initialK={capacityK} />
                 </div>
 
-                {/* Step-by-step Backward Induction breakdown */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                   <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
-                    <strong className="text-blue-900 block font-bold">Step 1: Solve Incumbent Subgame</strong>
+                    <strong className="text-blue-900 block font-semibold">Step 1: Solve Incumbent Subgame</strong>
                     <div className="font-mono bg-white p-2 rounded border border-slate-200 space-y-0.5">
                       <div>u_I(Accommodate) = 2</div>
                       <div>u_I(Fight) = -1</div>
@@ -3105,7 +3200,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
 
                   <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
-                    <strong className="text-emerald-900 block font-bold">Step 2: Entrant Backward Induces</strong>
+                    <strong className="text-emerald-900 block font-semibold">Step 2: Entrant Backward Induces</strong>
                     <div className="font-mono bg-white p-2 rounded border border-slate-200 space-y-0.5">
                       <div>u_E(Enter) = 2 (anticipating Accommodate)</div>
                       <div>u_E(Stay Out) = 0</div>
@@ -3116,37 +3211,28 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </p>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Strategic Commitment Game & Interactive Tool */}
-              <div className="border border-blue-200 bg-blue-50/30 rounded-xl p-5 space-y-4">
-                <div className="flex items-center justify-between border-b border-blue-200 pb-3">
-                  <div>
-                    <h3 className="font-bold text-blue-950 text-base">
-                      2. Transforming Payoffs Through Dedicated Capacity Investment (Slide 12–13)
-                    </h3>
-                    <p className="text-xs text-blue-800">
-                      Invest upfront capital $K$ to change continuation incentives and make fighting credible.
-                    </p>
-                  </div>
-                  <span className="text-xs font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">
-                    Interactive Proof
-                  </span>
-                </div>
-
-                {/* Interactive Slider for Capacity Cost K */}
-                <div className="bg-white p-4 rounded-xl border border-blue-200 space-y-3">
+              <EditorialSection
+                title="2. Transforming Payoffs Through Dedicated Capacity Investment"
+                summary="Adjust upfront capacity cost K interactively to observe when fighting becomes credible vs. when over-investment destroys value."
+                meta="Slides 12–13 · Interactive Proof"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="bg-white p-4 rounded-lg border border-slate-200 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <label className="text-xs font-bold text-slate-800">
-                      Adjust Dedicated Capacity Investment Cost ($K$):
+                    <label className="text-xs font-semibold text-slate-800">
+                      Adjust Dedicated Capacity Investment Cost (K):
                     </label>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-sm font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                      <span className="font-mono text-sm font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 tabular-nums">
                         K = {capacityK.toFixed(1)}
                       </span>
                       <button
+                        type="button"
                         onClick={() => setCapacityK(1)}
-                        className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 px-2 py-0.5 bg-slate-100 rounded"
+                        className="text-[11px] font-medium text-slate-600 hover:text-slate-900 px-2 py-0.5 bg-slate-100 rounded"
                       >
                         Reset to Slide Default (K=1.0)
                       </button>
@@ -3163,99 +3249,88 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     className="w-full accent-blue-600"
                   />
 
-                  {/* Calculations Table */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-xs font-mono text-center">
-                    <div className="p-2 bg-slate-50 border rounded">
-                      <div className="text-[10px] text-slate-500 uppercase">Monopoly Net Payoff</div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-xs font-mono text-center tabular-nums">
+                    <div className="p-2 bg-slate-50 border border-slate-200 rounded">
+                      <div className="text-[10px] text-slate-500">Monopoly Net Payoff</div>
                       <div className="font-bold text-slate-900 mt-0.5">{5 - capacityK >= 0 ? `5 - ${capacityK} = ${(5 - capacityK).toFixed(1)}` : "0"}</div>
                     </div>
-                    <div className="p-2 bg-slate-50 border rounded">
-                      <div className="text-[10px] text-slate-500 uppercase">Post-Entry Fight</div>
+                    <div className="p-2 bg-slate-50 border border-slate-200 rounded">
+                      <div className="text-[10px] text-slate-500">Post-Entry Fight</div>
                       <div className="font-bold text-emerald-700 mt-0.5">{(1 - capacityK).toFixed(1)}</div>
                     </div>
-                    <div className="p-2 bg-slate-50 border rounded">
-                      <div className="text-[10px] text-slate-500 uppercase">Post-Entry Accommodate</div>
+                    <div className="p-2 bg-slate-50 border border-slate-200 rounded">
+                      <div className="text-[10px] text-slate-500">Post-Entry Accommodate</div>
                       <div className="font-bold text-red-700 mt-0.5">{(0 - capacityK).toFixed(1)}</div>
                     </div>
                     <div className="p-2 bg-blue-50 border border-blue-200 rounded">
-                      <div className="text-[10px] text-blue-700 uppercase font-semibold">Net Strategic Profit</div>
+                      <div className="text-[10px] text-blue-700 font-semibold">Net Strategic Profit</div>
                       <div className="font-bold text-blue-900 text-sm mt-0.5">
                         {capacityK <= 3.0 ? (5 - capacityK).toFixed(1) : "2.0 (Accommodated)"}
                       </div>
                     </div>
                   </div>
 
-                  {/* Live Status readout */}
                   <div className="p-3 rounded-lg border text-xs leading-relaxed bg-slate-50 border-slate-200">
                     {capacityK > 0 && capacityK <= 3.0 ? (
                       <div className="text-emerald-900 space-y-1">
-                        <div className="font-bold flex items-center gap-1.5">
-                          <span>✅</span> Strategic Commitment Succeeds! (Slides 12–13)
+                        <div className="font-semibold">Strategic Commitment Succeeds (Slides 12–13)</div>
+                        <div>
+                          Because dedicated capacity lowered the marginal cost of production, post-entry Fight yields <strong>{(1 - capacityK).toFixed(1)}</strong> while Accommodate yields <strong>{(0 - capacityK).toFixed(1)}</strong>. Since {(1 - capacityK).toFixed(1)} &gt; {(0 - capacityK).toFixed(1)}, <strong>Fighting is credible</strong>.
                         </div>
                         <div>
-                          Because dedicated capacity lowered the marginal cost of production, post-entry Fight yields <strong>{(1 - capacityK).toFixed(1)}</strong> while Accommodate yields <strong>{(0 - capacityK).toFixed(1)}</strong>. Since {(1 - capacityK).toFixed(1)} &gt; {(0 - capacityK).toFixed(1)}, <strong>Fighting is credible!</strong>
-                        </div>
-                        <div>
-                          The entrant stays out ($0 &gt; -1$). Net Incumbent Profit = <strong>{(5 - capacityK).toFixed(1)}</strong> (better than baseline $2.0$).
+                          The entrant stays out (0 &gt; -1). Net Incumbent Profit = <strong>{(5 - capacityK).toFixed(1)}</strong> (better than baseline 2.0).
                         </div>
                       </div>
                     ) : capacityK > 3.0 ? (
                       <div className="text-amber-900 space-y-1">
-                        <div className="font-bold flex items-center gap-1.5">
-                          <span>⚠️</span> Over-investment Hazard:
-                        </div>
+                        <div className="font-semibold">Over-investment Hazard</div>
                         <div>
-                          Cost $K = {capacityK.toFixed(1)}$ is so massive that net profit $(5 - {capacityK.toFixed(1)} = {(5 - capacityK).toFixed(1)})$ is LESS than accommodating without commitment ($2.0$). Sunk capital destroys value!
+                          Cost K = {capacityK.toFixed(1)} is so massive that net profit (5 - {capacityK.toFixed(1)} = {(5 - capacityK).toFixed(1)}) is LESS than accommodating without commitment (2.0). Sunk capital destroys value.
                         </div>
                       </div>
                     ) : (
                       <div className="text-slate-700 space-y-1">
-                        <div className="font-bold">Baseline Game (K = 0): Threat is empty. Entrant enters and incumbent accommodates for payoff of 2.0.</div>
+                        <div className="font-semibold">Baseline Game (K = 0): Threat is empty. Entrant enters and incumbent accommodates for payoff of 2.0.</div>
                       </div>
                     )}
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Sunk Cost Proof */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-3">
-                <h3 className="font-bold text-slate-900 text-base">
-                  3. Mathematical Proof: Sunk Costs Cancel Out (Slides 8, 24)
-                </h3>
-                <p className="text-slate-600 text-xs">
-                  Why past expenditure $K$ fails to create credibility by itself:
-                </p>
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 font-mono text-xs space-y-2 text-slate-800">
-                  <div className="text-slate-500">// Let K be past unrecoverable expenditure incurred before node t</div>
+              <EditorialSection
+                title="3. Mathematical Proof: Sunk Costs Cancel Out"
+                summary="Why past expenditure K fails to create credibility unless it alters marginal production costs."
+                meta="Slides 8, 24"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 font-mono text-xs space-y-2 text-slate-800">
+                  <div className="text-slate-500">Let K be past unrecoverable expenditure incurred before node t:</div>
                   <div>Continuation Payoff(Fight) = u_Fight - K</div>
                   <div>Continuation Payoff(Accommodate) = u_Accommodate - K</div>
                   <div className="pt-1 text-blue-900 font-bold">
                     Comparing options: (u_Fight - K) &gt; (u_Accommodate - K)  ⟺  u_Fight &gt; u_Accommodate
                   </div>
                   <div className="text-emerald-800 pt-1 text-[11px]">
-                    Q.E.D.: Because K cancels from both sides, past expenditure has zero impact on marginal optimization. A factory only commits if it alters the derivative of future production costs (∂C/∂q)!
+                    Q.E.D.: Because K cancels from both sides, past expenditure has zero impact on marginal optimization. A factory only commits if it alters the derivative of future production costs (∂C/∂q).
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
             </div>
           )}
 
           {/* WEEK 4 FORMAL DERIVATIONS */}
           {selectedWeek.id === 4 && (
-            <div className="space-y-6">
-              {/* Coffee Chain Payoff Table */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="font-bold text-slate-900 text-base">
-                    1. The Normal-Form Payoff Matrix (Slide 5)
-                  </h3>
-                  <span className="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-600">
-                    Payoffs: (Coffee Chain, Rival)
-                  </span>
-                </div>
-
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. The Normal-Form Payoff Matrix &amp; Best-Response Cycling"
+                summary="Verify why the Coffee Chain promotion duel has zero pure-strategy Nash equilibria."
+                meta="Slide 5 · (Coffee Chain, Rival)"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="overflow-x-auto">
-                  <table className="w-full max-w-lg border-collapse text-center text-xs">
+                  <table className="w-full max-w-lg border-collapse text-center text-xs tabular-nums">
                     <thead>
                       <tr className="bg-slate-100 border border-slate-200 font-semibold text-slate-700">
                         <th className="p-2 border border-slate-200">Coffee Chain \ Rival</th>
@@ -3265,12 +3340,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </thead>
                     <tbody>
                       <tr>
-                        <td className="p-2 border border-slate-200 font-bold bg-slate-50">Promote Monday (p)</td>
+                        <td className="p-2 border border-slate-200 font-semibold bg-slate-50">Promote Monday (p)</td>
                         <td className="p-2.5 border border-slate-200 bg-white font-mono font-bold text-slate-800">(3, 3)</td>
                         <td className="p-2.5 border border-slate-200 bg-white font-mono font-bold text-slate-800">(6, 0)</td>
                       </tr>
                       <tr>
-                        <td className="p-2 border border-slate-200 font-bold bg-slate-50">Promote Wednesday (1-p)</td>
+                        <td className="p-2 border border-slate-200 font-semibold bg-slate-50">Promote Wednesday (1-p)</td>
                         <td className="p-2.5 border border-slate-200 bg-white font-mono font-bold text-slate-800">(5, 1)</td>
                         <td className="p-2.5 border border-slate-200 bg-white font-mono font-bold text-slate-800">(3, 2)</td>
                       </tr>
@@ -3286,50 +3361,52 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     <li>[Wed, Wed] (3, 2) → Chain switches to Mon (6 &gt; 3)</li>
                     <li>[Mon, Wed] (6, 0) → Rival switches to Mon (3 &gt; 0)</li>
                   </ul>
-                  <div className="mt-1 font-bold">Conclusion: No pure strategy Nash equilibrium exists.</div>
+                  <div className="mt-1 font-semibold">Conclusion: No pure strategy Nash equilibrium exists.</div>
                 </div>
 
-                {/* Interactive Mixed Strategy Visualizer */}
                 <div>
                   <MixedStrategyVisualizer initialPresetId="coffee_chain" />
                 </div>
-              </div>
+              </EditorialSection>
 
-              {/* Step-by-Step Indifference Principle Derivation */}
-              <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                  <h3 className="font-bold text-slate-900 text-base">
-                    2. The Indifference Principle Derivation (Slides 10–13)
-                  </h3>
-                  <div className="flex gap-1">
-                    <button
-                      onClick={() => setActiveStepW4(1)}
-                      className={`px-2 py-0.5 text-xs rounded font-bold ${activeStepW4 === 1 ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700"}`}
-                    >
-                      Step 1 (p*)
-                    </button>
-                    <button
-                      onClick={() => setActiveStepW4(2)}
-                      className={`px-2 py-0.5 text-xs rounded font-bold ${activeStepW4 === 2 ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}`}
-                    >
-                      Step 2 (q*)
-                    </button>
-                    <button
-                      onClick={() => setActiveStepW4(3)}
-                      className={`px-2 py-0.5 text-xs rounded font-bold ${activeStepW4 === 3 ? "bg-purple-600 text-white" : "bg-slate-100 text-slate-700"}`}
-                    >
-                      Step 3 (Payoffs)
-                    </button>
-                  </div>
+              <EditorialSection
+                title="2. The Indifference Principle Derivation (p*, q*, Payoffs)"
+                summary="Step through solving p* = 0.25, q* = 0.60, and expected equilibrium payoffs."
+                meta="Slides 10–13"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
+                <div className="flex flex-wrap gap-1.5 pb-2">
+                  <button
+                    type="button"
+                    onClick={() => setActiveStepW4(1)}
+                    className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${activeStepW4 === 1 ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+                  >
+                    Step 1 (p*)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveStepW4(2)}
+                    className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${activeStepW4 === 2 ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+                  >
+                    Step 2 (q*)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveStepW4(3)}
+                    className={`px-2.5 py-1 text-xs rounded-md font-medium transition-colors ${activeStepW4 === 3 ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+                  >
+                    Step 3 (Payoffs)
+                  </button>
                 </div>
 
                 {activeStepW4 === 1 && (
-                  <div className="space-y-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <div className="font-bold text-blue-900 text-sm">Step 1: Solve Chain's Probability Mix (p*)</div>
+                  <div className="space-y-3 text-xs bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <div className="font-semibold text-blue-900 text-sm">Step 1: Solve Chain&apos;s Probability Mix (p*)</div>
                     <p className="text-slate-600">
-                      To make the Rival indifferent, set Rival's expected payoff from Defending Monday equal to Defending Wednesday:
+                      To make the Rival indifferent, set Rival&apos;s expected payoff from Defending Monday equal to Defending Wednesday:
                     </p>
-                    <div className="bg-white p-3 rounded-lg border font-mono space-y-1">
+                    <div className="bg-white p-3 rounded border font-mono space-y-1">
                       <div>E[Rival(Defend Mon)] = 3·p + 1·(1 - p) = 1 + 2p</div>
                       <div>E[Rival(Defend Wed)] = 0·p + 2·(1 - p) = 2 - 2p</div>
                       <div className="text-blue-700 font-bold pt-1">
@@ -3343,12 +3420,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                 )}
 
                 {activeStepW4 === 2 && (
-                  <div className="space-y-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <div className="font-bold text-emerald-900 text-sm">Step 2: Solve Rival's Probability Mix (q*)</div>
+                  <div className="space-y-3 text-xs bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <div className="font-semibold text-emerald-900 text-sm">Step 2: Solve Rival&apos;s Probability Mix (q*)</div>
                     <p className="text-slate-600">
-                      To make the Chain indifferent, set Chain's expected payoff from Promoting Monday equal to Promoting Wednesday:
+                      To make the Chain indifferent, set Chain&apos;s expected payoff from Promoting Monday equal to Promoting Wednesday:
                     </p>
-                    <div className="bg-white p-3 rounded-lg border font-mono space-y-1">
+                    <div className="bg-white p-3 rounded border font-mono space-y-1">
                       <div>E[Chain(Promote Mon)] = 3·q + 6·(1 - q) = 6 - 3q</div>
                       <div>E[Chain(Promote Wed)] = 5·q + 3·(1 - q) = 3 + 2q</div>
                       <div className="text-emerald-700 font-bold pt-1">
@@ -3362,56 +3439,45 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                 )}
 
                 {activeStepW4 === 3 && (
-                  <div className="space-y-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <div className="font-bold text-purple-900 text-sm">Step 3: Calculate Equilibrium Expected Payoffs</div>
-                    <div className="bg-white p-3 rounded-lg border font-mono space-y-1">
+                  <div className="space-y-3 text-xs bg-slate-50 p-4 rounded-lg border border-slate-200">
+                    <div className="font-semibold text-purple-900 text-sm">Step 3: Calculate Equilibrium Expected Payoffs</div>
+                    <div className="bg-white p-3 rounded border font-mono space-y-1">
                       <div>Chain Expected Payoff: 6 - 3(0.60) = 5(0.60) + 3(0.40) = 4.2</div>
                       <div>Rival Expected Payoff: 1 + 2(0.25) = 2 - 2(0.25) = 1.5</div>
                     </div>
                     <div className="callout callout-note text-xs">
-                      <strong>Executive Interpretation:</strong> Notice that Chain's expected profit is <strong>4.2</strong>, which is higher than the worst outcome (3) and lower than the uncountered peak (6). Both players achieve strategic stability.
+                      <strong>Executive Interpretation:</strong> Chain&apos;s expected profit is <strong>4.2</strong>, higher than the worst outcome (3) and lower than the uncountered peak (6). Both players achieve strategic stability.
                     </div>
                   </div>
                 )}
-              </div>
+              </EditorialSection>
             </div>
           )}
 
           {/* WEEKS 0-3 FORMAL DERIVATIONS */}
           {selectedWeek.id === 0 && (
-            <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                  <h3 className="font-bold text-slate-900 text-base">
-                    Formal Foundations: Strategic Diagnosis (Week 0)
-                  </h3>
-                  <p className="text-slate-600 text-xs">
-                    Mathematical distinction between Single-Agent Calculus Optimization and Interactive Game Theory.
-                  </p>
-                </div>
-                <span className="px-2 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-bold rounded">
-                  Formal Analysis · Foundations
-                </span>
-              </div>
-
-              <div className="space-y-3">
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. Formal Definition of a Strategic Game &amp; Single-Agent Contrast"
+                summary="Mathematical distinction between single-agent optimization and interactive strategic games."
+                meta="Foundations"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-2">
-                  <div className="text-blue-900 font-bold">
-                    1. Formal Definition of a Strategic Game (Normal Form Tuple):
+                  <div className="text-blue-900 font-semibold">
+                    Normal Form Tuple: Γ = ⟨ N, (S_i)&#123;i ∈ N&#125;, (u_i)&#123;i ∈ N&#125; ⟩
                   </div>
-                  <div className="text-slate-800 pl-3 border-l-2 border-blue-400">
-                    Γ = ⟨ N, (S_i)&#123;i ∈ N&#125;, (u_i)&#123;i ∈ N&#125; ⟩
-                  </div>
-                  <div className="text-slate-600 pl-3 text-[11px]">
-                    • N = &#123;1, 2, ..., n&#125; : Finite set of rational decision-makers<br />
-                    • S_i : Action space for player i. Strategy profile: s = (s_1, ..., s_n) ∈ S = ∏ S_i<br />
-                    • u_i : S → ℝ : Payoff function mapping outcome s to real business rewards
+                  <div className="text-slate-600 text-[11px] space-y-0.5">
+                    <div>• N = &#123;1, 2, ..., n&#125; : Finite set of rational decision-makers</div>
+                    <div>• S_i : Action space for player i. Strategy profile: s = (s_1, ..., s_n) ∈ S = ∏ S_i</div>
+                    <div>• u_i : S → ℝ : Payoff function mapping outcome s to real business rewards</div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                   <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-slate-900">Single-Agent Decision Problem</div>
+                    <div className="font-semibold text-slate-900">Single-Agent Decision Problem</div>
                     <div className="font-mono text-blue-950 bg-white p-2 rounded border border-slate-200 text-[11px]">
                       max_x π(x) ⟹ dπ/dx = 0
                     </div>
@@ -3420,8 +3486,8 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </p>
                   </div>
 
-                  <div className="p-3.5 bg-blue-50/50 border border-blue-200 rounded-lg space-y-1.5">
-                    <div className="font-bold text-blue-950">Strategic Interdependence (Game Theory)</div>
+                  <div className="p-3.5 bg-blue-50/40 border border-blue-200 rounded-lg space-y-1.5">
+                    <div className="font-semibold text-blue-950">Strategic Interdependence (Game Theory)</div>
                     <div className="font-mono text-blue-950 bg-white p-2 rounded border border-blue-200 text-[11px]">
                       max_&#123;x_i&#125; π_i(x_i, x_-i) s.t. x_-i = BR_-i(x_i)
                     </div>
@@ -3430,9 +3496,16 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </p>
                   </div>
                 </div>
+              </EditorialSection>
 
+              <EditorialSection
+                title="2. 5-Step Strategic Diagnostic Protocol"
+                summary="Structured workflow from Decision Boundary to Equilibrium Recommendation."
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="p-4 bg-slate-900 text-slate-100 rounded-lg space-y-2 text-xs font-mono">
-                  <div className="text-amber-300 font-bold">5-Step Strategic Diagnostic Protocol:</div>
+                  <div className="text-amber-300 font-semibold">5-Step Strategic Diagnostic Protocol</div>
                   <div className="text-slate-300 space-y-1 text-[11px]">
                     <div>1. Decision Boundary ──&gt; Who are the stakeholders who must choose?</div>
                     <div>2. Game Space         ──&gt; Define players N, feasible actions A_i, and objective payoffs u_i</div>
@@ -3441,31 +3514,23 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     <div>5. Recommendation     ──&gt; Actionable strategy + boundary condition where prediction flips</div>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
             </div>
           )}
 
           {selectedWeek.id === 1 && (
-            <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                  <h3 className="font-bold text-slate-900 text-base">
-                    Formal Analysis: Dominant Strategies & Prisoner's Dilemma (Week 1)
-                  </h3>
-                  <p className="text-slate-600 text-xs">
-                    Mathematical proof of Pareto inefficiency under strictly dominant defection.
-                  </p>
-                </div>
-                <span className="px-2 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-bold rounded">
-                  Formal Analysis · Week 1
-                </span>
-              </div>
-
-              <div className="space-y-3">
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. Mathematical Proof: Strict Dominance &amp; Prisoner&apos;s Dilemma Inefficiency"
+                summary="Why strictly dominant defection uniquely produces Pareto-suboptimal equilibrium (1, 1) over (3, 3)."
+                meta="Formal Analysis · Week 1"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-xs border border-slate-200">
+                  <table className="w-full border-collapse text-xs border border-slate-200 tabular-nums">
                     <thead>
-                      <tr className="bg-slate-100 text-slate-800 font-bold">
+                      <tr className="bg-slate-100 text-slate-800 font-semibold">
                         <th className="p-2.5 border border-slate-200 text-left">Player 1 \ Player 2</th>
                         <th className="p-2.5 border border-slate-200 text-center bg-emerald-50/50">Cooperate (C)</th>
                         <th className="p-2.5 border border-slate-200 text-center bg-rose-50/50">Defect (D)</th>
@@ -3473,7 +3538,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </thead>
                     <tbody>
                       <tr>
-                        <td className="p-2.5 border border-slate-200 font-bold bg-slate-50">Cooperate (C)</td>
+                        <td className="p-2.5 border border-slate-200 font-semibold bg-slate-50">Cooperate (C)</td>
                         <td className="p-2.5 border border-slate-200 text-center font-bold text-emerald-900 bg-emerald-50/30">
                           (3, 3) <span className="text-[10px] block text-emerald-700 font-normal">[Pareto Optimal]</span>
                         </td>
@@ -3482,7 +3547,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                         </td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 border border-slate-200 font-bold bg-slate-50">Defect (D)</td>
+                        <td className="p-2.5 border border-slate-200 font-semibold bg-slate-50">Defect (D)</td>
                         <td className="p-2.5 border border-slate-200 text-center text-slate-700">
                           (5, 0) <span className="text-[10px] block text-slate-500">(Temptation, Sucker)</span>
                         </td>
@@ -3495,7 +3560,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                 </div>
 
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-2">
-                  <div className="text-blue-900 font-bold">Mathematical Proof of Strict Dominance:</div>
+                  <div className="text-blue-900 font-semibold">Mathematical Proof of Strict Dominance:</div>
                   <div className="text-slate-800 text-[11px] space-y-1">
                     <div>• If Player 2 plays C: u_1(D, C) = 5 &gt; 3 = u_1(C, C)  ⟹ Defect is strictly better</div>
                     <div>• If Player 2 plays D: u_1(D, D) = 1 &gt; 0 = u_1(C, D)  ⟹ Defect is strictly better</div>
@@ -3508,34 +3573,25 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </div>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
             </div>
           )}
 
           {selectedWeek.id === 2 && (
-            <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                  <h3 className="font-bold text-slate-900 text-base">
-                    Formal Analysis: Extensive Form & Backward Induction (Week 2)
-                  </h3>
-                  <p className="text-slate-600 text-xs">
-                    Kuhn's Theorem, Subgame Perfect Nash Equilibrium (SPNE), and the Market Entry Tree.
-                  </p>
-                </div>
-                <span className="px-2 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-bold rounded">
-                  Formal Analysis · Week 2
-                </span>
-              </div>
-
-              <div className="space-y-4">
-                {/* Visual Interactive Game Tree Diagram */}
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. Extensive Form, Backward Induction &amp; Subgame Perfect Nash Equilibrium"
+                summary="Kuhn's Theorem, step-by-step subgame pruning, and the interactive entry deterrence tree."
+                meta="Formal Analysis · Week 2"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div>
                   <GameTreeDiagram initialPresetId="entry_deterrence" />
                 </div>
 
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-2">
-                  <div className="text-blue-900 font-bold">Backward Induction Step-by-Step Derivation:</div>
+                  <div className="text-blue-900 font-semibold">Backward Induction Step-by-Step Derivation:</div>
                   <div className="text-slate-800 text-[11px] space-y-1.5">
                     <div><strong>Step 1 (Subgame at Node 2):</strong> Facing entry, Incumbent compares u_I(Accommodate) = 2 vs. u_I(Fight) = -1.</div>
                     <div className="text-blue-900 font-semibold pl-3">
@@ -3551,29 +3607,21 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </div>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
             </div>
           )}
 
           {selectedWeek.id === 3 && (
-            <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                <div>
-                  <h3 className="font-bold text-slate-900 text-base">
-                    Formal Analysis: Nash Equilibrium & Oligopoly Models (Week 3)
-                  </h3>
-                  <p className="text-slate-600 text-xs">
-                    Best Response Correspondences, IESDS Algorithm, Cournot Quantity vs. Bertrand Price Competition.
-                  </p>
-                </div>
-                <span className="px-2 py-0.5 bg-blue-100 text-blue-800 text-[10px] font-bold rounded">
-                  Formal Analysis · Week 3
-                </span>
-              </div>
-
-              <div className="space-y-3">
+            <div className="border-t border-slate-200">
+              <EditorialSection
+                title="1. Nash Equilibrium Formal Definition &amp; Interactive IESDS Matrix"
+                summary="Best-response fixed-point definition and step-by-step iterated elimination of dominated strategies."
+                meta="Nash (1950)"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg font-mono text-xs space-y-2">
-                  <div className="text-blue-900 font-bold">Nash Equilibrium Definition (Nash, 1950):</div>
+                  <div className="text-blue-900 font-semibold">Nash Equilibrium Definition (Nash, 1950):</div>
                   <div className="text-slate-800 text-[11px]">
                     A strategy profile s* = (s_1*, ..., s_n*) is a Nash Equilibrium if and only if:<br />
                     <span className="font-bold text-blue-950">
@@ -3582,20 +3630,23 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
                 </div>
 
-                {/* Interactive Dominance Solvable & IESDS Matrix Solver */}
-                <div className="space-y-2">
-                  <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-blue-600"></span>
-                    Interactive IESDS Algorithm & Pure Strategy Nash Equilibrium Finder
-                  </div>
+                <div>
                   <DominanceSolvableMatrix initialPresetId="classic_3x3" />
                 </div>
+              </EditorialSection>
 
+              <EditorialSection
+                title="2. Oligopoly Models: Cournot Quantity vs. Bertrand Price Competition"
+                summary="Contrast positive Cournot margins against zero-profit Bertrand undercutting."
+                meta="Week 3"
+                defaultOpen={false}
+                expandSignal={expandSignal}
+              >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                   <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
-                    <div className="font-bold text-slate-900 flex items-center justify-between">
+                    <div className="font-semibold text-slate-900 flex items-center justify-between">
                       <span>Cournot Duopoly (Quantity)</span>
-                      <span className="text-[10px] px-1.5 py-0.5 bg-blue-100 text-blue-800 rounded">Strategic Substitutes</span>
+                      <span className="text-[11px] text-blue-700 font-medium">Strategic Substitutes</span>
                     </div>
                     <div className="font-mono text-[11px] text-slate-700 space-y-1 bg-white p-2.5 rounded border border-slate-200">
                       <div>Market Price: P(Q) = a - b(q_1 + q_2)</div>
@@ -3606,9 +3657,9 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                   </div>
 
                   <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg space-y-2">
-                    <div className="font-bold text-slate-900 flex items-center justify-between">
+                    <div className="font-semibold text-slate-900 flex items-center justify-between">
                       <span>Bertrand Duopoly (Price)</span>
-                      <span className="text-[10px] px-1.5 py-0.5 bg-rose-100 text-rose-800 rounded">The Bertrand Trap</span>
+                      <span className="text-[11px] text-rose-700 font-medium">The Bertrand Trap</span>
                     </div>
                     <div className="font-mono text-[11px] text-slate-700 space-y-1 bg-white p-2.5 rounded border border-slate-200">
                       <div>Consumers buy from min(p_1, p_2)</div>
@@ -3618,7 +3669,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
                     </div>
                   </div>
                 </div>
-              </div>
+              </EditorialSection>
             </div>
           )}
         </div>
@@ -3645,40 +3696,41 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({ selectedWeek
       )}
 
       {/* FOOTER CORE CONCEPTS & CASES */}
-      <div className="pt-6 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
-          <h4 className="font-bold text-slate-900 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-600"></span>
+      <div className="pt-6 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+        <div className="space-y-2">
+          <h4 className="font-semibold text-slate-900">
             Curriculum Core Concepts
           </h4>
-          <ul className="space-y-1 text-slate-600">
+          <ul className="space-y-1.5 text-slate-600">
             {selectedWeek.coreConcepts.map((c, i) => (
-              <li key={i} className="flex items-start gap-1.5">
-                <span className="text-blue-600 font-bold">•</span> {c}
+              <li key={i} className="flex items-start gap-2">
+                <span className="text-slate-400">•</span>
+                <span>{c}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 flex flex-col justify-between">
+        <div className="space-y-2 flex flex-col justify-between">
           <div>
-            <h4 className="font-bold text-slate-900 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+            <h4 className="font-semibold text-slate-900 mb-2">
               Real-World Strategic Applications
             </h4>
-            <ul className="space-y-1 text-slate-600">
+            <ul className="space-y-1.5 text-slate-600">
               {selectedWeek.businessCases.map((c, i) => (
-                <li key={i} className="flex items-start gap-1.5">
-                  <span className="text-emerald-600 font-bold">•</span> {c}
+                <li key={i} className="flex items-start gap-2">
+                  <span className="text-slate-400">•</span>
+                  <span>{c}</span>
                 </li>
               ))}
             </ul>
           </div>
           <button
+            type="button"
             onClick={() => setLearningMode("cases")}
-            className="mt-3 text-[11px] font-semibold text-indigo-700 hover:text-indigo-900 flex items-center gap-1 self-start"
+            className="mt-3 text-xs font-medium text-blue-700 hover:text-blue-900 self-start transition-colors"
           >
-            <span>🏢</span> Open 4-Pillar Case Dossiers & Sources →
+            Open 4-Pillar Case Dossiers &amp; Sources →
           </button>
         </div>
       </div>

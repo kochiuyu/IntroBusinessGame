@@ -61,6 +61,10 @@ The platform includes bespoke, interactive visualizers for each strategic domain
   - *Costly Signalling & Warranty Lab:* Evaluating Separating Equilibrium IC constraints ($c_H \le \Delta p \le c_L$) for HK Phone's 2-year free replacement warranty (5% vs. 40% failure rates) alongside buyer-carelessness moral hazard and deductibles.
   - *Screening Contract Menu & Wealth Constraint Explorer:* Designing self-selecting loan contracts (low rate / high collateral vs. high rate / low collateral) and stress-testing credit exclusion of asset-poor safe borrowers.
   - *Moral Hazard Control & 6-Step Canvas:* Quantitative trade-off simulator balancing Input Monitoring vs. Output Pay (external noise and metric gaming) plus an interactive 6-Step Information-Problem Canvas.
+- **Week 11 — Course Conclusion & Executive Synthesis Workbench:**
+  - *Master Game-Selection Diagnostic Flowchart:* Step-by-step interactive classifier routing real-world business problems across timing, repetition, bidding architecture, and hidden information directly into the matching simulator (Weeks 1–10).
+  - *10-Week Formula & Framework Cheat Sheet:* Cluster-filtered and searchable KaTeX reference ledger summarizing equilibrium conditions, executive rules, and worked numeric examples across all 10 core modules.
+  - *Mixed-Topic Capstone Drills:* Multi-stage boardroom scenarios combining spectrum auctions, commitment devices, bargaining patience, and costly signalling.
 
 ### 3. Real-World Business Cases & Strategic Dossiers
 Deep-dive case studies spanning multiple industries:
@@ -82,7 +86,7 @@ Deep-dive case studies spanning multiple industries:
 
 ---
 
-## 📚 12-Week Curriculum Architecture
+## 📚 Streamlined Curriculum Architecture (Weeks 0–10 + Course Conclusion)
 
 | Week | Title | Core Strategic Focus | Status |
 | :---: | :--- | :--- | :---: |
@@ -97,8 +101,7 @@ Deep-dive case studies spanning multiple industries:
 | **8** | **Auctions II: Mechanism Design & Ad Auctions** | Winner's curse remedy; cartel collusion breakdown; Myerson reserve r*; Google GSP ads; SMRA spectrum | **Active** |
 | **9** | **Bargaining, Negotiation & Value Capture** | Nash bargaining; Rubinstein alternating offers; patience $\delta$; package deals; 5-part canvas | **Active** |
 | **10** | **Asymmetric Information & Mechanism Design** | Lemons unraveling; adverse selection vs. moral hazard; warranties & signalling; screening menus; 6-step canvas | **Active** |
-| **11** | **Platform Competition & Network Effects** | Two-sided markets; cross-side externalities; multihoming; chicken-and-egg problem | *Upcoming* |
-| **12** | **Coopetition & The Strategic Playbook** | Value Net (Brandenburger & Nalebuff); ecosystem governance; course synthesis | *Upcoming* |
+| **11** | **Course Conclusion & Executive Synthesis** | Master diagnostic flowchart; 10-week KaTeX formula ledger; cross-topic capstone synthesis | **Active** |
 
 ---
 

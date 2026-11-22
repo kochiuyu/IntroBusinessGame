@@ -1,6 +1,6 @@
 {
   "name": "Strategic Thinking: Game Theory for Business Strategy",
-  "description": "Executive education platform and 12-week curriculum for applied game theory in business strategy, pricing, and market competition.",
+  "description": "Executive education platform covering 10 core modules plus a Capstone Course Synthesis on applied game theory in business strategy, pricing, auctions, bargaining, and asymmetric information.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
