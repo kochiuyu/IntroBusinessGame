@@ -1,0 +1,555 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{myslide}
+
+% Consistent player colors throughout the deck.
+% Color is supplemented by payoff order, labels, and bold best-response marks.
+\newcommand{\rowpay}[1]{\textcolor{rowblue}{#1}}
+\newcommand{\colpay}[1]{\textcolor{colred}{#1}}
+\newcommand{\payoff}[2]{(\rowpay{#1},\colpay{#2})}
+
+\title[Strategic Interaction]{Week 1: The Nature of Strategic Interaction}
+\subtitle{Strategic Games, Dominant Strategies, and the Prisoner's Dilemma}
+\author{Chiu Yu Ko}
+\institute{CUHK Business School}
+\date{Semester 2026--27 Term 1}
+
+\begin{document}
+
+% --- Frame 1 ---
+\begin{frame}
+    \titlepage
+    \vspace{-0.35cm}
+    \begin{center}
+        \large When your best decision depends on what someone else decides.
+    \end{center}
+    \note[item]{Week 0 introduced strategic interdependence. Today we return to the pricing decision and learn how to solve it systematically.}
+\end{frame}
+
+% --- Frame 2 ---
+\begin{frame}{Return to the Pricing Decision}
+    \begin{block}{The Situation}
+        Two competing firms choose prices simultaneously. Neither observes the other's current choice before deciding.
+    \end{block}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Rival: Maintain} & \textbf{Rival: Cut} \\
+            \midrule
+            You: Maintain & $\payoff{8}{8}$ & $\payoff{2}{12}$ \\
+            You: Cut      & $\payoff{12}{2}$ & $\payoff{4}{4}$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \vspace{0.35cm}
+    \begin{center}\Large\textbf{Can we solve this without guessing what the rival will do?}\end{center}
+    \vfill
+    \footnotesize
+    \textcolor{rowblue}{First payoff: row player (you)}\hfill
+    \textcolor{colred}{Second payoff: column player (rival)}
+    \note[item]{Color is a reading aid. Payoff position, player labels, and later bold marks preserve meaning in grayscale and for students with color-vision differences.}
+\end{frame}
+
+% --- Frame 3 ---
+\begin{frame}{Today's Learning Outcomes}
+    \begin{block}{By the end of class, you should be able to:}
+        \begin{enumerate}
+            \item define a strategic game using players, strategies, and payoffs;
+            \item read and construct a two-player payoff matrix;
+            \item identify each player's best responses;
+            \item identify whether a player has a dominant strategy;
+            \item explain the Prisoner's Dilemma and defend its payoff assumptions.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\section{Diagnose the Game}
+
+% --- Frame 4 ---
+\begin{frame}{Diagnose the Pricing Game}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Players and Strategies}
+                \begin{itemize}
+                    \item \textbf{Players:} two competing firms
+                    \item \textbf{Strategies:} maintain or cut price
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Payoffs and Structure}
+                \begin{itemize}
+                    \item \textbf{Payoffs:} profits from each outcome
+                    \item \textbf{Structure:} one-shot and simultaneous
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.4cm}
+    \begin{alertblock}{Simultaneous Does Not Mean the Same Clock Time}
+        It means that neither firm observes the other's current choice before deciding.
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 5 ---
+\begin{frame}{How to Read a Payoff Matrix}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{center}
+                \renewcommand{\arraystretch}{1.5}
+                \begin{tabular}{>{\bfseries}lcc}
+                    \toprule
+                    & \textbf{Maintain} & \textbf{Cut} \\
+                    \midrule
+                    Maintain & $\payoff{8}{8}$ & $\payoff{2}{12}$ \\
+                    Cut      & $\payoff{12}{2}$ & $\payoff{4}{4}$ \\
+                    \bottomrule
+                \end{tabular}
+            \end{center}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{itemize}
+                \item The row player chooses a row.
+                \item The column player chooses a column.
+                \item \textcolor{rowblue}{Blue is the row player's payoff.}
+                \item \textcolor{colred}{Red is the column player's payoff.}
+                \item Compare one player's payoffs at a time.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{0.25cm}
+    \footnotesize Payoffs may be profits or ordinal numbers representing how players rank outcomes.
+\end{frame}
+
+\section{Solve the Game}
+
+% --- Frame 6 ---
+\begin{frame}{Best Response: Hold the Rival's Choice Fixed}
+    \begin{block}{Definition}
+        A player's \textbf{best response} is the action giving the highest payoff for a particular action chosen by the rival.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{If the rival maintains:}
+            \begin{itemize}
+                \item Maintain gives \textcolor{rowblue}{8}.
+                \item Cut gives \textcolor{rowblue}{12}.
+                \item Best response: \textbf{Cut}.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{If the rival cuts:}
+            \begin{itemize}
+                \item Maintain gives \textcolor{rowblue}{2}.
+                \item Cut gives \textcolor{rowblue}{4}.
+                \item Best response: \textbf{Cut}.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}\large\textbf{Fix the rival's action. Then compare your own payoffs.}\end{center}
+\end{frame}
+
+% --- Frame 7 ---
+\begin{frame}{Dominant Strategy}
+    \begin{block}{Definition}
+        A strategy is \textbf{strictly dominant} if it gives a higher payoff than every alternative, whatever the other player chooses.
+    \end{block}
+    \begin{itemize}
+        \setlength\itemsep{0.25cm}
+        \item If the rival maintains, cutting gives \textcolor{rowblue}{$12>8$}.
+        \item If the rival cuts, cutting gives \textcolor{rowblue}{$4>2$}.
+        \item Therefore, \textbf{Cut} is your strictly dominant strategy.
+        \item A player may have no dominant strategy in another game.
+    \end{itemize}
+    \vspace{0.3cm}
+    \begin{center}\large\textbf{Best against every rival action = dominant strategy}\end{center}
+\end{frame}
+
+% --- Frame 8 ---
+\begin{frame}{Solving Both Firms' Decisions}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.55}
+        \setlength{\tabcolsep}{15pt}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Rival: Maintain} & \textbf{Rival: Cut} \\
+            \midrule
+            You: Maintain
+            & $(\rowpay{8},\colpay{8})$
+            & $(\rowpay{2},\mathbf{\colpay{12}})$ \\
+            You: Cut
+            & $(\mathbf{\rowpay{12}},\colpay{2})$
+            & \fcolorbox{eqgreen}{green!8}{$(\mathbf{\rowpay{4}},\mathbf{\colpay{4}})$} \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \vspace{0.25cm}
+    \begin{itemize}
+        \item \textcolor{rowblue}{Cut} is the row player's best response in both columns.
+        \item \textcolor{colred}{Cut} is the column player's best response in both rows.
+        \item Both firms therefore cut, producing payoffs $\payoff{4}{4}$.
+    \end{itemize}
+    \begin{center}\footnotesize Bold colored numbers mark best responses; the green box marks the resulting outcome.\end{center}
+\end{frame}
+
+% --- Frame 9 ---
+\begin{frame}{The Prisoner's Dilemma}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Rival: Maintain} & \textbf{Rival: Cut} \\
+            \midrule
+            You: Maintain & \fcolorbox{blue!70}{blue!5}{$\payoff{8}{8}$} & $\payoff{2}{12}$ \\
+            You: Cut      & $\payoff{12}{2}$ & \fcolorbox{eqgreen}{green!8}{$\payoff{4}{4}$} \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item Each firm has an individual incentive to cut.
+        \item Both firms therefore end at mutual price cutting: $\payoff{4}{4}$.
+        \item Yet both would earn more under mutual price maintenance: $\payoff{8}{8}$.
+    \end{itemize}
+    \begin{alertblock}{The Strategic Dilemma}
+        Individually sensible choices can produce an outcome that is worse for everyone.
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 10 ---
+\begin{frame}{Individual Incentives Versus Collective Performance}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Individual Incentives}
+                Each firm prefers to cut regardless of the rival's action.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Collective Performance}
+                Both firms would earn more if both maintained their prices.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.5cm}
+    \begin{center}\Large\textbf{Individually rational choices need not produce the best collective outcome.}\end{center}
+\end{frame}
+
+% --- Frame 11 ---
+\begin{frame}{Solving the Model Versus Checking the Model}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Solve the Model}
+                What follows if the stated strategies and payoffs are correct?
+                \vspace{0.2cm}
+
+                Identify best responses and determine whether a dominant strategy exists.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Check the Model}
+                Are the strategies and payoff rankings credible in the actual business setting?
+                \vspace{0.2cm}
+
+                What evidence or changed assumption could reverse the conclusion?
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.4cm}
+    \begin{center}\large\textbf{A correct solution can still produce poor advice if the assumptions are wrong.}\end{center}
+\end{frame}
+
+\section{Applications}
+
+% --- Frame 12 ---
+\begin{frame}{Application 1: Food-Delivery Vouchers}
+    \begin{block}{Discussion Scenario}
+        Two delivery platforms simultaneously decide whether to offer a costly weekend voucher. A unilateral voucher may attract users, but matching vouchers reduce both platforms' margins.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Discuss the business logic:}
+            \begin{itemize}
+                \item What can a unilateral voucher gain?
+                \item What happens when both offer vouchers?
+                \item What happens when neither does?
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Build the model:}
+            \begin{itemize}
+                \item Identify players and strategies.
+                \item Rank the four outcomes.
+                \item Construct a payoff matrix.
+                \item Test for dominant strategies.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \begin{center}\large\textbf{Does your matrix have a Prisoner's-Dilemma structure? Why?}\end{center}
+\end{frame}
+
+% --- Frame 13 ---
+\begin{frame}{Application 2: Investment in AI Hardware}
+    \begin{block}{Discussion Scenario}
+        Two competing firms simultaneously decide whether to make a large AI-hardware investment. Investing may improve capability, but matching investments are costly and may leave relative positions unchanged.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Discuss the incentives:}
+            \begin{itemize}
+                \item What is gained by investing alone?
+                \item What is lost by not matching a rival?
+                \item How costly is mutual investment?
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Construct and analyse:}
+            \begin{itemize}
+                \item Define two strategies for each firm.
+                \item Explain the four payoff rankings.
+                \item Draw the payoff matrix.
+                \item Identify any dominant strategy.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Comparison Question}
+        Which assumption makes this game similar to, or different from, the voucher game?
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 14 ---
+\begin{frame}{Checklist for the Two Application Matrices}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Construct the Game}
+                \begin{itemize}
+                    \item Clear players and strategies
+                    \item Four outcomes explained before numbered
+                    \item Payoffs linked to business logic
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Analyse the Game}
+                \begin{itemize}
+                    \item Compare one player's payoffs at a time
+                    \item Test every rival action for dominance
+                    \item State whether the PD label is justified
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Final Check}
+        Can another reader reconstruct the payoff ranking and identify the assumption driving your conclusion?
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 15 ---
+\begin{frame}{Application Debrief}
+    \begin{enumerate}
+        \setlength\itemsep{0.35cm}
+        \item Did the two applications produce the same strategic structure?
+        \item Which payoff assumption created or removed a dominant strategy?
+        \item When was the Prisoner's-Dilemma label justified?
+        \item What evidence would a manager need before acting?
+    \end{enumerate}
+    \begin{block}{Managerial Lesson}
+        Solving a matrix is often easy. Constructing and defending the payoff ranking is the demanding part.
+    \end{block}
+\end{frame}
+
+% --- Frame 16 ---
+\begin{frame}{Optional Extension: Airline Baggage Policy}
+    \begin{block}{Use If Time Allows, or Continue Next Class}
+        Two airlines simultaneously decide whether to charge separately for checked baggage. A fee generates ancillary revenue but may affect demand, brand position, and customer retention.
+    \end{block}
+    \begin{enumerate}
+        \item Define the players and their two strategies.
+        \item Explain how each airline ranks the four outcomes.
+        \item Construct a payoff matrix and test for dominant strategies.
+        \item Decide whether the game is a Prisoner's Dilemma.
+        \item Identify one assumption that could reverse the conclusion.
+    \end{enumerate}
+\end{frame}
+
+\section{Consolidate}
+
+% --- Frame 17 ---
+\begin{frame}{Week 1: Main Takeaways}
+    \begin{enumerate}
+        \item A strategic game identifies players, strategies, and payoffs.
+        \item A payoff matrix represents the outcomes of interacting choices.
+        \item A best response is the best action against a particular rival action.
+        \item A dominant strategy is best against every rival action.
+        \item Individually rational choices may be collectively poor.
+        \item Business recommendations depend on defensible payoff assumptions.
+    \end{enumerate}
+    \begin{center}\large\textbf{Model the game. Compare payoffs. Identify dominance. Question the assumptions.}\end{center}
+\end{frame}
+
+% --- Frame 18 ---
+\begin{frame}{Exit Ticket and Looking Ahead}
+    \begin{block}{Exit Ticket}
+        Give one business example of strategic interdependence. Identify the players and strategies, and explain how one player's action changes the other's payoff.
+    \end{block}
+    \begin{block}{Before Week 2}
+        Complete the pre-reading on sequential moves. Come ready to ask:
+        \begin{center}\large\textbf{What changes when one player moves first and the other observes that action?}\end{center}
+    \end{block}
+\end{frame}
+
+% ==================================================
+% SUPPLEMENTARY SLIDES
+% ==================================================
+\appendix
+\section*{Supplementary Information}
+% --- Unnumbered separator: supplementary slides begin ---
+\begin{frame}[noframenumbering]
+    \begin{center}
+        {\Huge\textbf{Optional Supplementary Slides}\par}
+        \vspace{0.65cm}
+        {\Large Payoff interpretation, dominance checks, and common modelling errors\par}
+        \vspace{0.55cm}
+        {\normalsize These slides are not part of the main Week 1 slide count.\par}
+    \end{center}
+    \note[item]{The main Week 1 lesson ends here. Everything after this separator is optional supplementary material.}
+    \note[item]{The following slides explain where the pricing-game payoffs come from, verify the dominant-strategy comparisons, and clarify the assumptions behind the Prisoner's-Dilemma classification.}
+    \note[item]{Use these slides for independent revision or when students need a slower explanation of payoff construction and dominance.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Strict, Weak, and No Dominance}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.35cm} X X}
+        \toprule
+        Case & Comparison of $A$ with $B$ & Conclusion \\
+        \midrule
+        Strict dominance & $A$ gives a higher payoff than $B$ against every rival choice. & $A$ is strictly dominant. \\
+        \addlinespace
+        Weak dominance & $A$ is never worse and is better against at least one rival choice. & $A$ is weakly dominant. \\
+        \addlinespace
+        No dominance & $A$ is better against one rival choice, while $B$ is better against another. & Neither dominates. \\
+        \bottomrule
+    \end{tabularx}
+    \begin{alertblock}{Common Error}
+        A strategy is not dominant merely because it produces the single highest payoff somewhere in the matrix.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Why Assumptions Matter}
+    \begin{columns}[T]
+        \begin{column}{0.47\textwidth}
+            \begin{block}{Possible Logic A}
+                Fee revenue is large, switching is limited, and both airlines face similar incentives.
+                \vspace{0.2cm}
+
+                Charging may be dominant and generate a Prisoner's-Dilemma-type outcome.
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{block}{Possible Logic B}
+                One airline has premium positioning and gains differentiation value from including baggage.
+                \vspace{0.2cm}
+
+                The airlines may have asymmetric payoffs and different best responses.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{center}\large\textbf{Same question, different defensible models, different recommendations.}\end{center}
+\end{frame}
+
+
+
+\begin{frame}[noframenumbering]{Where Do the Pricing Payoffs Come From?}
+    \begin{block}{Payoffs Are a Model, Not Raw Facts}
+        The values summarise how each firm ranks the four pricing outcomes. They may be interpreted as illustrative profit indices, but they are not estimated accounting profits.
+    \end{block}
+    \begin{enumerate}
+        \item Start from the profit under mutual price maintenance.
+        \item Add the gain from cutting while the rival maintains.
+        \item Subtract the loss from maintaining while the rival cuts.
+        \item Account for the margin damage when both firms cut.
+    \end{enumerate}
+    \begin{alertblock}{Important}
+        The strategic result depends on the ranking $12>8>4>2$, not on a claim that these exact values have been measured.
+    \end{alertblock}
+    \note[item]{This slide makes explicit that the matrix is illustrative. The numbers encode a business story about customer capture and margin erosion.}
+    \note[item]{For pure best-response and dominance analysis, another set of values gives the same result if it preserves every relevant conditional comparison.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Building the Pricing Payoffs}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3.35cm} X p{1.2cm}}
+        \toprule
+        Outcome for one firm & Illustrative business interpretation & Payoff \\
+        \midrule
+        Cut while rival maintains & Mutual-maintenance benchmark $8$ plus a customer-capture gain of $4$. & 12 \\
+        \addlinespace
+        Both maintain & Both preserve price and margin; use this as the benchmark outcome. & 8 \\
+        \addlinespace
+        Both cut & Competitive discounting reduces the benchmark by $4$ through lower margins. & 4 \\
+        \addlinespace
+        Maintain while rival cuts & Margin is preserved partly, but lost demand reduces the benchmark by $6$. & 2 \\
+        \bottomrule
+    \end{tabularx}
+    \begin{block}{What the Numbers Encode}
+        The firm prefers unilateral cutting most, mutual maintenance next, mutual cutting next, and maintaining against a price-cutting rival least.
+    \end{block}
+    \note[item]{The decomposition is illustrative and chosen to reproduce the stated payoffs. It is not an empirical estimate of a particular market.}
+    \note[item]{In an applied case, the components should be supported by evidence on demand response, margin, capacity, customer loyalty, and the duration of the price change.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Dominance and Prisoner's-Dilemma Verification}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Best-Response Checks}
+                If the rival maintains:
+                \[
+                    12>8.
+                \]
+                If the rival cuts:
+                \[
+                    4>2.
+                \]
+                Cut is therefore strictly dominant.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Dilemma Check}
+                Mutual maintenance gives each firm 8.
+                Mutual cutting gives each firm 4.
+                \[
+                    8>4.
+                \]
+                Both prefer mutual maintenance to the dominant-strategy outcome.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Complete Ordering}
+        $T=12>R=8>P=4>S=2$. This is the ordering required by the illustrated Prisoner's Dilemma.
+    \end{alertblock}
+    \note[item]{The two conditional comparisons establish strict dominance. The comparison between mutual maintenance and mutual cutting establishes the collective loss.}
+    \note[item]{Do not label a real price competition a Prisoner's Dilemma until all four rankings are defended.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{What Could Reverse the Pricing Result?}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{4.2cm} X}
+        \toprule
+        Changed assumption & Possible effect on the payoff ranking \\
+        \midrule
+        Customers respond weakly to a unilateral price cut & The payoff 12 may fall, so cutting may no longer beat maintaining when the rival maintains. \\
+        \addlinespace
+        Capacity limits prevent serving captured demand & The gain from unilateral cutting may be smaller. \\
+        \addlinespace
+        Discounting causes severe margin or brand damage & Mutual cutting may become still less attractive, and unilateral cutting may also lose appeal. \\
+        \addlinespace
+        Strong differentiation or customer loyalty & Maintaining against a cutting rival may be less damaging than represented by payoff 2. \\
+        \bottomrule
+    \end{tabularx}
+    \begin{block}{Managerial Lesson}
+        Solve the stated matrix first. Then test the customer-response, margin, capacity, and positioning assumptions that generated it.
+    \end{block}
+    \note[item]{These are modelling sensitivity checks, not factual claims about a named firm or market.}
+    \note[item]{The purpose is to identify which business evidence would be required before turning the illustrative matrix into managerial advice.}
+\end{frame}
+
+\end{document}

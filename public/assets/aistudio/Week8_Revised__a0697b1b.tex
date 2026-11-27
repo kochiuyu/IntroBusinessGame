@@ -1,0 +1,682 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+
+\usepackage{myslide}
+
+\title[Auction Design]{Week 8: Auctions Part 2}
+
+\subtitle{Smart Auction Design for Sellers, Buyers, and Platforms}
+
+\author{Chiu Yu Ko}
+
+\institute{CUHK Business School}
+
+\date{Semester 2026--27 Term 1}
+
+\begin{document}
+
+% ==================================================
+% MAIN DECK
+% ==================================================
+
+% --- Frame 1 ---
+\begin{frame}
+    \titlepage
+    \vspace{-0.35cm}
+    \begin{center}
+        \large The designer chooses rules that shape entry, information, allocation, payment, and trust.
+    \end{center}
+    \note[item]{Week 7 treated auction rules as given from the bidder perspective. Week 8 changes perspective: the designer chooses the rules and predicts bidder responses.}
+    \note[item]{The designer must anticipate how bidders respond to the rules rather than selecting a format in isolation.}
+\end{frame}
+
+% --- Frame 2: Transition ---
+\begin{frame}{From Week 7 to Week 8}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 7: Bidder Perspective}
+                \begin{itemize}
+                    \setlength\itemsep{0.12cm}
+                    \item Estimate value and winning risk.
+                    \item Understand the payment rule.
+                    \item Decide how aggressively to bid.
+                    \item Treat the auction rules as given.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 8: Designer Perspective}
+                \begin{itemize}
+                    \setlength\itemsep{0.12cm}
+                    \item Define the design objective.
+                    \item Choose the auction rules.
+                    \item Predict bidder responses.
+                    \item Protect participation, quality, and trust.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}
+        \large\textbf{The bidder asks how to respond to the rules; the designer asks how the rules change behaviour.}
+    \end{center}
+    \note[item]{This transition restores the course sequence explicitly. Week 7 treated the mechanism as fixed; Week 8 makes the mechanism itself the strategic choice.}
+\end{frame}
+
+% --- Frame 3 ---
+\begin{frame}{Opening Decision: Should the Seller Set a Reserve?}
+    \begin{block}{The Situation}
+        A seller values an asset at HK\$60 million. Two bidders submit HK\$40 million and HK\$50 million.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{No Reserve}
+                The asset may be sold below the seller's fallback value.
+                \vspace{0.15cm}
+                A transaction is more likely, but the seller may regret the sale.
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Reserve at HK\$60M}
+                The asset remains unsold unless a bid reaches the floor.
+                \vspace{0.15cm}
+                The seller is protected, but the auction may fail.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.25cm}
+    \begin{center}
+        \Large\textbf{Is the reserve protecting value, discouraging entry, or screening for stronger bidders?}
+    \end{center}
+    \note[item]{The recording used this HK\$60 million seller value and the HK\$40 million and HK\$50 million bids.}
+\end{frame}
+
+% --- Frame 4 ---
+\begin{frame}{Today's Learning Outcomes}
+    \begin{block}{By the end of class, you should be able to:}
+        \begin{enumerate}
+            \item define the designer's objective, fallback option, and constraints;
+            \item choose an appropriate auction format and reserve rule;
+            \item balance learning, privacy, participation, and integrity;
+            \item combine price with quality or predicted performance;
+            \item recommend a design by predicting bidder responses and trade-offs.
+        \end{enumerate}
+    \end{block}
+    \note[item]{The class focused on economic reasoning rather than advanced mechanism-design mathematics.}
+\end{frame}
+
+\section{Design Foundations}
+
+% --- Frame 5 ---
+\begin{frame}{Why Use an Auction Instead of a Posted Price?}
+    \begin{columns}[T]
+        \begin{column}{0.31\textwidth}
+            \begin{block}{Posted Price Fits When}
+                \begin{itemize}
+                    \item demand is stable;
+                    \item the seller has reliable history;
+                    \item the product is standardised;
+                    \item the demand curve can be estimated.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.31\textwidth}
+            \begin{block}{Auction Fits When}
+                \begin{itemize}
+                    \item the item is unique;
+                    \item bidder values change quickly;
+                    \item new bidders or uses emerge;
+                    \item the seller lacks a reliable price.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.31\textwidth}
+            \begin{alertblock}{Platform Example}
+                Keyword value changes with new products, entrants, locations, and conversion opportunities.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.25cm}
+    \begin{center}
+        \large\textbf{If the seller knew current willingness to pay reliably, it could simply set a price.}
+    \end{center}
+    \note[item]{The class asked why Google auctions keywords despite having extensive historical data. The market changes too quickly for a fixed price to capture current demand consistently.}
+\end{frame}
+
+% --- Frame 6 ---
+\begin{frame}{Start with the Design Objective}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.8cm} X}
+        \toprule
+        Objective & Design Question \\
+        \midrule
+        Revenue & How can the seller capture value without driving bidders away? \\
+        \addlinespace[0.08cm]
+        Efficiency & How can the item reach the bidder who values it most? \\
+        \addlinespace[0.08cm]
+        Procurement value & How should price, quality, delivery, and risk be combined? \\
+        \addlinespace[0.08cm]
+        Market health & Will the rules sustain entry, trust, and repeated participation? \\
+        \addlinespace[0.08cm]
+        Integrity & Can collusion, favouritism, and manipulation be deterred and detected? \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.25cm}
+    \begin{center}
+        \small\textbf{A rule cannot be judged without first stating what the designer is trying to achieve.}
+    \end{center}
+\end{frame}
+
+% --- Frame 7 ---
+\begin{frame}{Map the Auction Environment}
+    \begin{columns}[T]
+        \begin{column}{0.62\textwidth}
+            \begin{itemize}
+                \item What is allocated: one unit, identical units, ranked slots, packages, or a contract?
+                \item Are values private, common, or interdependent?
+                \item How many serious bidders can participate, and how costly is entry?
+                \item Are bidders symmetric in budget, information, scale, and capability?
+                \item What information can be disclosed without revealing sensitive demand?
+                \item What happens if no acceptable bid is received?
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.34\textwidth}
+            \begin{block}{Class Examples}
+                \begin{itemize}
+                    \item Keyword and ad slots
+                    \item Gourmet coffee batches
+                    \item Fish-market auctions
+                    \item Land and licence sales
+                    \item Procurement contracts
+                    \item IPO investor rounds
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \begin{center}
+        \small\textbf{The environment determines which rules are useful and which risks become important.}
+    \end{center}
+\end{frame}
+
+% --- Frame 8 ---
+\begin{frame}{Format Choice: Open, Sealed, or Multi-Round?}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2cm} X X X}
+        \toprule
+        Dimension & Open / Ascending & Sealed Bid & Multi-Round \\
+        \midrule
+        Learning & Observe rivals and update & No direct learning from rival bids & Disclose information in stages \\
+        \addlinespace[0.06cm]
+        Common values & Can reduce uncertainty & Relies more on private estimates & Due diligence can improve estimates \\
+        \addlinespace[0.06cm]
+        Privacy & Reveals activity & Protects bids more strongly & Later rounds identify selected bidders \\
+        \addlinespace[0.06cm]
+        Collusion & May facilitate signals & Harder to monitor a ring & Dropouts and rounds can still be manipulated \\
+        \addlinespace[0.06cm]
+        Process & May take time & Fast submission & Longer but supports screening \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.2cm}
+    \begin{center}
+        \small\textbf{Choose the format by asking whether learning is valuable enough to justify greater visibility.}
+    \end{center}
+    \note[item]{The recording compared open bidding with simultaneous sealed bids and described multi-round processes in which lower bidders are screened before receiving additional information.}
+\end{frame}
+
+% --- Frame 9 ---
+\begin{frame}{Reserve Prices: Two Effects on Competition}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Effect 1: Fewer Bidders}
+                A higher reserve discourages bidders whose values are unlikely to reach the floor.
+                \vspace{0.15cm}
+                Fewer rivals can reduce competitive pressure among those who remain.
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Effect 2: Stronger Selection}
+                Entrants know that the remaining field contains relatively high-value bidders.
+                \vspace{0.15cm}
+                Conditional on entry, bidding may become more aggressive.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.35cm}
+    \begin{center}
+        \large\textbf{A reserve may reduce participation but select a stronger competitive field.}
+    \end{center}
+    \note[item]{These two competing effects were developed explicitly in the class after the opening reserve example.}
+\end{frame}
+
+% --- Frame 10 ---
+\begin{frame}{Information Disclosure: Learning Versus Exposure}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Why Reveal Information?}
+                \begin{itemize}
+                    \item support bidder updating;
+                    \item reduce winner's-curse fear;
+                    \item improve valuation quality;
+                    \item encourage common-value participation.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Why Limit Information?}
+                \begin{itemize}
+                    \item protect identity and demand;
+                    \item reduce signalling and coordination;
+                    \item avoid exposing urgency;
+                    \item protect future bargaining position.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \begin{block}{Repeated Platform Auctions}
+        If a platform can reuse today's truthful bid to raise tomorrow's floor or price, bidders may shade despite a nominally truthful rule.
+    \end{block}
+    \note[item]{The class linked open-auction learning to common-value settings and linked privacy to repeated advertising auctions and large purchases split across time.}
+\end{frame}
+
+% --- Frame 11 ---
+
+% --- Frame 12 ---
+\begin{frame}{Design Participation and the Market Boundary}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Participation Rules}
+                \begin{itemize}
+                    \item Bid preparation is costly.
+                    \item Complex qualification can deter capable bidders.
+                    \item More invited bidders do not guarantee more effective competition.
+                    \item Serious bidders need sufficient expected surplus.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Packaging Rules}
+                \begin{itemize}
+                    \item Too narrow may leave only one serious bidder.
+                    \item Too broad may exclude smaller firms.
+                    \item Balance rivalry with targeting and bidder fit.
+                    \item Define product, geography, audience, time, and frequency.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.25cm}
+    \begin{center}
+        \large\textbf{The designer chooses both who can enter and what they compete for.}
+    \end{center}
+\end{frame}
+
+% --- Frame 13 ---
+\begin{frame}{Collusion and Bid-Rigging}
+    \small
+    \begin{columns}[T]
+        \begin{column}{0.31\textwidth}
+            \begin{alertblock}{Common Patterns}
+                \begin{itemize}
+                    \item Bid rotation
+                    \item Cover bids
+                    \item Market allocation
+                    \item Suspicious subcontracting
+                    \item Coordinated withdrawal
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.31\textwidth}
+            \begin{block}{Why It Can Persist}
+                Repeated tenders allow firms to sacrifice one contract today in return for being allowed to win another later.
+            \end{block}
+        \end{column}
+        \begin{column}{0.31\textwidth}
+            \begin{block}{Design Response}
+                \begin{itemize}
+                    \item Expand credible entry
+                    \item Secure independent submission
+                    \item Screen repeated patterns
+                    \item Audit ownership and subcontracting
+                    \item Enforce penalties
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \begin{center}
+        \small\textbf{Format alone does not eliminate collusion; design, detection, and enforcement must work together.}
+    \end{center}
+    \note[item]{The class used building-renovation procurement and alternating tender winners to explain bidding rings and cover bids.}
+\end{frame}
+
+% --- Frame 14 ---
+
+% --- Frame 15 ---
+\begin{frame}{Price Alone Is Often the Wrong Ranking Rule}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.7cm} X p{3.6cm}}
+        \toprule
+        Component & Why It Matters & Possible Measure \\
+        \midrule
+        Bid or price & Direct auction revenue or procurement cost & Bid amount or evaluated price \\
+        \addlinespace[0.08cm]
+        Predicted performance & Expected click, purchase, or delivery value & Click-through rate, conversion, expected value \\
+        \addlinespace[0.08cm]
+        Quality and relevance & Protect user experience and platform trust & Ad relevance, landing-page quality \\
+        \addlinespace[0.08cm]
+        Capability and compliance & Reduce delivery and integrity risk & Reviews, certification, minimum standard \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.25cm}
+    \begin{center}
+        \small\textbf{Reward the outcome the platform or buyer values, not merely the largest bid.}
+    \end{center}
+    \note[item]{Student presentations emphasized predicted performance, ad relevance, review thresholds, social acceptance, and own-content fallback value.}
+\end{frame}
+
+\section{Apply the Design Logic}
+
+% --- Frame 16 ---
+\begin{frame}{Application: Build an Advertising-Auction Recommendation}
+    %\begin{block}{Choose One Market and One Focal Design Choice}
+    %    Search advertising, Maps priority, YouTube ads, TV ad slots, or display advertising.
+    %\end{block}
+    \vspace{-0.52cm}
+    \begin{columns}[T,onlytextwidth]
+    \small
+        \begin{column}{0.49\textwidth}
+            \begin{block}{1. Diagnose Objective and Environment}
+                \begin{enumerate}
+                    \setlength\itemsep{0pt}
+                    \setlength\parskip{0pt}
+                    \item \textbf{Goal \& fallback:} Value beyond price; unsold option?
+                    \item \textbf{Unit:} What exact slot or package is allocated?
+                    \item \textbf{Bidders:} How many serious entrants and how symmetric?
+                    \item \textbf{Information:} Does learning or privacy matter more?
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{block}{2. Recommend One Rule (Choose One)}
+                \begin{itemize}
+                    \setlength\itemsep{0pt}
+                    \setlength\parskip{0pt}
+                    \item \textbf{Scoring:} price-only or quality-adjusted ranking;
+                    \item \textbf{Packaging:} narrow or broad market boundary;
+                    \item \textbf{Reserve:} reserve price or no reserve floor;
+                    \item \textbf{Format:} open, sealed-bid, or multi-round.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    %\vspace{0.08cm}
+    \begin{alertblock}{3. Predict Behaviour and Trade-off}
+        Complete this sentence: \textbf{Because the rule changes bidder behaviour by \underline{\hspace{2cm}}, it improves \underline{\hspace{1.6cm}}, but may create \underline{\hspace{1.8cm}}.}
+    \end{alertblock}
+    \note[item]{This is the guided practice for the public-tender question. Require each group to focus on one design choice rather than redesigning the entire platform.}
+    \note[item]{Notice how the 4 diagnostic questions in Block 1 map directly to the 4 rules in Block 2 and preview the Five-Part Design Canvas on the next slide.}
+\end{frame}
+
+% --- Frame 17 ---
+
+% --- Frame 18 ---
+\begin{frame}{The Five-Part Design Canvas}
+    \begin{enumerate}
+        \setlength\itemsep{0.22cm}
+        \item \textbf{Objective and fallback:} What outcome is valued, and what happens if no acceptable bid is received?
+        \item \textbf{Environment:} What is allocated, who can bid, and what information or asymmetry matters?
+        \item \textbf{Rule:} Choose format, reserve, disclosure, packaging, qualification, and scoring.
+        \item \textbf{Behavioural response:} How will the rule change entry, bidding, quality, privacy, or coordination?
+        \item \textbf{Trade-off and safeguard:} What can go wrong, and what proportionate safeguard addresses it?
+    \end{enumerate}
+    \vspace{0.22cm}
+    \begin{alertblock}{Answer Standard}
+        Do not list many rules. Recommend one coherent mechanism and explain the causal chain: \textbf{rule $\rightarrow$ bidder response $\rightarrow$ outcome $\rightarrow$ risk}.
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 19 ---
+\begin{frame}{Next-Class Application: Redesign a Public Tender}
+    \begin{block}{Scenario}
+        A public buyer faces few qualified firms, costly bid preparation, quality uncertainty, collusion risk, and post-award delivery risk.
+    \end{block}
+
+    \vspace{0.1cm}
+
+    \textbf{Questions:}
+    \begin{enumerate}
+        \setlength\itemsep{0.12cm}
+        \item What are the buyer's \textbf{primary objective, minimum standard, and fallback} if no bid qualifies?
+        \item Which \textbf{single rule change} (format, packaging, qualification, or scoring) do you recommend?
+        \item How will this rule change \textbf{entry, bidding aggressiveness, and collusion incentives}?
+        \item What is the main \textbf{downside risk} of your rule, and what \textbf{safeguard} addresses it?
+    \end{enumerate}
+
+    \note[item]{Students apply the Five-Part Design Canvas from the previous slide to answer these four focused questions in a one-page brief.}
+\end{frame}
+
+
+\section{Consolidate}
+
+% --- Frame 20 ---
+\begin{frame}{Week 8: Main Takeaways}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Choose the Mechanism}
+                \begin{itemize}
+                    \setlength\itemsep{0.10cm}
+                    \item Start with the objective and fallback.
+                    \item Match the format to information needs.
+                    \item Use reserves with entry effects in mind.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Protect the Market}
+                \begin{itemize}
+                    \setlength\itemsep{0.10cm}
+                    \item Keep participation worthwhile.
+                    \item Combine price with quality where needed.
+                    \item Anticipate privacy, collusion, and manipulation.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.28cm}
+    \begin{center}
+        \large\textbf{Define the objective. Choose the rule. Predict the response. Stress-test the mechanism.}
+    \end{center}
+\end{frame}
+
+% --- Frame 21 ---
+\begin{frame}{Exit Ticket and Looking Ahead}
+    \begin{block}{Exit Ticket}
+        Give one reason an open auction might help and one reason it might hurt. What feature of the environment determines the balance?
+    \end{block}
+    \vspace{0.35cm}
+    \begin{block}{Before the Next Class}
+        Prepare the one-page public-tender recommendation using the five-part design canvas: objective, environment, rule, behavioural response, and trade-off with safeguard.
+    \end{block}
+    \note[item]{A good answer identifies the bidder response caused by the rule, not merely the rule itself.}
+\end{frame}
+
+% ==================================================
+% SUPPLEMENTARY SLIDES
+% ==================================================
+\appendix
+\section*{Supplementary Information}
+
+% --- Appendix separator ---
+\begin{frame}[noframenumbering]
+    \begin{center}
+        {\Huge\textbf{Optional Supplementary Slides}\par}
+        \vspace{0.65cm}
+        {\Large Reserve trade-offs, scoring rules, and integrity checks\par}
+        \vspace{0.55cm}
+        {\normalsize These slides are not part of the main Week 8 slide count.\par}
+    \end{center}
+\end{frame}
+
+% --- Appendix 1 ---
+\begin{frame}[noframenumbering]{Supplementary: Privacy in Repeated Auctions}
+    \begin{block}{One-Shot Incentive}
+        A second-price private-value rule can make truthful bidding simple because payment is determined by a rival's bid.
+    \end{block}
+    \begin{alertblock}{Repeated-Use Concern}
+        A platform may learn the bidder's value and later raise floors, prices, or targeting terms.
+    \end{alertblock}
+    \begin{itemize}
+        \item Protect identities and commercially sensitive bid data.
+        \item Use clear data-governance and retention rules.
+        \item Separate current allocation data from future personalised pricing where appropriate.
+        \item Recognise that trust affects whether nominally truthful rules work in practice.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Packaging, Geography, and Time}
+    \begin{columns}[T]
+        \begin{column}{0.31\textwidth}
+            \begin{alertblock}{Too Narrow}
+                A highly specific keyword, location, or time slot may attract only one serious bidder.
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.31\textwidth}
+            \begin{block}{Balanced}
+                Combine related opportunities to create rivalry while preserving targeting and bidder fit.
+            \end{block}
+        \end{column}
+        \begin{column}{0.31\textwidth}
+            \begin{alertblock}{Too Broad}
+                Large packages may exclude smaller firms and force bidders to buy unwanted inventory.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.4cm}
+    \begin{center}
+        \large\textbf{The market boundary is a design choice, not a fixed fact.}
+    \end{center}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Lessons from the Class Applications}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{4.4cm} X}
+        \toprule
+        Application Insight & Design Implication \\
+        \midrule
+        Maps: review threshold and geographic grouping & Screen for quality and choose the radius or district carefully. \\
+        \addlinespace[0.08cm]
+        TV ads: price, quality, and social acceptance & Use multidimensional scoring and an own-content fallback. \\
+        \addlinespace[0.08cm]
+        Search ads: bid, quality, and predicted performance & Protect users and smaller high-quality advertisers. \\
+        \addlinespace[0.08cm]
+        YouTube: language, region, creator, and frequency & Segment inventory without creating unusable bundles. \\
+        \addlinespace[0.08cm]
+        Empty slot or organic result & No award can be better than accepting a low-value or harmful ad. \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Reserve-Price Trade-off}
+    \begin{block}{Expected Seller Value}
+        \[
+            E[\text{seller payoff}]
+            =\Pr(\text{sale})E[\text{payment}\mid\text{sale}]
+            +\Pr(\text{no sale})V_S,
+        \]
+        where $V_S$ is the seller's fallback value.
+    \end{block}
+    \begin{itemize}
+        \item Raising the reserve may increase payment conditional on sale.
+        \item Raising the reserve also increases the probability of no sale.
+        \item Entry may change when bidders anticipate a higher floor.
+        \item The best reserve depends on bidder values and the seller's fallback option.
+    \end{itemize}
+\end{frame}
+
+% --- Appendix 2 ---
+\begin{frame}[noframenumbering]{Supplementary: Procurement or Ad Scoring Rule}
+    \begin{block}{Illustrative Weighted Score}
+        \[
+            S_i=w_P P_i+w_Q Q_i+w_D D_i-w_R R_i,
+        \]
+        where the components represent price, quality, delivery or performance, and risk.
+    \end{block}
+    \begin{itemize}
+        \item Weights should reflect actual buyer or platform value.
+        \item Components measured on different scales must be normalised.
+        \item Measures should be auditable and difficult to manipulate.
+        \item Test the formula using sample bids before implementation.
+    \end{itemize}
+\end{frame}
+
+% --- Appendix 3 ---
+\begin{frame}[noframenumbering]{Supplementary: Multi-Unit Payment Rules}
+    \begin{block}{Illustrative Bids}
+        Two units are available, and three bidders submit 10, 9, and 8.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Uniform Price}
+                The bidders offering 10 and 9 win. Both pay the highest losing bid, 8.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Discriminatory Pricing}
+                Payment can depend on the bidder's own or individually relevant submitted bid, creating stronger incentives to shade.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.25cm}
+    \begin{alertblock}{Scope}
+        Multi-unit incentives are more complex than the single-unit second-price result and were treated only intuitively in class.
+    \end{alertblock}
+\end{frame}
+
+% --- Appendix 4 ---
+\begin{frame}[noframenumbering]{Supplementary: Collusion Diagnosis}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3.2cm} X}
+        \toprule
+        Warning Pattern & Alternative Explanations to Test \\
+        \midrule
+        Bid rotation & Capacity cycles, specialisation, or geographic cost differences \\
+        \addlinespace[0.08cm]
+        Identical bids or errors & Common templates, shared consultants, or coordination \\
+        \addlinespace[0.08cm]
+        Suspicious subcontracting & Legitimate capability needs or compensation within a ring \\
+        \addlinespace[0.08cm]
+        Coordinated withdrawals & Changed costs, common shocks, or strategic pressure \\
+        \bottomrule
+    \end{tabularx}
+    \begin{alertblock}{Important}
+        These patterns are warning signs, not proof. Investigation should combine bidding history, ownership, costs, capacity, communications, and subcontracting.
+    \end{alertblock}
+\end{frame}
+
+% --- Appendix 5 ---
+\begin{frame}[noframenumbering]{Supplementary: Common Errors}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3.7cm} X}
+        \toprule
+        Common Error & Better Check \\
+        \midrule
+        Open auctions eliminate winner's curse. & They may support learning, but common-value risk remains. \\
+        \addlinespace[0.06cm]
+        Sealed bids automatically break cartels. & Combine format with entry, monitoring, and enforcement. \\
+        \addlinespace[0.06cm]
+        A higher reserve always helps. & Include no-sale probability and bidder participation. \\
+        \addlinespace[0.06cm]
+        Lowest procurement bid creates best value. & Include quality, delivery, risk, and whole-life cost. \\
+        \addlinespace[0.06cm]
+        More invited bidders always improve competition. & Account for entry cost and expected winning probability. \\
+        \addlinespace[0.06cm]
+        One format maximises every objective. & State priorities and evaluate trade-offs explicitly. \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+\end{document}

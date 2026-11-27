@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { MathTex } from "./MathTex";
 
 export interface MixedStrategyPreset {
   id: string;
@@ -106,6 +107,15 @@ export const MixedStrategyVisualizer: React.FC<{
   const [activeTab, setActiveTab] = useState<"visualizer" | "indifference_proof">("visualizer");
   const [showTikzModal, setShowTikzModal] = useState<boolean>(false);
   const [copiedTikz, setCopiedTikz] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!showTikzModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowTikzModal(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showTikzModal]);
 
   const preset = MIXED_PRESETS.find(p => p.id === selectedPresetId) || MIXED_PRESETS[0];
 
@@ -221,16 +231,16 @@ export const MixedStrategyVisualizer: React.FC<{
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs space-y-0">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs space-y-0">
       {/* Header Bar */}
       <div className="bg-slate-900 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-purple-400 animate-pulse"></span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-purple-400">
-              Interactive Mixed Strategy Visualizer & Indifference Engine
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-purple-400" aria-hidden="true"></span>
+            <span className="text-xs font-bold uppercase tracking-wider text-purple-300">
+              Interactive Mixed Strategy Visualizer &amp; Indifference Engine
             </span>
-            <span className="px-2 py-0.5 bg-blue-950 text-blue-300 border border-blue-800 text-[10px] font-semibold rounded">
+            <span className="px-2 py-0.5 bg-blue-950 text-blue-200 border border-blue-800 text-xs font-semibold rounded">
               {preset.badge}
             </span>
           </div>
@@ -245,9 +255,10 @@ export const MixedStrategyVisualizer: React.FC<{
         {/* Preset Selector & LaTeX */}
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <select
+            aria-label="Select mixed strategy game scenario"
             value={selectedPresetId}
             onChange={(e) => handleSelectPreset(e.target.value)}
-            className="text-xs bg-slate-800 text-slate-100 border border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-purple-500 font-medium"
+            className="text-xs bg-slate-800 text-slate-100 border border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-purple-400 font-medium"
           >
             {MIXED_PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
@@ -257,47 +268,60 @@ export const MixedStrategyVisualizer: React.FC<{
           </select>
 
           <button
+            type="button"
             onClick={() => setShowTikzModal(true)}
-            className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition-colors"
+            className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition-colors"
+            title="View LaTeX code"
           >
-            <span>📐</span> LaTeX
+            <span aria-hidden="true">📐</span> LaTeX
           </button>
         </div>
       </div>
 
       {/* Mode Tabs & Action Bar */}
-      <div className="bg-slate-50 border-b border-slate-200 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 text-xs font-semibold">
+      <div className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="Mixed strategy analysis view"
+          className="flex flex-wrap items-center gap-1.5 text-xs font-semibold"
+        >
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "visualizer"}
             onClick={() => setActiveTab("visualizer")}
             className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
               activeTab === "visualizer"
                 ? "bg-purple-800 text-white shadow-2xs"
-                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
-            <span>🎲</span> 1. Interactive Probability Sliders
+            <span aria-hidden="true">🎲</span> 1. Interactive Probability Sliders
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "indifference_proof"}
             onClick={() => setActiveTab("indifference_proof")}
             className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
               activeTab === "indifference_proof"
                 ? "bg-blue-800 text-white shadow-2xs"
-                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
-            <span>📐</span> 2. Step-by-Step Indifference Proof
+            <span aria-hidden="true">📐</span> 2. Step-by-Step Indifference Proof
           </button>
         </div>
 
         <button
+          type="button"
           onClick={() => {
             setSliderP(pStar);
             setSliderQ(qStar);
           }}
-          className="text-xs px-3 py-1.5 rounded-lg font-bold bg-purple-600 hover:bg-purple-700 text-white transition-colors shadow-2xs flex items-center gap-1.5"
+          className="text-xs px-3 py-1.5 rounded-lg font-bold bg-purple-700 hover:bg-purple-800 text-white transition-colors shadow-2xs flex items-center gap-1.5"
         >
-          <span>🎯</span> Snap to Nash Equilibrium ($p^*={pStar.toFixed(2)}, q^*={qStar.toFixed(2)}$)
+          <span aria-hidden="true">🎯</span> Snap to Nash Equilibrium (<MathTex math={`p^*=${pStar.toFixed(2)},\\ q^*=${qStar.toFixed(2)}`} />)
         </button>
       </div>
 
@@ -307,50 +331,50 @@ export const MixedStrategyVisualizer: React.FC<{
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             {/* Payoff Matrix Display */}
             <div className="lg:col-span-6 bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-800">
-              <div className="text-center text-xs font-bold text-emerald-400 mb-2 uppercase tracking-wider">
+              <div className="text-center text-xs font-bold text-emerald-300 mb-2 uppercase tracking-wider">
                 Column Player: {preset.player2}
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-center border-collapse">
+                <table className="w-full text-center border-collapse" aria-label={`${preset.name} mixed strategy matrix`}>
                   <thead>
                     <tr>
-                      <th className="p-2.5 text-left text-[11px] text-slate-400 border border-slate-700 w-36">
-                        <span className="text-blue-400 font-bold">{preset.player1.split(" ")[0]}</span> ↓ \ <span className="text-emerald-400 font-bold">{preset.player2.split(" ")[0]}</span> →
+                      <th scope="col" className="p-2.5 text-left text-xs text-slate-300 border border-slate-700 w-36">
+                        <span className="text-blue-300 font-bold">{preset.player1.split(" ")[0]}</span> ↓ \ <span className="text-emerald-300 font-bold">{preset.player2.split(" ")[0]}</span> →
                       </th>
-                      <th className="p-2.5 text-xs font-bold text-slate-200 border border-slate-700 bg-slate-800/80">
+                      <th scope="col" className="p-2.5 text-xs font-bold text-slate-100 border border-slate-700 bg-slate-800/80">
                         {preset.p2Action1}
-                        <div className="text-[10px] text-emerald-400 font-mono mt-0.5">q = {(q * 100).toFixed(0)}%</div>
+                        <div className="text-xs text-emerald-300 font-mono mt-0.5">q = {(q * 100).toFixed(0)}%</div>
                       </th>
-                      <th className="p-2.5 text-xs font-bold text-slate-200 border border-slate-700 bg-slate-800/80">
+                      <th scope="col" className="p-2.5 text-xs font-bold text-slate-100 border border-slate-700 bg-slate-800/80">
                         {preset.p2Action2}
-                        <div className="text-[10px] text-slate-400 font-mono mt-0.5">1-q = {((1 - q) * 100).toFixed(0)}%</div>
+                        <div className="text-xs text-slate-300 font-mono mt-0.5">1−q = {((1 - q) * 100).toFixed(0)}%</div>
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td className="p-2.5 text-xs font-bold text-slate-200 border border-slate-700 bg-slate-800/80 text-left">
+                      <th scope="row" className="p-2.5 text-xs font-bold text-slate-100 border border-slate-700 bg-slate-800/80 text-left">
                         <div>{preset.p1Action1}</div>
-                        <div className="text-[10px] text-blue-400 font-mono">p = {(p * 100).toFixed(0)}%</div>
+                        <div className="text-xs text-blue-300 font-mono">p = {(p * 100).toFixed(0)}%</div>
+                      </th>
+                      <td className="p-3 border border-slate-700 bg-slate-900/90 font-mono text-sm">
+                        <span className="text-blue-300 font-bold">{a11}</span>, <span className="text-emerald-300 font-bold">{b11}</span>
                       </td>
                       <td className="p-3 border border-slate-700 bg-slate-900/90 font-mono text-sm">
-                        <span className="text-blue-400 font-bold">{a11}</span>, <span className="text-emerald-400 font-bold">{b11}</span>
-                      </td>
-                      <td className="p-3 border border-slate-700 bg-slate-900/90 font-mono text-sm">
-                        <span className="text-blue-400 font-bold">{a12}</span>, <span className="text-emerald-400 font-bold">{b12}</span>
+                        <span className="text-blue-300 font-bold">{a12}</span>, <span className="text-emerald-300 font-bold">{b12}</span>
                       </td>
                     </tr>
                     <tr>
-                      <td className="p-2.5 text-xs font-bold text-slate-200 border border-slate-700 bg-slate-800/80 text-left">
+                      <th scope="row" className="p-2.5 text-xs font-bold text-slate-100 border border-slate-700 bg-slate-800/80 text-left">
                         <div>{preset.p1Action2}</div>
-                        <div className="text-[10px] text-slate-400 font-mono">1-p = {((1 - p) * 100).toFixed(0)}%</div>
+                        <div className="text-xs text-slate-300 font-mono">1−p = {((1 - p) * 100).toFixed(0)}%</div>
+                      </th>
+                      <td className="p-3 border border-slate-700 bg-slate-900/90 font-mono text-sm">
+                        <span className="text-blue-300 font-bold">{a21}</span>, <span className="text-emerald-300 font-bold">{b21}</span>
                       </td>
                       <td className="p-3 border border-slate-700 bg-slate-900/90 font-mono text-sm">
-                        <span className="text-blue-400 font-bold">{a21}</span>, <span className="text-emerald-400 font-bold">{b21}</span>
-                      </td>
-                      <td className="p-3 border border-slate-700 bg-slate-900/90 font-mono text-sm">
-                        <span className="text-blue-400 font-bold">{a22}</span>, <span className="text-emerald-400 font-bold">{b22}</span>
+                        <span className="text-blue-300 font-bold">{a22}</span>, <span className="text-emerald-300 font-bold">{b22}</span>
                       </td>
                     </tr>
                   </tbody>
@@ -358,14 +382,14 @@ export const MixedStrategyVisualizer: React.FC<{
               </div>
 
               {/* Best Response Cycling Explainer */}
-              <div className="mt-3 p-2.5 bg-slate-950 rounded-lg border border-slate-800 text-[11px] text-slate-300 space-y-1">
-                <div className="font-bold text-amber-400 flex items-center gap-1.5">
-                  <span>🔄</span> Pure Strategy Cycling:
+              <div className="mt-3 p-2.5 bg-slate-950 rounded-lg border border-slate-800 text-xs text-slate-200 space-y-1">
+                <div className="font-bold text-amber-300 flex items-center gap-1.5">
+                  <span aria-hidden="true">🔄</span> Pure Strategy Cycling:
                 </div>
-                <div className="font-mono text-slate-300">
+                <div className="font-mono text-slate-200">
                   [{preset.p1Action1.split(" ")[1] || preset.p1Action1}, {preset.p2Action1.split(" ")[1] || preset.p2Action1}] ➔ [{preset.p1Action2.split(" ")[1] || preset.p1Action2}, {preset.p2Action1.split(" ")[1] || preset.p2Action1}] ➔ [{preset.p1Action2.split(" ")[1] || preset.p1Action2}, {preset.p2Action2.split(" ")[1] || preset.p2Action2}] ➔ [{preset.p1Action1.split(" ")[1] || preset.p1Action1}, {preset.p2Action2.split(" ")[1] || preset.p2Action2}] ➔ ↺
                 </div>
-                <div className="text-slate-400">
+                <div className="text-slate-300">
                   Every predictable choice gives the rival an uncountered attack. Only strategic randomization terminates the cycle.
                 </div>
               </div>
@@ -374,14 +398,17 @@ export const MixedStrategyVisualizer: React.FC<{
             {/* Sliders & Real-Time Expected Utility Dashboard */}
             <div className="lg:col-span-6 space-y-4">
               {/* Slider 1: Player 1 Mix (p) */}
-              <div className="p-3.5 bg-blue-50/70 border border-blue-200 rounded-xl space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-blue-950">
-                  <span>1. {preset.player1}'s Mix ($p$):</span>
-                  <span className="font-mono bg-blue-600 text-white px-2 py-0.5 rounded text-[11px]">
+              <div className="p-3.5 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 rounded-xl space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-blue-950 dark:text-blue-100">
+                  <label htmlFor="msv-slider-p">
+                    1. {preset.player1}&apos;s Mix (<MathTex math="p" />):
+                  </label>
+                  <span className="font-mono bg-blue-700 text-white px-2 py-0.5 rounded text-xs">
                     p = {p.toFixed(2)} ({(p * 100).toFixed(0)}% {preset.p1Action1.split(" ")[1] || preset.p1Action1})
                   </span>
                 </div>
                 <input
+                  id="msv-slider-p"
                   type="range"
                   min="0"
                   max="1"
@@ -390,39 +417,42 @@ export const MixedStrategyVisualizer: React.FC<{
                   onChange={(e) => setSliderP(parseFloat(e.target.value))}
                   className="w-full accent-blue-600 cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-blue-700 font-semibold">
+                <div className="flex justify-between text-xs text-blue-800 dark:text-blue-300 font-semibold">
                   <span>0% (Always {preset.p1Action2.split(" ")[1] || preset.p1Action2})</span>
-                  <span className="text-blue-900 font-bold">Equilibrium: p* = {pStar.toFixed(2)}</span>
+                  <span className="text-blue-950 dark:text-blue-100 font-bold">Equilibrium: p* = {pStar.toFixed(2)}</span>
                   <span>100% (Always {preset.p1Action1.split(" ")[1] || preset.p1Action1})</span>
                 </div>
                 {/* Indifference check for Rival */}
-                <div className="bg-white p-2 rounded border border-blue-100 text-[11px] space-y-0.5">
-                  <div className="text-slate-600">Impact on Rival's Expected Payoffs:</div>
-                  <div className="font-mono flex justify-between">
+                <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-blue-100 dark:border-blue-900/50 text-xs space-y-1" aria-live="polite">
+                  <div className="text-slate-700 dark:text-slate-300 font-medium">Impact on Rival&apos;s Expected Payoffs:</div>
+                  <div className="font-mono flex flex-wrap justify-between gap-2 text-slate-900 dark:text-slate-100">
                     <span>E[Rival({preset.p2Action1.split(" ")[1] || preset.p2Action1})] = <strong>{expU2_B1.toFixed(2)}</strong></span>
                     <span>E[Rival({preset.p2Action2.split(" ")[1] || preset.p2Action2})] = <strong>{expU2_B2.toFixed(2)}</strong></span>
                   </div>
-                  <div className="pt-1 text-[10.5px] font-bold">
+                  <div className="pt-1 text-xs font-bold">
                     {Math.abs(expU2_B1 - expU2_B2) < 0.05 ? (
-                      <span className="text-emerald-700">✓ Rival is INDINDIFFERENT! (Both options yield identical return)</span>
+                      <span className="text-emerald-800 dark:text-emerald-300">✓ Rival is INDIFFERENT! (Both options yield identical return)</span>
                     ) : expU2_B1 > expU2_B2 ? (
-                      <span className="text-amber-800">⚠️ Rival strictly prefers {preset.p2Action1.split(" ")[1] || preset.p2Action1} ({expU2_B1.toFixed(2)} &gt; {expU2_B2.toFixed(2)})</span>
+                      <span className="text-amber-900 dark:text-amber-200">⚠️ Rival strictly prefers {preset.p2Action1.split(" ")[1] || preset.p2Action1} ({expU2_B1.toFixed(2)} &gt; {expU2_B2.toFixed(2)})</span>
                     ) : (
-                      <span className="text-amber-800">⚠️ Rival strictly prefers {preset.p2Action2.split(" ")[1] || preset.p2Action2} ({expU2_B2.toFixed(2)} &gt; {expU2_B1.toFixed(2)})</span>
+                      <span className="text-amber-900 dark:text-amber-200">⚠️ Rival strictly prefers {preset.p2Action2.split(" ")[1] || preset.p2Action2} ({expU2_B2.toFixed(2)} &gt; {expU2_B1.toFixed(2)})</span>
                     )}
                   </div>
                 </div>
               </div>
 
               {/* Slider 2: Player 2 Mix (q) */}
-              <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl space-y-2">
-                <div className="flex items-center justify-between text-xs font-bold text-emerald-950">
-                  <span>2. {preset.player2}'s Mix ($q$):</span>
-                  <span className="font-mono bg-emerald-600 text-white px-2 py-0.5 rounded text-[11px]">
+              <div className="p-3.5 bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-xl space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-emerald-950 dark:text-emerald-100">
+                  <label htmlFor="msv-slider-q">
+                    2. {preset.player2}&apos;s Mix (<MathTex math="q" />):
+                  </label>
+                  <span className="font-mono bg-emerald-700 text-white px-2 py-0.5 rounded text-xs">
                     q = {q.toFixed(2)} ({(q * 100).toFixed(0)}% {preset.p2Action1.split(" ")[1] || preset.p2Action1})
                   </span>
                 </div>
                 <input
+                  id="msv-slider-q"
                   type="range"
                   min="0"
                   max="1"
@@ -431,25 +461,25 @@ export const MixedStrategyVisualizer: React.FC<{
                   onChange={(e) => setSliderQ(parseFloat(e.target.value))}
                   className="w-full accent-emerald-600 cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-emerald-700 font-semibold">
+                <div className="flex justify-between text-xs text-emerald-800 dark:text-emerald-300 font-semibold">
                   <span>0% (Always {preset.p2Action2.split(" ")[1] || preset.p2Action2})</span>
-                  <span className="text-emerald-900 font-bold">Equilibrium: q* = {qStar.toFixed(2)}</span>
+                  <span className="text-emerald-950 dark:text-emerald-100 font-bold">Equilibrium: q* = {qStar.toFixed(2)}</span>
                   <span>100% (Always {preset.p2Action1.split(" ")[1] || preset.p2Action1})</span>
                 </div>
                 {/* Indifference check for Chain */}
-                <div className="bg-white p-2 rounded border border-emerald-100 text-[11px] space-y-0.5">
-                  <div className="text-slate-600">Impact on Chain's Expected Payoffs:</div>
-                  <div className="font-mono flex justify-between">
-                    <span>E[Chain({preset.p1Action1.split(" ")[1] || preset.p1Action1})] = <strong>{expU1_A1.toFixed(2)}</strong></span>
-                    <span>E[Chain({preset.p1Action2.split(" ")[1] || preset.p1Action2})] = <strong>{expU1_A2.toFixed(2)}</strong></span>
+                <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-emerald-100 dark:border-emerald-900/50 text-xs space-y-1" aria-live="polite">
+                  <div className="text-slate-700 dark:text-slate-300 font-medium">Impact on {preset.player1.split(" ")[0]}&apos;s Expected Payoffs:</div>
+                  <div className="font-mono flex flex-wrap justify-between gap-2 text-slate-900 dark:text-slate-100">
+                    <span>E[{preset.player1.split(" ")[0]}({preset.p1Action1.split(" ")[1] || preset.p1Action1})] = <strong>{expU1_A1.toFixed(2)}</strong></span>
+                    <span>E[{preset.player1.split(" ")[0]}({preset.p1Action2.split(" ")[1] || preset.p1Action2})] = <strong>{expU1_A2.toFixed(2)}</strong></span>
                   </div>
-                  <div className="pt-1 text-[10.5px] font-bold">
+                  <div className="pt-1 text-xs font-bold">
                     {Math.abs(expU1_A1 - expU1_A2) < 0.05 ? (
-                      <span className="text-emerald-700">✓ Chain is INDINDIFFERENT! (Both options yield identical return)</span>
+                      <span className="text-emerald-800 dark:text-emerald-300">✓ {preset.player1.split(" ")[0]} is INDIFFERENT! (Both options yield identical return)</span>
                     ) : expU1_A1 > expU1_A2 ? (
-                      <span className="text-amber-800">⚠️ Chain strictly prefers {preset.p1Action1.split(" ")[1] || preset.p1Action1} ({expU1_A1.toFixed(2)} &gt; {expU1_A2.toFixed(2)})</span>
+                      <span className="text-amber-900 dark:text-amber-200">⚠️ {preset.player1.split(" ")[0]} strictly prefers {preset.p1Action1.split(" ")[1] || preset.p1Action1} ({expU1_A1.toFixed(2)} &gt; {expU1_A2.toFixed(2)})</span>
                     ) : (
-                      <span className="text-amber-800">⚠️ Chain strictly prefers {preset.p1Action2.split(" ")[1] || preset.p1Action2} ({expU1_A2.toFixed(2)} &gt; {expU1_A1.toFixed(2)})</span>
+                      <span className="text-amber-900 dark:text-amber-200">⚠️ {preset.player1.split(" ")[0]} strictly prefers {preset.p1Action2.split(" ")[1] || preset.p1Action2} ({expU1_A2.toFixed(2)} &gt; {expU1_A1.toFixed(2)})</span>
                     )}
                   </div>
                 </div>
@@ -458,34 +488,38 @@ export const MixedStrategyVisualizer: React.FC<{
           </div>
 
           {/* Equilibrium Status & Expected Payoff Banner */}
-          <div className={`p-4 rounded-xl border transition-all text-xs sm:text-sm ${
-            isAtEquilibrium
-              ? "bg-purple-50 border-purple-300 text-purple-950 shadow-xs"
-              : "bg-slate-50 border-slate-200 text-slate-800"
-          }`}>
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-2 mb-2">
+          <div
+            role="status"
+            aria-live="polite"
+            className={`p-4 rounded-xl border transition-all text-xs sm:text-sm ${
+              isAtEquilibrium
+                ? "bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-800 text-purple-950 dark:text-purple-100 shadow-xs"
+                : "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200"
+            }`}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 pb-2 mb-2">
               <div className="font-bold flex items-center gap-2">
-                <span className={`w-3 h-3 rounded-full ${isAtEquilibrium ? "bg-purple-600 animate-ping" : "bg-slate-400"}`}></span>
+                <span className={`w-3 h-3 rounded-full ${isAtEquilibrium ? "bg-purple-600" : "bg-slate-400"}`} aria-hidden="true"></span>
                 <span>
                   {isAtEquilibrium
-                    ? `★ Mixed Strategy Nash Equilibrium (MSNE) Reached!`
+                    ? "★ Mixed Strategy Nash Equilibrium (MSNE) Reached!"
                     : "Off-Equilibrium State (Vulnerable to Counter-Exploitation)"}
                 </span>
               </div>
               <div className="font-mono font-bold text-xs flex gap-3">
-                <span className="text-blue-900">E[u₁] = {expU1_Total.toFixed(2)} {preset.unit}</span>
-                <span className="text-emerald-900">E[u₂] = {expU2_Total.toFixed(2)} {preset.unit}</span>
+                <span className="text-blue-900 dark:text-blue-200">E[u₁] = {expU1_Total.toFixed(2)} {preset.unit}</span>
+                <span className="text-emerald-900 dark:text-emerald-200">E[u₂] = {expU2_Total.toFixed(2)} {preset.unit}</span>
               </div>
             </div>
 
-            <div className="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+            <div className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
               <p>
                 <strong>The Indifference Axiom: </strong>
                 In mixed strategy equilibrium, a player randomizes not to maximize their own enjoyment of randomness, but with the exact probability distribution required to make their <strong>opponent completely indifferent</strong> between opposing pure actions!
               </p>
               {isAtEquilibrium && (
-                <div className="p-2.5 bg-white rounded border border-purple-200 font-semibold text-purple-900 text-xs">
-                  Equilibrium Outcome: <strong>{preset.player1}</strong> randomizes with $p^* = {pStar.toFixed(2)}$ and earns expected return <strong>{eqU1.toFixed(2)} {preset.unit}</strong>. <strong>{preset.player2}</strong> randomizes with $q^* = {qStar.toFixed(2)}$ and earns expected return <strong>{eqU2.toFixed(2)} {preset.unit}</strong>.
+                <div className="p-2.5 bg-white dark:bg-slate-900 rounded border border-purple-200 dark:border-purple-900/60 font-semibold text-purple-950 dark:text-purple-100 text-xs">
+                  Equilibrium Outcome: <strong>{preset.player1}</strong> randomizes with <MathTex math={`p^* = ${pStar.toFixed(2)}`} /> and earns expected return <strong>{eqU1.toFixed(2)} {preset.unit}</strong>. <strong>{preset.player2}</strong> randomizes with <MathTex math={`q^* = ${qStar.toFixed(2)}`} /> and earns expected return <strong>{eqU2.toFixed(2)} {preset.unit}</strong>.
                 </div>
               )}
             </div>
@@ -494,64 +528,64 @@ export const MixedStrategyVisualizer: React.FC<{
       ) : (
         /* Tab 2: Step-by-Step Indifference Proof */
         <div className="p-4 sm:p-6 space-y-4 text-xs sm:text-sm">
-          <div className="border border-slate-200 rounded-xl p-5 bg-white space-y-4">
+          <div className="border border-slate-200 dark:border-slate-800 rounded-xl p-5 bg-white dark:bg-slate-900 space-y-4">
             <div>
-              <div className="text-xs font-bold text-purple-700 uppercase tracking-wider">
+              <div className="text-xs font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider">
                 Mathematical Indifference Principle Proof
               </div>
-              <h4 className="text-base font-bold text-slate-900 mt-1">
-                Deriving the Exact Equilibrium Mixing Probabilities ($p^*, q^*$)
+              <h4 className="text-base font-bold text-slate-900 dark:text-slate-100 mt-1">
+                Deriving the Exact Equilibrium Mixing Probabilities (<MathTex math="p^*, q^*" />)
               </h4>
             </div>
 
             {/* Step 1: Solving p* */}
-            <div className="p-4 bg-blue-50/60 border border-blue-200 rounded-xl space-y-2">
-              <div className="font-bold text-blue-900 text-sm">
-                Step 1: Solve {preset.player1}'s Probability Mix ($p^*$) to Make Rival Indifferent
+            <div className="p-4 bg-blue-50/60 dark:bg-blue-950/35 border border-blue-200 dark:border-blue-900/60 rounded-xl space-y-2">
+              <div className="font-bold text-blue-950 dark:text-blue-100 text-sm">
+                Step 1: Solve {preset.player1}&apos;s Probability Mix (<MathTex math="p^*" />) to Make Rival Indifferent
               </div>
-              <p className="text-slate-700 text-xs">
-                Let p = Pr({preset.p1Action1}) and (1 - p) = Pr({preset.p1Action2}). {preset.player2}&apos;s expected payoffs from each action are:
+              <p className="text-slate-700 dark:text-slate-300 text-xs">
+                Let p = Pr({preset.p1Action1}) and (1 − p) = Pr({preset.p1Action2}). {preset.player2}&apos;s expected payoffs from each action are:
               </p>
-              <div className="bg-white p-3 rounded-lg border border-blue-200 font-mono text-xs text-blue-950 space-y-1">
-                <div>E[u₂({preset.p2Action1})] = {b11}·p + {b21}·(1 - p) = {b21} + {b11 - b21}p</div>
-                <div>E[u₂({preset.p2Action2})] = {b12}·p + {b22}·(1 - p) = {b22} + {b12 - b22}p</div>
-                <div className="pt-1.5 border-t border-blue-100 font-bold text-blue-800">
+              <div className="bg-white dark:bg-slate-900 p-3 rounded-lg border border-blue-200 dark:border-blue-900/60 font-mono text-xs text-blue-950 dark:text-blue-100 space-y-1">
+                <div>E[u₂({preset.p2Action1})] = {b11}·p + {b21}·(1 − p) = {b21} + {b11 - b21}p</div>
+                <div>E[u₂({preset.p2Action2})] = {b12}·p + {b22}·(1 − p) = {b22} + {b12 - b22}p</div>
+                <div className="pt-1.5 border-t border-blue-100 dark:border-blue-900/50 font-bold text-blue-900 dark:text-blue-200">
                   Equate: E[u₂({preset.p2Action1})] = E[u₂({preset.p2Action2})]
                 </div>
                 <div>{b21} + {b11 - b21}p = {b22} + {b12 - b22}p</div>
-                <div className="text-emerald-700 font-extrabold text-sm pt-1">
+                <div className="text-emerald-800 dark:text-emerald-300 font-extrabold text-sm pt-1">
                   ⟹ p* = {pStar.toFixed(2)} ({(pStar * 100).toFixed(0)}% {preset.p1Action1}, {((1 - pStar) * 100).toFixed(0)}% {preset.p1Action2})
                 </div>
               </div>
             </div>
 
             {/* Step 2: Solving q* */}
-            <div className="p-4 bg-emerald-50/60 border border-emerald-200 rounded-xl space-y-2">
-              <div className="font-bold text-emerald-900 text-sm">
-                Step 2: Solve {preset.player2}'s Probability Mix ($q^*$) to Make Chain Indifferent
+            <div className="p-4 bg-emerald-50/60 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-900/60 rounded-xl space-y-2">
+              <div className="font-bold text-emerald-950 dark:text-emerald-100 text-sm">
+                Step 2: Solve {preset.player2}&apos;s Probability Mix (<MathTex math="q^*" />) to Make {preset.player1.split(" ")[0]} Indifferent
               </div>
-              <p className="text-slate-700 text-xs">
-                Let q = Pr({preset.p2Action1}) and (1 - q) = Pr({preset.p2Action2}). {preset.player1}&apos;s expected payoffs from each action are:
+              <p className="text-slate-700 dark:text-slate-300 text-xs">
+                Let q = Pr({preset.p2Action1}) and (1 − q) = Pr({preset.p2Action2}). {preset.player1}&apos;s expected payoffs from each action are:
               </p>
-              <div className="bg-white p-3 rounded-lg border border-emerald-200 font-mono text-xs text-emerald-950 space-y-1">
-                <div>E[u₁({preset.p1Action1})] = {a11}·q + {a12}·(1 - q) = {a12} + {a11 - a12}q</div>
-                <div>E[u₁({preset.p1Action2})] = {a21}·q + {a22}·(1 - q) = {a22} + {a21 - a22}q</div>
-                <div className="pt-1.5 border-t border-emerald-100 font-bold text-emerald-800">
+              <div className="bg-white dark:bg-slate-900 p-3 rounded-lg border border-emerald-200 dark:border-emerald-900/60 font-mono text-xs text-emerald-950 dark:text-emerald-100 space-y-1">
+                <div>E[u₁({preset.p1Action1})] = {a11}·q + {a12}·(1 − q) = {a12} + {a11 - a12}q</div>
+                <div>E[u₁({preset.p1Action2})] = {a21}·q + {a22}·(1 − q) = {a22} + {a21 - a22}q</div>
+                <div className="pt-1.5 border-t border-emerald-100 dark:border-emerald-900/50 font-bold text-emerald-900 dark:text-emerald-200">
                   Equate: E[u₁({preset.p1Action1})] = E[u₁({preset.p1Action2})]
                 </div>
                 <div>{a12} + {a11 - a12}q = {a22} + {a21 - a22}q</div>
-                <div className="text-blue-700 font-extrabold text-sm pt-1">
+                <div className="text-blue-800 dark:text-blue-300 font-extrabold text-sm pt-1">
                   ⟹ q* = {qStar.toFixed(2)} ({(qStar * 100).toFixed(0)}% {preset.p2Action1}, {((1 - qStar) * 100).toFixed(0)}% {preset.p2Action2})
                 </div>
               </div>
             </div>
 
             {/* Step 3: Managerial Intuition */}
-            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2 text-xs">
-              <div className="font-bold text-slate-900 text-sm">
+            <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl space-y-2 text-xs">
+              <div className="font-bold text-slate-900 dark:text-slate-100 text-sm">
                 Step 3: Executive Strategic Takeaway
               </div>
-              <p className="text-slate-700 leading-relaxed">
+              <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                 <strong>Why the asymmetric mixing? </strong>{preset.intuitiveReason}
               </p>
             </div>
@@ -561,16 +595,25 @@ export const MixedStrategyVisualizer: React.FC<{
 
       {/* LaTeX Modal */}
       {showTikzModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="msv-tikz-modal-title"
+        >
+          <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl max-w-2xl w-full border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
               <div>
-                <h4 className="font-bold text-sm">LaTeX Best Response Graph Generator</h4>
-                <p className="text-xs text-slate-400">Copy & compile directly in Overleaf or LaTeX Beamer</p>
+                <h4 id="msv-tikz-modal-title" className="font-bold text-sm">
+                  LaTeX Best Response Graph Generator
+                </h4>
+                <p className="text-xs text-slate-300">Copy &amp; compile directly in Overleaf or LaTeX Beamer</p>
               </div>
               <button
+                type="button"
                 onClick={() => setShowTikzModal(false)}
-                className="text-slate-400 hover:text-white text-lg font-bold px-2 py-1"
+                aria-label="Close LaTeX modal"
+                className="text-slate-300 hover:text-white text-lg font-bold px-2 py-1"
               >
                 ✕
               </button>
@@ -580,20 +623,22 @@ export const MixedStrategyVisualizer: React.FC<{
               <pre className="whitespace-pre-wrap">{tikzCode}</pre>
             </div>
 
-            <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-              <span className="text-xs text-slate-500 font-sans">
+            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-xs text-slate-600 dark:text-slate-400 font-sans">
                 {copiedTikz ? "✓ Copied to clipboard!" : "Ready to paste into LaTeX document"}
               </span>
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={copyTikz}
-                  className="px-4 py-1.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-semibold transition-colors"
+                  className="px-4 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-lg text-xs font-semibold transition-colors"
                 >
                   {copiedTikz ? "✓ Copied!" : "Copy LaTeX"}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowTikzModal(false)}
-                  className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold"
+                  className="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold"
                 >
                   Close
                 </button>
@@ -605,3 +650,4 @@ export const MixedStrategyVisualizer: React.FC<{
     </div>
   );
 };
+

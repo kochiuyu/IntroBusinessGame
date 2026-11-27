@@ -1,0 +1,742 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{myslide}
+
+\newcommand{\pOnePay}[1]{\textcolor{rowblue}{#1}}
+\newcommand{\pTwoPay}[1]{\textcolor{colred}{#1}}
+
+\title[Bargaining and Negotiation]{Week 9: Bargaining and Negotiation}
+\subtitle{Surplus, Patience, and Deal Structure}
+\author{Chiu Yu Ko}
+\institute{CUHK Business School}
+\date{Semester 2026--27 Term 1}
+
+\begin{document}
+
+% ==================================================
+% MAIN DECK
+% ==================================================
+
+% --- Frame 1 ---
+\begin{frame}
+    \titlepage
+    \vspace{-0.35cm}
+    \begin{center}
+        \large Parties may agree that trade creates value but disagree about how to divide it.
+    \end{center}
+    \note[item]{Week 8 asked how a designer allocates an opportunity among competing bidders. Week 9 asks how identified parties negotiate the terms of cooperation.}
+\end{frame}
+
+% --- Frame 2 ---
+\begin{frame}{From Week 8 to Week 9}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 8: Auction Design}
+                \begin{itemize}
+                    \setlength\itemsep{0.12cm}
+                    \item Several potential bidders
+                    \item Rules select an allocation
+                    \item Entry, information, and collusion
+                    \item Price and quality scoring
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 9: Bargaining}
+                \begin{itemize}
+                    \setlength\itemsep{0.12cm}
+                    \item Identified negotiating parties
+                    \item Terms are negotiated, not preset
+                    \item Proposal order and patience ($\delta$)
+                    \item Multi-issue deal packages
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}
+        \large\textbf{Auctions select among offers; bargaining shapes the offer and divides the gains.}
+    \end{center}
+\end{frame}
+
+% --- Frame 3 ---
+\begin{frame}{Week 8 Application Debrief: Public Tender Design}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Competing Recommendations}
+                \begin{itemize}
+                    \setlength\itemsep{0.08cm}
+                    \item Multi-stage qualification, then detailed bids
+                    \item One-stage sealed tender to preserve entry
+                    \item Highest quality within budget
+                    \item Lowest price above a quality threshold
+                    \item Weighted price-quality scoring
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Strong Safeguards}
+                \begin{itemize}
+                    \setlength\itemsep{0.08cm}
+                    \item Past-project and financial checks
+                    \item Performance bonds
+                    \item Non-collusion declarations
+                    \item Bid-pattern and cost investigation
+                    \item Bid-preparation support for credible entrants
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \begin{alertblock}{Class Lesson}
+        There is no universal rule. A good recommendation states the objective, defends the mechanism, and acknowledges its participation, measurement, and integrity trade-offs.
+    \end{alertblock}
+    \note[item]{The class contrasted quality maximisation subject to budget with cost minimisation subject to a quality threshold. The preferred rule depends partly on whether quality can be measured reliably.}
+\end{frame}
+
+% --- Frame 4 ---
+\begin{frame}{Opening Decision: How Should HK\$100M Be Split?}
+    \begin{block}{The Situation}
+        A buyer and seller can create HK\$100 million only if they reach agreement. If talks fail, both receive zero.
+    \end{block}
+
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Equal Split?}
+                HK\$50M for the buyer and HK\$50M for the seller.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Unequal Split?}
+                Could proposal order, patience, or deal structure justify a different division?
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.35cm}
+    \begin{center}
+        \Large\textbf{What determines how jointly created value is divided?}
+    \end{center}
+
+    \note[item]{Begin with the simplest bargaining problem: a fixed transferable surplus and zero payoffs if talks fail. This provides a clean entry into both Nash and Rubinstein bargaining.}
+\end{frame}
+
+% --- Frame 5 ---
+\begin{frame}{Today's Learning Outcomes}
+    \begin{block}{By the end of class, you should be able to:}
+        \begin{enumerate}
+            \item identify negotiating parties, feasible agreements, and cooperative surplus;
+            \item use Nash bargaining as a static division benchmark;
+            \item solve one-, two-, and three-round offers by backward induction;
+            \item explain the Rubinstein limit and how patience affects bargaining power;
+            \item compare what Nash and Rubinstein bargaining teach managers;
+            \item structure a multi-issue deal package and negotiation recommendation.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\section{Bargaining Foundations}
+
+% --- Frame 6 ---
+\begin{frame}{What Is a Bargaining Problem?}
+    \begin{block}{Core Setup}
+        Two or more parties can cooperate to create total value $X>0$. If they fail to agree, both receive zero in our baseline model.
+    \end{block}
+    \begin{itemize}
+        \setlength\itemsep{0.12cm}
+        \item \textbf{Parties:} the people or organisations negotiating an agreement.
+        \item \textbf{Feasible agreements:} the possible payoff splits or contract terms.
+        \item \textbf{Cooperative surplus ($X$):} the joint value created only if an agreement is reached.
+        \item \textbf{Bargaining solution:} a static benchmark (Nash) or dynamic offer process (Rubinstein) that predicts the split.
+    \end{itemize}
+    \vspace{0.2cm}
+    \begin{center}
+        \large\textbf{Cooperation creates the pie $X$; bargaining determines how $X$ is divided.}
+    \end{center}
+    \note[item]{Keeping the no-agreement baseline at zero throughout the main deck lets students focus on the core contrast between static symmetry and dynamic offer processes. Nonzero disagreement points are covered in the supplementary slides.}
+\end{frame}
+
+% --- Frame 7 ---
+\begin{frame}{Nash Bargaining: A Static Benchmark for Dividing Surplus}
+    \begin{block}{Symmetric Benchmark}
+        If the parties create total value $X$, receive zero without agreement, and have equal bargaining weight, the Nash bargaining benchmark splits the surplus equally:
+        \[
+            \pOnePay{x_1}=\pTwoPay{x_2}=\frac{X}{2}.
+        \]
+    \end{block}
+
+    \begin{center}
+        \Large
+        For $X=\text{HK\$100M}$:
+        \qquad
+        \pOnePay{$x_1=\text{HK\$50M}$}
+        \qquad
+        \pTwoPay{$x_2=\text{HK\$50M}$}
+    \end{center}
+
+    \vspace{0.25cm}
+    \begin{alertblock}{What This Benchmark Does}
+        It gives a clean 50--50 baseline for sharing jointly created value, but it does not model \textbf{who proposes first or the cost of delay}.
+    \end{alertblock}
+
+    \note[item]{The formal Nash-product definition, asymmetric weights, and nonzero disagreement payoffs remain in the supplementary section.}
+\end{frame}
+
+\section{Dynamic Bargaining}
+
+% --- Frame 8 ---
+\begin{frame}{One Round: The Ultimatum Game}
+    \begin{block}{HK\$100M to Divide}
+        \pOnePay{Player 1} proposes a division. \pTwoPay{Player 2} accepts or rejects. Rejection gives both players zero.
+    \end{block}
+
+    \begin{enumerate}
+        \setlength\itemsep{0.20cm}
+        \item \pTwoPay{Player 2} accepts any strictly positive amount ($\approx 0$) rather than receiving zero.
+        \item \pOnePay{Player 1} anticipates this and offers the smallest acceptable amount.
+        \item Equilibrium split: $\bigl(\pOnePay{100},\ \pTwoPay{0}\bigr)$.
+    \end{enumerate}
+
+    \vspace{0.2cm}
+    \begin{alertblock}{Benchmark Result}
+        The sole proposer has extreme bargaining power because the responder has \textbf{no future opportunity to make a counteroffer}.
+    \end{alertblock}
+
+    \note[item]{This is the ultimatum-game benchmark under complete information and standard monetary preferences. Real responders may reject very unequal offers because of fairness, reputation, or other preferences.}
+\end{frame}
+
+% --- Frame 9 ---
+\begin{frame}{Two Rounds: Patience ($\delta$) Creates Counteroffer Power}
+    \begin{block}{Timing and Discount Factor $\delta \in (0,1)$}
+        \pOnePay{Player 1} proposes in Round 1. If rejected, \pTwoPay{Player 2} makes the final offer in Round 2. Next-round payoffs are discounted by $\delta$ (higher $\delta =$ more patient / lower delay cost).
+    \end{block}
+
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Step 1: Solve Round 2 First}
+                In Round 2, \pTwoPay{Player 2} is the final proposer and gets almost all HK\$100M: $\bigl(\pOnePay{0},\ \pTwoPay{100}\bigr)$.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Step 2: Roll Back to Round 1}
+                Waiting for HK\$100M in Round 2 is worth $\pTwoPay{100\delta}$ to Player 2 today. Player 1 offers exactly that.
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.1cm}
+    \begin{center}
+        \[
+            \boxed{\text{Round 1 Agreement: }\quad \pOnePay{x_1 = 100(1-\delta)},
+            \qquad
+            \pTwoPay{x_2 = 100\delta}.}
+        \]
+        {\small \textbf{Numerical check ($\delta = 0.9$):} \pOnePay{Player 1 gets HK\$10M}, \pTwoPay{Player 2 gets HK\$90M}.}
+    \end{center}
+
+    \note[item]{Player 1 offers exactly Player 2's discounted continuation value. Under complete information, agreement occurs immediately in Round 1.}
+\end{frame}
+
+% --- Frame 10 ---
+\begin{frame}{Three Rounds: Work Backward Step by Step}
+    \begin{block}{Timing}
+        \pOnePay{Player 1} proposes in Rounds 1 and 3; \pTwoPay{Player 2} proposes in Round 2. Both discount each round by $\delta$.
+    \end{block}
+
+    \begin{align*}
+        \text{Round 3 (\pOnePay{P1} final offer): } &\bigl(\pOnePay{100},\ \pTwoPay{0}\bigr) \\[0.06cm]
+        \text{Round 2 (\pTwoPay{P2} offers $\delta\times 100$ to P1): } &\bigl(\pOnePay{100\delta},\ \pTwoPay{100(1-\delta)}\bigr) \\[0.06cm]
+        \text{Round 1 (\pOnePay{P1} offers $\delta\times\text{P2's R2 payoff}$): } &\bigl(\pOnePay{100[1-\delta+\delta^2]},\ \pTwoPay{100[\delta-\delta^2]}\bigr)
+    \end{align*}
+
+    \begin{center}
+        {\small \textbf{Numerical check ($\delta = 0.9$):} Round 1 split shifts back to \pOnePay{HK\$19M} vs.\ \pTwoPay{HK\$81M}.}\\[0.12cm]
+        \large\textbf{Each proposer gives the responder its discounted value of waiting one round.}
+    \end{center}
+
+    \note[item]{Showing $\delta \times \text{P2's R2 payoff}$ makes the algebra transparent: Player 2 gets $\delta \times 100(1-\delta) = 100(\delta - \delta^2)$, and Player 1 keeps $100 - 100(\delta - \delta^2) = 100(1 - \delta + \delta^2)$.}
+\end{frame}
+
+% --- Frame 11 ---
+\begin{frame}{More Rounds: The Pattern Approaches a Limit}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.4cm} X X p{3.2cm}}
+        \toprule
+        Horizon & \pOnePay{Player 1 Share} & \pTwoPay{Player 2 Share} & \textbf{Example ($\delta=0.9$)} \\
+        \midrule
+        One round & $1$ & $0$ & $\pOnePay{100.0}$ vs.\ $\pTwoPay{0.0}$ \\
+        \addlinespace[0.08cm]
+        Two rounds & $1-\delta$ & $\delta$ & $\pOnePay{10.0}$ vs.\ $\pTwoPay{90.0}$ \\
+        \addlinespace[0.08cm]
+        Three rounds & $1-\delta+\delta^2$ & $\delta-\delta^2$ & $\pOnePay{19.0}$ vs.\ $\pTwoPay{81.0}$ \\
+        \addlinespace[0.08cm]
+        Infinite limit & $\dfrac{1}{1+\delta}$ & $\dfrac{\delta}{1+\delta}$ & $\pOnePay{52.6}$ vs.\ $\pTwoPay{47.4}$ \\
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{0.25cm}
+    \begin{block}{Intuition}
+        In short horizons, whoever has the \textbf{last offer} holds huge leverage. As the horizon grows, that artificial end-game effect disappears.
+    \end{block}
+\end{frame}
+
+% --- Frame 12 ---
+\begin{frame}{Rubinstein Bargaining: The Infinite-Horizon Limit}
+    \begin{block}{Alternating Offers Continue Indefinitely}
+        When offers can continue without an arbitrary final round, shares under common patience $\delta$ converge to:
+        \[
+            \boxed{\pOnePay{x_1=\frac{1}{1+\delta}},
+            \qquad
+            \pTwoPay{x_2=\frac{\delta}{1+\delta}}.}
+        \]
+    \end{block}
+
+    \begin{itemize}
+        \setlength\itemsep{0.08cm}
+        \item \textbf{Immediate agreement:} Deals are reached in Round 1 without costly delay.
+        \item \textbf{First-mover edge:} Proposing first gives an advantage ($1/(1+\delta) > 1/2$), which vanishes as $\delta \rightarrow 1$.
+        \item \textbf{Patience improves share:} Holding the proposal structure fixed, becoming more patient improves a party's share; the first-proposer advantage may still matter.
+    \end{itemize}
+
+    \note[item]{The exact formula for unequal discount factors ($\delta_1 \neq \delta_2$) is provided in the supplementary slides.}
+\end{frame}
+
+% --- Frame 13 ---
+\begin{frame}{What Do the Two Models Teach?}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.7cm} X X}
+        \toprule
+        & \textbf{Nash Bargaining (Static)} & \textbf{Rubinstein Bargaining (Dynamic)} \\
+        \midrule
+        Main question & How should cooperative surplus $X$ be divided? & What offer is accepted in an alternating-offer process? \\
+        \addlinespace[0.08cm]
+        Main drivers & Total surplus $X$ and bargaining weights & Proposal order, continuation value, and patience ($\delta$) \\
+        \addlinespace[0.08cm]
+        Managerial lever & Expand total surplus ($X$) & Shape proposal timing and protect your patience ($\delta$) \\
+        \addlinespace[0.08cm]
+        Main caution & Silent on how offers are made over time & Assumes complete information (no costly bluffing) \\
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{0.25cm}
+    \begin{center}
+        \small\textbf{Nash gives the static 50--50 benchmark; Rubinstein shows how proposal order and patience shift the split.}
+    \end{center}
+\end{frame}
+
+\section{Create and Apply Value}
+
+% --- Frame 14 ---
+\begin{frame}{Beyond a Fixed Pie: Create Value Through Package Trades}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Single-Issue Trap (Fixed $X$)}
+                Bargaining over price alone treats surplus $X$ as fixed---every dollar gained by one side is lost by the other.
+            \end{alertblock}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Multi-Issue Package (Expanding $X$)}
+                Parties often value non-price terms differently---trading across issues increases total surplus $X$ for both sides.
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.2cm}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.8cm} X X}
+        \toprule
+        Deal Dimension & What One Side May Want & What Can Be Traded in Return \\
+        \midrule
+        Timing \& Financing & Faster launch or upfront cash & Staged payments or milestone tranches \\
+        \addlinespace[0.06cm]
+        Risk Allocation & Downside protection / return rights & Minimum volume guarantee or lower price \\
+        \addlinespace[0.06cm]
+        Control \& Scope & Regional exclusivity or board seat & Higher marketing commitment or performance target \\
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{0.15cm}
+    \begin{center}
+        \small\textbf{Trade issues that parties value asymmetrically, and use contingent milestones when expectations differ.}
+    \end{center}
+\end{frame}
+
+% --- Frame 15 ---
+\begin{frame}{Application: Negotiate a Distribution Partnership}
+    \begin{block}{Scenario}
+        A producer and a regional distributor can create HK\$100M of joint value (and zero if talks fail). They must negotiate wholesale price, launch timing, marketing support, inventory risk, and exclusivity.
+    \end{block}
+
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.49\textwidth}
+            \begin{block}{1. Diagnose Benchmark and Process}
+                \begin{enumerate}
+                    \setlength\itemsep{0pt}
+                    \setlength\parskip{0pt}
+                    \item \textbf{Joint surplus ($X$):} What creates the HK\$100M value?
+                    \item \textbf{Nash benchmark:} Why start at a 50--50 split?
+                    \item \textbf{Proposal order:} Who anchors the first offer?
+                    \item \textbf{Patience ($\delta$):} Whose cost of delay is higher?
+                \end{enumerate}
+            \end{block}
+        \end{column}
+        \begin{column}{0.49\textwidth}
+            \begin{block}{2. Package the Deal Terms (Choose Trade)}
+                \begin{itemize}
+                    \setlength\itemsep{0pt}
+                    \setlength\parskip{0pt}
+                    \item \textbf{Price:} wholesale margin or revenue share;
+                    \item \textbf{Timing:} fast launch or staged rollout;
+                    \item \textbf{Risk:} minimum guarantee or return rights;
+                    \item \textbf{Control:} exclusivity or marketing commitment.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.08cm}
+    \begin{alertblock}{3. Defend the Recommendation}
+        Complete this sentence: \textbf{While the baseline model predicts \underline{\hspace{1.8cm}}, trading \underline{\hspace{1.6cm}} for \underline{\hspace{1.6cm}} creates more value, protected by \underline{\hspace{1.6cm}}.}
+    \end{alertblock}
+
+    \note[item]{This in-class application mirrors Week 8's Slide 16 structure: Block 1 diagnoses the model parameters (Nash and Rubinstein), Block 2 selects the deal package levers, and Block 3 states the causal recommendation.}
+\end{frame}
+
+% --- Frame 16 ---
+\begin{frame}{The Five-Part Negotiation Canvas}
+    \begin{enumerate}
+        \setlength\itemsep{0.22cm}
+        \item \textbf{Cooperative surplus ($X$):} What joint value does cooperation create if an agreement is reached?
+        \item \textbf{Static benchmark (Nash):} What is the symmetric 50--50 baseline split?
+        \item \textbf{Offer process (Rubinstein):} How do proposal sequence and patience ($\delta$) shift bargaining power?
+        \item \textbf{Deal package:} Which non-price terms (timing, risk, control, milestones) can be traded to expand total value?
+        \item \textbf{Assumption and safeguard:} Which model assumption may fail in practice, and what contract clause protects against it?
+    \end{enumerate}
+
+    \vspace{0.22cm}
+    \begin{alertblock}{Answer Standard}
+        Do not argue over a single headline number. State the model benchmark and explain the causal chain: \textbf{benchmark $\rightarrow$ process advantage $\rightarrow$ package trade $\rightarrow$ safeguard}.
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 17 ---
+\begin{frame}{Next-Class Application: The Fintech Financing Bargain}
+    \begin{block}{Scenario}
+        A Hong Kong fintech startup and a bank can create joint value through financing and commercial distribution, but the startup has only three months of cash runway.
+    \end{block}
+
+    \vspace{0.1cm}
+
+    \textbf{Prepare a one-page recommendation answering:}
+    \begin{enumerate}
+        \setlength\itemsep{0.12cm}
+        \item What is the \textbf{cooperative surplus ($X$)} created by the partnership, and what is the \textbf{static Nash benchmark}?
+        \item How do \textbf{proposal order and the startup's three-month runway ($\delta$)} shift the Rubinstein prediction?
+        \item Which \textbf{package trade} across valuation, staged funding, governance control, and commercial milestones do you recommend?
+        \item Which \textbf{real-world risk or information gap} departs from the baseline model, and what \textbf{contract safeguard} addresses it?
+    \end{enumerate}
+
+    \note[item]{Students apply the Five-Part Negotiation Canvas from the previous slide to answer these four focused questions.}
+\end{frame}
+
+\section{Consolidate}
+
+% --- Frame 18 ---
+\begin{frame}{Week 9: Main Takeaways}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Nash Bargaining (Static)}
+                \begin{itemize}
+                    \setlength\itemsep{0.10cm}
+                    \item Focuses on jointly created surplus ($X$).
+                    \item Sets a clean 50--50 symmetric benchmark.
+                    \item Separates value creation from offer timing.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Rubinstein \& Deal Design (Dynamic)}
+                \begin{itemize}
+                    \setlength\itemsep{0.10cm}
+                    \item Models alternating offers and continuation values.
+                    \item Shows why patience ($\delta$) and proposal order matter.
+                    \item Trades multi-issue terms to expand and protect value.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.28cm}
+    \begin{center}
+        \large\textbf{Set the benchmark. Solve the offer process. Design a package that creates and divides value.}
+    \end{center}
+\end{frame}
+
+% --- Frame 19 ---
+\begin{frame}{Exit Ticket and Looking Ahead}
+    \begin{block}{Exit Ticket}
+        What does Nash bargaining explain that Rubinstein bargaining does not? What does Rubinstein bargaining add?
+    \end{block}
+    \vspace{0.35cm}
+    \begin{block}{Before the Next Class}
+        Prepare the one-page fintech recommendation using the five-part negotiation canvas: cooperative surplus, Nash benchmark, Rubinstein process, deal package, and safeguard.
+    \end{block}
+\end{frame}
+
+% ==================================================
+% SUPPLEMENTARY SLIDES
+% ==================================================
+\appendix
+\section*{Supplementary Information}
+
+\begin{frame}[noframenumbering]
+    \begin{center}
+        {\Huge\textbf{Optional Supplementary Slides}\par}
+        \vspace{0.65cm}
+        {\Large Outside options, Nash geometry, Rubinstein formulas, and common errors\par}
+        \vspace{0.55cm}
+        {\normalsize These slides are not part of the main Week 9 slide count.\par}
+    \end{center}
+\end{frame}
+
+\begin{frame}[noframenumbering]{BATNA, Reservation Value, and Aspiration}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3.0cm} X}
+        \toprule
+        Concept & Meaning \\
+        \midrule
+        BATNA & Best feasible course if the current negotiation fails \\
+        \addlinespace[0.08cm]
+        Disagreement payoff & Modelled value received if no agreement is reached \\
+        \addlinespace[0.08cm]
+        Reservation value & Worst acceptable complete deal after cost, delay, and risk \\
+        \addlinespace[0.08cm]
+        Aspiration & Desired target; it may be much better than the minimum acceptable deal \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.25cm}
+    \begin{alertblock}{Credibility Test}
+        An outside option matters only if it is feasible and preferable to accepting the proposed deal.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{The Zone of Possible Agreement}
+    \begin{block}{ZOPA}
+        Agreements that both parties prefer to their reservation values.
+    \end{block}
+    \begin{center}
+    \begin{tikzpicture}[font=\sffamily\small]
+        \draw[ultra thick,-{Stealth}] (0,0) -- (10,0);
+        \draw[thick] (3,0.15) -- (3,-0.15) node[below=0.15cm,align=center,text=rowblue] {Seller's\\minimum};
+        \draw[thick] (8,0.15) -- (8,-0.15) node[below=0.15cm,align=center,text=colred] {Buyer's\\maximum};
+        \draw[dealgreen,line width=6pt] (3.05,0) -- (7.95,0);
+        \node[above=0.2cm,text=dealgreen,font=\bfseries] at (5.5,0) {ZOPA};
+    \end{tikzpicture}
+    \end{center}
+    \begin{itemize}
+        \item If the ranges overlap, a mutually acceptable price may exist.
+        \item If they do not overlap, change the package, improve information, or walk away.
+        \item Multiple issues can create agreement even when price alone does not.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Add Disagreement Payoffs to Nash Bargaining}
+    \begin{block}{Total Value $X$, Disagreement Payoffs $d_1$ and $d_2$}
+        Under symmetric Nash bargaining with transferable value:
+        \[
+            \pOnePay{x_1=d_1+\frac{X-d_1-d_2}{2}},
+            \qquad
+            \pTwoPay{x_2=d_2+\frac{X-d_1-d_2}{2}}.
+        \]
+    \end{block}
+
+    \begin{block}{Example: $X=100$, $d_1=20$, $d_2=0$}
+        Protect HK\$20M and HK\$0, then split the remaining HK\$80M:
+        \[
+            \boxed{\pOnePay{x_1=60},\qquad \pTwoPay{x_2=40}.}
+        \]
+    \end{block}
+
+    \begin{center}
+        \small\textbf{In Nash bargaining, disagreement payoffs define the baseline from which gains are divided.}
+    \end{center}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Credibility, Information, and Practical Offers}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Structural Leverage}
+                \begin{itemize}
+                    \item genuine competing offer;
+                    \item financing or operational runway;
+                    \item alternative supplier, buyer, or channel;
+                    \item real authority or deadline constraint.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Information Risk}
+                \begin{itemize}
+                    \item reservation values are private;
+                    \item parties may appear more patient;
+                    \item unsupported extreme offers can end talks;
+                    \item fabricated alternatives destroy trust.
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \begin{center}
+        \small\textbf{A serious opening offer should be ambitious but connected to a plausible agreement range.}
+    \end{center}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Nash-Product Definition}
+    \begin{block}{Symmetric Nash Bargaining Solution}
+        Choose the feasible allocation that maximises
+        \[
+            (x_1-d_1)(x_2-d_2),
+        \]
+        subject to feasibility and $x_i\geq d_i$.
+    \end{block}
+    \begin{itemize}
+        \item The product uses gains over disagreement, not absolute payoffs.
+        \item The selected point is Pareto efficient under standard assumptions.
+        \item With transferable value, the additional surplus is split equally.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Graphical Nash Bargaining}
+    \begin{center}
+    \begin{tikzpicture}[scale=0.78,font=\sffamily\small]
+        % 1. Shaded bargaining set (x_1 >= 1.5, x_2 >= 1.2, below frontier)
+        \fill[gray!12] (1.5,1.2) -- (1.5,5.2)
+            plot[domain=1.5:5.5,smooth] (\x, {5.2 - 0.25*(\x - 1.5)^2})
+            -- (5.5,1.2) -- cycle;
+
+        % 2. Axes
+        \draw[->,thick] (0,0) -- (8.2,0) node[right] {$x_1$};
+        \draw[->,thick] (0,0) -- (0,6.0) node[above] {$x_2$};
+
+        % 3. Disagreement baseline dashed lines
+        \draw[dashed,gray!80,thick] (1.5,0) node[below,text=black] {$d_1$} -- (1.5,5.5);
+        \draw[dashed,gray!80,thick] (0,1.2) node[left,text=black] {$d_2$} -- (6.2,1.2);
+
+        % 4. Pareto-efficient frontier (extended slightly beyond d_1 and d_2)
+        \draw[navyblue,ultra thick]
+            plot[domain=0.8:5.8,smooth] (\x, {5.2 - 0.25*(\x - 1.5)^2});
+        \node[text=navyblue,font=\sffamily\small\bfseries, right] at (4.9,2.2) {efficient frontier};
+
+        % 5. Lower Nash-product contour (for outward movement intuition)
+        \draw[dealgreen!60,dashed,thick]
+            plot[domain=2.25:5.3,smooth] (\x, {1.2 + 3.0/(\x - 1.5)});
+
+        % 6. Tangent Nash-product contour: (x_1 - 1.5)(x_2 - 1.2) = 6.155
+        \draw[dealgreen,very thick]
+            plot[domain=2.62:5.8,smooth] (\x, {1.2 + 6.155/(\x - 1.5)});
+        \node[text=dealgreen,font=\sffamily\small, right] at (5.8,2.65) {$(x_1-d_1)(x_2-d_2)=c^*$};
+
+        % 7. Disagreement point and Nash solution point
+        \fill[black] (1.5,1.2) circle (2.8pt) node[below left] {$d=(d_1,d_2)$};
+        \fill[dealgreen] (3.81,3.87) circle (3.2pt) node[above right=1pt] {\textbf{Nash solution}};
+    \end{tikzpicture}
+    \end{center}
+    \vspace{-0.15cm}
+    \begin{block}{Geometric Interpretation}
+        Move Nash-product contours outward from the disagreement point $d$ until the highest contour is tangent to the efficient frontier.
+    \end{block}
+\end{frame}
+
+
+\begin{frame}[noframenumbering]{Supplementary: Weighted Nash Bargaining}
+    \begin{block}{Asymmetric Bargaining Weights}
+        \[
+            \max (x_1-d_1)^{\alpha}(x_2-d_2)^{1-\alpha},
+            \qquad 0<\alpha<1.
+        \]
+    \end{block}
+    \begin{itemize}
+        \item With transferable utility, Player 1 receives fraction $\alpha$ of the net surplus.
+        \item Player 2 receives fraction $1-\alpha$.
+        \item Bargaining weights and disagreement payoffs both affect the final allocation.
+        \item The weight requires a contextual justification; it is not simply confidence or personality.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Unequal-Patience Rubinstein Shares}
+    \begin{block}{Player 1 Proposes First}
+        With unit surplus and discount factors $\delta_1$ and $\delta_2$,
+        \[
+            \pOnePay{x_1=\frac{1-\delta_2}{1-\delta_1\delta_2}},
+            \qquad
+            \pTwoPay{x_2=\frac{\delta_2(1-\delta_1)}{1-\delta_1\delta_2}}.
+        \]
+    \end{block}
+    \begin{itemize}
+        \item Greater responder impatience (smaller $\delta_2$) increases the first proposer's share.
+        \item Greater proposer impatience (smaller $\delta_1$) increases the responder's share.
+        \item With equal patience $\delta$, Player 1 receives $1/(1+\delta)$.
+        \item As both parties become very patient, the split approaches one-half each.
+    \end{itemize}
+    \begin{alertblock}{Scope}
+        This formula requires the standard complete-information alternating-offer model.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Axiomatic Versus Strategic Foundations}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3cm} X X}
+        \toprule
+        Dimension & Nash (Axiomatic) & Rubinstein (Strategic) \\
+        \midrule
+        Core method & Imposes fairness and efficiency axioms & Solves subgame-perfect equilibrium \\
+        \addlinespace[0.06cm]
+        Role of time & Static (timeless outcome) & Dynamic (explicit rounds and discounting) \\
+        \addlinespace[0.06cm]
+        Role of alternatives & Enters directly as disagreement point $d$ & Enters only if credible to walk away \\
+        \addlinespace[0.06cm]
+        Link between models & With equal patience approaching one, Rubinstein converges to the symmetric Nash split. & Different relative rates of convergence can support asymmetric bargaining weights. \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Business Applications}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3cm} X X}
+        \toprule
+        Setting & Main Sources of Surplus & Bargaining Levers \\
+        \midrule
+        Mergers and acquisitions & Synergy, technology, distribution & Price, stock, control, approvals, break terms \\
+        \addlinespace[0.06cm]
+        Buyer--supplier & Volume, quality, innovation, forecasting & Alternatives, capacity, payment, switching cost \\
+        \addlinespace[0.06cm]
+        Venture financing & Capital plus growth opportunity & Runway, valuation, dilution, control, milestones \\
+        \addlinespace[0.06cm]
+        Employment & Match-specific productivity & Competing offer, timing, salary, role, flexibility \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Common Errors}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3.7cm} X}
+        \toprule
+        Common Error & Better Check \\
+        \midrule
+        BATNA equals aspiration. & Evaluate the best feasible alternative net of cost, risk, and delay. \\
+        \addlinespace[0.06cm]
+        Any outside option changes the result. & Compare it with the continuation payoff from bargaining. \\
+        \addlinespace[0.06cm]
+        Slow communication proves patience. & Measure the economic cost of delay. \\
+        \addlinespace[0.06cm]
+        A firmly stated threat is credible. & Test whether the threatened action will actually be carried out. \\
+        \addlinespace[0.06cm]
+        The highest headline price is the best deal. & Compare full terms, risk, control, timing, and implementation. \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+\end{document}

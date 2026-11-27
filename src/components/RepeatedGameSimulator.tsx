@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { MathTex } from "./MathTex";
 
 interface PresetScenario {
   name: string;
@@ -302,24 +303,30 @@ export const RepeatedGameSimulator: React.FC = () => {
       {/* Top Header & Context */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div>
-          <div className="flex items-center gap-2 text-indigo-400 text-xs font-mono font-semibold uppercase tracking-wider">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <div className="text-indigo-300 text-xs font-mono font-semibold uppercase tracking-wider">
             Dynamic Game Theory Simulator • Week 6 Lab
           </div>
-          <h3 className="text-xl sm:text-2xl font-bold text-white mt-1">
-            Repeated Games, Punishment Triggers & Tacit Cooperation
+          <h3 className="font-serif text-xl sm:text-2xl font-bold text-white mt-1 tracking-tight">
+            Repeated Games, Punishment Triggers &amp; Tacit Cooperation
           </h3>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
-            Simulate the "Shadow of the Future" (δ): test Friedman's Grim Trigger against Axelrod's Tit-for-Tat, calculate analytical cooperation thresholds, and observe dynamic retaliation.
+          <p className="text-xs sm:text-sm text-slate-300 mt-1">
+            Simulate the &ldquo;Shadow of the Future&rdquo; (<MathTex math="\delta" />): test Friedman&apos;s Grim Trigger against Axelrod&apos;s Tit-for-Tat, calculate analytical cooperation thresholds, and observe dynamic retaliation.
           </p>
         </div>
 
         {/* Presets and Custom Mode Controls */}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700/60">
-            {Object.entries(PRESETS).map(([key, p]) => (
+          <div
+            role="tablist"
+            aria-label="Repeated game scenario presets"
+            className="flex flex-wrap items-center gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700/60"
+          >
+            {Object.entries(PRESETS).map(([key]) => (
               <button
                 key={key}
+                type="button"
+                role="tab"
+                aria-selected={selectedPreset === key && !customMode}
                 onClick={() => {
                   setSelectedPreset(key);
                   setCustomMode(false);
@@ -327,51 +334,56 @@ export const RepeatedGameSimulator: React.FC = () => {
                 className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-all ${
                   selectedPreset === key && !customMode
                     ? "bg-indigo-600 text-white font-semibold shadow-xs"
-                    : "text-slate-400 hover:text-slate-200"
+                    : "text-slate-300 hover:text-white"
                 }`}
               >
                 {key === "pricing" ? "Lecture Pricing" : key === "buyerSupplier" ? "Buyer–Supplier" : "Shipping Alliances"}
               </button>
             ))}
             <button
+              type="button"
+              role="tab"
+              aria-selected={customMode}
               onClick={() => setCustomMode(!customMode)}
               className={`px-3 py-1.5 text-xs rounded-lg font-medium transition-all ${
                 customMode
                   ? "bg-amber-600 text-white font-semibold shadow-xs"
-                  : "text-slate-400 hover:text-slate-200"
+                  : "text-slate-300 hover:text-white"
               }`}
             >
-              ✏️ Custom Values
+              Custom Values
             </button>
           </div>
         </div>
       </div>
 
       {/* Preset Context & Story Banner */}
-      <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 text-xs sm:text-sm text-slate-300 leading-relaxed flex items-start gap-3">
-        <span className="text-xl shrink-0 mt-0.5">📊</span>
+      <div className="bg-slate-800/60 border border-slate-700/60 rounded-xl p-4 text-xs sm:text-sm text-slate-200 leading-relaxed flex items-start gap-3">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <strong className="text-white font-semibold">{preset.label}</strong>
-            <span className="text-[11px] bg-slate-700/70 text-indigo-300 px-2 py-0.5 rounded font-mono">
+            <span className="text-xs bg-slate-700/70 text-indigo-200 px-2 py-0.5 rounded font-mono">
               {preset.citation}
             </span>
           </div>
-          <p className="text-xs text-slate-300">{preset.story}</p>
+          <p className="text-xs text-slate-200">{preset.story}</p>
         </div>
       </div>
 
       {/* Custom Payoff Editor (if enabled) */}
       {customMode && (
         <div className="bg-amber-950/30 border border-amber-800/60 rounded-xl p-4 space-y-3">
-          <div className="flex items-center justify-between text-xs font-semibold text-amber-300">
-            <span>Edit Custom Prisoner's Dilemma Stage Payoffs (Must satisfy T &gt; R &gt; P &gt; S):</span>
-            <span className="font-mono text-[11px]">Current: T={customT}, R={customR}, P={customP}, S={customS}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-amber-200">
+            <span>
+              Edit Custom Prisoner&apos;s Dilemma Stage Payoffs (Must satisfy <MathTex math="T > R > P > S" />):
+            </span>
+            <span className="font-mono text-xs">Current: T={customT}, R={customR}, P={customP}, S={customS}</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
             <div>
-              <label className="text-slate-400 block mb-1">T (Temptation):</label>
+              <label htmlFor="rg-custom-t" className="text-slate-200 block mb-1">T (Temptation):</label>
               <input
+                id="rg-custom-t"
                 type="number"
                 value={customT}
                 onChange={(e) => setCustomT(Number(e.target.value))}
@@ -379,8 +391,9 @@ export const RepeatedGameSimulator: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-slate-400 block mb-1">R (Reward Coop):</label>
+              <label htmlFor="rg-custom-r" className="text-slate-200 block mb-1">R (Reward Coop):</label>
               <input
+                id="rg-custom-r"
                 type="number"
                 value={customR}
                 onChange={(e) => setCustomR(Number(e.target.value))}
@@ -388,8 +401,9 @@ export const RepeatedGameSimulator: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-slate-400 block mb-1">P (Punishment):</label>
+              <label htmlFor="rg-custom-p" className="text-slate-200 block mb-1">P (Punishment):</label>
               <input
+                id="rg-custom-p"
                 type="number"
                 value={customP}
                 onChange={(e) => setCustomP(Number(e.target.value))}
@@ -397,8 +411,9 @@ export const RepeatedGameSimulator: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-slate-400 block mb-1">S (Sucker):</label>
+              <label htmlFor="rg-custom-s" className="text-slate-200 block mb-1">S (Sucker):</label>
               <input
+                id="rg-custom-s"
                 type="number"
                 value={customS}
                 onChange={(e) => setCustomS(Number(e.target.value))}
@@ -415,47 +430,47 @@ export const RepeatedGameSimulator: React.FC = () => {
         <div className="lg:col-span-5 bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3.5">
           <div className="flex items-center justify-between text-xs border-b border-slate-800 pb-2.5">
             <span className="font-bold text-slate-200">Stage Game Payoff Matrix</span>
-            <span className="text-[11px] font-mono text-indigo-400">Prisoner's Dilemma</span>
+            <span className="text-xs font-mono text-indigo-300">Prisoner&apos;s Dilemma</span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-xs text-center border-collapse">
               <thead>
                 <tr>
-                  <th className="p-2 text-slate-500 font-normal"></th>
-                  <th className="p-2 text-slate-300 font-semibold bg-slate-900/80 border border-slate-800">
+                  <th className="p-2 text-slate-300 font-normal" scope="col"><span className="sr-only">Row Player Action</span></th>
+                  <th scope="col" className="p-2 text-slate-200 font-semibold bg-slate-900/80 border border-slate-800">
                     {player2}: {cooperateAction}
                   </th>
-                  <th className="p-2 text-slate-300 font-semibold bg-slate-900/80 border border-slate-800">
+                  <th scope="col" className="p-2 text-slate-200 font-semibold bg-slate-900/80 border border-slate-800">
                     {player2}: {defectAction}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th className="p-2 text-slate-300 font-semibold bg-slate-900/80 border border-slate-800 text-left">
+                  <th scope="row" className="p-2 text-slate-200 font-semibold bg-slate-900/80 border border-slate-800 text-left">
                     {player1}: {cooperateAction}
                   </th>
-                  <td className="p-2.5 border border-slate-800 bg-emerald-950/40 text-emerald-300 font-bold">
+                  <td className="p-2.5 border border-slate-800 bg-emerald-950/40 text-emerald-200 font-bold tabular-nums">
                     ({R}, {asymmetricMode ? player2R : R})
-                    <div className="text-[10px] text-emerald-500 font-normal mt-0.5">Reward (R, R)</div>
+                    <div className="text-xs text-emerald-300 font-normal mt-0.5">Reward (R, R)</div>
                   </td>
-                  <td className="p-2.5 border border-slate-800 bg-slate-900/50 text-amber-300 font-mono">
+                  <td className="p-2.5 border border-slate-800 bg-slate-900/50 text-amber-200 font-mono tabular-nums">
                     ({S}, {asymmetricMode ? player2T : T})
-                    <div className="text-[10px] text-slate-500 font-normal mt-0.5">Sucker / Temptation</div>
+                    <div className="text-xs text-slate-300 font-normal mt-0.5">Sucker / Temptation</div>
                   </td>
                 </tr>
                 <tr>
-                  <th className="p-2 text-slate-300 font-semibold bg-slate-900/80 border border-slate-800 text-left">
+                  <th scope="row" className="p-2 text-slate-200 font-semibold bg-slate-900/80 border border-slate-800 text-left">
                     {player1}: {defectAction}
                   </th>
-                  <td className="p-2.5 border border-slate-800 bg-slate-900/50 text-amber-300 font-mono">
+                  <td className="p-2.5 border border-slate-800 bg-slate-900/50 text-amber-200 font-mono tabular-nums">
                     ({T}, {asymmetricMode ? player2S : S})
-                    <div className="text-[10px] text-amber-400 font-normal mt-0.5">Temptation / Sucker</div>
+                    <div className="text-xs text-amber-300 font-normal mt-0.5">Temptation / Sucker</div>
                   </td>
-                  <td className="p-2.5 border border-slate-800 bg-red-950/40 text-red-300 font-bold">
+                  <td className="p-2.5 border border-slate-800 bg-red-950/40 text-red-200 font-bold tabular-nums">
                     ({P}, {asymmetricMode ? player2P : P})
-                    <div className="text-[10px] text-red-400 font-normal mt-0.5">Punishment (P, P)</div>
+                    <div className="text-xs text-red-300 font-normal mt-0.5">Punishment (P, P)</div>
                   </td>
                 </tr>
               </tbody>
@@ -463,32 +478,32 @@ export const RepeatedGameSimulator: React.FC = () => {
           </div>
 
           {/* Payoff Values Breakdown */}
-          <div className="text-[11px] text-slate-300 space-y-1.5 pt-1">
+          <div className="text-xs text-slate-200 space-y-1.5 pt-1">
             <div className="flex justify-between items-center py-0.5">
-              <span className="text-slate-400">Mutual Cooperation Reward (<span className="text-emerald-400 font-mono font-bold">R</span>):</span>
-              <span className="font-mono text-white font-bold">{R}</span>
+              <span className="text-slate-300">Mutual Cooperation Reward (<span className="text-emerald-300 font-mono font-bold">R</span>):</span>
+              <span className="font-mono text-white font-bold tabular-nums">{R}</span>
             </div>
             <div className="flex justify-between items-center py-0.5">
-              <span className="text-slate-400">One-Shot Defection Temptation (<span className="text-amber-400 font-mono font-bold">T</span>):</span>
-              <span className="font-mono text-white font-bold">{T}</span>
+              <span className="text-slate-300">One-Shot Defection Temptation (<span className="text-amber-300 font-mono font-bold">T</span>):</span>
+              <span className="font-mono text-white font-bold tabular-nums">{T}</span>
             </div>
             <div className="flex justify-between items-center py-0.5">
-              <span className="text-slate-400">Mutual Defection Punishment (<span className="text-red-400 font-mono font-bold">P</span>):</span>
-              <span className="font-mono text-white font-bold">{P}</span>
+              <span className="text-slate-300">Mutual Defection Punishment (<span className="text-red-300 font-mono font-bold">P</span>):</span>
+              <span className="font-mono text-white font-bold tabular-nums">{P}</span>
             </div>
             <div className="flex justify-between items-center py-0.5">
-              <span className="text-slate-400">Sucker Payoff (<span className="text-slate-400 font-mono font-bold">S</span>):</span>
-              <span className="font-mono text-white font-bold">{S}</span>
+              <span className="text-slate-300">Sucker Payoff (<span className="text-slate-200 font-mono font-bold">S</span>):</span>
+              <span className="font-mono text-white font-bold tabular-nums">{S}</span>
             </div>
 
             <div className="pt-2 border-t border-slate-800 space-y-1">
               <div className="flex justify-between text-indigo-300 font-semibold">
-                <span>Immediate Temptation Gain (T - R):</span>
-                <span className="font-mono">+{T - R}</span>
+                <span>Immediate Temptation Gain (<MathTex math="T - R" />):</span>
+                <span className="font-mono tabular-nums">+{T - R}</span>
               </div>
               <div className="flex justify-between text-indigo-300 font-semibold">
-                <span>Ongoing Future Cooperation Premium (R - P):</span>
-                <span className="font-mono">+{R - P} per round</span>
+                <span>Ongoing Future Cooperation Premium (<MathTex math="R - P" />):</span>
+                <span className="font-mono tabular-nums">+{R - P} per round</span>
               </div>
             </div>
           </div>
@@ -498,55 +513,65 @@ export const RepeatedGameSimulator: React.FC = () => {
         <div className="lg:col-span-7 space-y-4">
           {/* Enforcement Strategy Toggle */}
           <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-slate-200">Repeated Game Enforcement Strategy</span>
-              <div className="flex items-center gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-700/60">
+              <div
+                role="tablist"
+                aria-label="Repeated game enforcement strategy"
+                className="flex items-center gap-1 bg-slate-900 p-0.5 rounded-lg border border-slate-700/60"
+              >
                 <button
+                  type="button"
+                  role="tab"
+                  aria-selected={strategyType === "grim"}
                   onClick={() => setStrategyType("grim")}
-                  className={`px-3 py-1.5 text-xs rounded-md font-semibold transition-all flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 text-xs rounded-md font-semibold transition-all ${
                     strategyType === "grim"
                       ? "bg-red-700 text-white shadow-xs"
-                      : "text-slate-400 hover:text-white"
+                      : "text-slate-300 hover:text-white"
                   }`}
                 >
-                  <span>⚡</span> Grim Trigger
+                  Grim Trigger
                 </button>
                 <button
+                  type="button"
+                  role="tab"
+                  aria-selected={strategyType === "titForTat"}
                   onClick={() => setStrategyType("titForTat")}
-                  className={`px-3 py-1.5 text-xs rounded-md font-semibold transition-all flex items-center gap-1.5 ${
+                  className={`px-3 py-1.5 text-xs rounded-md font-semibold transition-all ${
                     strategyType === "titForTat"
                       ? "bg-blue-600 text-white shadow-xs"
-                      : "text-slate-400 hover:text-white"
+                      : "text-slate-300 hover:text-white"
                   }`}
                 >
-                  <span>🔄</span> Tit for Tat
+                  Tit for Tat
                 </button>
               </div>
             </div>
 
-            <div className="text-xs text-slate-300 leading-relaxed bg-slate-900/60 p-3 rounded-lg border border-slate-800/80">
+            <div className="text-xs text-slate-200 leading-relaxed bg-slate-900/60 p-3 rounded-lg border border-slate-800/80">
               {strategyType === "grim" ? (
                 <div>
-                  <div className="font-semibold text-red-400 mb-1 flex items-center justify-between">
+                  <div className="font-semibold text-red-300 mb-1 flex flex-wrap items-center justify-between gap-2">
                     <span>Grim Trigger (Friedman 1971):</span>
-                    <span className="font-mono text-[11px] text-amber-300">
-                      δ* = (T - R) / (T - P) = ({T} - {R}) / ({T} - {P}) = {deltaStarGrim.toFixed(3)}
+                    <span className="font-mono text-xs text-amber-300">
+                      <MathTex math={`\\delta^* = \\frac{T - R}{T - P} = \\frac{${T} - ${R}}{${T} - ${P}} = ${deltaStarGrim.toFixed(3)}`} />
                     </span>
                   </div>
-                  <p className="text-slate-400">
-                    Start by cooperating. If the rival discounts even once, revert permanently to the Nash punishment price war (P, P) forever. Maximizes deterrence severity, making it easier to sustain cooperation with a lower discount threshold.
+                  <p className="text-slate-300">
+                    Start by cooperating. If the rival discounts even once, revert permanently to the Nash punishment price war (<MathTex math="(P, P)" />) forever. Maximizes deterrence severity, making it easier to sustain cooperation with a lower discount threshold.
                   </p>
                 </div>
               ) : (
                 <div>
-                  <div className="font-semibold text-blue-400 mb-1 flex items-center justify-between">
+                  <div className="font-semibold text-blue-300 mb-1 flex flex-wrap items-center justify-between gap-2">
                     <span>Tit for Tat (Axelrod 1984):</span>
-                    <span className="font-mono text-[11px] text-amber-300">
-                      δ* = (T - R) / (R - S) = ({T} - {R}) / ({R} - {S}) = {deltaStarTFT.toFixed(3)}
+                    <span className="font-mono text-xs text-amber-300">
+                      <MathTex math={`\\delta^* = \\frac{T - R}{R - S} = \\frac{${T} - ${R}}{${R} - ${S}} = ${deltaStarTFT.toFixed(3)}`} />
                     </span>
                   </div>
-                  <p className="text-slate-400">
-                    Start by cooperating. In every subsequent period, mirror the rival's previous move. A unilateral breach triggers alternating retaliation: (D, C) → (C, D) → (D, C)... with payoff stream T, S, T, S... (exact alternating cycle).
+                  <p className="text-slate-300">
+                    Start by cooperating. In every subsequent period, mirror the rival&apos;s previous move. A unilateral breach triggers alternating retaliation: (D, C) → (C, D) → (D, C)... with payoff stream <MathTex math="T, S, T, S\ldots" /> (exact alternating cycle).
                   </p>
                 </div>
               )}
@@ -555,17 +580,19 @@ export const RepeatedGameSimulator: React.FC = () => {
 
           {/* Discount Factor Slider & Economic Decomposition */}
           <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3.5">
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-slate-200 flex items-center gap-2">
-                <span>The Discount Factor (Patience & Shadow of Future):</span>
-                <span className="font-mono text-base font-bold text-emerald-400">
-                  δ = {effectiveDelta.toFixed(3)}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="rg-delta-slider" className="text-xs font-bold text-slate-200 flex items-center gap-2">
+                <span>The Discount Factor (Patience &amp; Shadow of Future):</span>
+                <span className="font-mono text-base font-bold text-emerald-300 tabular-nums">
+                  <MathTex math={`\\delta = ${effectiveDelta.toFixed(3)}`} />
                 </span>
               </label>
 
               <button
+                type="button"
+                aria-expanded={showDecomposition}
                 onClick={() => setShowDecomposition(!showDecomposition)}
-                className="text-[11px] text-indigo-400 hover:text-indigo-300 font-mono underline"
+                className="text-xs text-indigo-300 hover:text-indigo-200 font-mono underline"
               >
                 {showDecomposition ? "Hide δ = p/(1+r)" : "Decompose δ = p/(1+r)"}
               </button>
@@ -574,17 +601,18 @@ export const RepeatedGameSimulator: React.FC = () => {
             {/* Economic Decomposition View (Slide 7) */}
             {showDecomposition ? (
               <div className="bg-indigo-950/30 border border-indigo-800/50 rounded-lg p-3 space-y-3 text-xs">
-                <div className="flex items-center justify-between font-mono text-[11px] text-indigo-300">
-                  <span>Economic Formula: δ = p / (1 + r)</span>
-                  <span>Calculated δ = {(continuationProb / (1 + interestRate)).toFixed(3)}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-indigo-200">
+                  <span>Economic Formula: <MathTex math="\delta = \frac{p}{1 + r}" /></span>
+                  <span className="tabular-nums">Calculated <MathTex math={`\\delta = ${(continuationProb / (1 + interestRate)).toFixed(3)}`} /></span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <div className="flex justify-between text-slate-300 mb-1 text-[11px]">
-                      <span>Continuation Prob (p):</span>
-                      <span className="font-mono font-bold text-emerald-400">{(continuationProb * 100).toFixed(0)}%</span>
+                    <div className="flex justify-between text-slate-200 mb-1 text-xs">
+                      <label htmlFor="rg-cont-prob">Continuation Prob (<MathTex math="p" />):</label>
+                      <span className="font-mono font-bold text-emerald-300 tabular-nums">{(continuationProb * 100).toFixed(0)}%</span>
                     </div>
                     <input
+                      id="rg-cont-prob"
                       type="range"
                       min="0.10"
                       max="0.99"
@@ -595,11 +623,12 @@ export const RepeatedGameSimulator: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <div className="flex justify-between text-slate-300 mb-1 text-[11px]">
-                      <span>Cost of Capital / Interest (r):</span>
-                      <span className="font-mono font-bold text-amber-400">{(interestRate * 100).toFixed(1)}%</span>
+                    <div className="flex justify-between text-slate-200 mb-1 text-xs">
+                      <label htmlFor="rg-interest-rate">Cost of Capital / Interest (<MathTex math="r" />):</label>
+                      <span className="font-mono font-bold text-amber-300 tabular-nums">{(interestRate * 100).toFixed(1)}%</span>
                     </div>
                     <input
+                      id="rg-interest-rate"
                       type="range"
                       min="0.01"
                       max="0.30"
@@ -614,6 +643,7 @@ export const RepeatedGameSimulator: React.FC = () => {
             ) : (
               <div className="space-y-1.5">
                 <input
+                  id="rg-delta-slider"
                   type="range"
                   min="0"
                   max="0.99"
@@ -622,10 +652,10 @@ export const RepeatedGameSimulator: React.FC = () => {
                   onChange={(e) => setDelta(parseFloat(e.target.value))}
                   className="w-full accent-emerald-500 cursor-pointer h-2 bg-slate-800 rounded-lg"
                 />
-                <div className="flex justify-between text-[10px] text-slate-400 font-mono">
-                  <span>0.00 (Myopic / Last Round)</span>
-                  <span className="text-amber-400 font-semibold">
-                    Threshold δ* = {bindingThreshold.toFixed(3)}
+                <div className="flex justify-between text-xs text-slate-300 font-mono">
+                  <span>0.00 (Myopic)</span>
+                  <span className="text-amber-300 font-semibold tabular-nums">
+                    Threshold <MathTex math={`\\delta^* = ${bindingThreshold.toFixed(3)}`} />
                   </span>
                   <span>1.00 (Infinite Patience)</span>
                 </div>
@@ -634,37 +664,36 @@ export const RepeatedGameSimulator: React.FC = () => {
 
             {/* Live Equilibrium Status Banner */}
             <div
+              role="status"
+              aria-live="polite"
               className={`p-3.5 rounded-xl border text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                 isCooperationSustained
-                  ? "bg-emerald-950/40 border-emerald-700/60 text-emerald-200"
-                  : "bg-red-950/40 border-red-700/60 text-red-200"
+                  ? "bg-emerald-950/40 border-emerald-700/60 text-emerald-100"
+                  : "bg-red-950/40 border-red-700/60 text-red-100"
               }`}
             >
-              <div className="flex items-center gap-2.5">
-                <span className="text-xl shrink-0">{isCooperationSustained ? "✅" : "⚠️"}</span>
-                <div>
-                  <div className="font-bold text-sm">
-                    {isCooperationSustained
-                      ? `Cooperation Sustainable (δ = ${effectiveDelta.toFixed(3)} ≥ δ* = ${bindingThreshold.toFixed(3)})`
-                      : `Cooperation Unravels (δ = ${effectiveDelta.toFixed(3)} < δ* = ${bindingThreshold.toFixed(3)})`}
-                  </div>
-                  <div className="text-[11px] opacity-80 mt-0.5">
-                    {isCooperationSustained
-                      ? "The discounted continuation value of future cooperation outweighs the short-term temptation to defect."
-                      : "Patience is too low; short-term temptation to undercut exceeds future retaliatory discipline."}
-                  </div>
+              <div>
+                <div className="font-bold text-sm">
+                  {isCooperationSustained
+                    ? `Cooperation Sustainable (δ = ${effectiveDelta.toFixed(3)} ≥ δ* = ${bindingThreshold.toFixed(3)})`
+                    : `Cooperation Unravels (δ = ${effectiveDelta.toFixed(3)} < δ* = ${bindingThreshold.toFixed(3)})`}
+                </div>
+                <div className="text-xs text-slate-200 mt-0.5">
+                  {isCooperationSustained
+                    ? "The discounted continuation value of future cooperation outweighs the short-term temptation to defect."
+                    : "Patience is too low; short-term temptation to undercut exceeds future retaliatory discipline."}
                 </div>
               </div>
 
-              <div className="shrink-0 text-right font-mono text-[11px] border-t sm:border-t-0 sm:border-l border-white/10 pt-2 sm:pt-0 sm:pl-3 space-y-0.5">
+              <div className="shrink-0 text-right font-mono text-xs border-t sm:border-t-0 sm:border-l border-white/15 pt-2 sm:pt-0 sm:pl-3 space-y-0.5 tabular-nums">
                 <div>
-                  V(Cooperate) ={" "}
+                  <MathTex math="V(\text{Cooperate})" /> ={" "}
                   <span className="font-bold text-white">
                     {Number.isFinite(valueCooperateForever) ? valueCooperateForever.toFixed(2) : "∞"}
                   </span>
                 </div>
                 <div>
-                  V(Deviate) ={" "}
+                  <MathTex math="V(\text{Deviate})" /> ={" "}
                   <span className="font-bold text-amber-300">
                     {Number.isFinite(activeDeviationValue) ? activeDeviationValue.toFixed(2) : "∞"}
                   </span>
@@ -679,17 +708,18 @@ export const RepeatedGameSimulator: React.FC = () => {
       <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-3">
           <div>
-            <h4 className="text-sm font-bold text-white flex items-center gap-2">
-              <span>⏱️</span> Multi-Period Dynamic Timeline Simulation (10 Rounds)
+            <h4 className="text-sm font-bold text-white">
+              Multi-Period Dynamic Timeline Simulation (10 Rounds)
             </h4>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-300 mt-0.5">
               Simulate dynamic interaction step-by-step: compare pure cooperation against one-time opportunism and permanent defection.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-slate-400">Deviation Mode:</span>
+            <label htmlFor="rg-deviation-mode" className="text-slate-200">Deviation Mode:</label>
             <select
+              id="rg-deviation-mode"
               value={deviationMode}
               onChange={(e) => setDeviationMode(e.target.value as "never" | "once" | "permanent")}
               className="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-white font-mono text-xs focus:outline-hidden focus:border-indigo-500"
@@ -701,6 +731,7 @@ export const RepeatedGameSimulator: React.FC = () => {
 
             {deviationMode !== "never" && (
               <select
+                aria-label="Deviation start round"
                 value={deviationStartRound}
                 onChange={(e) => setDeviationStartRound(parseInt(e.target.value))}
                 className="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-white font-mono text-xs focus:outline-hidden focus:border-indigo-500"
@@ -731,37 +762,39 @@ export const RepeatedGameSimulator: React.FC = () => {
                   isDefectionRound
                     ? "bg-amber-950/60 border-amber-500 shadow-md ring-1 ring-amber-400"
                     : isPunishmentRound
-                    ? "bg-red-950/30 border-red-900/60 text-slate-300"
+                    ? "bg-red-950/30 border-red-900/60 text-slate-200"
                     : isAlternatingTFT
-                    ? "bg-blue-950/30 border-blue-800/60 text-slate-300"
+                    ? "bg-blue-950/30 border-blue-800/60 text-slate-200"
                     : isCooperating
                     ? "bg-emerald-950/30 border-emerald-900/60 text-slate-200"
-                    : "bg-slate-900 border-slate-800 text-slate-400"
+                    : "bg-slate-900 border-slate-800 text-slate-200"
                 }`}
               >
-                <div className="text-[10px] font-mono text-slate-400 border-b border-slate-800/80 pb-1 flex justify-between items-center">
+                <div className="text-xs font-mono text-slate-200 border-b border-slate-800/80 pb-1 flex justify-between items-center">
                   <span>R{r.round}</span>
-                  <span className="text-[9px] text-slate-500">δ^{r.round - 1}</span>
+                  <span className="text-xs text-slate-300">
+                    <MathTex math={`\\delta^{${r.round - 1}}`} />
+                  </span>
                 </div>
 
                 <div className="my-1.5 space-y-0.5">
                   <div className={`text-xs font-bold ${
-                    r.p1Action === "C" ? "text-emerald-400" : "text-amber-400"
+                    r.p1Action === "C" ? "text-emerald-300" : "text-amber-300"
                   }`}>
                     {r.p1Action === "C" ? "Maintain" : "Discount"}
                   </div>
-                  <div className="text-[10px] text-slate-500 font-mono">
+                  <div className="text-xs text-slate-300 font-mono">
                     vs {r.p2Action === "C" ? "Maintain" : "Discount"}
                   </div>
                 </div>
 
-                <div className="pt-1 border-t border-slate-800/80 text-[11px] font-mono">
+                <div className="pt-1 border-t border-slate-800/80 text-xs font-mono tabular-nums">
                   <div className={`font-bold ${
-                    isDefectionRound ? "text-amber-300" : isPunishmentRound ? "text-red-400" : isAlternatingTFT ? "text-blue-300" : "text-emerald-300"
+                    isDefectionRound ? "text-amber-300" : isPunishmentRound ? "text-red-300" : isAlternatingTFT ? "text-blue-300" : "text-emerald-300"
                   }`}>
                     +{r.p1Payoff}
                   </div>
-                  <div className="text-[9px] text-slate-400">
+                  <div className="text-xs text-slate-300">
                     PV: +{r.discountedP1.toFixed(2)}
                   </div>
                 </div>
@@ -771,25 +804,29 @@ export const RepeatedGameSimulator: React.FC = () => {
         </div>
 
         {/* 10-Round Cumulative Enterprise Value Comparison */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 text-xs">
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 text-xs"
+        >
           <div className="flex items-center gap-2">
-            <span className="text-slate-400">10-Round Simulated Discounted Payoff (PV):</span>
-            <span className="font-mono text-base font-bold text-white">
+            <span className="text-slate-300">10-Round Simulated Discounted Payoff (PV):</span>
+            <span className="font-mono text-base font-bold text-white tabular-nums">
               {cumulativeP1Discounted.toFixed(2)}
             </span>
           </div>
 
-          <div className="text-[11px] text-slate-300 flex flex-wrap items-center gap-3">
+          <div className="text-xs text-slate-200 flex flex-wrap items-center gap-3 tabular-nums">
             <span>
               Pure Cooperation Benchmark PV:{" "}
-              <strong className="text-emerald-400 font-mono">
+              <strong className="text-emerald-300 font-mono">
                 {cumulativePureCoopP1.toFixed(2)}
               </strong>
             </span>
             <span>
               Net Impact of Cheating:{" "}
               <strong className={`font-mono ${
-                cumulativeP1Discounted >= cumulativePureCoopP1 ? "text-emerald-400" : "text-red-400 font-bold"
+                cumulativeP1Discounted >= cumulativePureCoopP1 ? "text-emerald-300" : "text-red-300 font-bold"
               }`}>
                 {(cumulativeP1Discounted - cumulativePureCoopP1).toFixed(2)}
               </strong>
@@ -800,22 +837,24 @@ export const RepeatedGameSimulator: React.FC = () => {
 
       {/* Asymmetric Extension Toggle & Explanation */}
       <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs sm:text-sm font-bold text-slate-200">
-              Asymmetric Relationships & Dual Thresholds
+              Asymmetric Relationships &amp; Dual Thresholds
             </span>
-            <span className="text-[10px] bg-indigo-900/60 text-indigo-300 px-2 py-0.5 rounded font-mono">
+            <span className="text-xs bg-indigo-900/60 text-indigo-200 px-2 py-0.5 rounded font-mono">
               Weakest Link Theory
             </span>
           </div>
 
           <button
+            type="button"
+            aria-expanded={asymmetricMode}
             onClick={() => setAsymmetricMode(!asymmetricMode)}
-            className={`px-3 py-1 text-xs rounded-lg font-semibold transition-all ${
+            className={`px-3 py-1.5 text-xs rounded-lg font-semibold transition-all ${
               asymmetricMode
                 ? "bg-indigo-600 text-white"
-                : "bg-slate-800 text-slate-400 hover:text-white"
+                : "bg-slate-800 text-slate-200 hover:text-white"
             }`}
           >
             {asymmetricMode ? "Disable Asymmetric Mode" : "Enable Asymmetric Mode"}
@@ -824,15 +863,16 @@ export const RepeatedGameSimulator: React.FC = () => {
 
         {asymmetricMode ? (
           <div className="space-y-3 pt-2 text-xs border-t border-slate-800">
-            <p className="text-slate-300 leading-relaxed">
-              In business alliances, payoff asymmetry is the norm (e.g., a dominant retailer vs. a dependent supplier). Because either side can unilaterally cheat, cooperation requires <strong>both</strong> players' individual conditions to hold:
+            <p className="text-slate-200 leading-relaxed">
+              In business alliances, payoff asymmetry is the norm (e.g., a dominant retailer vs. a dependent supplier). Because either side can unilaterally cheat, cooperation requires <strong>both</strong> players&apos; individual conditions to hold:
             </p>
 
             {/* Asymmetric Inputs for Player 2 */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-900/90 p-3 rounded-xl border border-slate-800 text-xs font-mono">
               <div>
-                <label className="text-slate-400 block mb-1">P2 Reward (R2):</label>
+                <label htmlFor="rg-p2-r" className="text-slate-200 block mb-1">P2 Reward (R2):</label>
                 <input
+                  id="rg-p2-r"
                   type="number"
                   value={player2R}
                   onChange={(e) => setPlayer2R(Number(e.target.value))}
@@ -840,8 +880,9 @@ export const RepeatedGameSimulator: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-slate-400 block mb-1">P2 Temptation (T2):</label>
+                <label htmlFor="rg-p2-t" className="text-slate-200 block mb-1">P2 Temptation (T2):</label>
                 <input
+                  id="rg-p2-t"
                   type="number"
                   value={player2T}
                   onChange={(e) => setPlayer2T(Number(e.target.value))}
@@ -849,8 +890,9 @@ export const RepeatedGameSimulator: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-slate-400 block mb-1">P2 Punishment (P2):</label>
+                <label htmlFor="rg-p2-p" className="text-slate-200 block mb-1">P2 Punishment (P2):</label>
                 <input
+                  id="rg-p2-p"
                   type="number"
                   value={player2P}
                   onChange={(e) => setPlayer2P(Number(e.target.value))}
@@ -858,8 +900,9 @@ export const RepeatedGameSimulator: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="text-slate-400 block mb-1">P2 Sucker (S2):</label>
+                <label htmlFor="rg-p2-s" className="text-slate-200 block mb-1">P2 Sucker (S2):</label>
                 <input
+                  id="rg-p2-s"
                   type="number"
                   value={player2S}
                   onChange={(e) => setPlayer2S(Number(e.target.value))}
@@ -869,29 +912,33 @@ export const RepeatedGameSimulator: React.FC = () => {
             </div>
 
             {/* Dual Thresholds Calculation Box */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-900 p-3 rounded-xl border border-slate-800 font-mono text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-900 p-3 rounded-xl border border-slate-800 font-mono text-xs tabular-nums">
               <div className="space-y-1">
-                <div className="text-slate-400 font-semibold">{player1} Threshold (δ_1*):</div>
+                <div className="text-slate-300 font-semibold">{player1} Threshold (<MathTex math="\delta_1^*" />):</div>
                 <div className="text-white">
-                  δ_1* = <span className="text-emerald-400 font-bold">{currentStrategyThreshold.toFixed(3)}</span>
+                  <MathTex math="\delta_1^*" /> = <span className="text-emerald-300 font-bold">{currentStrategyThreshold.toFixed(3)}</span>
                 </div>
               </div>
 
               <div className="space-y-1">
-                <div className="text-slate-400 font-semibold">{player2} Threshold (δ_2*):</div>
+                <div className="text-slate-300 font-semibold">{player2} Threshold (<MathTex math="\delta_2^*" />):</div>
                 <div className="text-white">
-                  δ_2* = <span className="text-amber-400 font-bold">{player2Threshold.toFixed(3)}</span>
+                  <MathTex math="\delta_2^*" /> = <span className="text-amber-300 font-bold">{player2Threshold.toFixed(3)}</span>
                 </div>
               </div>
             </div>
 
-            <div className="text-indigo-300 font-semibold text-xs bg-indigo-950/30 p-2.5 rounded-lg border border-indigo-900/50">
-              Binding Equilibrium Requirement: δ ≥ max(δ_1*, δ_2*) ={" "}
-              <span className="font-mono text-white font-bold">{bindingThreshold.toFixed(3)}</span>. The partner with higher temptation or lower punishment is the "weakest link" determining cartel stability.
+            <div
+              role="status"
+              aria-live="polite"
+              className="text-indigo-200 font-semibold text-xs bg-indigo-950/30 p-2.5 rounded-lg border border-indigo-900/50"
+            >
+              Binding Equilibrium Requirement: <MathTex math="\delta \ge \max(\delta_1^*, \delta_2^*)" /> ={" "}
+              <span className="font-mono text-white font-bold tabular-nums">{bindingThreshold.toFixed(3)}</span>. The partner with higher temptation or lower punishment is the &ldquo;weakest link&rdquo; determining cartel stability.
             </div>
           </div>
         ) : (
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-300">
             Enable asymmetric mode to evaluate how unequal market power, profit margins, and punishment payoffs create dual threshold constraints across business partners.
           </p>
         )}

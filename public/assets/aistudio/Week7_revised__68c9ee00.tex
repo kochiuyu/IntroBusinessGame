@@ -1,0 +1,670 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{myslide}
+
+\title[Auctions I]{Week 7: Auctions I}
+\subtitle{Bidding, Information, and Auction Rules}
+\author{Chiu Yu Ko}
+\institute{CUHK Business School}
+\date{Semester 2026--27 Term 1}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+    \vspace{-0.35cm}
+    \begin{center}
+        \large When values are private, auction rules shape what bidders reveal and how aggressively they compete.
+    \end{center}
+    \note[item]{Week 6 studied how anticipated future rewards and punishments change current behaviour. Week 7 introduces a different source of strategic complexity: private information.}
+    \note[item]{The central question is how an auction rule maps bids into an allocation and a payment.}
+\end{frame}
+
+\begin{frame}{From Week 6 to Week 7}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 6: Repeated Games}
+                \begin{itemize}
+                    \item Future rewards and punishments
+                    \item History-dependent strategies
+                    \item Discount factors and patience
+                    \item Cooperation over time
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 7: Auctions}
+                \begin{itemize}
+                    \item Private information
+                    \item Allocation and payment rules
+                    \item Strategic bidding
+                    \item Mechanism choice
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}
+        \large\textbf{Repetition changes incentives across time; auctions change incentives through rules.}
+    \end{center}
+\end{frame}
+
+\begin{frame}{Opening Decision: A Licence Worth HK\$100,000}
+    \begin{block}{The Situation}
+        You and a rival submit sealed bids for one licence. The highest bid wins. You value the licence at \textbf{HK\$100,000}, but you do not know the rival's value or bid.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Rule A: First Price}
+                \begin{itemize}
+                    \item Highest bid wins.
+                    \item Winner pays own bid.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Rule B: Second Price}
+                \begin{itemize}
+                    \item Highest bid wins.
+                    \item Winner pays the highest losing bid.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}
+        \Large\textbf{Would you submit the same bid under both rules?}
+    \end{center}
+    \note[item]{Collect an initial vote before explaining either bidding strategy.}
+\end{frame}
+
+\begin{frame}{Today's Learning Outcomes}
+    \begin{block}{By the end of class, you should be able to:}
+        \begin{enumerate}
+            \item define an auction as an allocation-and-payment mechanism;
+            \item distinguish first-price, second-price, English, and Dutch auctions;
+            \item distinguish private-value and common-value settings;
+            \item explain truthful bidding in a second-price auction;
+            \item explain bid shading in a first-price auction;
+            \item interpret revenue equivalence and the winner's curse;
+            \item apply auction design to platforms, spectrum, and procurement.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\section{Auction Environments}
+
+\begin{frame}{What Is an Auction?}
+    \begin{block}{Definition}
+        An auction is a mechanism that maps participants' bids or messages into an \textbf{allocation} and a \textbf{payment}.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{The allocation problem}
+            \begin{itemize}
+                \item One seller may face many buyers.
+                \item The object or right is scarce.
+                \item Individual bargaining may be impractical.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{The information problem}
+            \begin{itemize}
+                \item The seller does not know each buyer's value.
+                \item Each bidder knows more about its own value.
+                \item Rules must elicit enough information to allocate the object.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{0.25cm}
+    \begin{center}
+        \large\textbf{Who receives the object, and how much does the winner pay?}
+    \end{center}
+\end{frame}
+
+\begin{frame}{Why Private Information Changes the Game}
+    \begin{itemize}
+        \setlength\itemsep{0.3cm}
+        \item A bidder knows its own valuation, cost, or budget.
+        \item Rivals' valuations are not directly observed.
+        \item If every valuation were known, bidding would often become straightforward.
+        \item With uncertainty, a bidder must reason about both rivals and the auction rule.
+    \end{itemize}
+    \begin{alertblock}{Strategic Question}
+        Do not ask only, ``What is the object worth to me?'' Also ask, ``How does the mechanism use my bid?''
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Private Value Versus Common Value}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Private Value}
+                A bidder's value depends primarily on its own preferences or use.
+                \begin{itemize}
+                    \item Collectibles
+                    \item Personal-use items
+                    \item Art valued for enjoyment
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Common Value}
+                The underlying asset value is broadly shared, but bidders have different estimates or signals.
+                \begin{itemize}
+                    \item Extraction rights
+                    \item Resale opportunities
+                    \item Some spectrum licences
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}
+        \large\textbf{Would learning rivals' information change your estimate of the object's value?}
+    \end{center}
+\end{frame}
+
+\section{Four Standard Formats}
+
+\begin{frame}{First-Price Versus Second-Price Sealed Bids}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{First-Price Sealed Bid}
+                \begin{itemize}
+                    \item Each bidder submits one confidential bid.
+                    \item The highest bid wins.
+                    \item The winner pays its own bid.
+                    \item Typical incentive: bid below value.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Second-Price Sealed Bid}
+                \begin{itemize}
+                    \item Each bidder submits one confidential bid.
+                    \item The highest bid wins.
+                    \item The winner pays the highest losing bid.
+                    \item Standard incentive: bid true value.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Key Difference}
+        The allocation rule is the same, but the payment rule changes the bidding incentive.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Open Auctions: English and Dutch}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.6cm} X X}
+        \toprule
+        Format & Process & Standard Private-Value Logic \\
+        \midrule
+        English & Price rises until only one bidder remains. & Resembles a second-price auction: the winner pays near the point at which the second-highest bidder exits. \\
+        \addlinespace
+        Dutch & Price falls until one bidder accepts. & Resembles a first-price auction: the bidder chooses when to stop and pays that price. \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.35cm}
+    \begin{center}
+        \large\textbf{English $\approx$ second price; Dutch $\approx$ first price.}
+    \end{center}
+    \note[item]{The equivalence is strategic under the standard private-value model; the information revealed during an open auction may matter in richer environments.}
+\end{frame}
+
+\section{Bidding Incentives}
+
+\begin{frame}{Second-Price Auction: Bid Your Value}
+    \begin{block}{Standard Result}
+        In a private-value second-price auction, bidding your true valuation is a \textbf{weakly dominant strategy}.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Highest Rival Bid Below Your Value}
+                \begin{itemize}
+                    \item You want to win.
+                    \item Bidding your value wins.
+                    \item You pay the rival's lower bid.
+                    \item Your surplus is positive.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Highest Rival Bid Above Your Value}
+                \begin{itemize}
+                    \item You want to lose.
+                    \item Bidding your value loses.
+                    \item Winning would require paying too much.
+                    \item Truthful bidding avoids the loss.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Worked Check: Underbidding}
+    \begin{block}{Your Value Is 100; Highest Rival Bid Is 80}
+        \begin{itemize}
+            \item Bid 100: you win, pay 80, and receive surplus $100-80=20$.
+            \item Bid 70: you lose even though buying at 80 would have been profitable.
+        \end{itemize}
+    \end{block}
+    \begin{alertblock}{Why Underbidding Can Hurt}
+        A lower bid does not reduce the second-price payment when you win. It can only cause you to lose an outcome you wanted.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Worked Check: Overbidding}
+    \begin{block}{Your Value Is 100; Highest Rival Bid Is 110}
+        \begin{itemize}
+            \item Bid 100: you lose and pay nothing.
+            \item Bid above 110: you may win and pay 110, producing surplus $100-110=-10$.
+        \end{itemize}
+    \end{block}
+    \begin{alertblock}{Why Overbidding Can Hurt}
+        A bid above value can make you win precisely when you would prefer to lose.
+    \end{alertblock}
+    \begin{center}
+        \large\textbf{Your bid selects the winning cutoff; a rival's bid determines the payment.}
+    \end{center}
+\end{frame}
+
+\begin{frame}{First-Price Auction: The Bid-Shading Trade-off}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Bid Higher}
+                \begin{itemize}
+                    \item Greater probability of winning
+                    \item Useful against aggressive rivals
+                    \item Lower surplus if you win
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Bid Lower}
+                \begin{itemize}
+                    \item Greater surplus if you win
+                    \item Useful against conservative rivals
+                    \item Greater probability of losing
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Bid Shading}
+        A bidder normally submits less than its value because bidding the full value leaves no surplus when it wins.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{What Determines a First-Price Bid?}
+    \begin{itemize}
+        \setlength\itemsep{0.25cm}
+        \item Your valuation of the object
+        \item The number of competitors
+        \item Beliefs about rivals' valuations and bids
+        \item Risk attitudes
+        \item Reserve prices and minimum increments
+        \item Information revealed during the auction
+    \end{itemize}
+    \begin{center}
+        \large\textbf{Balance the probability of winning against the profit conditional on winning.}
+    \end{center}
+\end{frame}
+
+\section{Seller Revenue and Common Values}
+
+\begin{frame}{Revenue Equivalence: A Benchmark}
+    \begin{block}{Benchmark Result}
+        Under standard assumptions, common auction formats can generate the same expected seller revenue.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Standard assumptions}
+            \begin{itemize}
+                \item Risk-neutral bidders
+                \item Symmetric bidders
+                \item Independent private values
+                \item Highest-value bidder receives the object
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Why formats can differ}
+            \begin{itemize}
+                \item Risk aversion
+                \item Bidder asymmetry
+                \item Common or affiliated values
+                \item Reserve prices or platform rules
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \note[item]{Treat revenue equivalence as a benchmark, not a universal rule.}
+\end{frame}
+
+\begin{frame}{Revenue Equivalence: Simple Intuition}
+    \begin{block}{Suppose Valuations Are 10, 9, 8, and 7}
+        \begin{itemize}
+            \item In a second-price auction, truthful bids make the value-10 bidder win and pay 9.
+            \item In a first-price auction, the highest-value bidder shades its bid because it pays its own bid.
+            \item Under the benchmark model, equilibrium bid shading adjusts so that expected revenue matches the relevant competing valuation.
+        \end{itemize}
+    \end{block}
+    \begin{alertblock}{Interpretation}
+        The payment rules differ, but strategic adjustment can offset the apparent revenue difference on average.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Winner's Curse}
+    \begin{block}{Common-Value Logic}
+        When bidders estimate the same underlying asset value, the winner is often the bidder with the most optimistic estimate.
+    \end{block}
+    \begin{itemize}
+        \item Winning is informative: every rival estimated less or bid less.
+        \item The unconditional estimate may therefore be too optimistic conditional on winning.
+        \item A rational bidder should adjust for the information contained in the event of winning.
+    \end{itemize}
+    \begin{alertblock}{Managerial Warning}
+        Winning is not success if the payment exceeds the asset's underlying value.
+    \end{alertblock}
+\end{frame}
+
+\section{Auction Design in Practice}
+
+\begin{frame}{Proxy Bidding on a Platform}
+    \begin{block}{How It Works}
+        A bidder enters a maximum willingness to pay. The platform raises the standing bid only as needed and stops at the stated limit.
+    \end{block}
+    \begin{enumerate}
+        \item Enter the maximum amount the item is worth to you.
+        \item The system raises your standing bid by the required increment.
+        \item If a rival remains below your maximum, you stay in front.
+        \item If a rival exceeds your maximum, the system stops bidding for you.
+    \end{enumerate}
+    \begin{alertblock}{Design Details}
+        Bid increments, closing rules, reserve prices, and information disclosure can change behaviour.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Digital Advertising Auctions}
+    \begin{block}{The Allocation Problem}
+        A platform has limited advertising positions. Multiple advertisers value a position differently and compete through bids.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Bidder questions}
+            \begin{itemize}
+                \item What is a click or conversion worth?
+                \item How much should the bid be shaded?
+                \item How valuable is a particular keyword?
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Platform questions}
+            \begin{itemize}
+                \item First-price or second-price payment?
+                \item How should relevance or quality enter ranking?
+                \item What if bidders are highly asymmetric?
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \begin{center}
+        \small\textbf{A theoretically elegant rule may perform differently when competition is thin or bidders are asymmetric.}
+    \end{center}
+\end{frame}
+
+\begin{frame}{Spectrum Auctions: Multiple Related Licences}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Complementarity}
+                \begin{itemize}
+                    \item Neighbouring regions may be more valuable together.
+                    \item A consistent band may support network deployment.
+                    \item Winning one licence can raise another licence's value.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Substitutability}
+                \begin{itemize}
+                    \item Some licences perform similar functions.
+                    \item Technical constraints may reduce joint value.
+                    \item Winning one licence can lower another licence's value.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Design Challenge}
+        Selling related licences is a package-design problem, not merely a sequence of independent single-item auctions.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Reverse Auctions and Procurement}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Ordinary Auction}
+                \begin{itemize}
+                    \item One seller, many buyers
+                    \item Highest acceptable bid wins
+                    \item Used to sell an asset or right
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Reverse Auction}
+                \begin{itemize}
+                    \item One buyer, many suppliers
+                    \item Lowest acceptable offer wins
+                    \item Used for sourcing and procurement
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{block}{Reverse Second Price}
+        The lowest-cost supplier wins but is paid the second-lowest offer.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Procurement: Price Is Not the Only Dimension}
+    \begin{columns}[T]
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Price Score}
+                \begin{itemize}
+                    \item Lower price
+                    \item Announced formula
+                    \item Delivery risk
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Quality Score}
+                \begin{itemize}
+                    \item Technical capability
+                    \item Reliability
+                    \item Verifiable evidence
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \begin{block}{Combined Award}
+                \begin{itemize}
+                    \item Stated weights
+                    \item Minimum standards
+                    \item Best evaluated offer
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Managerial Lesson}
+        A low bid is valuable only if the supplier can deliver the required quality.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Open Versus Sealed Bidding}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Open Bidding}
+                \begin{itemize}
+                    \item Participants observe the price path.
+                    \item Rival behaviour may reveal information.
+                    \item Useful when others' signals affect value estimates.
+                    \item May intensify rivalry or anchoring.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Sealed Bidding}
+                \begin{itemize}
+                    \item Bids are submitted privately.
+                    \item Less information is revealed during bidding.
+                    \item Natural when values are largely independent.
+                    \item Requires beliefs about rivals before submission.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{center}
+        \large\textbf{The information rule can matter as much as the payment rule.}
+    \end{center}
+\end{frame}
+
+\section{Applications}
+
+\begin{frame}{Application for Next Class: Digital Ad Opportunity}
+    \begin{block}{The Situation}
+        A digital advertising opportunity is worth \textbf{HK\$50 per click} to your company.
+    \end{block}
+    \begin{enumerate}
+        \item What would you bid in a second-price auction, and why?
+        \item Why can bidding HK\$30 lose a profitable opportunity?
+        \item Why can bidding HK\$70 create a loss?
+        \item What would you bid in a first-price auction?
+        \item Which platform rules or market conditions change your answer?
+    \end{enumerate}
+    \note[item]{Questions 4 and 5 need not have one universal numerical answer. Students should state beliefs, risk assumptions, and relevant platform rules.}
+\end{frame}
+
+\begin{frame}{Checklist for an Auction Analysis}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Define the Environment}
+                \begin{itemize}
+                    \item What is being allocated?
+                    \item Who are the bidders?
+                    \item Private value or common value?
+                    \item Single item or related package?
+                    \item What information is observed?
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Solve and Interpret}
+                \begin{itemize}
+                    \item Who wins?
+                    \item What does the winner pay?
+                    \item Is truthful bidding optimal?
+                    \item What assumptions drive revenue?
+                    \item What rule changes behaviour?
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Final Check}
+        Can you explain both the bidder's strategy and the seller's design choice?
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Application Debrief}
+    \begin{enumerate}
+        \setlength\itemsep{0.25cm}
+        \item Which part of the rule determines allocation?
+        \item Which part determines payment?
+        \item Does the bid affect only winning, or also the amount paid?
+        \item What must the bidder believe about competitors?
+        \item Which assumption could reverse the recommendation?
+    \end{enumerate}
+    \begin{block}{Managerial Lesson}
+        Auction performance depends on incentives, information, competition, and implementation details.
+    \end{block}
+\end{frame}
+
+\section{Consolidate}
+
+\begin{frame}{Week 7: Main Takeaways}
+    \begin{enumerate}
+        \setlength\itemsep{0.12cm}
+        \item An auction maps bids into allocation and payment.
+        \item Private information makes the auction rule strategically important.
+        \item In a second-price auction, truthful bidding is weakly dominant under the standard model.
+        \item In a first-price auction, bidders trade off winning probability against surplus.
+        \item English auctions resemble second-price auctions; Dutch auctions resemble first-price auctions.
+        \item Common-value settings create winner's-curse concerns.
+        \item Revenue equivalence is a benchmark whose assumptions must be checked.
+        \item Real mechanisms add reserve prices, increments, quality rules, and information policies.
+    \end{enumerate}
+    \begin{center}
+        \large\textbf{Identify the value environment. Read the payment rule. Derive the incentive. Test the assumptions.}
+    \end{center}
+\end{frame}
+
+\begin{frame}{Exit Ticket and Looking Ahead}
+    \begin{block}{Exit Ticket}
+        Why is bidding true value sensible in a second-price auction? Why does the same reasoning fail in a first-price auction?
+    \end{block}
+    \vspace{0.3cm}
+    \begin{block}{Looking Ahead}
+        Compare auction formats from the seller's perspective and examine how bidder asymmetry, risk, and platform rules change the benchmark predictions.
+    \end{block}
+\end{frame}
+
+\appendix
+\section*{Supplementary Information}
+
+\begin{frame}[noframenumbering]{Supplementary: Second-Price Dominance Check}
+    Let your value be $v$, your bid be $b$, and the highest rival bid be $r$.
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{If $r<v$}
+                You want to win and receive payoff $v-r>0$. Bidding $v$ wins. An underbid below $r$ loses this surplus.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{If $r>v$}
+                You want to lose. Bidding $v$ loses. An overbid above $r$ wins and produces payoff $v-r<0$.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Conclusion}
+        Bidding $b=v$ is at least as good as every alternative bid for every possible highest rival bid.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Common Auction Errors}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{5cm} X}
+        \toprule
+        Common Error & Better Check \\
+        \midrule
+        Call the auction ``second price'' because there are two bidders. & Identify the payment rule: does the winner pay the highest losing bid? \\
+        \addlinespace
+        Bid true value in every auction. & Truthful bidding is the standard result for second price, not first price. \\
+        \addlinespace
+        Assume winning is always good. & Compare the payment with value and consider the winner's curse. \\
+        \addlinespace
+        Apply revenue equivalence without qualifications. & Check risk neutrality, symmetry, independence, and allocation assumptions. \\
+        \addlinespace
+        Evaluate procurement on price alone. & State minimum quality and the price--quality scoring rule. \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Auction-Rule Design Checklist}
+    \begin{enumerate}
+        \item Define the eligible bidders and object or package being allocated.
+        \item State whether bids are open or sealed.
+        \item State the allocation rule and tie-breaking rule.
+        \item State the payment rule.
+        \item Decide whether to use a reserve price and minimum increment.
+        \item Specify the closing or activity rule.
+        \item Explain what information is disclosed before, during, and after bidding.
+        \item Identify quality, reliability, or non-price requirements.
+    \end{enumerate}
+\end{frame}
+
+\end{document}

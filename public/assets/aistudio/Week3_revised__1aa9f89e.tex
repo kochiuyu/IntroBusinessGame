@@ -1,0 +1,788 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+
+\usepackage{myslide}
+
+% Consistent player colors throughout the deck.
+% Color is supplemented by payoff order and bold best-response marks.
+\newcommand{\rowpay}[1]{\textcolor{rowblue}{#1}}
+\newcommand{\colpay}[1]{\textcolor{colred}{#1}}
+
+\title[Simultaneous Competition]{Week 3: Simultaneous Competition}
+\subtitle{Best Responses, Nash Equilibrium, and Iterated Elimination}
+\author{Chiu Yu Ko}
+\institute{CUHK Business School}
+\date{Semester 2026--27 Term 1}
+
+\begin{document}
+
+% ==================================================
+% MAIN DECK
+% ==================================================
+
+% --- Frame 1: Title ---
+\begin{frame}
+    \titlepage
+    \vspace{-0.35cm}
+    \begin{center}
+        \large
+        Choose without observing the rival, but reason about the rival's incentives.
+    \end{center}
+
+    \note[item]{Week 2 studied sequential games, in which a later player observes an earlier action and responds. Today, neither player observes the rival's current choice before committing.}
+    \note[item]{Our main tools are best responses, Nash equilibrium, and iterated elimination of strictly dominated strategies.}
+\end{frame}
+
+% --- Frame 2: Transition ---
+\begin{frame}{From Week 2 to Week 3}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 2: Sequential Moves}
+                A later player observes an earlier action before responding.
+                \begin{itemize}
+                    \item Game trees
+                    \item Backward induction
+                    \item Credible responses
+                    \item Timing advantage
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 3: Simultaneous Moves}
+                Players choose without observing one another's current actions.
+                \begin{itemize}
+                    \item Payoff matrices
+                    \item Best responses
+                    \item Nash equilibrium
+                    \item Dominated strategies
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.35cm}
+    \begin{center}
+        \large\textbf{The key distinction is observation, not clock time.}
+    \end{center}
+
+    \note[item]{Decisions can occur on different dates and still be strategically simultaneous if neither player observes the other's relevant choice before committing.}
+\end{frame}
+
+% --- Frame 3: Opening game ---
+\begin{frame}{Opening Decision: Capacity Competition}
+    \begin{block}{The Situation}
+        Two competing firms simultaneously choose \textbf{High Capacity} or \textbf{Low Capacity}. Neither observes the other's decision before committing.
+    \end{block}
+
+    \begin{center}
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Rival: High} & \textbf{Rival: Low} \\
+            \midrule
+            You: High & $(\rowpay{2},\colpay{2})$ & $(\rowpay{5},\colpay{1})$ \\
+            You: Low  & $(\rowpay{1},\colpay{5})$ & $(\rowpay{4},\colpay{4})$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \vspace{0.3cm}
+    \begin{center}
+        \Large\textbf{What would you choose? What do you expect the rival to choose?}
+    \end{center}
+
+    \footnotesize
+    \textcolor{rowblue}{First payoff: row player (you)}\hfill
+    \textcolor{colred}{Second payoff: column player (rival)}
+
+    \note[item]{Give students one minute before discussing. Ask for both the choice and the reasoning.}
+    \note[item]{Some students may focus on obtaining 5. Use this to distinguish wishing for a particular cell from asking what the rival has an incentive to choose.}
+    \note[item]{Use color as a reading aid, but retain the payoff order and bold best-response marks so that the analysis remains understandable when printed in grayscale or viewed by students with color-vision differences.}
+\end{frame}
+
+% --- Frame 4: Outcomes ---
+\begin{frame}{Today's Learning Outcomes}
+    \begin{block}{By the end of class, you should be able to:}
+        \begin{enumerate}
+            \item identify each player's \textbf{best responses};
+            \item find and interpret a \textbf{pure-strategy Nash equilibrium};
+            \item recognise games with one, several, or no pure equilibria;
+            \item simplify a game through \textbf{iterated elimination} of strictly dominated strategies;
+            \item construct and defend a payoff matrix for a business situation.
+        \end{enumerate}
+    \end{block}
+
+    \note[item]{The formal calculations are simple. The more demanding task is constructing a defensible model and explaining why the payoff rankings fit the business situation.}
+\end{frame}
+
+\section{Best Responses and Nash Equilibrium}
+
+% --- Frame 5: Best response ---
+\begin{frame}{Best Response: Conditional on the Rival's Choice}
+    \begin{block}{Definition}
+        A player's \textbf{best response} is a strategy that gives the highest payoff, given the strategy chosen by the other player.
+    \end{block}
+
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{\textcolor{rowblue}{Row player:}}
+            \begin{itemize}
+                \item Hold each column fixed.
+                \item Compare the first numbers vertically.
+                \item Mark every highest payoff.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \textbf{\textcolor{colred}{Column player:}}
+            \begin{itemize}
+                \item Hold each row fixed.
+                \item Compare the second numbers horizontally.
+                \item Mark every highest payoff.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.2cm}
+    \begin{center}
+        \small
+        \textcolor{rowblue}{Blue = row player's payoff}\qquad
+        \textcolor{colred}{Red = column player's payoff}
+
+        \vspace{0.15cm}
+        \large\textbf{If the rival chooses this, what should I choose?}
+    \end{center}
+
+    \note[item]{Analyse one player at a time. Never compare the first and second payoff inside the same cell.}
+    \note[item]{Mark all ties. A player may have more than one best response to the same rival strategy.}
+\end{frame}
+
+% --- Frame 6: Nash equilibrium ---
+\begin{frame}{Nash Equilibrium: Mutual Best Responses}
+    \begin{block}{Definition}
+        A \textbf{Nash equilibrium} is a strategy profile in which every player's strategy is a best response to the strategies chosen by the others.
+    \end{block}
+
+    \begin{itemize}
+        \setlength\itemsep{0.25cm}
+        \item No player can gain by changing strategy \textbf{alone}.
+        \item Hold the other player's strategy fixed when checking a deviation.
+        \item A game may have one, several, or no \textbf{pure-strategy} Nash equilibria.
+        \item Equilibrium means strategically stable, not necessarily efficient or desirable.
+    \end{itemize}
+
+    \vspace{0.3cm}
+    \begin{center}
+        \Large\textbf{Look for cells where the best-response marks overlap.}
+    \end{center}
+
+    \note[item]{Each cell is a strategy profile. Test whether either player would want to leave that cell while the other player remains fixed.}
+\end{frame}
+
+% --- Frame 7: Solve opening game ---
+\begin{frame}{Solving the Capacity Game}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.55}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Rival: High} & \textbf{Rival: Low} \\
+            \midrule
+            You: High & \fcolorbox{eqgreen}{green!8}{$(\mathbf{\rowpay{2}},\mathbf{\colpay{2}})$} & $(\mathbf{\rowpay{5}},\colpay{1})$ \\
+            You: Low  & $(\rowpay{1},\mathbf{\colpay{5}})$ & $(\rowpay{4},\colpay{4})$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \vspace{0.25cm}
+    \begin{itemize}
+        \item High is the best response to both rival choices for each firm.
+        \item High is therefore a strictly dominant strategy for each firm.
+        \item The best-response marks overlap at High--High.
+        \item High--High is the unique Nash equilibrium.
+    \end{itemize}
+
+    \begin{alertblock}{Important}
+        Low--Low gives both firms 4, but either firm can gain by switching alone to High and receiving 5.
+    \end{alertblock}
+
+    \note[item]{This example reviews dominance and introduces mutual best responses. It also shows that a Nash equilibrium can be collectively inferior.}
+\end{frame}
+
+% --- Frame 8: Dominance vs Nash ---
+\begin{frame}{Dominant Strategy Versus Nash Equilibrium}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Dominant Strategy}
+                A strategy is best against \textbf{every} strategy the rival might choose.
+
+                \vspace{0.2cm}
+                This is a property of one player's strategy.
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Nash Equilibrium}
+                Each player's selected strategy is best against the strategy actually selected by the rival.
+
+                \vspace{0.2cm}
+                This is a property of the full strategy profile.
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.35cm}
+    \begin{alertblock}{Relationship}
+        Every dominant-strategy equilibrium is a Nash equilibrium, but many Nash equilibria do not use dominant strategies.
+    \end{alertblock}
+
+    \note[item]{The absence of a dominant strategy does not mean that the game has no prediction. Nash equilibrium is more general because best responses may depend on the rival's selected action.}
+\end{frame}
+
+\section{Three Equilibrium Patterns}
+
+% --- Frame 9: One equilibrium ---
+\begin{frame}{One Pure Equilibrium: Price Competition}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.45}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Rival: Cut} & \textbf{Rival: Maintain} \\
+            \midrule
+            You: Cut      & \fcolorbox{eqgreen}{green!8}{$(\mathbf{\rowpay{2}},\mathbf{\colpay{2}})$} & $(\mathbf{\rowpay{4}},\colpay{1})$ \\
+            You: Maintain & $(\rowpay{1},\mathbf{\colpay{4}})$ & $(\rowpay{3},\colpay{3})$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \begin{itemize}
+        \item Cut is strictly dominant for both firms.
+        \item Cut--Cut is the unique Nash equilibrium.
+        \item Maintain--Maintain is better for both, but either firm can gain by cutting alone.
+    \end{itemize}
+
+    \begin{block}{Lesson}
+        Strategic stability and collective desirability are different ideas.
+    \end{block}
+
+    \note[item]{This connects Nash equilibrium to the Prisoner's Dilemma from Week 1. The equilibrium is stable but inefficient.}
+\end{frame}
+
+% --- Frame 10: Two equilibria ---
+\begin{frame}{Two Pure Equilibria: Product Standards}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Partner: Standard A} & \textbf{Partner: Standard B} \\
+            \midrule
+            You: Standard A & \fcolorbox{eqgreen}{green!8}{$(\mathbf{\rowpay{4}},\mathbf{\colpay{3}})$} & $(\rowpay{1},\colpay{1})$ \\
+            You: Standard B & $(\rowpay{1},\colpay{1})$ & \fcolorbox{eqgreen}{green!8}{$(\mathbf{\rowpay{3}},\mathbf{\colpay{4}})$} \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \begin{itemize}
+        \item Both coordinated outcomes are Nash equilibria.
+        \item Neither player has a dominant strategy.
+        \item Both prefer compatibility, but they disagree about which standard to adopt.
+    \end{itemize}
+
+    \begin{alertblock}{Prediction Problem}
+        Equilibrium analysis identifies two stable outcomes but does not by itself determine which one will occur.
+    \end{alertblock}
+
+    \note[item]{Installed base, expectations, communication, contracts, partnerships, or a focal standard may select one equilibrium.}
+\end{frame}
+
+% --- Frame 11: No pure equilibrium ---
+\begin{frame}{No Pure Equilibrium: Competitive Positioning}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Rival: Segment A} & \textbf{Rival: Segment B} \\
+            \midrule
+            You: Segment A & $(\rowpay{1},\mathbf{\colpay{3}})$ & $(\mathbf{\rowpay{3}},\colpay{1})$ \\
+            You: Segment B & $(\mathbf{\rowpay{3}},\colpay{1})$ & $(\rowpay{1},\mathbf{\colpay{3}})$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \begin{itemize}
+        \item You prefer to target a different segment from the rival.
+        \item The rival prefers to target the same segment as you.
+        \item Every cell gives at least one player an incentive to change.
+        \item There is no pure-strategy Nash equilibrium.
+    \end{itemize}
+
+    \vspace{0.2cm}
+    \footnotesize Week 4 introduces mixed strategies for situations in which predictable pure actions cannot be stable.
+
+    \note[item]{To establish that no pure equilibrium exists, check every cell and identify the profitable unilateral deviation.}
+\end{frame}
+
+\section{Iterated Elimination}
+
+% --- Frame 12: Elimination method ---
+\begin{frame}{Iterated Elimination of Strictly Dominated Strategies}
+    \begin{block}{Core Idea}
+        If one strategy always gives a lower payoff than another strategy, remove it and analyse the smaller game again.
+    \end{block}
+
+    \begin{enumerate}
+        \setlength\itemsep{0.2cm}
+        \item Compare one player's complete strategies across every rival strategy.
+        \item Remove a \textbf{strictly dominated} strategy.
+        \item Reconsider the reduced game for both players.
+        \item Repeat until no further strict dominance is available.
+    \end{enumerate}
+
+    \vspace{0.25cm}
+    \begin{alertblock}{Important}
+        Eliminate an entire strategy, not an unattractive cell. Weak dominance requires more care.
+    \end{alertblock}
+
+    \note[item]{The procedure can simplify a larger matrix even when no strategy is initially dominant. A strategy may become dominated only after another strategy has been removed.}
+\end{frame}
+
+% --- Frame 13: Worked elimination ---
+\begin{frame}{Worked Example: Eliminate and Reconsider}
+    \small
+    \begin{center}
+        \renewcommand{\arraystretch}{1.3}
+        \begin{tabular}{>{\bfseries}lccc}
+            \toprule
+            & \textbf{Left} & \textbf{Centre} & \textbf{Right} \\
+            \midrule
+            Up     & \fcolorbox{eqgreen}{green!8}{$(\rowpay{4},\colpay{3})$} & $(\rowpay{3},\colpay{2})$ & $(\rowpay{2},\colpay{1})$ \\
+            Middle & $(\rowpay{3},\colpay{1})$ & $(\rowpay{2},\colpay{4})$ & $(\rowpay{1},\colpay{3})$ \\
+            Down   & $(\rowpay{1},\colpay{2})$ & $(\rowpay{1},\colpay{1})$ & $(\rowpay{0},\colpay{0})$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    \begin{enumerate}
+        \item Down is strictly dominated by Up.
+        \item After removing Down, Right is strictly dominated by Centre.
+        \item In the reduced game, Middle is strictly dominated by Up.
+        \item With Up remaining, the column player chooses Left.
+    \end{enumerate}
+
+    \begin{block}{Surviving Prediction}
+        Up--Left, with payoffs $(\rowpay{4},\colpay{3})$.
+    \end{block}
+
+    \note[item]{Write the reduced matrix after every deletion. Each deletion may create a new dominance comparison that did not hold in the original game.}
+\end{frame}
+
+\section{Apply the Tools}
+
+% --- Frame 14: Application 1 ---
+\begin{frame}{Application 1: A Real Pricing Battle}
+    \begin{block}{Group Task}
+        Select two real competing firms that choose prices without observing one another's current decision.
+    \end{block}
+
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Construct the game:}
+            \begin{itemize}
+                \item Define two or three price strategies.
+                \item Explain the payoff drivers.
+                \item Allow asymmetric firms if appropriate.
+                \item Build the payoff matrix.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \textbf{Analyse the game:}
+            \begin{itemize}
+                \item Mark best responses.
+                \item Identify dominant strategies, if any.
+                \item Identify all pure Nash equilibria.
+                \item Compare the prediction with reality.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.2cm}
+    \begin{center}
+        \large\textbf{Which business assumption drives your prediction?}
+    \end{center}
+
+    \note[item]{Actual student examples included delivery platforms, local food shops, electric vehicles, supermarkets, and GPU producers. The key lesson was that cost, capacity, quality, reputation, and customer sensitivity can make firms asymmetric.}
+    \note[item]{Students should revise the payoff ranking if the model's prediction conflicts with the business logic or observed outcome.}
+\end{frame}
+
+% --- Frame 15: Application 2 ---
+\begin{frame}{Application 2: Capacity or Product Features}
+    \begin{block}{Group Task}
+        Select two real firms and model one important competitive choice.
+    \end{block}
+
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Choose one dimension:}
+            \begin{itemize}
+                \item Large or small capacity
+                \item Compatible or differentiated features
+                \item Broad or focused product range
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \textbf{Analyse the game:}
+            \begin{itemize}
+                \item Construct and explain the matrix.
+                \item Mark best responses and simplify if useful.
+                \item State the prediction and managerial advice.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.3cm}
+    \begin{center}
+        \small\textbf{Keep one strategic dimension unless additional choices materially change the prediction.}
+    \end{center}
+
+    \note[item]{Students may choose another strategic dimension if it fits their case. The examples on the slide are prompts rather than restrictions.}
+    \note[item]{If combining capacity and product features creates an unnecessarily large matrix, focus on the one choice that drives the managerial question.}
+\end{frame}
+
+% --- Frame 16: Checklist ---
+\begin{frame}{Checklist for the Two Application Matrices}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Build the Model}
+                \begin{itemize}
+                    \item Real players and feasible strategies
+                    \item Timing and observation stated
+                    \item Payoffs supported by business logic
+                    \item Asymmetry included when relevant
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Solve and Interpret}
+                \begin{itemize}
+                    \item All best responses marked
+                    \item Every pure equilibrium identified
+                    \item Dominance or elimination justified
+                    \item Prediction compared with reality
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.2cm}
+    \begin{alertblock}{Final Check}
+        Can you explain the matrix, solve it, and translate the prediction into managerial advice?
+    \end{alertblock}
+
+    \note[item]{A strong business analysis tells the story behind the payoffs. Solving the matrix is not enough if the audience cannot understand why the ranking is reasonable.}
+\end{frame}
+
+% --- Frame 17: Debrief ---
+\begin{frame}{Application Debrief}
+    \begin{enumerate}
+        \setlength\itemsep{0.3cm}
+        \item Did the firms have dominant strategies?
+        \item How many pure-strategy Nash equilibria did the game have?
+        \item Which payoff assumption created that equilibrium pattern?
+        \item Did asymmetry between the firms matter?
+        \item Did the prediction fit the observed market outcome?
+    \end{enumerate}
+
+    \vspace{0.3cm}
+    \begin{block}{Managerial Lesson}
+        Best-response marking is mechanical; constructing and defending the model is the demanding part.
+    \end{block}
+
+    \note[item]{Compare different group matrices and locate the first payoff comparison at which they disagree. That disagreement identifies the assumption that needs evidence.}
+\end{frame}
+
+% --- Frame 18: Optional extension ---
+\begin{frame}{Optional Extension: Subscription Pricing Battle}
+    \begin{block}{Use If Time Allows, or Continue Next Class}
+        Two streaming services simultaneously choose \textbf{Premium Price} or \textbf{Discount Price}. A discount may attract subscribers but lowers margin; premium pricing protects margin but may lose price-sensitive customers.
+    \end{block}
+
+    \begin{enumerate}
+        \setlength\itemsep{0.16cm}
+        \item Construct and explain a plausible payoff matrix.
+        \item Mark both players' best responses.
+        \item Identify every pure-strategy Nash equilibrium.
+        \item If no pure equilibrium exists, explain the cycle of deviations.
+        \item State one assumption that could reverse the result.
+    \end{enumerate}
+
+    \note[item]{This case may be saved for the beginning of Week 4. It provides a bridge to mixed strategies if the constructed game has no pure equilibrium.}
+\end{frame}
+
+\section{Consolidate}
+
+% --- Frame 19: Summary ---
+\begin{frame}{Week 3: Main Takeaways}
+    \begin{enumerate}
+        \setlength\itemsep{0.17cm}
+        \item Simultaneous means choosing without observing the rival's relevant action.
+        \item A best response is conditional on the rival's strategy.
+        \item A Nash equilibrium is a profile of mutual best responses.
+        \item A game may have one, several, or no pure-strategy equilibria.
+        \item Strictly dominated strategies can be removed iteratively.
+        \item Equilibrium means stable, not necessarily efficient or desirable.
+        \item Managerial conclusions depend on defensible payoff assumptions.
+    \end{enumerate}
+
+    \vspace{0.2cm}
+    \begin{center}
+        \large\textbf{Construct the matrix. Mark best responses. Find every stable outcome. Defend the business logic.}
+    \end{center}
+\end{frame}
+
+% --- Frame 20: Exit ---
+\begin{frame}{Exit Ticket and Looking Ahead}
+    \begin{block}{Exit Ticket}
+        Explain the difference between a dominant strategy and a Nash equilibrium. Why can a Nash equilibrium be undesirable?
+    \end{block}
+
+    \vspace{0.35cm}
+    \begin{block}{Before Week 4}
+        Complete the assigned pre-reading on mixed strategies. Come ready to ask:
+        \begin{center}
+            \large\textbf{What should a manager do when being predictable makes the firm exploitable?}
+        \end{center}
+    \end{block}
+
+    \note[item]{A good answer distinguishes a strategy that is best against every rival action from a profile in which all selected strategies are mutual best responses.}
+\end{frame}
+
+% ==================================================
+% SUPPLEMENTARY SLIDES
+% ==================================================
+
+\appendix
+\section*{Supplementary Information}
+
+% --- Unnumbered separator: supplementary slides begin ---
+\begin{frame}[noframenumbering]
+    \begin{center}
+        {\Huge\textbf{Optional Supplementary Slides}\par}
+        \vspace{0.65cm}
+        {\Large Payoff interpretation, equilibrium verification, and common errors\par}
+        \vspace{0.55cm}
+        {\normalsize These slides are not part of the main Week 3 slide count.\par}
+    \end{center}
+    \note[item]{The main Week 3 lesson ends here. Everything after this separator is optional supplementary material.}
+    \note[item]{The following slides explain how to read payoff pairs, distinguish ordinal rankings from monetary values, verify best responses and Nash equilibrium, and avoid common matrix-analysis errors.}
+    \note[item]{Use these slides for independent revision or when students need a slower explanation of what the numbers in a payoff matrix mean.}
+\end{frame}
+
+% --- Appendix 1 ---
+\begin{frame}[noframenumbering]{How to Read a Payoff Pair}
+    \begin{block}{General Form}
+        In each cell, the payoff pair is written as
+        \[
+            (u_R,u_C),
+        \]
+        where $u_R$ is the row player's payoff and $u_C$ is the column player's payoff.
+    \end{block}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.45}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Rival: High} & \textbf{Rival: Low} \\
+            \midrule
+            You: High & $(\rowpay{2},\colpay{2})$ & $(\rowpay{5},\colpay{1})$ \\
+            You: Low  & $(\rowpay{1},\colpay{5})$ & $(\rowpay{4},\colpay{4})$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item At High--Low, the row player receives 5 and the column player receives 1.
+        \item Never compare the two numbers inside one cell to decide who should change.
+        \item Follow one player's payoff position while holding the rival's action fixed.
+    \end{itemize}
+    \note[item]{Read a cell as a complete outcome: identify the row action, the column action, the row payoff, and the column payoff.}
+    \note[item]{The first and second numbers belong to different players. Their scales need not be directly comparable, so $5>1$ inside a cell does not itself identify a best response.}
+    \note[item]{To analyse incentives, compare first numbers vertically for the row player and second numbers horizontally for the column player.}
+\end{frame}
+
+% --- Appendix 2 ---
+\begin{frame}[noframenumbering]{Where Do the Payoff Numbers Come From?}
+    \begin{block}{Payoffs Are a Model, Not Raw Facts}
+        The numbers summarise how much each player values each outcome, given the assumptions of the model.
+    \end{block}
+    \begin{enumerate}
+        \item Identify what each player cares about: profit, demand, capacity cost, market position, risk, or another stated objective.
+        \item For each action pair, describe the business outcome before assigning a number.
+        \item Rank the four outcomes separately for each player, from least to most preferred.
+        \item Choose simple numbers that preserve those rankings.
+        \item Revise the rankings or numbers if evidence or assumptions change.
+    \end{enumerate}
+    \begin{alertblock}{Important}
+        The labels 1, 2, 4, and 5 are illustrative utility scores. They are not automatically dollars, profit forecasts, or measured data.
+    \end{alertblock}
+    \note[item]{Start with the business story, not the arithmetic. A payoff matrix compresses several consequences into one value for each player at each outcome.}
+    \note[item]{For the capacity example, the intended ranking is visible from the matrix: each firm values choosing High when the rival chooses Low most, Low--Low next, High--High next, and choosing Low against a High rival least.}
+    \note[item]{The exact numerical gaps are not derived in the current deck. For pure best-response analysis, simple scores can represent the ranking. Do not present them as empirical estimates unless a data source and measurement method are supplied.}
+\end{frame}
+
+% --- Appendix 3 ---
+\begin{frame}[noframenumbering]{Building the Capacity Payoffs}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{4.55cm} X p{1.15cm}}
+        \toprule
+        Outcome for one firm & Business interpretation & Payoff \\
+        \midrule
+        High while rival chooses Low & The firm gains the strongest position against a less aggressive rival. & 5 \\
+        \addlinespace
+        Low while rival chooses Low & Both avoid aggressive capacity, producing a mutually preferred outcome relative to High--High. & 4 \\
+        \addlinespace
+        High while rival chooses High & Both choose aggressively, so the outcome is stable but less attractive than mutual Low. & 2 \\
+        \addlinespace
+        Low while rival chooses High & The firm is in the weakest position against an aggressive rival. & 1 \\
+        \bottomrule
+    \end{tabularx}
+    %\vspace{0.25cm}
+    \begin{block}{What the Numbers Encode}
+        For each firm, the ranking is $5>4>2>1$. The strategic conclusions come from these conditional rankings, not from a claim that the gaps have been estimated precisely.
+    \end{block}
+    \note[item]{This slide makes explicit the assumptions already embedded in the opening matrix. It does not add empirical claims about capacity competition.}
+    \note[item]{A different industry story could justify a different ordering. For example, severe excess-capacity costs or strong scale advantages could change one or more comparisons and therefore change the predicted equilibrium.}
+    \note[item]{If using real firms, replace illustrative scores with justified estimates or explain clearly why an ordinal ranking is the appropriate level of analysis.}
+\end{frame}
+
+% --- Appendix 4 ---
+\begin{frame}[noframenumbering]{What Does a Payoff Number Mean?}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Ordinal Interpretation}
+                The numbers rank outcomes from less preferred to more preferred.
+                \vspace{0.2cm}
+                Only the ordering is essential for pure best-response analysis.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Cardinal or Monetary Interpretation}
+                The numerical differences have meaning, for example utility points or profit measured in stated units.
+                \vspace{0.2cm}
+                This stronger interpretation is needed for expected-payoff calculations.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.35cm}
+    \begin{alertblock}{Modelling Discipline}
+        A payoff matrix does not prove that its numbers are factually correct. The analyst must justify the ranking and explain the assumptions behind it.
+    \end{alertblock}
+    \note[item]{For pure best responses and pure Nash equilibrium, the ranking of a player's payoffs is usually sufficient. Replacing 1,2,4,5 with another set that preserves every relevant ranking leaves the pure best-response structure unchanged.}
+    \note[item]{Week 4 averages payoffs using probabilities. That requires the numbers to support meaningful weighted averages, not merely an ordinal ranking.}
+    \note[item]{If the entries represent profit, revenue, market share, or a composite score, state the unit and which relevant effects are included or omitted.}
+\end{frame}
+
+% --- Appendix 5 ---
+\begin{frame}[noframenumbering]{Best-Response Payoff Comparisons}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Row Player}
+                Hold each column fixed and compare the first payoffs:
+                \begin{align*}
+                    \text{Rival High: }&2>1,\\
+                    \text{Rival Low: }&5>4.
+                \end{align*}
+                High is the row player's best response to either rival action.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Column Player}
+                Hold each row fixed and compare the second payoffs:
+                \begin{align*}
+                    \text{Row High: }&2>1,\\
+                    \text{Row Low: }&5>4.
+                \end{align*}
+                High is the column player's best response to either row action.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}
+        \large\textbf{The same strategy wins every conditional comparison, so High is strictly dominant for both players.}
+    \end{center}
+    \note[item]{This slide makes every payoff comparison explicit. Students should be able to reproduce the four inequalities without relying only on bold formatting or colour.}
+    \note[item]{Strict dominance is a comparison of complete strategies. High must outperform Low against every possible action of the rival.}
+\end{frame}
+
+% --- Appendix 6 ---
+\begin{frame}[noframenumbering]{Nash-Equilibrium Verification}
+    \begin{block}{Candidate Outcome: High--High}
+        At $(\text{High},\text{High})$, each player receives 2.
+    \end{block}
+    \begin{itemize}
+        \item If the row player changes alone from High to Low, its payoff falls from $2$ to $1$.
+        \item If the column player changes alone from High to Low, its payoff falls from $2$ to $1$.
+        \item Neither player has a profitable unilateral deviation.
+    \end{itemize}
+    \vspace{0.25cm}
+    \begin{block}{Conclusion}
+        High--High is a Nash equilibrium. Because High is strictly dominant for both players, it is the unique Nash equilibrium in pure strategies.
+    \end{block}
+    \note[item]{A Nash check starts from one cell, holds the other player's action fixed, and asks whether a unilateral change improves the deviator's own payoff.}
+    \note[item]{The comparison is local to the proposed outcome. Do not move both players at once when checking equilibrium.}
+    \note[item]{Strict dominance also establishes uniqueness here because neither player can rationally select Low in a best-response profile.}
+\end{frame}
+
+% --- Appendix 7 ---
+\begin{frame}[noframenumbering]{Stability Versus Joint Payoff}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.45}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Rival: High} & \textbf{Rival: Low} \\
+            \midrule
+            You: High & $(\mathbf{\rowpay{2}},\mathbf{\colpay{2}})$ & $(\mathbf{\rowpay{5}},\colpay{1})$ \\
+            You: Low  & $(\rowpay{1},\mathbf{\colpay{5}})$ & $(\rowpay{4},\colpay{4})$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item High--High is stable because neither player wants to change alone.
+        \item Low--Low gives both players a higher payoff: $4$ instead of $2$.
+        \item Low--Low is not stable because either player can switch alone to High and obtain $5$.
+    \end{itemize}
+    \begin{alertblock}{Key Distinction}
+        Nash equilibrium evaluates unilateral incentives. It does not maximise the sum of payoffs or guarantee that every player prefers the equilibrium to every other outcome.
+    \end{alertblock}
+    \note[item]{This comparison explains how an equilibrium can be Pareto inferior to another outcome without ceasing to be an equilibrium.}
+    \note[item]{Moving from High--High to Low--Low requires both firms to change. Nash equilibrium asks whether one player can profit by changing alone while the rival stays fixed.}
+    \note[item]{Do not interpret the matrix as endorsing coordination between real competitors. Legal and institutional constraints remain outside this simple numerical example unless explicitly modelled.}
+\end{frame}
+
+% --- Appendix 8 ---
+\begin{frame}[noframenumbering]{Common Payoff Errors}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{4.55cm} X}
+        \toprule
+        Common Error & Better Check \\
+        \midrule
+        Compare the two numbers inside a cell.
+        & Compare one player's payoffs while holding the rival's action fixed. \\
+        \addlinespace
+        Treat the largest number as a dominant strategy.
+        & A dominant strategy must win every conditional comparison. \\
+        \addlinespace
+        Assume payoff numbers are automatically profit.
+        & State whether they are rankings, utility values, or monetary outcomes. \\
+        \addlinespace
+        Call the highest joint payoff an equilibrium.
+        & Check each player's unilateral deviation from that cell. \\
+        \addlinespace
+        Treat an illustrative matrix as verified fact.
+        & Defend the payoff ordering and identify assumptions that could reverse it. \\
+        \bottomrule
+    \end{tabularx}
+    \note[item]{Use this slide as a final revision checklist. Most errors come from reading payoff pairs incorrectly or confusing a desirable outcome with a stable one.}
+    \note[item]{The strongest answers separate solving the stated matrix from validating whether the matrix is a credible representation of the business situation.}
+\end{frame}
+
+\end{document}

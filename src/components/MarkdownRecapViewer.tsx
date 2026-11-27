@@ -204,48 +204,43 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
   return (
     <div className="space-y-4 animate-fadeIn">
       {/* SCOPE SELECTOR (WEEK BUTTONS + FULL COMPENDIUM) */}
-      <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
-          <div className="flex items-center gap-2">
-            <span className="text-base sm:text-lg">📜</span>
-            <div>
-              <h3 className="font-bold text-slate-900 text-sm">
-                Official Course Recaps & Compendium (.md)
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                Peer-reviewed academic lecture recaps with full proofs, tables, and MBA case studies.
-              </p>
-            </div>
+      <div className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+          <div>
+            <h3 className="font-bold text-slate-900 dark:text-slate-100 text-sm">
+              Official Course Recaps &amp; Compendium (.md)
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Academic lecture recaps with full proofs, payoff tables, and MBA case studies.
+            </p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-slate-600 bg-white border border-slate-200 px-2.5 py-1 rounded-md shadow-2xs">
-              📊 {stats.words.toLocaleString()} words · ~{stats.readTime} min read
-            </span>
+          <div className="text-xs font-medium text-slate-700 dark:text-slate-300 tabular-nums shrink-0">
+            {stats.words.toLocaleString()} words · ~{stats.readTime} min read
           </div>
         </div>
 
         {/* Scope Buttons */}
-        <div className="flex items-center gap-1.5 flex-wrap text-xs">
+        <div className="flex items-center gap-1.5 flex-wrap text-xs" role="group" aria-label="Select recap week or full compendium">
           {WEEKS_METADATA.map((w) => (
             <button
+              type="button"
               key={w.id}
               onClick={() => {
                 setActiveScope(w.id);
                 onSelectWeek?.(w.id);
               }}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 ${
+              aria-pressed={activeScope === w.id}
+              className={`px-3 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 ${
                 activeScope === w.id
-                  ? "bg-blue-800 text-white shadow-xs"
-                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+                  ? "bg-blue-800 dark:bg-blue-600 text-white font-semibold"
+                  : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
               }`}
             >
-              <span>Week {w.id}</span>
+              <span className="font-mono tabular-nums">W{w.id}</span>
               <span
-                className={`text-[10px] px-1 py-0.2 rounded font-normal ${
-                  activeScope === w.id
-                    ? "bg-blue-900/60 text-blue-100"
-                    : "bg-slate-100 text-slate-500"
-                }`}
+                className={
+                  activeScope === w.id ? "text-blue-100 font-normal" : "text-slate-600 dark:text-slate-400 font-normal"
+                }
               >
                 {w.tag}
               </span>
@@ -253,32 +248,32 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
           ))}
 
           <button
+            type="button"
             onClick={() => setActiveScope(-1)}
-            className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 ${
+            aria-pressed={activeScope === -1}
+            className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
               activeScope === -1
-                ? "bg-slate-900 text-white shadow-xs"
-                : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+                ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 font-semibold"
+                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
-            <span>📚 Complete Course Compendium (Weeks 0–11)</span>
+            Complete Compendium (Weeks 0–11)
           </button>
         </div>
 
         {/* Notice if a week lacks a dedicated markdown recap */}
         {!(currentWeekId in FULL_RECAPS_MARKDOWN) && activeScope === -1 && (
-          <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-xs text-blue-900 flex items-center justify-between gap-2 animate-fadeIn">
-            <div className="flex items-center gap-2">
-              <span className="text-base">ℹ️</span>
-              <span>
-                <strong>Week {currentWeekId} Curriculum Notice:</strong> Currently displaying the Complete Course Compendium (Weeks 0–11).
-              </span>
-            </div>
+          <div className="bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-lg p-3 text-xs text-blue-950 dark:text-blue-200 flex items-center justify-between gap-2 animate-fadeIn">
+            <span>
+              <strong>Week {currentWeekId} Notice:</strong> Displaying the Complete Course Compendium (Weeks 0–11).
+            </span>
             <button
+              type="button"
               onClick={() => {
                 setActiveScope(0);
                 onSelectWeek?.(0);
               }}
-              className="px-2 py-1 bg-white hover:bg-blue-100 text-blue-800 font-semibold rounded border border-blue-200 shrink-0 text-[11px] transition-colors"
+              className="px-2.5 py-1 bg-white dark:bg-slate-900 hover:bg-blue-100 dark:hover:bg-slate-800 text-blue-800 dark:text-blue-300 font-semibold rounded border border-blue-200 dark:border-blue-700 shrink-0 text-xs transition-colors"
             >
               Start with Week 0
             </button>
@@ -287,25 +282,27 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
       </div>
 
       {/* DOCUMENT ACTION TOOLBAR */}
-      <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-2xs">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Search Bar */}
         <div className="relative flex-1 max-w-md">
           <input
-            type="text"
+            type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="🔍 Search recap (e.g. Cortés, Indifference, Nash, TSMC)..."
-            className="w-full text-xs px-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 pr-16"
+            aria-label="Search within recap text"
+            placeholder="Search recap (e.g. Cortés, Indifference, Nash, TSMC)..."
+            className="w-full text-xs px-3 py-2 border border-slate-300 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700 dark:focus:ring-blue-400 pr-24"
           />
           {searchQuery && (
-            <div className="absolute right-2 top-1.5 flex items-center gap-1">
-              <span className="text-[10px] px-1.5 py-0.5 bg-blue-100 text-blue-800 rounded font-bold">
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1.5" aria-live="polite">
+              <span className="text-xs px-1.5 py-0.5 bg-blue-100 dark:bg-blue-900/70 text-blue-900 dark:text-blue-200 rounded font-semibold tabular-nums">
                 {matchCount} match{matchCount === 1 ? "" : "es"}
               </span>
               <button
+                type="button"
                 onClick={() => setSearchQuery("")}
-                className="text-slate-400 hover:text-slate-600 text-xs px-1"
-                title="Clear search"
+                className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white text-xs font-semibold px-1.5 py-0.5 rounded"
+                aria-label="Clear search query"
               >
                 ×
               </button>
@@ -316,111 +313,121 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
         {/* View Mode & Actions */}
         <div className="flex items-center gap-2 self-end md:self-auto flex-wrap">
           {/* Formatted vs Raw Mode Toggle */}
-          <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 text-xs font-medium">
+          <div
+            role="tablist"
+            aria-label="Recap display format"
+            className="flex items-center bg-slate-100 dark:bg-slate-950 p-0.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs font-medium"
+          >
             <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === "formatted"}
               onClick={() => setViewMode("formatted")}
-              className={`px-2.5 py-1 rounded-md transition-colors flex items-center gap-1 ${
+              className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
                 viewMode === "formatted"
-                  ? "bg-white text-slate-900 shadow-2xs font-semibold"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
               }`}
             >
-              <span>📄</span> Article View
+              Article View
             </button>
             <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === "raw"}
               onClick={() => setViewMode("raw")}
-              className={`px-2.5 py-1 rounded-md transition-colors flex items-center gap-1 ${
+              className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
                 viewMode === "raw"
-                  ? "bg-white text-slate-900 shadow-2xs font-semibold"
-                  : "text-slate-600 hover:text-slate-900"
+                  ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
               }`}
             >
-              <span>📝</span> Raw Markdown
+              Raw Markdown
             </button>
           </div>
 
           {/* Copy Button */}
           <button
+            type="button"
             onClick={handleCopy}
-            className="px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors flex items-center gap-1 shadow-2xs"
-            title="Copy entire markdown to clipboard"
+            className="px-3 py-1.5 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap"
+            aria-label="Copy entire markdown to clipboard"
           >
-            <span>{copied ? "✓" : "📋"}</span>
-            <span>{copied ? "Copied!" : "Copy .md"}</span>
+            <span aria-live="polite">{copied ? "Copied!" : "Copy .md"}</span>
           </button>
 
           {/* Download Button */}
           <button
+            type="button"
             onClick={handleDownload}
-            className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1 shadow-2xs"
-            title="Download .md file"
+            className="px-3 py-1.5 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap"
           >
-            <span>⬇️</span>
-            <span>Download</span>
+            Download .md
           </button>
         </div>
       </div>
 
       {/* TABLE OF CONTENTS (QUICK JUMP BAR) */}
       {headings.length > 0 && viewMode === "formatted" && (
-        <div className="bg-slate-50/80 border border-slate-200 rounded-xl p-3 text-xs">
+        <nav aria-label="Recap Table of Contents" className="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 text-xs">
           <div className="flex items-center justify-between mb-2">
-            <span className="font-semibold text-slate-800 text-xs">
+            <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs">
               Table of Contents
             </span>
-            <span className="text-[11px] text-slate-500 tabular-nums">
+            <span className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
               {headings.length} sections
             </span>
           </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
             {headings.map((h, idx) => (
               <button
+                type="button"
                 key={idx}
                 onClick={() => scrollToHeading(h.id)}
-                className={`px-2.5 py-1 rounded-md text-[11px] whitespace-nowrap transition-colors border ${
+                className={`px-2.5 py-1.5 rounded-md text-xs whitespace-nowrap transition-colors border ${
                   activeHeadingId === h.id
-                    ? "bg-blue-600 text-white border-blue-600 font-semibold shadow-2xs"
-                    : "bg-white text-slate-700 border-slate-200 hover:bg-blue-50 hover:text-blue-900 hover:border-blue-200"
-                } ${h.level === 1 ? "font-bold" : h.level === 2 ? "font-medium" : "text-slate-600"}`}
+                    ? "bg-blue-700 dark:bg-blue-600 text-white border-blue-700 dark:border-blue-500 font-semibold"
+                    : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-900 dark:hover:text-blue-300 hover:border-blue-200 dark:hover:border-slate-700"
+                } ${h.level === 1 ? "font-bold" : h.level === 2 ? "font-medium" : ""}`}
               >
                 {h.text}
               </button>
             ))}
           </div>
-        </div>
+        </nav>
       )}
 
       {/* DOCUMENT CONTAINER */}
-      <div className="pt-4 border-t border-slate-200">
-        {/* Source File Badge */}
-        <div className="flex items-center justify-between pb-4 mb-4 border-b border-slate-100 text-[11px] text-slate-500 font-mono">
+      <div className="pt-4 border-t border-slate-200 dark:border-slate-800">
+        {/* Source File Info */}
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 font-mono">
           <div>
-            Source File:{" "}
-            <span className="text-slate-800 font-semibold">
+            Source:{" "}
+            <span className="text-slate-900 dark:text-slate-100 font-semibold">
               {activeScope === -1
                 ? "public/recaps/all-weeks-compendium.md (Weeks 0–11)"
                 : `public/recaps/week${String(activeScope).padStart(2, "0")}-recap.md`}
             </span>
           </div>
-          <div className="text-slate-400 text-[10px]">
-            Executive Masterclass · Game Theory Strategy
+          <div className="text-slate-600 dark:text-slate-400 font-sans">
+            Executive Curriculum · Applied Game Theory
           </div>
         </div>
 
         {/* FORMATTED MARKDOWN READER */}
         {viewMode === "formatted" ? (
           <div
-            className="prose-recap max-w-none text-slate-800 text-sm leading-relaxed"
+            className="prose-recap max-w-none text-slate-800 dark:text-slate-200 text-sm leading-relaxed overflow-x-auto"
             dangerouslySetInnerHTML={{ __html: parsedHtml }}
           />
         ) : (
           /* RAW MARKDOWN CODE VIEWER */
           <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-500 font-mono pb-2">
+            <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 font-mono pb-2">
               <span>Plain Markdown Source (GFM)</span>
-              <span>{rawMarkdown.length} characters</span>
+              <span className="tabular-nums">{rawMarkdown.length.toLocaleString()} characters</span>
             </div>
-            <pre className="p-4 bg-slate-900 text-slate-100 rounded-xl font-mono text-xs overflow-x-auto whitespace-pre leading-relaxed border border-slate-800 max-h-[700px] overflow-y-auto">
+            <pre className="p-4 bg-slate-900 dark:bg-slate-950 text-slate-100 rounded-xl font-mono text-xs overflow-x-auto whitespace-pre leading-relaxed border border-slate-800 max-h-[700px] overflow-y-auto">
               {rawMarkdown}
             </pre>
           </div>
@@ -428,16 +435,17 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
       </div>
 
       {/* DOCUMENT FOOTER CITATION */}
-      <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-700 dark:text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-slate-900">Academic Citation:</span>
+          <span className="font-bold text-slate-900 dark:text-slate-100">Academic Citation:</span>
           <span>
             Strategic Thinking: Game Theory for Business Strategy.
           </span>
         </div>
         <button
+          type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="text-blue-700 hover:text-blue-900 font-semibold self-start sm:self-auto flex items-center gap-1"
+          className="text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300 font-semibold self-start sm:self-auto flex items-center gap-1"
         >
           <span>↑</span> Back to Top
         </button>

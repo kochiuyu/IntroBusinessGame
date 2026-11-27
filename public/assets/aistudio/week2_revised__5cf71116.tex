@@ -1,0 +1,662 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{myslide}
+
+% Consistent player colors throughout the deck.
+% Color is supplemented by payoff order, labels, and path highlighting.
+\newcommand{\pOnePay}[1]{\textcolor{rowblue}{#1}}
+\newcommand{\pTwoPay}[1]{\textcolor{colred}{#1}}
+\newcommand{\payoff}[2]{(\pOnePay{#1},\pTwoPay{#2})}
+
+\title[Sequential Moves]{Week 2: Games with Sequential Moves}
+\subtitle{Backward Induction, Credibility, and Timing Advantage}
+\author{Chiu Yu Ko}
+\institute{CUHK Business School}
+\date{Semester 2026--27 Term 1}
+
+\begin{document}
+
+% --- Frame 1 ---
+\begin{frame}
+    \titlepage
+    \vspace{-0.35cm}
+    \begin{center}
+        \large When later players can observe and respond, timing changes the game.
+    \end{center}
+    \note[item]{Last week introduced strategic interdependence, strategic games, dominant strategies, and the Prisoner's Dilemma. Today, a later player observes an earlier action before responding.}
+    \note[item]{Our central tool is backward induction: determine the later player's response first, then use that response to solve the earlier decision.}
+\end{frame}
+
+% --- Frame 2 ---
+\begin{frame}{Opening Decision: Enter or Stay Out?}
+    \begin{block}{The Situation}
+        A new firm decides whether to \textbf{Enter}. If it enters, the incumbent observes entry and chooses whether to \textbf{Fight} or \textbf{Accommodate}.
+    \end{block}
+    \begin{center}
+    \begin{tikzpicture}[
+        level 1/.style={sibling distance=5.2cm,level distance=1.45cm},
+        level 2/.style={sibling distance=2.8cm,level distance=1.45cm}]
+        \node[p1node,label={[font=\scriptsize,text=rowblue]above:Entrant}] {E}
+          child {node[p2node,label={[font=\scriptsize,text=colred]left:Incumbent}] {I}
+            child {node[terminal] {$\payoff{1}{1}$} edge from parent node[action,left] {Fight}}
+            child {node[terminal] {$\payoff{4}{3}$} edge from parent node[action,right] {Accommodate}}
+            edge from parent node[action,left] {Enter}}
+          child {node[terminal] {$\payoff{2}{5}$} edge from parent node[action,right] {Stay out}};
+    \end{tikzpicture}
+    \end{center}
+    \begin{center}\Large\textbf{What should the entrant do?}\end{center}
+    \footnotesize
+    \textcolor{rowblue}{First payoff: entrant}\hfill
+    \textcolor{colred}{Second payoff: incumbent}
+    \note[item]{Ask students for the entrant's decision and the incumbent's likely response. Do not solve the tree yet.}
+    \note[item]{Color is a reading aid; payoff order and player labels remain visible for grayscale printing and accessibility.}
+\end{frame}
+
+% --- Frame 3 ---
+\begin{frame}{Today's Learning Outcomes}
+    \begin{block}{By the end of class, you should be able to:}
+        \begin{enumerate}
+            \item distinguish simultaneous from sequential strategic interaction;
+            \item read and construct a simple \textbf{game tree};
+            \item solve a sequential game using \textbf{backward induction};
+            \item distinguish an \textbf{action} from a complete strategy;
+            \item evaluate credibility and first- or second-mover advantage.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\section{Represent and Solve the Game}
+
+% --- Frame 4 ---
+\begin{frame}{From Week 1 to Week 2}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 1: Strategic Interaction}
+                A player's preferred choice may depend on what others choose.
+                \begin{itemize}
+                    \item Strategic interdependence
+                    \item Players, strategies, and payoffs
+                    \item Dominant strategies
+                    \item Prisoner's Dilemma
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 2: Sequential Moves}
+                A later player observes an earlier action before responding.
+                \begin{itemize}
+                    \item Decision order and observation
+                    \item Game trees
+                    \item Backward induction
+                    \item Credible responses
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}\large\textbf{The key question is what each player knows when choosing.}\end{center}
+\end{frame}
+
+% --- Frame 5 ---
+\begin{frame}{How to Read a Game Tree}
+    \begin{columns}[T]
+        \begin{column}{0.43\textwidth}
+            \begin{itemize}
+                \item A \textbf{decision node} shows who chooses.
+                \item A \textbf{branch} shows an available action.
+                \item A \textbf{terminal node} shows final payoffs.
+                \item A \textbf{path} records a sequence of actions.
+                \item Read forward, but solve backward.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.55\textwidth}
+            \begin{center}
+            \begin{tikzpicture}[
+                level 1/.style={sibling distance=4.5cm,level distance=1.35cm},
+                level 2/.style={sibling distance=2.5cm,level distance=1.35cm}]
+                \node[p1node,label={[font=\scriptsize,text=rowblue]above:Entrant}] {E}
+                  child {node[p2node,label={[font=\scriptsize,text=colred]left:Incumbent}] {I}
+                    child {node[terminal] {$\payoff{1}{1}$} edge from parent node[action,left] {Fight}}
+                    child {node[terminal] {$\payoff{4}{3}$} edge from parent node[action,right] {Accommodate}}
+                    edge from parent node[action,left] {Enter}}
+                  child {node[terminal] {$\payoff{2}{5}$} edge from parent node[action,right] {Stay out}};
+            \end{tikzpicture}
+            \end{center}
+        \end{column}
+    \end{columns}
+    \vspace{0.15cm}
+    \begin{alertblock}{Observation Check}
+        At each decision node, ask what the player has observed before choosing.
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 6 ---
+\begin{frame}{Backward Induction}
+    \begin{block}{Definition}
+        Begin with the final decisions, determine what later players will choose, and then work backward to the initial move.
+    \end{block}
+    \begin{enumerate}
+        \setlength\itemsep{0.28cm}
+        \item Identify the last player required to decide.
+        \item Determine that player's best action at each final decision point.
+        \item Use those responses to solve the earlier decisions.
+    \end{enumerate}
+    \vspace{0.4cm}
+    \begin{center}\Large\textbf{Anticipate the response before choosing the move.}\end{center}
+\end{frame}
+
+% --- Frame 7 ---
+\begin{frame}{Solving the Entry Game}
+    \begin{center}
+    \begin{tikzpicture}[
+        level 1/.style={sibling distance=5.2cm,level distance=1.45cm},
+        level 2/.style={sibling distance=2.8cm,level distance=1.45cm}]
+        \node[p1node,label={[font=\scriptsize,text=rowblue]above:Entrant}] {E}
+          child {node[p2node,label={[font=\scriptsize,text=colred]left:Incumbent}] {I}
+            child {node[terminal] {$\payoff{1}{1}$} edge from parent[draw=black,line width=0.6pt] node[action,left,text=black] {Fight}}
+            child {node[terminal] {\fcolorbox{eqgreen}{green!8}{$\payoff{4}{3}$}}
+              edge from parent[draw=eqgreen,line width=1.6pt] node[action,right,text=eqgreen] {Accommodate}}
+            edge from parent[draw=eqgreen,line width=1.6pt] node[action,left,text=eqgreen] {Enter}}
+          child {node[terminal] {$\payoff{2}{5}$} edge from parent[draw=black,line width=0.6pt] node[action,right,text=black] {Stay out}};
+    \end{tikzpicture}
+    \end{center}
+    \begin{enumerate}
+        \item The \textcolor{colred}{incumbent} prefers Accommodate because \textcolor{colred}{$3>1$}.
+        \item The \textcolor{rowblue}{entrant} therefore expects entry to produce \textcolor{rowblue}{4}.
+        \item Because \textcolor{rowblue}{$4>2$}, the entrant chooses Enter.
+    \end{enumerate}
+    \begin{center}\large\textbf{Predicted path: Enter, then Accommodate.}\end{center}
+\end{frame}
+
+% --- Frame 8 ---
+\begin{frame}{Would the Incumbent Really Fight?}
+    \begin{block}{Credible Threat}
+        Carrying out the threatened action would be rational when the decision point is reached.
+    \end{block}
+    \begin{alertblock}{Non-Credible Threat}
+        The player would prefer not to carry out the announced action when the time came.
+    \end{alertblock}
+    \vspace{0.2cm}
+    \begin{center}
+        \large Fight gives the \textcolor{colred}{incumbent 1}; Accommodate gives \textcolor{colred}{3}.\\
+        Therefore, the threat to fight is not credible.
+    \end{center}
+    \vspace{0.2cm}
+    \footnotesize Commitment may increase credibility by changing later payoffs or making retreat difficult.
+\end{frame}
+
+% --- Frame 9 ---
+\begin{frame}{Action Versus Strategy: An Extended Entry Game}
+    \begin{columns}[T]
+        \begin{column}{0.56\textwidth}
+            \begin{center}
+            \begin{tikzpicture}[
+                level 1/.style={sibling distance=4.4cm,level distance=1.08cm},
+                level 2/.style={sibling distance=2.55cm,level distance=1.08cm},
+                level 3/.style={sibling distance=1.65cm,level distance=1.08cm}]
+                \node[p1node,label={[font=\scriptsize,text=rowblue]above:Entrant}] {E}
+                  child {node[p2node,label={[font=\scriptsize,text=colred]left:Incumbent}] {I}
+                    child {node[p1node,label={[font=\scriptsize,text=rowblue]left:Entrant}] {E}
+                      child {node[terminal] {$\payoff{-1}{1}$} edge from parent node[action,left] {Remain}}
+                      child {node[terminal] {$\payoff{0}{3}$} edge from parent node[action,right] {Withdraw}}
+                      edge from parent node[action,left] {Fight}}
+                    child {node[terminal] {$\payoff{4}{3}$} edge from parent node[action,right] {Accommodate}}
+                    edge from parent node[action,left] {Enter}}
+                  child {node[terminal] {$\payoff{2}{5}$} edge from parent node[action,right] {Stay out}};
+            \end{tikzpicture}
+            \end{center}
+        \end{column}
+        \begin{column}{0.40\textwidth}
+            \begin{block}{Action}
+                One choice at one decision node.
+                \vspace{0.1cm}
+
+                \textit{Examples: Enter; Withdraw after Fight.}
+            \end{block}
+            \begin{block}{Strategy}
+                A complete plan for every decision point the player might face.
+                \vspace{0.1cm}
+
+                \textit{Example: Enter; Withdraw if Fight occurs.}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.1cm}
+    \begin{center}\large\textbf{An action answers one decision; a strategy answers every decision.}\end{center}
+\end{frame}
+
+\section{Timing Advantage}
+
+% --- Frame 10 ---
+\begin{frame}{First-Mover Advantage: Shape the Follower's Response}
+    \begin{columns}[T]
+        \begin{column}{0.57\textwidth}
+            \begin{center}
+            \begin{tikzpicture}[
+                level 1/.style={sibling distance=4.7cm,level distance=1.35cm},
+                level 2/.style={sibling distance=2.45cm,level distance=1.35cm}]
+                \node[p1node,label={[font=\scriptsize,text=rowblue]above:Firm A}] {A}
+                  child {node[p2node,label={[font=\scriptsize,text=colred]left:Firm B}] {B}
+                    child {node[terminal] {$\payoff{3}{2}$} edge from parent[draw=black,line width=0.6pt] node[action,left,text=black] {Imitate}}
+                    child {node[terminal] {\fcolorbox{eqgreen}{green!8}{$\payoff{5}{3}$}}
+                      edge from parent[draw=eqgreen,line width=1.6pt] node[action,right,text=eqgreen] {Differentiate}}
+                    edge from parent[draw=eqgreen,line width=1.6pt] node[action,left,text=eqgreen] {Commit early}}
+                  child {node[terminal] {$\payoff{2}{5}$} edge from parent[draw=black,line width=0.6pt] node[action,right,text=black] {Wait}};
+            \end{tikzpicture}
+            \end{center}
+        \end{column}
+        \begin{column}{0.39\textwidth}
+            \begin{enumerate}
+                \item Firm B prefers Differentiate: \textcolor{colred}{$3>2$}.
+                \item Firm A then receives \textcolor{rowblue}{5} from committing early.
+                \item Because \textcolor{rowblue}{$5>2$}, Firm A commits early.
+            \end{enumerate}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{First-Mover Advantage}
+        Moving first helps because commitment changes the follower's best response and protects a valuable position.
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 11 ---
+\begin{frame}{Second-Mover Advantage: Learn Before Committing}
+    \begin{columns}[T]
+        \begin{column}{0.54\textwidth}
+            \begin{block}{What Waiting Can Provide}
+                \begin{itemize}
+                    \item Information about customer demand
+                    \item Evidence about technical reliability
+                    \item Learning from the pioneer's experience
+                    \item Flexibility to improve or change direction
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.42\textwidth}
+            \begin{block}{Revised Payoff Comparison}
+                \begin{itemize}
+                    \item Commit early: \textcolor{rowblue}{5}
+                    \item Wait and learn: \textcolor{rowblue}{6}
+                \end{itemize}
+                \vspace{0.2cm}
+                \begin{center}Because \textcolor{rowblue}{$6>5$}, Firm A waits.\end{center}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.25cm}
+    \begin{alertblock}{Second-Mover Advantage}
+        Moving later helps when information, learning, and flexibility outweigh the benefits of early commitment.
+    \end{alertblock}
+    \begin{center}\small\textbf{Move early when commitment is more valuable; wait when information is more valuable.}\end{center}
+\end{frame}
+
+% --- Frame 12 ---
+\begin{frame}{A Game Tree Is a Simplified Model}
+    \begin{block}{A Useful Tree Should Make Clear}
+        \begin{itemize}
+            \item who moves and in what order;
+            \item what each player observes;
+            \item which actions are realistically available;
+            \item how each final outcome is ranked.
+        \end{itemize}
+    \end{block}
+    \begin{alertblock}{Modelling Risk}
+        An incorrect sequence, missing response, or unsupported payoff ranking can produce the wrong prediction.
+    \end{alertblock}
+    \begin{center}\large\textbf{Simplify the situation, but preserve the incentive driving the decision.}\end{center}
+\end{frame}
+
+\section{Applications}
+
+% --- Frame 13 ---
+\begin{frame}{Application 1: Technology Launch Timing}
+    \begin{block}{Discussion Scenario}
+        A firm decides whether to launch a new technology early or wait. A rival observes the decision and chooses how to respond.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Discuss the business logic:}
+            \begin{itemize}
+                \item What can an early launch secure?
+                \item What can waiting reveal?
+                \item How might the rival respond?
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Build the model:}
+            \begin{itemize}
+                \item Identify the decision order.
+                \item Select two actions for each player.
+                \item Rank the terminal outcomes.
+                \item Draw and solve a simple tree.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \begin{center}\large\textbf{Does your tree produce a first- or second-mover advantage, and why?}\end{center}
+\end{frame}
+
+% --- Frame 14 ---
+\begin{frame}{Application 2: Platform Entry and Regulation}
+    \begin{block}{Discussion Scenario}
+        A platform chooses an entry method. The regulator observes that choice and then decides whether to approve, restrict, or challenge it.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Possible entry methods:}
+            \begin{itemize}
+                \item Organic expansion
+                \item Acquisition
+                \item Partnership
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Possible regulatory responses:}
+            \begin{itemize}
+                \item Approve
+                \item Approve with restrictions
+                \item Challenge or block
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Group Task}
+        Select two entry methods and two regulatory responses. Draw a tree, defend the payoffs, and solve by backward induction.
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 15 ---
+\begin{frame}{Checklist for the Two Application Trees}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Build the Tree}
+                \begin{itemize}
+                    \item Correct decision order and observation
+                    \item Feasible actions at each node
+                    \item Defensible terminal payoffs
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Solve and Interpret}
+                \begin{itemize}
+                    \item Correct backward-induction steps
+                    \item Recommendation follows from the tree
+                    \item Timing mechanism and limitation stated
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Final Check}
+        Can another reader reproduce the solution and identify the assumption driving the recommendation?
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 16 ---
+\begin{frame}{Application Debrief}
+    \begin{enumerate}
+        \setlength\itemsep{0.4cm}
+        \item In each application, what did the later player choose, and why?
+        \item How did that anticipated response change the earlier decision?
+        \item Which payoff assumption created the timing advantage?
+    \end{enumerate}
+    \begin{block}{Managerial Lesson}
+        Timing matters because it changes information, commitment, or later incentives.
+    \end{block}
+\end{frame}
+
+% --- Frame 17 ---
+\begin{frame}{Optional Extension: The Foldable-Phone Decision}
+    \begin{block}{Use If Time Allows, or Continue Next Class}
+        A smartphone producer decides whether to launch a foldable phone soon or wait. If it launches, an established producer observes the launch and chooses whether to imitate or differentiate.
+    \end{block}
+    \begin{enumerate}
+        \item Draw the decision order and state what each player observes.
+        \item Explain and rank the terminal outcomes.
+        \item Solve the later player's response first.
+        \item Work backward to recommend Launch Soon or Wait.
+        \item Identify the source of any timing advantage.
+        \item State one assumption that could reverse the recommendation.
+    \end{enumerate}
+\end{frame}
+
+\section{Consolidate}
+
+% --- Frame 18 ---
+\begin{frame}{Week 2: Main Takeaways}
+    \begin{enumerate}
+        \item Later players observe earlier actions in a sequential game.
+        \item A game tree represents decision order, actions, paths, and payoffs.
+        \item Backward induction solves later decisions first.
+        \item A threat matters only if carrying it out would be rational.
+        \item A strategy is a complete plan; an action is one choice.
+        \item First-mover advantage comes from commitment or position.
+        \item Second-mover advantage comes from information or flexibility.
+    \end{enumerate}
+    \begin{center}\large\textbf{Read forward. Solve backward. Explain the timing mechanism.}\end{center}
+\end{frame}
+
+% --- Frame 19 ---
+\begin{frame}{Exit Ticket and Looking Ahead}
+    \begin{block}{Exit Ticket}
+        Why may the threat ``If you enter, I will fight'' fail to deter entry? What change in incentives could make it credible?
+    \end{block}
+    \begin{block}{Before Week 3}
+        Complete the pre-reading on simultaneous games and best responses. Come ready to ask:
+        \begin{center}\large\textbf{How can best responses identify stable outcomes when no dominant strategy exists?}\end{center}
+    \end{block}
+\end{frame}
+
+% ==================================================
+% SUPPLEMENTARY SLIDES
+% ==================================================
+\appendix
+\section*{Supplementary Information}
+% --- Unnumbered separator: supplementary slides begin ---
+\begin{frame}[noframenumbering]
+    \begin{center}
+        {\Huge\textbf{Optional Supplementary Slides}\par}
+        \vspace{0.65cm}
+        {\Large Definitions, payoff construction, and equilibrium details\par}
+        \vspace{0.55cm}
+        {\normalsize These slides are not part of the main Week 2 slide count.\par}
+    \end{center}
+    \note[item]{The main Week 2 lesson ends here. Everything after this separator is optional supplementary material.}
+    \note[item]{The following slides provide formal definitions, distinguish predicted paths from complete strategies, and explain how the entry-game and timing-advantage payoffs are constructed.}
+    \note[item]{Use these slides for independent revision or when students need a slower explanation of the assumptions behind the numerical payoffs.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Formal Definition of a Subgame}
+    \begin{block}{For a Perfect-Information Tree}
+        A subgame begins at a decision node and includes that node, every successor node, every following branch, and all associated terminal payoffs.
+    \end{block}
+    \begin{itemize}
+        \item The entire game is itself a subgame.
+        \item A proper subgame begins after the initial node.
+        \item A subgame cannot cut through an information set.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Predicted Path Versus Strategy Profile}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Predicted Path}
+                The sequence expected to occur:
+                \[\text{Enter, then Accommodate.}\]
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Strategy Profile}
+                One complete strategy for each player:
+                \[(\text{Enter};\ \text{Accommodate after entry}).\]
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Subgame-Perfect Equilibrium}
+    \begin{block}{Definition}
+        A strategy profile is a \textbf{subgame-perfect equilibrium} if it forms a Nash equilibrium in every subgame.
+    \end{block}
+    \begin{itemize}
+        \item Planned actions remain optimal whenever their nodes are reached.
+        \item The requirement applies after off-path histories.
+        \item Backward induction finds a subgame-perfect equilibrium in finite perfect-information games.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Sources of Timing Advantage}
+    \small
+    \begin{tabularx}{\textwidth}{X X}
+        \toprule
+        \textbf{Moving First Can Help When...} & \textbf{Moving Later Can Help When...} \\
+        \midrule
+        commitment changes the follower's response; & observation provides valuable information; \\
+        scarce customers or partners can be secured; & imitation and improvement are inexpensive; \\
+        network effects reward an installed base; & the pioneer bears education and testing costs; \\
+        switching costs protect early adoption; & flexibility avoids obsolete commitments. \\
+        \bottomrule
+    \end{tabularx}
+    \begin{alertblock}{Diagnostic Question}
+        What does moving early secure, and what does waiting allow the firm to learn?
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{When Should the Tree Include More Players?}
+    \begin{block}{Add a Player Only When That Player Makes a Strategic Choice}
+        A stakeholder belongs in the tree when its action, observation, and incentives materially change the decision paths.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Keep Two Players When...}
+                \begin{itemize}
+                    \item other stakeholders mainly affect payoffs;
+                    \item one response drives the focal decision;
+                    \item extra branches do not change the advice.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Add Another Player When...}
+                \begin{itemize}
+                    \item that player chooses meaningful actions;
+                    \item the choice depends on observed moves;
+                    \item the response changes later incentives.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Common Errors in Game Trees}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3.6cm} X}
+        \toprule
+        Common Error & Correction \\
+        \midrule
+        Begin with the first mover's preferred action. & Solve the final decision first. \\
+        Compare both payoffs in one terminal node. & Compare the moving player's payoff across branches. \\
+        Treat an announced threat as credible. & Check whether carrying it out is optimal later. \\
+        Describe only the predicted path. & A complete strategy includes other possible histories. \\
+        Assume moving first is always better. & Identify the commitment, information, or flexibility mechanism. \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+
+
+% ==================================================
+% PAYOFF CONSTRUCTION APPENDIX
+% ==================================================
+\begin{frame}[noframenumbering]{How the Illustrative Payoffs Are Built}
+    \begin{block}{Interpretation}
+        The numbers are \textbf{illustrative payoff indices}, not estimated accounting profits. Each terminal payoff is constructed from a transparent benchmark plus gains and costs.
+    \end{block}
+    \[
+        \text{payoff}=\text{benchmark value}+\text{strategic gain}-\text{competitive or action cost}.
+    \]
+    \begin{itemize}
+        \item Only the ranking is needed for backward induction.
+        \item A larger number means that the player prefers that terminal outcome.
+        \item Alternative values give the same prediction if they preserve the relevant inequalities.
+    \end{itemize}
+    \begin{alertblock}{Modelling Discipline}
+        Defend the components and rankings before solving the tree. The model's conclusion is conditional on those assumptions.
+    \end{alertblock}
+    \note[item]{This appendix makes explicit where the numerical payoffs in the main lecture come from. They are deliberately simple indices chosen to encode the business logic.}
+    \note[item]{The exact cardinal distances are not needed in these pure-strategy trees. What matters is that the incumbent prefers accommodation to fighting after entry, and that the entrant prefers accommodated entry to staying out.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Entry-Game Payoffs, Component by Component}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.45cm} X X}
+        \toprule
+        Outcome & Entrant payoff & Incumbent payoff \\
+        \midrule
+        Stay out & Outside-option value: $2$ & Protected-market benchmark: $5$ \\
+        \addlinespace
+        Enter, Accommodate & Outside option $2$ + market-entry gain $2=4$ & Protected market $5$ $-$ entry loss $2=3$ \\
+        \addlinespace
+        Enter, Fight & Outside option $2$ + entry gain $2$ $-$ conflict cost $3=1$ & Protected market $5$ $-$ entry loss $2$ $-$ fighting cost $2=1$ \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.25cm}
+    \begin{block}{The Two Inequalities Driving the Result}
+        Incumbent after entry: $3>1$, so Accommodate.\qquad
+        Entrant at the first node: $4>2$, so Enter.
+    \end{block}
+    \begin{center}
+        \textbf{The conclusion comes from the component assumptions, not from the labels ``Fight'' and ``Accommodate.''}
+    \end{center}
+    \note[item]{Walk across one row at a time. For the entrant, entry creates a two-point market opportunity; fighting destroys three points through price competition, legal expense, excess capacity, or another conflict cost represented in reduced form.}
+    \note[item]{For the incumbent, entry lowers the protected-market benchmark by two points. Fighting imposes a further two-point cost, so accommodation is the more profitable continuation.}
+    \note[item]{These components are illustrative modelling assumptions. In an applied analysis they should be estimated from market size, margin, acquisition cost, retaliation cost, and the value of the outside option.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Extended Entry Game After Fight}
+    \small
+    \begin{block}{Why the Entrant Withdraws After Fight}
+        Once fighting has occurred, compare only the continuation consequences:
+        \[
+            \text{Remain: }0-1=-1,
+            \qquad
+            \text{Withdraw: }0.
+        \]
+        Remaining preserves no additional benefit in this simplified continuation but creates one more unit of operating loss. Withdrawal avoids that loss.
+    \end{block}
+    \begin{block}{Why the Incumbent Benefits When the Entrant Withdraws}
+        \[
+            \text{Entrant remains: incumbent payoff }1,
+            \qquad
+            \text{Entrant withdraws: incumbent payoff }3.
+        \]
+        The two-point difference represents recovery of market value after exit, net of the cost already incurred in fighting.
+    \end{block}
+    \begin{alertblock}{Backward-Induction Link}
+        The continuation payoffs $(-1,1)$ and $(0,3)$ make Withdraw optimal after Fight. A complete strategy must state this response even if Fight is not reached on the predicted path.
+    \end{alertblock}
+    \note[item]{The zero attached to withdrawal is a normalized continuation payoff. Normalization is harmless because the comparison at this node depends on the difference between remaining and withdrawing.}
+    \note[item]{The incumbent's payoff is higher when withdrawal restores part of the protected market. The fighting cost is treated as already incurred at this final decision point.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Timing-Advantage Payoffs}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.7cm} X X}
+        \toprule
+        Outcome & Firm A payoff logic & Firm B payoff logic \\
+        \midrule
+        A waits & Baseline without an early position: $2$ & Freedom to secure the attractive position: $5$ \\
+        \addlinespace
+        A commits; B imitates & Early-position value $5$ $-$ head-to-head rivalry cost $2=3$ & Imitation value $4$ $-$ rivalry cost $2=2$ \\
+        \addlinespace
+        A commits; B differentiates & Early-position value: $5$ & Differentiated-position value: $3$ \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.25cm}
+    \begin{block}{Backward-Induction Comparisons}
+        Firm B differentiates because $3>2$. Firm A anticipates this response and commits because $5>2$.
+    \end{block}
+    \begin{alertblock}{When Waiting Becomes Better}
+        Slide 11 replaces A's waiting payoff $2$ with $6$. The additional $4$ is an illustrative information-and-flexibility benefit. Since $6>5$, the recommendation reverses.
+    \end{alertblock}
+    \note[item]{The first-mover example assumes commitment secures a valuable position and differentiation is preferable to costly imitation for the follower.}
+    \note[item]{The second-mover example changes one assumption: waiting creates enough learning and flexibility value to raise Firm A's payoff from two to six. The reversal shows that mover advantage is conditional on the payoff-generating mechanism.}
+\end{frame}
+
+\end{document}

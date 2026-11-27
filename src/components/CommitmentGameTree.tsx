@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { MathTex } from "./MathTex";
 
 export const CommitmentGameTree: React.FC<{
   initialK?: number;
@@ -7,6 +8,15 @@ export const CommitmentGameTree: React.FC<{
   const [step, setStep] = useState<number>(4); // 0: unsolved, 1: stage 2 (post-entry), 2: stage 1 (entry), 3: stage 0 (commit), 4: full SPNE
   const [showTikzModal, setShowTikzModal] = useState<boolean>(false);
   const [copiedTikz, setCopiedTikz] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!showTikzModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowTikzModal(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showTikzModal]);
 
   // Payoff calculations based on K
   // Baseline (No Commitment):
@@ -82,7 +92,7 @@ export const CommitmentGameTree: React.FC<{
   \\coordinate (T_NoCommit_Acc) at (9.5, -3.4);
 
   % Stage 0 Branches
-  \\draw[${incumbentPrefersCommit ? "spne branch" : "pruned branch"}] (Root) -- node[above left] {Commit ($K=${capacityK.toFixed(1)})} (Node_Commit);
+  \\draw[${incumbentPrefersCommit ? "spne branch" : "pruned branch"}] (Root) -- node[above left] {Commit ($K=${capacityK.toFixed(1)}$)} (Node_Commit);
   \\draw[${!incumbentPrefersCommit ? "spne branch" : "pruned branch"}] (Root) -- node[below left] {No Commitment ($K=0$)} (Node_NoCommit);
 
   % Stage 1 Branches (Commit)
@@ -127,80 +137,91 @@ export const CommitmentGameTree: React.FC<{
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs space-y-0">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs space-y-0">
       {/* Header Bar */}
       <div className="bg-slate-900 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+            <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
               Week 5 Strategic Move Game Tree: Commitment vs. No Commitment
             </span>
-            <span className="px-2 py-0.5 bg-blue-950 text-blue-300 border border-blue-800 text-[10px] font-semibold rounded">
+            <span className="px-2 py-0.5 bg-blue-950 text-blue-200 border border-blue-700 text-xs font-semibold rounded">
               3-Stage Dixit-Schelling Tree
             </span>
           </div>
           <h3 className="text-base sm:text-lg font-bold text-white mt-1">
-            Incumbent First Move: Commit Capacity ($K$) vs. No Commitment (Cheap Talk)
+            Incumbent First Move: Commit Capacity (<MathTex math="K" />) vs. No Commitment (Cheap Talk)
           </h3>
-          <p className="text-xs text-slate-300 mt-0.5 max-w-2xl leading-relaxed">
-            The game tree starts at <strong>Stage 0</strong> with the established Incumbent deciding whether to make an observable, irreversible strategic commitment ($K$) before the prospective Entrant chooses to Enter or Stay Out.
+          <p className="text-xs text-slate-200 mt-0.5 max-w-2xl leading-relaxed">
+            The game tree starts at <strong>Stage 0</strong> with the established Incumbent deciding whether to make an observable, irreversible strategic commitment (<MathTex math="K" />) before the prospective Entrant chooses to Enter or Stay Out.
           </p>
         </div>
 
         {/* TikZ Export Button */}
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <button
+            type="button"
             onClick={() => setShowTikzModal(true)}
-            className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors"
+            className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors"
             title="View LaTeX TikZ code"
           >
-            <span>📐</span> LaTeX TikZ
+            <span aria-hidden="true">📐</span> LaTeX TikZ
           </button>
         </div>
       </div>
 
       {/* Interactive Controls & Capacity Slider */}
-      <div className="bg-slate-50 border-b border-slate-200 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
         {/* Step-by-Step Solver Navigation */}
         <div className="flex items-center gap-1.5 text-xs font-semibold overflow-x-auto pb-1 sm:pb-0">
-          <span className="text-slate-500 mr-1 text-[11px] uppercase tracking-wider">Solve Step:</span>
+          <span className="text-slate-600 dark:text-slate-400 mr-1 text-xs uppercase tracking-wider">Solve Step:</span>
           <button
+            type="button"
+            aria-pressed={step === 0}
             onClick={() => setStep(0)}
-            className={`px-2.5 py-1 rounded transition-colors ${
-              step === 0 ? "bg-slate-800 text-white" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+            className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
+              step === 0 ? "bg-slate-900 text-white" : "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             0. Full Tree
           </button>
           <button
+            type="button"
+            aria-pressed={step === 1}
             onClick={() => setStep(1)}
-            className={`px-2.5 py-1 rounded transition-colors ${
-              step === 1 ? "bg-indigo-700 text-white" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+            className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
+              step === 1 ? "bg-indigo-700 text-white" : "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             1. Stage 2 (Fight vs. Acc)
           </button>
           <button
+            type="button"
+            aria-pressed={step === 2}
             onClick={() => setStep(2)}
-            className={`px-2.5 py-1 rounded transition-colors ${
-              step === 2 ? "bg-blue-700 text-white" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+            className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
+              step === 2 ? "bg-blue-700 text-white" : "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             2. Stage 1 (Entrant Decision)
           </button>
           <button
+            type="button"
+            aria-pressed={step === 3}
             onClick={() => setStep(3)}
-            className={`px-2.5 py-1 rounded transition-colors ${
-              step === 3 ? "bg-purple-700 text-white" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+            className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
+              step === 3 ? "bg-purple-700 text-white" : "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             3. Stage 0 (Root Incumbent Move)
           </button>
           <button
+            type="button"
+            aria-pressed={step === 4}
             onClick={() => setStep(4)}
-            className={`px-2.5 py-1 rounded transition-colors ${
-              step === 4 ? "bg-emerald-700 text-white shadow-2xs" : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+            className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
+              step === 4 ? "bg-emerald-700 text-white shadow-2xs" : "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
             ★ 4. Full SPNE
@@ -208,9 +229,12 @@ export const CommitmentGameTree: React.FC<{
         </div>
 
         {/* Capacity Slider Tool */}
-        <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 text-xs ml-auto">
-          <span className="font-semibold text-slate-700">Capacity Cost ($K$):</span>
+        <div className="flex items-center gap-2 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs ml-auto">
+          <label htmlFor="commit-k-slider" className="font-semibold text-slate-700 dark:text-slate-300">
+            Capacity Cost (<MathTex math="K" />):
+          </label>
           <input
+            id="commit-k-slider"
             type="range"
             min="0"
             max="3.5"
@@ -219,12 +243,13 @@ export const CommitmentGameTree: React.FC<{
             onChange={(e) => setCapacityK(parseFloat(e.target.value))}
             className="w-24 accent-blue-600"
           />
-          <span className="font-mono font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
+          <span className="font-mono font-bold text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 px-1.5 py-0.5 rounded border border-blue-200 dark:border-blue-900/60 tabular-nums">
             K={capacityK.toFixed(1)}
           </span>
           <button
+            type="button"
             onClick={() => setCapacityK(1.0)}
-            className="text-[10px] text-slate-500 hover:text-slate-800 underline ml-1"
+            className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 underline ml-1 font-medium"
           >
             Reset
           </button>
@@ -234,7 +259,9 @@ export const CommitmentGameTree: React.FC<{
       {/* Main Vector SVG 3-Stage Game Tree Diagram */}
       <div className="p-4 sm:p-6 bg-slate-900 overflow-x-auto flex justify-center items-center">
         <svg
-          viewBox="0 0 980 440"
+          viewBox="0 0 990 440"
+          role="img"
+          aria-label="3-stage strategic commitment extensive-form game tree showing Stage 0 commitment, Stage 1 entry, and Stage 2 fight or accommodate decisions"
           className="w-full max-w-4xl select-none"
           style={{ minWidth: "820px" }}
         >
@@ -260,7 +287,7 @@ export const CommitmentGameTree: React.FC<{
           <pattern id="bgGridTree" width="20" height="20" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill="#334155" opacity="0.35" />
           </pattern>
-          <rect width="980" height="440" fill="url(#bgGridTree)" rx="12" />
+          <rect width="990" height="440" fill="url(#bgGridTree)" rx="12" />
 
           {/* ==========================================================
               STAGE 0 BRANCHES: Root (Incumbent) -> Entrant Nodes
@@ -275,33 +302,33 @@ export const CommitmentGameTree: React.FC<{
                   ? "#10b981"
                   : isStage0Solved && !incumbentPrefersCommit
                   ? "#ef4444"
-                  : "#64748b"
+                  : "#94a3b8"
               }
               strokeWidth={isStage0Solved && incumbentPrefersCommit ? 5 : 2.5}
               strokeDasharray={isStage0Solved && !incumbentPrefersCommit ? "4,4" : undefined}
-              opacity={isStage0Solved && !incumbentPrefersCommit ? 0.35 : 1}
+              opacity={isStage0Solved && !incumbentPrefersCommit ? 0.45 : 1}
               filter={isStage0Solved && incumbentPrefersCommit ? "url(#glowGreenTree)" : undefined}
             />
             {/* Action Label */}
             <rect
-              x="145"
-              y="135"
-              width="125"
-              height="24"
+              x="140"
+              y="134"
+              width="134"
+              height="25"
               rx="6"
               fill="#0f172a"
-              stroke={isStage0Solved && incumbentPrefersCommit ? "#10b981" : "#334155"}
+              stroke={isStage0Solved && incumbentPrefersCommit ? "#10b981" : "#475569"}
               strokeWidth="1.2"
             />
             <text
               x="207"
               y="151"
               textAnchor="middle"
-              fill={isStage0Solved && incumbentPrefersCommit ? "#34d399" : "#f1f5f9"}
-              fontSize="10.5"
+              fill={isStage0Solved && incumbentPrefersCommit ? "#6ee7b7" : "#f1f5f9"}
+              fontSize="11"
               fontWeight="bold"
             >
-              Commit ($K={capacityK.toFixed(1)}$)
+              Commit (K = {capacityK.toFixed(1)})
             </text>
           </g>
 
@@ -315,31 +342,31 @@ export const CommitmentGameTree: React.FC<{
                   ? "#10b981"
                   : isStage0Solved && incumbentPrefersCommit
                   ? "#ef4444"
-                  : "#64748b"
+                  : "#94a3b8"
               }
               strokeWidth={isStage0Solved && !incumbentPrefersCommit ? 5 : 2.5}
               strokeDasharray={isStage0Solved && incumbentPrefersCommit ? "4,4" : undefined}
-              opacity={isStage0Solved && incumbentPrefersCommit ? 0.35 : 1}
+              opacity={isStage0Solved && incumbentPrefersCommit ? 0.45 : 1}
             />
             <rect
-              x="140"
-              y="280"
-              width="130"
-              height="24"
+              x="136"
+              y="279"
+              width="138"
+              height="25"
               rx="6"
               fill="#0f172a"
-              stroke={isStage0Solved && !incumbentPrefersCommit ? "#10b981" : "#334155"}
+              stroke={isStage0Solved && !incumbentPrefersCommit ? "#10b981" : "#475569"}
               strokeWidth="1.2"
             />
             <text
               x="205"
               y="296"
               textAnchor="middle"
-              fill={isStage0Solved && !incumbentPrefersCommit ? "#34d399" : "#f1f5f9"}
-              fontSize="10.5"
+              fill={isStage0Solved && !incumbentPrefersCommit ? "#6ee7b7" : "#f1f5f9"}
+              fontSize="11"
               fontWeight="bold"
             >
-              No Commit ($K=0$)
+              No Commit (K = 0)
             </text>
           </g>
 
@@ -356,15 +383,15 @@ export const CommitmentGameTree: React.FC<{
                   ? "#10b981"
                   : isStage1Solved
                   ? "#ef4444"
-                  : "#64748b"
+                  : "#94a3b8"
               }
               strokeWidth={isStage1Solved && entrantCommitAction === "Stay Out" ? 5 : 2.5}
               strokeDasharray={isStage1Solved && entrantCommitAction !== "Stay Out" ? "4,4" : undefined}
-              opacity={isStage1Solved && entrantCommitAction !== "Stay Out" ? 0.35 : 1}
+              opacity={isStage1Solved && entrantCommitAction !== "Stay Out" ? 0.45 : 1}
               filter={isStage1Solved && entrantCommitAction === "Stay Out" ? "url(#glowGreenTree)" : undefined}
             />
-            <rect x="360" y="55" width="80" height="22" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1" />
-            <text x="400" y="70" textAnchor="middle" fill="#f1f5f9" fontSize="10" fontWeight="bold">
+            <rect x="358" y="54" width="84" height="24" rx="5" fill="#0f172a" stroke="#475569" strokeWidth="1" />
+            <text x="400" y="70" textAnchor="middle" fill="#f1f5f9" fontSize="11" fontWeight="bold">
               Stay Out
             </text>
           </g>
@@ -379,18 +406,18 @@ export const CommitmentGameTree: React.FC<{
                   ? "#10b981"
                   : isStage1Solved
                   ? "#ef4444"
-                  : "#64748b"
+                  : "#94a3b8"
               }
               strokeWidth={isStage1Solved && entrantCommitAction === "Enter" ? 5 : 2.5}
               strokeDasharray={isStage1Solved && entrantCommitAction !== "Enter" ? "4,4" : undefined}
-              opacity={isStage1Solved && entrantCommitAction !== "Enter" ? 0.35 : 1}
+              opacity={isStage1Solved && entrantCommitAction !== "Enter" ? 0.45 : 1}
             />
-            <rect x="375" y="118" width="65" height="22" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1" />
-            <text x="407" y="133" textAnchor="middle" fill="#f1f5f9" fontSize="10" fontWeight="bold">
+            <rect x="373" y="117" width="68" height="24" rx="5" fill="#0f172a" stroke="#475569" strokeWidth="1" />
+            <text x="407" y="133" textAnchor="middle" fill="#f1f5f9" fontSize="11" fontWeight="bold">
               Enter
             </text>
             {isStage1Solved && entrantCommitAction === "Stay Out" && (
-              <g transform="translate(450, 133)">
+              <g transform="translate(454, 133)">
                 <line x1="-8" y1="-8" x2="8" y2="8" stroke="#ef4444" strokeWidth="3" />
                 <line x1="-2" y1="-8" x2="14" y2="8" stroke="#ef4444" strokeWidth="3" />
               </g>
@@ -406,10 +433,10 @@ export const CommitmentGameTree: React.FC<{
               stroke={isStage2Solved && commitIncumbentPrefersFight ? "#10b981" : "#ef4444"}
               strokeWidth={isStage2Solved && commitIncumbentPrefersFight ? 4.5 : 2}
               strokeDasharray={isStage2Solved && !commitIncumbentPrefersFight ? "4,4" : undefined}
-              opacity={isStage2Solved && !commitIncumbentPrefersFight ? 0.35 : 1}
+              opacity={isStage2Solved && !commitIncumbentPrefersFight ? 0.45 : 1}
             />
-            <rect x="580" y="112" width="100" height="22" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1" />
-            <text x="630" y="127" textAnchor="middle" fill="#34d399" fontSize="9.5" fontWeight="bold">
+            <rect x="572" y="111" width="114" height="24" rx="5" fill="#0f172a" stroke="#475569" strokeWidth="1" />
+            <text x="629" y="127" textAnchor="middle" fill="#6ee7b7" fontSize="10.5" fontWeight="bold">
               Fight (Credible)
             </text>
 
@@ -420,14 +447,14 @@ export const CommitmentGameTree: React.FC<{
               stroke={isStage2Solved && !commitIncumbentPrefersFight ? "#10b981" : "#ef4444"}
               strokeWidth={isStage2Solved && !commitIncumbentPrefersFight ? 4.5 : 2}
               strokeDasharray={isStage2Solved && commitIncumbentPrefersFight ? "4,4" : undefined}
-              opacity={isStage2Solved && commitIncumbentPrefersFight ? 0.35 : 1}
+              opacity={isStage2Solved && commitIncumbentPrefersFight ? 0.45 : 1}
             />
-            <rect x="580" y="170" width="100" height="22" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1" />
-            <text x="630" y="185" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontWeight="bold">
+            <rect x="575" y="169" width="104" height="24" rx="5" fill="#0f172a" stroke="#475569" strokeWidth="1" />
+            <text x="627" y="185" textAnchor="middle" fill="#cbd5e1" fontSize="10.5" fontWeight="bold">
               Accommodate
             </text>
             {isStage2Solved && commitIncumbentPrefersFight && (
-              <g transform="translate(685, 180)">
+              <g transform="translate(690, 180)">
                 <line x1="-8" y1="-8" x2="8" y2="8" stroke="#ef4444" strokeWidth="3" />
                 <line x1="-2" y1="-8" x2="14" y2="8" stroke="#ef4444" strokeWidth="3" />
               </g>
@@ -447,18 +474,18 @@ export const CommitmentGameTree: React.FC<{
                   ? "#10b981"
                   : isStage1Solved
                   ? "#ef4444"
-                  : "#64748b"
+                  : "#94a3b8"
               }
               strokeWidth={isStage1Solved && entrantNoCommitAction === "Stay Out" ? 5 : 2.5}
               strokeDasharray={isStage1Solved && entrantNoCommitAction !== "Stay Out" ? "4,4" : undefined}
-              opacity={isStage1Solved && entrantNoCommitAction !== "Stay Out" ? 0.35 : 1}
+              opacity={isStage1Solved && entrantNoCommitAction !== "Stay Out" ? 0.45 : 1}
             />
-            <rect x="360" y="275" width="80" height="22" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1" />
-            <text x="400" y="290" textAnchor="middle" fill="#f1f5f9" fontSize="10" fontWeight="bold">
+            <rect x="358" y="274" width="84" height="24" rx="5" fill="#0f172a" stroke="#475569" strokeWidth="1" />
+            <text x="400" y="290" textAnchor="middle" fill="#f1f5f9" fontSize="11" fontWeight="bold">
               Stay Out
             </text>
             {isStage1Solved && entrantNoCommitAction === "Enter" && (
-              <g transform="translate(450, 275)">
+              <g transform="translate(454, 275)">
                 <line x1="-8" y1="-8" x2="8" y2="8" stroke="#ef4444" strokeWidth="3" />
                 <line x1="-2" y1="-8" x2="14" y2="8" stroke="#ef4444" strokeWidth="3" />
               </g>
@@ -475,13 +502,13 @@ export const CommitmentGameTree: React.FC<{
                   ? "#10b981"
                   : isStage1Solved
                   ? "#ef4444"
-                  : "#64748b"
+                  : "#94a3b8"
               }
               strokeWidth={isStage1Solved && entrantNoCommitAction === "Enter" ? 5 : 2.5}
-              opacity={isStage1Solved && entrantNoCommitAction !== "Enter" ? 0.35 : 1}
+              opacity={isStage1Solved && entrantNoCommitAction !== "Enter" ? 0.45 : 1}
             />
-            <rect x="375" y="340" width="65" height="22" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1" />
-            <text x="407" y="355" textAnchor="middle" fill="#34d399" fontSize="10" fontWeight="bold">
+            <rect x="373" y="339" width="68" height="24" rx="5" fill="#0f172a" stroke="#475569" strokeWidth="1" />
+            <text x="407" y="355" textAnchor="middle" fill="#6ee7b7" fontSize="11" fontWeight="bold">
               Enter
             </text>
           </g>
@@ -495,14 +522,14 @@ export const CommitmentGameTree: React.FC<{
               stroke={isStage2Solved && !noCommitIncumbentPrefersAcc ? "#10b981" : "#ef4444"}
               strokeWidth={isStage2Solved && !noCommitIncumbentPrefersAcc ? 4.5 : 2}
               strokeDasharray={isStage2Solved && noCommitIncumbentPrefersAcc ? "4,4" : undefined}
-              opacity={isStage2Solved && noCommitIncumbentPrefersAcc ? 0.35 : 1}
+              opacity={isStage2Solved && noCommitIncumbentPrefersAcc ? 0.45 : 1}
             />
-            <rect x="580" y="332" width="110" height="22" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1" />
-            <text x="635" y="347" textAnchor="middle" fill="#f87171" fontSize="9.5" fontWeight="bold">
+            <rect x="568" y="331" width="124" height="24" rx="5" fill="#0f172a" stroke="#475569" strokeWidth="1" />
+            <text x="630" y="347" textAnchor="middle" fill="#fca5a5" fontSize="10.5" fontWeight="bold">
               Fight (Cheap Talk)
             </text>
             {isStage2Solved && noCommitIncumbentPrefersAcc && (
-              <g transform="translate(695, 335)">
+              <g transform="translate(696, 335)">
                 <line x1="-8" y1="-8" x2="8" y2="8" stroke="#ef4444" strokeWidth="3" />
                 <line x1="-2" y1="-8" x2="14" y2="8" stroke="#ef4444" strokeWidth="3" />
               </g>
@@ -514,10 +541,10 @@ export const CommitmentGameTree: React.FC<{
               fill="none"
               stroke={isStage2Solved && noCommitIncumbentPrefersAcc ? "#10b981" : "#ef4444"}
               strokeWidth={isStage2Solved && noCommitIncumbentPrefersAcc ? 4.5 : 2}
-              opacity={isStage2Solved && !noCommitIncumbentPrefersAcc ? 0.35 : 1}
+              opacity={isStage2Solved && !noCommitIncumbentPrefersAcc ? 0.45 : 1}
             />
-            <rect x="580" y="390" width="100" height="22" rx="5" fill="#0f172a" stroke="#334155" strokeWidth="1" />
-            <text x="630" y="405" textAnchor="middle" fill="#34d399" fontSize="9.5" fontWeight="bold">
+            <rect x="575" y="389" width="104" height="24" rx="5" fill="#0f172a" stroke="#475569" strokeWidth="1" />
+            <text x="627" y="405" textAnchor="middle" fill="#6ee7b7" fontSize="10.5" fontWeight="bold">
               Accommodate
             </text>
           </g>
@@ -528,39 +555,39 @@ export const CommitmentGameTree: React.FC<{
           {/* Stage 0 Root: Incumbent */}
           <g transform="translate(80, 220)" filter="url(#shadowTree)">
             <circle r="26" fill="url(#incumbentGrad)" stroke="#60a5fa" strokeWidth="2.5" />
-            <text textAnchor="middle" y="-34" fill="#93c5fd" fontSize="10.5" fontWeight="bold">Stage 0: Root</text>
-            <text textAnchor="middle" y="-20" fill="#ffffff" fontSize="11" fontWeight="extrabold">Incumbent</text>
+            <text textAnchor="middle" y="-36" fill="#bfdbfe" fontSize="11" fontWeight="bold">Stage 0: Root</text>
+            <text textAnchor="middle" y="-21" fill="#ffffff" fontSize="11" fontWeight="extrabold">Incumbent</text>
             <text textAnchor="middle" y="5" fill="#ffffff" fontSize="13" fontWeight="bold">I₀</text>
           </g>
 
           {/* Stage 1: Entrant Node (Commit Subgame) */}
           <g transform="translate(290, 110)" filter="url(#shadowTree)">
             <circle r="22" fill="url(#entrantGrad)" stroke="#34d399" strokeWidth="2.5" />
-            <text textAnchor="middle" y="-28" fill="#a7f3d0" fontSize="10" fontWeight="bold">Stage 1</text>
-            <text textAnchor="middle" y="-15" fill="#ffffff" fontSize="10" fontWeight="extrabold">Entrant</text>
+            <text textAnchor="middle" y="-31" fill="#a7f3d0" fontSize="10.5" fontWeight="bold">Stage 1</text>
+            <text textAnchor="middle" y="-17" fill="#ffffff" fontSize="11" fontWeight="extrabold">Entrant</text>
             <text textAnchor="middle" y="5" fill="#ffffff" fontSize="12" fontWeight="bold">E₁</text>
           </g>
 
           {/* Stage 1: Entrant Node (No Commit Subgame) */}
           <g transform="translate(290, 330)" filter="url(#shadowTree)">
             <circle r="22" fill="url(#entrantGrad)" stroke="#34d399" strokeWidth="2.5" />
-            <text textAnchor="middle" y="-28" fill="#a7f3d0" fontSize="10" fontWeight="bold">Stage 1</text>
-            <text textAnchor="middle" y="-15" fill="#ffffff" fontSize="10" fontWeight="extrabold">Entrant</text>
+            <text textAnchor="middle" y="-31" fill="#a7f3d0" fontSize="10.5" fontWeight="bold">Stage 1</text>
+            <text textAnchor="middle" y="-17" fill="#ffffff" fontSize="11" fontWeight="extrabold">Entrant</text>
             <text textAnchor="middle" y="5" fill="#ffffff" fontSize="12" fontWeight="bold">E₁</text>
           </g>
 
           {/* Stage 2: Incumbent Node (Post-Entry under Commit) */}
           <g transform="translate(520, 150)" filter="url(#shadowTree)">
             <circle r="20" fill="url(#incumbentGrad)" stroke="#60a5fa" strokeWidth="2" />
-            <text textAnchor="middle" y="-25" fill="#93c5fd" fontSize="9.5" fontWeight="bold">Stage 2</text>
-            <text textAnchor="middle" y="5" fill="#ffffff" fontSize="11" fontWeight="bold">I₂</text>
+            <text textAnchor="middle" y="-26" fill="#bfdbfe" fontSize="10.5" fontWeight="bold">Stage 2</text>
+            <text textAnchor="middle" y="5" fill="#ffffff" fontSize="12" fontWeight="bold">I₂</text>
           </g>
 
           {/* Stage 2: Incumbent Node (Post-Entry without Commit) */}
           <g transform="translate(520, 370)" filter="url(#shadowTree)">
             <circle r="20" fill="url(#incumbentGrad)" stroke="#60a5fa" strokeWidth="2" />
-            <text textAnchor="middle" y="-25" fill="#93c5fd" fontSize="9.5" fontWeight="bold">Stage 2</text>
-            <text textAnchor="middle" y="5" fill="#ffffff" fontSize="11" fontWeight="bold">I₂</text>
+            <text textAnchor="middle" y="-26" fill="#bfdbfe" fontSize="10.5" fontWeight="bold">Stage 2</text>
+            <text textAnchor="middle" y="5" fill="#ffffff" fontSize="12" fontWeight="bold">I₂</text>
           </g>
 
           {/* ==========================================================
@@ -569,82 +596,82 @@ export const CommitmentGameTree: React.FC<{
           {/* Terminal 1: Commit -> Stay Out (SPNE if K < 3) */}
           <g transform="translate(710, 24)" filter="url(#shadowTree)">
             {isSpneGlow && incumbentPrefersCommit && (
-              <rect x="-8" y="-5" width="235" height="40" rx="9" fill="none" stroke="#10b981" strokeWidth="2.5" filter="url(#glowGreenTree)" />
+              <rect x="-8" y="-5" width="268" height="40" rx="9" fill="none" stroke="#10b981" strokeWidth="2.5" filter="url(#glowGreenTree)" />
             )}
-            <rect x="-4" y="-2" width="225" height="34" rx="7" fill="#0f172a" stroke={isSpneGlow && incumbentPrefersCommit ? "#10b981" : "#334155"} strokeWidth="1.5" />
+            <rect x="-4" y="-2" width="258" height="34" rx="7" fill="#0f172a" stroke={isSpneGlow && incumbentPrefersCommit ? "#10b981" : "#475569"} strokeWidth="1.5" />
             <circle cx="-14" cy="15" r="4.5" fill="#10b981" />
-            <text x="8" y="15" fill="#94a3b8" fontSize="10">Payoff:</text>
-            <text x="50" y="15" fill="#60a5fa" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E = 0</text>
-            <text x="96" y="15" fill="#94a3b8" fontSize="11">,</text>
-            <text x="106" y="15" fill="#34d399" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I = {(5 - capacityK).toFixed(1)}</text>
-            <text x="162" y="15" fill="#34d399" fontSize="9" fontWeight="extrabold">{incumbentPrefersCommit ? "★ SPNE" : ""}</text>
+            <text x="6" y="19" fill="#cbd5e1" fontSize="10.5">Payoff:</text>
+            <text x="48" y="19" fill="#93c5fd" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E=0</text>
+            <text x="86" y="19" fill="#cbd5e1" fontSize="11">,</text>
+            <text x="95" y="19" fill="#6ee7b7" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I={(5 - capacityK).toFixed(1)}</text>
+            <text x="166" y="19" fill="#6ee7b7" fontSize="10.5" fontWeight="extrabold">{incumbentPrefersCommit ? "★ SPNE" : ""}</text>
           </g>
 
           {/* Terminal 2: Commit -> Enter -> Fight */}
           <g transform="translate(710, 94)" filter="url(#shadowTree)">
-            <rect x="-4" y="-2" width="225" height="34" rx="7" fill="#0f172a" stroke="#334155" strokeWidth="1.5" opacity={isStage1Solved ? 0.45 : 1} />
-            <circle cx="-14" cy="15" r="4.5" fill="#64748b" />
-            <text x="8" y="15" fill="#94a3b8" fontSize="10">Payoff:</text>
-            <text x="50" y="15" fill="#60a5fa" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E = -1</text>
-            <text x="96" y="15" fill="#94a3b8" fontSize="11">,</text>
-            <text x="106" y="15" fill="#34d399" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I = {(1 - capacityK).toFixed(1)}</text>
-            <text x="156" y="15" fill="#f87171" fontSize="8.5">Credible War</text>
+            <rect x="-4" y="-2" width="258" height="34" rx="7" fill="#0f172a" stroke="#475569" strokeWidth="1.5" opacity={isStage1Solved ? 0.55 : 1} />
+            <circle cx="-14" cy="15" r="4.5" fill="#94a3b8" />
+            <text x="6" y="19" fill="#cbd5e1" fontSize="10.5">Payoff:</text>
+            <text x="48" y="19" fill="#93c5fd" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E=-1</text>
+            <text x="92" y="19" fill="#cbd5e1" fontSize="11">,</text>
+            <text x="100" y="19" fill="#6ee7b7" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I={(1 - capacityK).toFixed(1)}</text>
+            <text x="168" y="19" fill="#fca5a5" fontSize="10.5">Credible War</text>
           </g>
 
           {/* Terminal 3: Commit -> Enter -> Accommodate */}
           <g transform="translate(710, 164)" filter="url(#shadowTree)">
-            <rect x="-4" y="-2" width="225" height="34" rx="7" fill="#0f172a" stroke="#334155" strokeWidth="1.5" opacity={0.35} />
+            <rect x="-4" y="-2" width="258" height="34" rx="7" fill="#0f172a" stroke="#475569" strokeWidth="1.5" opacity={0.45} />
             <circle cx="-14" cy="15" r="4.5" fill="#ef4444" />
-            <text x="8" y="15" fill="#94a3b8" fontSize="10">Payoff:</text>
-            <text x="50" y="15" fill="#60a5fa" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E = 2</text>
-            <text x="96" y="15" fill="#94a3b8" fontSize="11">,</text>
-            <text x="106" y="15" fill="#34d399" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I = {(0 - capacityK).toFixed(1)}</text>
-            <text x="160" y="15" fill="#f87171" fontSize="8.5">Pruned</text>
+            <text x="6" y="19" fill="#cbd5e1" fontSize="10.5">Payoff:</text>
+            <text x="48" y="19" fill="#93c5fd" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E=2</text>
+            <text x="86" y="19" fill="#cbd5e1" fontSize="11">,</text>
+            <text x="95" y="19" fill="#6ee7b7" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I={(0 - capacityK).toFixed(1)}</text>
+            <text x="172" y="19" fill="#fca5a5" fontSize="10.5">Pruned</text>
           </g>
 
           {/* Terminal 4: No Commit -> Stay Out */}
           <g transform="translate(710, 244)" filter="url(#shadowTree)">
-            <rect x="-4" y="-2" width="225" height="34" rx="7" fill="#0f172a" stroke="#334155" strokeWidth="1.5" opacity={isStage1Solved ? 0.35 : 1} />
-            <circle cx="-14" cy="15" r="4.5" fill="#64748b" />
-            <text x="8" y="15" fill="#94a3b8" fontSize="10">Payoff:</text>
-            <text x="50" y="15" fill="#60a5fa" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E = 0</text>
-            <text x="96" y="15" fill="#94a3b8" fontSize="11">,</text>
-            <text x="106" y="15" fill="#34d399" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I = 5</text>
-            <text x="156" y="15" fill="#94a3b8" fontSize="8.5">Monopoly</text>
+            <rect x="-4" y="-2" width="258" height="34" rx="7" fill="#0f172a" stroke="#475569" strokeWidth="1.5" opacity={isStage1Solved ? 0.45 : 1} />
+            <circle cx="-14" cy="15" r="4.5" fill="#94a3b8" />
+            <text x="6" y="19" fill="#cbd5e1" fontSize="10.5">Payoff:</text>
+            <text x="48" y="19" fill="#93c5fd" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E=0</text>
+            <text x="86" y="19" fill="#cbd5e1" fontSize="11">,</text>
+            <text x="95" y="19" fill="#6ee7b7" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I=5</text>
+            <text x="166" y="19" fill="#cbd5e1" fontSize="10.5">Monopoly</text>
           </g>
 
           {/* Terminal 5: No Commit -> Enter -> Fight */}
           <g transform="translate(710, 314)" filter="url(#shadowTree)">
-            <rect x="-4" y="-2" width="225" height="34" rx="7" fill="#0f172a" stroke="#334155" strokeWidth="1.5" opacity={0.35} />
+            <rect x="-4" y="-2" width="258" height="34" rx="7" fill="#0f172a" stroke="#475569" strokeWidth="1.5" opacity={0.45} />
             <circle cx="-14" cy="15" r="4.5" fill="#ef4444" />
-            <text x="8" y="15" fill="#94a3b8" fontSize="10">Payoff:</text>
-            <text x="50" y="15" fill="#60a5fa" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E = -1</text>
-            <text x="96" y="15" fill="#94a3b8" fontSize="11">,</text>
-            <text x="106" y="15" fill="#34d399" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I = -1</text>
-            <text x="160" y="15" fill="#f87171" fontSize="8.5">Non-Credible</text>
+            <text x="6" y="19" fill="#cbd5e1" fontSize="10.5">Payoff:</text>
+            <text x="48" y="19" fill="#93c5fd" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E=-1</text>
+            <text x="92" y="19" fill="#cbd5e1" fontSize="11">,</text>
+            <text x="100" y="19" fill="#6ee7b7" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I=-1</text>
+            <text x="168" y="19" fill="#fca5a5" fontSize="10.5">Non-Credible</text>
           </g>
 
           {/* Terminal 6: No Commit -> Enter -> Accommodate (SPNE if K >= 3) */}
           <g transform="translate(710, 384)" filter="url(#shadowTree)">
             {isSpneGlow && !incumbentPrefersCommit && (
-              <rect x="-8" y="-5" width="235" height="40" rx="9" fill="none" stroke="#10b981" strokeWidth="2.5" filter="url(#glowGreenTree)" />
+              <rect x="-8" y="-5" width="268" height="40" rx="9" fill="none" stroke="#10b981" strokeWidth="2.5" filter="url(#glowGreenTree)" />
             )}
-            <rect x="-4" y="-2" width="225" height="34" rx="7" fill="#0f172a" stroke={isSpneGlow && !incumbentPrefersCommit ? "#10b981" : "#334155"} strokeWidth="1.5" />
-            <circle cx="-14" cy="15" r="4.5" fill={!incumbentPrefersCommit ? "#10b981" : "#64748b"} />
-            <text x="8" y="15" fill="#94a3b8" fontSize="10">Payoff:</text>
-            <text x="50" y="15" fill="#60a5fa" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E = 2</text>
-            <text x="96" y="15" fill="#94a3b8" fontSize="11">,</text>
-            <text x="106" y="15" fill="#34d399" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I = 2</text>
-            <text x="156" y="15" fill="#34d399" fontSize="9" fontWeight="bold">{!incumbentPrefersCommit ? "★ SPNE" : "Accommodated"}</text>
+            <rect x="-4" y="-2" width="258" height="34" rx="7" fill="#0f172a" stroke={isSpneGlow && !incumbentPrefersCommit ? "#10b981" : "#475569"} strokeWidth="1.5" />
+            <circle cx="-14" cy="15" r="4.5" fill={!incumbentPrefersCommit ? "#10b981" : "#94a3b8"} />
+            <text x="6" y="19" fill="#cbd5e1" fontSize="10.5">Payoff:</text>
+            <text x="48" y="19" fill="#93c5fd" fontSize="11" fontWeight="bold" fontFamily="monospace">u_E=2</text>
+            <text x="86" y="19" fill="#cbd5e1" fontSize="11">,</text>
+            <text x="95" y="19" fill="#6ee7b7" fontSize="11" fontWeight="bold" fontFamily="monospace">u_I=2</text>
+            <text x="166" y="19" fill="#6ee7b7" fontSize="10.5" fontWeight="bold">{!incumbentPrefersCommit ? "★ SPNE" : "Accommodated"}</text>
           </g>
         </svg>
       </div>
 
       {/* Step Explanation Card */}
-      <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5">
-          <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[11px] font-mono">
+      <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 space-y-3" aria-live="polite">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 pb-2.5">
+          <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+            <span className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300 flex items-center justify-center text-xs font-mono">
               {step}
             </span>
             <span>
@@ -658,13 +685,15 @@ export const CommitmentGameTree: React.FC<{
 
           <div className="flex items-center gap-1.5 self-end sm:self-auto">
             <button
+              type="button"
               onClick={() => setStep(Math.max(0, step - 1))}
               disabled={step === 0}
-              className="px-2.5 py-1 text-xs font-semibold rounded bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-2.5 py-1 text-xs font-semibold rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               ◀ Prev
             </button>
             <button
+              type="button"
               onClick={() => setStep(Math.min(4, step + 1))}
               disabled={step === 4}
               className="px-2.5 py-1 text-xs font-semibold rounded bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
@@ -675,10 +704,10 @@ export const CommitmentGameTree: React.FC<{
         </div>
 
         {/* Narrative Details */}
-        <div className="text-xs sm:text-sm text-slate-800 leading-relaxed">
+        <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
           {step === 0 && (
             <p>
-              In Week 5, the Incumbent does NOT wait passively! The Incumbent moves first at <strong>Stage 0</strong> and branches out into <strong>Commitment ($K$)</strong> or <strong>No Commitment ($K=0$)</strong>. In Stage 1, the Entrant observes this first move and decides whether to <strong>Enter</strong> or <strong>Stay Out</strong>. If the Entrant enters, Stage 2 determines whether the Incumbent <strong>Fights</strong> or <strong>Accommodates</strong>.
+              In Week 5, the Incumbent does NOT wait passively! The Incumbent moves first at <strong>Stage 0</strong> and branches out into <strong>Commitment (<MathTex math="K" />)</strong> or <strong>No Commitment (<MathTex math="K=0" />)</strong>. In Stage 1, the Entrant observes this first move and decides whether to <strong>Enter</strong> or <strong>Stay Out</strong>. If the Entrant enters, Stage 2 determines whether the Incumbent <strong>Fights</strong> or <strong>Accommodates</strong>.
             </p>
           )}
 
@@ -688,16 +717,26 @@ export const CommitmentGameTree: React.FC<{
                 <strong>Stage 2 (Post-Entry Response):</strong> Work backward from the final branches!
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 bg-white border border-red-200 rounded-lg space-y-1">
-                  <strong className="text-red-950 block font-bold">Without Commitment ($K=0$):</strong>
-                  <div>u_I(Accommodate) = <strong>2</strong> vs. u_I(Fight) = <strong>-1</strong></div>
-                  <div className="text-red-700 font-bold">2 &gt; -1 ⇒ Threat to fight is cheap talk. Rational Incumbent accommodates!</div>
+                <div className="p-3 bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/60 rounded-lg space-y-1">
+                  <strong className="text-red-950 dark:text-red-100 block font-bold">
+                    Without Commitment (<MathTex math="K=0" />):
+                  </strong>
+                  <div>
+                    <MathTex math="u_I(\text{Accommodate}) = 2" /> vs. <MathTex math="u_I(\text{Fight}) = -1" />
+                  </div>
+                  <div className="text-red-800 dark:text-red-300 font-bold">2 &gt; -1 ⇒ Threat to fight is cheap talk. Rational Incumbent accommodates!</div>
                 </div>
-                <div className="p-3 bg-white border border-emerald-200 rounded-lg space-y-1">
-                  <strong className="text-emerald-950 block font-bold">With Commitment ($K={capacityK.toFixed(1)}$):</strong>
-                  <div>u_I(Fight) = 1 - {capacityK.toFixed(1)} = <strong>{(1 - capacityK).toFixed(1)}</strong></div>
-                  <div>u_I(Accommodate) = 0 - {capacityK.toFixed(1)} = <strong>{(0 - capacityK).toFixed(1)}</strong></div>
-                  <div className="text-emerald-700 font-bold">
+                <div className="p-3 bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 rounded-lg space-y-1">
+                  <strong className="text-emerald-950 dark:text-emerald-100 block font-bold">
+                    With Commitment (<MathTex math={`K=${capacityK.toFixed(1)}`} />):
+                  </strong>
+                  <div>
+                    <MathTex math={`u_I(\\text{Fight}) = 1 - ${capacityK.toFixed(1)} = ${(1 - capacityK).toFixed(1)}`} />
+                  </div>
+                  <div>
+                    <MathTex math={`u_I(\\text{Accommodate}) = 0 - ${capacityK.toFixed(1)} = ${(0 - capacityK).toFixed(1)}`} />
+                  </div>
+                  <div className="text-emerald-800 dark:text-emerald-300 font-bold">
                     {(1 - capacityK).toFixed(1)} &gt; {(0 - capacityK).toFixed(1)} ⇒ Fighting is now credible!
                   </div>
                 </div>
@@ -711,15 +750,19 @@ export const CommitmentGameTree: React.FC<{
                 <strong>Stage 1 (Entrant Response):</strong> Entrant anticipates what Incumbent will do in Stage 2!
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 bg-white border border-slate-200 rounded-lg space-y-1">
-                  <strong className="text-slate-900 block font-bold">If Incumbent Chose "No Commitment":</strong>
-                  <p className="text-slate-600">Entrant knows Incumbent will Accommodate (payoff 2). Entrant compares Enter ($u_E = 2$) vs. Stay Out ($u_E = 0$).</p>
-                  <div className="text-blue-900 font-bold">2 &gt; 0 ⇒ Entrant chooses Enter! Incumbent gets only $2M.</div>
+                <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1">
+                  <strong className="text-slate-900 dark:text-slate-100 block font-bold">If Incumbent Chose &ldquo;No Commitment&rdquo;:</strong>
+                  <p className="text-slate-700 dark:text-slate-300">
+                    Entrant knows Incumbent will Accommodate (payoff 2). Entrant compares Enter (<MathTex math="u_E = 2" />) vs. Stay Out (<MathTex math="u_E = 0" />).
+                  </p>
+                  <div className="text-blue-900 dark:text-blue-200 font-bold">2 &gt; 0 ⇒ Entrant chooses Enter! Incumbent gets only $2M.</div>
                 </div>
-                <div className="p-3 bg-white border border-emerald-200 rounded-lg space-y-1">
-                  <strong className="text-emerald-950 block font-bold">If Incumbent Chose "Commitment":</strong>
-                  <p className="text-slate-600">Entrant knows Incumbent will Fight ($u_E = -1$). Entrant compares Enter ($u_E = -1$) vs. Stay Out ($u_E = 0$).</p>
-                  <div className="text-emerald-900 font-bold">0 &gt; -1 ⇒ Entrant chooses Stay Out! Incumbent gets ${commitMonopolyPayoff.toFixed(1)}M.</div>
+                <div className="p-3 bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 rounded-lg space-y-1">
+                  <strong className="text-emerald-950 dark:text-emerald-100 block font-bold">If Incumbent Chose &ldquo;Commitment&rdquo;:</strong>
+                  <p className="text-slate-700 dark:text-slate-300">
+                    Entrant knows Incumbent will Fight (<MathTex math="u_E = -1" />). Entrant compares Enter (<MathTex math="u_E = -1" />) vs. Stay Out (<MathTex math="u_E = 0" />).
+                  </p>
+                  <div className="text-emerald-900 dark:text-emerald-200 font-bold">0 &gt; -1 ⇒ Entrant chooses Stay Out! Incumbent gets ${commitMonopolyPayoff.toFixed(1)}M.</div>
                 </div>
               </div>
             </div>
@@ -728,12 +771,16 @@ export const CommitmentGameTree: React.FC<{
           {step === 3 && (
             <div className="space-y-1.5">
               <p>
-                <strong>Stage 0 (Incumbent's Root Strategic Move):</strong> Now the Incumbent compares the two subgame outcomes:
+                <strong>Stage 0 (Incumbent&apos;s Root Strategic Move):</strong> Now the Incumbent compares the two subgame outcomes:
               </p>
-              <div className="p-3 bg-white border border-blue-200 rounded-lg font-mono text-xs space-y-1">
-                <div>• If Incumbent chooses <strong>Commitment ($K={capacityK.toFixed(1)}$)</strong>: Entrant stays out ⇒ Net Profit = <strong>{commitMonopolyPayoff.toFixed(1)}</strong></div>
-                <div>• If Incumbent chooses <strong>No Commitment ($K=0$)</strong>: Entrant enters ⇒ Net Profit = <strong>{noCommitAccommodatedPayoff.toFixed(1)}</strong></div>
-                <div className="font-bold text-blue-950 pt-1 border-t border-slate-200">
+              <div className="p-3 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-900/60 rounded-lg font-mono text-xs space-y-1">
+                <div>
+                  • If Incumbent chooses <strong>Commitment (<MathTex math={`K=${capacityK.toFixed(1)}`} />)</strong>: Entrant stays out ⇒ Net Profit = <strong>{commitMonopolyPayoff.toFixed(1)}</strong>
+                </div>
+                <div>
+                  • If Incumbent chooses <strong>No Commitment (<MathTex math="K=0" />)</strong>: Entrant enters ⇒ Net Profit = <strong>{noCommitAccommodatedPayoff.toFixed(1)}</strong>
+                </div>
+                <div className="font-bold text-blue-950 dark:text-blue-100 pt-1 border-t border-slate-200 dark:border-slate-800">
                   {incumbentPrefersCommit ? (
                     `Since ${commitMonopolyPayoff.toFixed(1)} > 2.0, rational Incumbent COMMITS! Strategic deterrence succeeds.`
                   ) : (
@@ -746,20 +793,22 @@ export const CommitmentGameTree: React.FC<{
 
           {step === 4 && (
             <div className="space-y-2">
-              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-950 text-xs sm:text-sm">
+              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-lg text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm">
                 <strong>Subgame Perfect Nash Equilibrium (SPNE): </strong>
                 <span className="font-mono font-bold">
                   {incumbentPrefersCommit ? (
-                    `[Incumbent: Commit $K=${capacityK.toFixed(1)}, Fight if Enter; Entrant: Stay Out if Commit, Enter if No Commit]`
+                    <>
+                      [Incumbent: Commit <MathTex math={`K=${capacityK.toFixed(1)}`} />, Fight if Enter; Entrant: Stay Out if Commit, Enter if No Commit]
+                    </>
                   ) : (
-                    `[Incumbent: No Commit, Accommodate if Enter; Entrant: Enter]`
+                    "[Incumbent: No Commit, Accommodate if Enter; Entrant: Enter]"
                   )}
                 </span>
-                <div className="mt-1 font-mono text-emerald-800">
+                <div className="mt-1 font-mono text-emerald-900 dark:text-emerald-200">
                   Equilibrium Path: <strong>{incumbentPrefersCommit ? "Incumbent Commits ➔ Entrant Stays Out" : "Incumbent Does Not Commit ➔ Entrant Enters"}</strong>, yielding Payoffs ({incumbentPrefersCommit ? `0, ${(5 - capacityK).toFixed(1)}` : "2, 2"}) $M
                 </div>
               </div>
-              <p className="text-xs text-slate-700 font-medium bg-white p-3 rounded border border-slate-200">
+              <p className="text-xs text-slate-700 dark:text-slate-300 font-medium bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800">
                 <strong>Strategic Insight: </strong>By starting the game with an irreversible investment, the Incumbent fundamentally alters the subsequent tree. Burning bridges or sinking capital shifts the continuation game such that an aggressive response becomes credible, forcing the rival into a voluntary retreat!
               </p>
             </div>
@@ -769,16 +818,25 @@ export const CommitmentGameTree: React.FC<{
 
       {/* TikZ Modal */}
       {showTikzModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="commit-tikz-modal-title"
+        >
+          <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl max-w-2xl w-full border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
               <div>
-                <h4 className="font-bold text-sm">LaTeX TikZ 3-Stage Commitment Tree</h4>
-                <p className="text-xs text-slate-400">Copy & compile directly in Overleaf or LaTeX Beamer</p>
+                <h4 id="commit-tikz-modal-title" className="font-bold text-sm">
+                  LaTeX TikZ 3-Stage Commitment Tree
+                </h4>
+                <p className="text-xs text-slate-300">Copy &amp; compile directly in Overleaf or LaTeX Beamer</p>
               </div>
               <button
+                type="button"
+                aria-label="Close LaTeX modal"
                 onClick={() => setShowTikzModal(false)}
-                className="text-slate-400 hover:text-white text-lg font-bold px-2 py-1"
+                className="text-slate-300 hover:text-white text-lg font-bold px-2 py-1"
               >
                 ✕
               </button>
@@ -788,20 +846,22 @@ export const CommitmentGameTree: React.FC<{
               <pre className="whitespace-pre-wrap">{tikzCode}</pre>
             </div>
 
-            <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-              <span className="text-xs text-slate-500 font-sans">
+            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-xs text-slate-600 dark:text-slate-400 font-sans" aria-live="polite">
                 {copiedTikz ? "✓ Copied to clipboard!" : "Ready to paste into LaTeX document"}
               </span>
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={copyTikz}
-                  className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors"
+                  className="px-4 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold transition-colors"
                 >
                   {copiedTikz ? "✓ Copied!" : "Copy TikZ Code"}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowTikzModal(false)}
-                  className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold"
+                  className="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold"
                 >
                   Close
                 </button>

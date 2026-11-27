@@ -1,0 +1,642 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{myslide}
+
+% Consistent player colors throughout the deck.
+% In the baseline entry game, blue is the entrant and red is the incumbent.
+% In the complete commitment game, payoff order follows the player labels shown.
+\newcommand{\pOnePay}[1]{\textcolor{rowblue}{#1}}
+\newcommand{\pTwoPay}[1]{\textcolor{colred}{#1}}
+\newcommand{\payoff}[2]{(\pOnePay{#1},\pTwoPay{#2})}
+
+\title[Commitment Strategies]{Week 5: Commitment and Strategic Moves}
+\subtitle{Credibility, Irreversibility, and Changing Future Incentives}
+\author{Chiu Yu Ko}
+\institute{CUHK Business School}
+\date{Semester 2026--27 Term 1}
+
+\begin{document}
+
+% --- Frame 1 ---
+\begin{frame}
+    \titlepage
+    \vspace{-0.35cm}
+    \begin{center}
+        \large A commitment is powerful only when it changes what will be rational later.
+    \end{center}
+    \note[item]{Week 4 preserved flexibility through randomisation. Week 5 studies the opposite strategic move: deliberately restricting future flexibility to change another player's response.}
+\end{frame}
+
+% --- Frame 2 ---
+\begin{frame}{From Week 4 to Week 5}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 4: Preserve Flexibility}
+                \begin{itemize}
+                    \item Randomise over actions
+                    \item Avoid predictable patterns
+                    \item Keep the rival indifferent
+                    \item Reduce exploitation
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 5: Restrict Flexibility}
+                \begin{itemize}
+                    \item Act before the rival
+                    \item Make reversal costly
+                    \item Change future incentives
+                    \item Influence the rival's response
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}\large\textbf{Today, an action taken now changes how the future game is played.}\end{center}
+\end{frame}
+
+% --- Frame 3 ---
+\begin{frame}{Opening Decision: Can a Threat Deter Entry?}
+    \small
+    \begin{block}{The Situation}
+        An entrant chooses \textbf{Enter} or \textbf{Stay out}. After entry, the incumbent chooses \textbf{Fight} or \textbf{Accommodate}.
+    \end{block}
+    \begin{center}
+    \begin{tikzpicture}[
+        level 1/.style={sibling distance=4.8cm,level distance=1.2cm},
+        level 2/.style={sibling distance=2.45cm,level distance=1.2cm}]
+        \node[p1node,label={[font=\scriptsize,text=rowblue]above:Entrant}] {E}
+          child {node[p2node,label={[font=\scriptsize,text=colred]left:Incumbent}] {I}
+            child {node[terminal] {$\payoff{1}{1}$} edge from parent node[action,left] {Fight}}
+            child {node[terminal] {$\payoff{4}{3}$} edge from parent node[action,right] {Accommodate}}
+            edge from parent node[action,left] {Enter}}
+          child {node[terminal] {$\payoff{2}{5}$} edge from parent node[action,right] {Stay out}};
+    \end{tikzpicture}
+    \end{center}
+    \begin{center}\large\textbf{Does saying ``I will fight'' change the outcome?}\end{center}
+    \footnotesize
+    \textcolor{rowblue}{First payoff: entrant}\hfill
+    \textcolor{colred}{Second payoff: incumbent}
+    \note[item]{Backward induction gives Enter followed by Accommodate. A verbal threat does not alter the tree.}
+\end{frame}
+
+% --- Frame 4 ---
+\begin{frame}{Today's Learning Outcomes}
+    \begin{block}{By the end of class, you should be able to:}
+        \begin{enumerate}
+            \item distinguish commitment from cheap talk or ordinary expenditure;
+            \item test whether a threat or promise is credible;
+            \item explain why observability and reversibility matter;
+            \item distinguish sunk cost from a change in future incentives;
+            \item solve a game before and after commitment;
+            \item recommend commitment only when its benefit exceeds its cost.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\section{Core Concepts}
+
+% --- Frame 5 ---
+\begin{frame}{What Is Strategic Commitment?}
+    \begin{block}{Definition}
+        A strategic commitment is an observable earlier action that changes a player's future incentives or feasible choices and therefore changes how others respond.
+    \end{block}
+    \begin{itemize}
+        \item It occurs before the rival's relevant response.
+        \item The rival can observe or reliably infer it.
+        \item Reversal is sufficiently costly or constrained.
+        \item It changes future payoffs, information, constraints, or actions.
+    \end{itemize}
+    \vspace{0.25cm}
+    \begin{center}\large\textbf{Commitment changes the game; cheap talk describes the game you wish existed.}\end{center}
+\end{frame}
+
+% --- Frame 6 ---
+\begin{frame}{Credibility: Test the Future Decision}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Credible}
+                The promised or threatened action will be optimal, or unavoidable, when the future decision point is reached.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Not Credible}
+                The player will prefer to abandon the announcement after the other side has acted.
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item Test the action at the future node.
+        \item Use backward induction, not confidence or rhetoric.
+        \item Threats and promises face the same time-consistency problem.
+    \end{itemize}
+\end{frame}
+
+% --- Frame 7 ---
+\begin{frame}{Costly Signal or Strategic Commitment?}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Costly Signal}
+                Changes what others believe about your type, resources, or willingness.
+                \vspace{0.15cm}
+
+                \textit{Example: visible spending may signal determination.}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Commitment Device}
+                Changes future payoffs, constraints, information, or available actions.
+                \vspace{0.15cm}
+
+                \textit{Example: a contract adds a future penalty.}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.35cm}
+    \begin{alertblock}{Key Distinction}
+        Cost can communicate seriousness, but spending alone does not necessarily make a future action rational.
+    \end{alertblock}
+    \note[item]{The class discussed visible costly actions as signals. Keep the distinction clear: signalling changes beliefs; commitment changes the continuation game. One action may do both.}
+\end{frame}
+
+% --- Frame 8 ---
+\begin{frame}{Sunk Costs: Important but Often Misunderstood}
+    \begin{block}{Sunk Cost}
+        A cost already incurred and unrecoverable at the time of a later decision.
+    \end{block}
+    \begin{alertblock}{Decision Rule}
+        Ignore a common past cost when choosing later. Ask whether the earlier action changed future revenues, costs, constraints, information, or options.
+    \end{alertblock}
+    \begin{itemize}
+        \item ``We spent too much to stop'' can be a sunk-cost fallacy.
+        \item A factory matters if it changes capacity or marginal cost.
+        \item A contract matters if withdrawal triggers a future penalty.
+        \item The mechanism is the changed continuation game, not the historical expense.
+    \end{itemize}
+\end{frame}
+
+% --- Frame 9 ---
+\begin{frame}{Four Commitment Devices}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.8cm} X X}
+        \toprule
+        Device & How It Changes the Game & Illustration \\
+        \midrule
+        Capacity & Changes future capability or marginal cost & Factory, computing power \\
+        \addlinespace
+        Contract & Adds future rewards, duties, or penalties & Supply agreement, guarantee \\
+        \addlinespace
+        Delegation & Transfers control or removes discretion & Pricing mandate, automatic trigger \\
+        \addlinespace
+        Architecture & Makes reversal or incompatibility costly & Dedicated system, smart contract \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.25cm}
+    \begin{center}\small\textbf{The best device is the least costly reliable change to the future game.}\end{center}
+\end{frame}
+
+% --- Frame 10 ---
+\begin{frame}{How to Analyse a Commitment}
+    \begin{enumerate}
+        \setlength\itemsep{0.18cm}
+        \item Solve the game \textbf{without} commitment.
+        \item Specify the earlier commitment and its cost.
+        \item State what future payoff, constraint, information, or action changes.
+        \item Confirm that the relevant player observes the change.
+        \item Solve the altered game by backward induction.
+        \item Compare net payoffs with commitment, without commitment, and under alternatives.
+    \end{enumerate}
+    \begin{alertblock}{Important}
+        A commitment can be credible but still unprofitable.
+    \end{alertblock}
+\end{frame}
+
+\section{Before and After Commitment}
+
+% --- Frame 11 ---
+\begin{frame}{Without Commitment: Entry Is Accommodated}
+    \begin{center}
+    \begin{tikzpicture}[
+        level 1/.style={sibling distance=5.2cm,level distance=1.4cm},
+        level 2/.style={sibling distance=2.7cm,level distance=1.4cm}]
+        \node[p1node,label={[font=\scriptsize,text=rowblue]above:Entrant}] {E}
+          child {node[p2node,label={[font=\scriptsize,text=colred]left:Incumbent}] {I}
+            child {node[terminal] {$\payoff{1}{1}$} edge from parent[draw=black,line width=0.6pt] node[action,left,text=black] {Fight}}
+            child {node[terminal] {\fcolorbox{eqgreen}{green!8}{$\payoff{4}{3}$}}
+              edge from parent[draw=eqgreen,line width=1.6pt] node[action,right,text=eqgreen] {Accommodate}}
+            edge from parent[draw=eqgreen,line width=1.6pt] node[action,left,text=eqgreen] {Enter}}
+          child {node[terminal] {$\payoff{2}{5}$} edge from parent[draw=black,line width=0.6pt] node[action,right,text=black] {Stay out}};
+    \end{tikzpicture}
+    \end{center}
+    \begin{itemize}
+        \item The \textcolor{colred}{incumbent} accommodates because \textcolor{colred}{$3>1$}.
+        \item The \textcolor{rowblue}{entrant} therefore enters because \textcolor{rowblue}{$4>2$}.
+    \end{itemize}
+    \begin{center}\large\textbf{Predicted path: Enter, then Accommodate.}\end{center}
+\end{frame}
+
+% --- Frame 12 ---
+\begin{frame}{With Commitment: Future Incentives Change}
+    \begin{block}{Illustrative Commitment}
+        The incumbent pays 1 for a visible supply contract. The contract expands capacity, raises the return from fighting, and reduces the value of accommodating entry.
+    \end{block}
+    \begin{center}
+    \begin{tikzpicture}[
+        level 1/.style={sibling distance=5.2cm,level distance=1.35cm},
+        level 2/.style={sibling distance=2.7cm,level distance=1.35cm}]
+        \node[p1node,label={[font=\scriptsize,text=rowblue]above:Entrant}] {E}
+          child {node[p2node,label={[font=\scriptsize,text=colred]left:Incumbent}] {I}
+            child {node[terminal] {$\payoff{0}{4}$}
+              edge from parent[draw=black,line width=0.6pt] node[action,left,text=black] {Fight}}
+            child {node[terminal] {$\payoff{4}{2}$} edge from parent[draw=black,line width=0.6pt] node[action,right,text=black] {Accommodate}}
+            edge from parent[draw=black,line width=0.6pt] node[action,left,text=black] {Enter}}
+          child {node[terminal] {\fcolorbox{eqgreen}{green!8}{$\payoff{2}{4}$}}
+            edge from parent[draw=eqgreen,line width=1.6pt] node[action,right,text=eqgreen] {Stay out}};
+    \end{tikzpicture}
+    \end{center}
+    \begin{itemize}
+        \item After entry, the incumbent now fights because \textcolor{colred}{$4>2$}.
+        \item Anticipating Fight, the entrant stays out because \textcolor{rowblue}{$2>0$}.
+    \end{itemize}
+    \begin{center}
+        \footnotesize The displayed incumbent payoffs are net of the commitment cost of 1.
+    \end{center}
+\end{frame}
+
+% --- Frame 13 ---
+\begin{frame}{The Complete Game: Should the Incumbent Commit?}
+    \scriptsize
+    \begin{center}
+    \begin{tikzpicture}[
+        level 1/.style={sibling distance=7.2cm,level distance=1.05cm},
+        level 2/.style={sibling distance=3.5cm,level distance=1.05cm},
+        level 3/.style={sibling distance=1.55cm,level distance=1.05cm},
+        edge from parent/.style={draw,thick}]
+
+        \node[p2node,label={[font=\scriptsize,text=colred]above:Incumbent}] {I}
+        child {
+            node[p1node,label={[font=\scriptsize,text=rowblue]left:Entrant}] {E}
+            child {
+                node[p2node,label={[font=\scriptsize,text=colred]left:Incumbent}] {I}
+                child {
+                    node[terminal] {$\payoff{0}{4}$}
+                    edge from parent[draw=eqgreen,line width=0.6pt]
+                    node[action,left,text=eqgreen] {Fight}
+                }
+                child {
+                    node[terminal] {$\payoff{4}{2}$}
+                    edge from parent [draw=black]node[action,right,text=black] {Accommodate}
+                }
+                edge from parent [draw=black] node[action,left,text=black] {Enter}
+            }
+            child {
+                node[terminal] {\fcolorbox{eqgreen}{green!8}{$\payoff{2}{4}$}}
+                edge from parent[draw=eqgreen,line width=1.6pt]
+                node[action,right,text=eqgreen] {\textbf{Stay out}}
+            }
+            edge from parent[draw=eqgreen,line width=1.6pt]
+            node[action,left,text=eqgreen] {\textbf{Commit}}
+        }
+        child {
+            node[p1node,label={[font=\scriptsize,text=rowblue]right:Entrant}] {E}
+            child {
+                node[p2node,label={[font=\scriptsize,text=colred]left:Incumbent}] {I}
+                child {
+                    node[terminal] {$\payoff{1}{1}$}
+                    edge from parent [draw=black]node[action,left,text=black] {Fight}
+                }
+                child {
+                    node[terminal] {$\payoff{4}{3}$}
+                    edge from parent[draw=eqgreen]
+                    node[action,right,text=eqgreen] {Accommodate}
+                }
+                edge from parent[draw=eqgreen]
+                node[action,left,text=eqgreen] {Enter}
+            }
+            child {
+                node[terminal] {$\payoff{2}{5}$}
+                edge from parent node[action,right,text=black] {Stay out}
+            }
+            edge from parent node[action,right,text=black] {Do not commit}
+        };
+    \end{tikzpicture}
+    \end{center}
+
+    \vspace{-0.05cm}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.48\textwidth}
+            \textbf{Commit branch:}
+            Fight is credible, so the entrant stays out.\\
+            Incumbent payoff: \textcolor{colred}{4}, net of cost.
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Do-not-commit branch:}
+            The incumbent accommodates, so the entrant enters.\\
+            Incumbent payoff: \textcolor{colred}{3}.
+        \end{column}
+    \end{columns}
+
+    \vspace{0.12cm}
+    \begin{center}
+        \small\textbf{Because $4>3$, the incumbent commits.}
+    \end{center}
+
+    \footnotesize
+    \textcolor{rowblue}{First payoff: entrant}\hfill
+    \textcolor{colred}{Second payoff: incumbent}
+
+    \note[item]{Solve every continuation node first. Under Commit, Fight is optimal after entry, so the entrant stays out. Under Do Not Commit, Accommodate is optimal, so the entrant enters.}
+    \note[item]{Return to the initial incumbent node only after solving both subgames. The incumbent compares 4 from Commit with 3 from Do Not Commit and therefore commits.}
+    \note[item]{The green branches identify optimal actions at the relevant decision nodes. This includes the Enter--Accommodate continuation in the Do-not-commit subgame, even though the incumbent chooses Commit in the complete game.}
+\end{frame}
+
+% --- Frame 14 ---
+\begin{frame}{Commitment Quality Checklist}
+    \begin{itemize}
+        \item \textbf{Prior:} Is the move made before the relevant response?
+        \item \textbf{Observable:} Can the other player verify it?
+        \item \textbf{Difficult to reverse:} Is withdrawal costly or constrained?
+        \item \textbf{Payoff relevant:} Does it change future incentives or actions?
+        \item \textbf{Hard to imitate:} Can the rival copy or bypass it quickly?
+        \item \textbf{Proportionate:} Does the strategic benefit exceed the cost?
+        \item \textbf{Robust:} Does the conclusion survive reasonable assumption changes?
+    \end{itemize}
+\end{frame}
+
+\section{Applications}
+
+% --- Frame 15 ---
+\begin{frame}{Application 1: Capacity or Supplier Commitment}
+    \begin{block}{Group Task}
+        Select a real firm considering early capacity, dedicated infrastructure, supplier exclusivity, or another observable commitment.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Build the story:}
+            \begin{itemize}
+                \item What is the baseline game?
+                \item What is the commitment action?
+                \item What later payoff or option changes?
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Test the recommendation:}
+            \begin{itemize}
+                \item Can the rival observe and imitate it?
+                \item How does the rival respond?
+                \item Is the benefit greater than the cost?
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \note[item]{Actual student cases included AI chips, beauty-product technology, semiconductor fabrication, food delivery, and logistics networks.}
+\end{frame}
+
+% --- Frame 16 ---
+\begin{frame}{Application 2: When a Contract Backfires}
+    \begin{block}{Illustrative Problem}
+        A platform signs a long-term content or technology contract. The contract creates credibility, but it may also reduce quality incentives or lock the firm into an unattractive relationship.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Possible Benefit}
+                \begin{itemize}
+                    \item Secures scarce content or technology
+                    \item Aligns investment incentives
+                    \item Limits future withdrawal
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Possible Cost}
+                \begin{itemize}
+                    \item Supplier reduces effort or quality
+                    \item Buyer loses bargaining flexibility
+                    \item Technology or demand changes
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \begin{center}\small\textbf{A commitment can work exactly as written and still create the wrong incentives.}\end{center}
+    \note[item]{The class discussed long-term platform-producer and high-tech supplier contracts, including the risk of moral hazard after commitment.}
+\end{frame}
+
+% --- Frame 17 ---
+\begin{frame}{Commitment Versus Flexibility}
+    \small
+    \begin{tabularx}{\textwidth}{X X}
+        \toprule
+        \textbf{Commitment Is More Valuable When...} & \textbf{Flexibility Is More Valuable When...} \\
+        \midrule
+        rival response is sensitive to future incentives; & demand, technology, or regulation is uncertain; \\
+        scarce resources can be secured early; & assets can become obsolete quickly; \\
+        reversal would destroy credibility; & staged learning is valuable; \\
+        the rival cannot imitate easily; & the rival can copy or bypass cheaply. \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.3cm}
+    \begin{block}{Core Trade-off}
+        Commitment can improve strategic influence while reducing the ability to adapt.
+    \end{block}
+    \note[item]{The class used a large long-term property commitment near the airport as an example of overcommitment when the environment changed. The general lesson is retained without relying on case-specific claims.}
+\end{frame}
+
+% --- Frame 18 ---
+\begin{frame}{Application Debrief}
+    \begin{enumerate}
+        \setlength\itemsep{0.28cm}
+        \item What future payoff, information, action, or constraint changed?
+        \item Could the rival observe, verify, imitate, or bypass the commitment?
+        \item Did backward induction actually change the predicted response?
+        \item Was the commitment useful, ineffective, or harmful?
+        \item Could a staged or contractual alternative preserve more flexibility?
+    \end{enumerate}
+    \begin{block}{Managerial Lesson}
+        The best commitment is not the largest expenditure; it is the least costly reliable change to the continuation game.
+    \end{block}
+\end{frame}
+
+% --- Frame 19 ---
+\begin{frame}{Optional Extension: The AI Infrastructure Decision}
+    \begin{block}{Save for the Start of Next Class}
+        A Hong Kong technology startup is considering dedicated AI infrastructure, a long-term cloud-capacity contract, or flexible on-demand services. A larger rival observes the decision.
+    \end{block}
+    \begin{enumerate}
+        \item Build the baseline game and explain the timing.
+        \item Specify how each infrastructure option changes future cost, capacity, information, or control.
+        \item Assign and defend the payoffs, including commitment cost.
+        \item Solve the multi-stage game by backward induction.
+        \item Recommend Commit, Contract, Stage, Partner, or Wait.
+    \end{enumerate}
+    \note[item]{The actual class saved this activity for the beginning of the next class and asked students to work carefully on payoff foundations and timing.}
+\end{frame}
+
+\section{Consolidate}
+
+% --- Frame 20 ---
+\begin{frame}{Week 5: Main Takeaways}
+    \begin{enumerate}
+        \setlength\itemsep{0.15cm}
+        \item Commitment is an earlier move that changes the future game.
+        \item Credibility is tested at the future decision node.
+        \item Observability and difficulty of reversal support commitment.
+        \item A costly signal and a commitment device are not identical.
+        \item Sunk expenditure alone does not determine a later action.
+        \item Capacity, contracts, delegation, and architecture can change incentives.
+        \item Strategic benefit must exceed commitment and flexibility costs.
+    \end{enumerate}
+    \begin{center}\large\textbf{Solve the baseline. Change the game. Solve again. Compare net value.}\end{center}
+\end{frame}
+
+% --- Frame 21 ---
+\begin{frame}{Exit Ticket and Looking Ahead}
+    \begin{block}{Exit Ticket}
+        Why is ``We have already spent too much to stop'' not a valid commitment argument by itself? What additional change could make continued action credible?
+    \end{block}
+    \vspace{0.3cm}
+    \begin{block}{Before Week 6}
+        Complete the pre-reading on repeated games. Come ready to ask:
+        \begin{center}\large\textbf{How can future rewards and punishments change today's behaviour?}\end{center}
+    \end{block}
+\end{frame}
+
+% ==================================================
+% SUPPLEMENTARY SLIDES
+% ==================================================
+\appendix
+\section*{Supplementary Information}
+
+\begin{frame}[noframenumbering]{Supplementary: Deriving the Entry-Game Payoffs}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \textbf{Without commitment}
+            \begin{itemize}
+                \item Fight, $\payoff{1}{1}$: a price or output war hurts both firms.
+                \item Accommodate, $\payoff{4}{3}$: both firms operate; the entrant gains more than under conflict.
+                \item Stay out, $\payoff{2}{5}$: the entrant keeps its outside option; the incumbent retains the market.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.485\textwidth}
+            \textbf{With the supply contract}
+            \begin{itemize}
+                \item Fight, $\payoff{0}{4}$: expanded capacity makes aggressive output profitable and entry unattractive.
+                \item Accommodate, $\payoff{4}{2}$: unused contracted capacity makes accommodation less valuable.
+                \item Stay out, $\payoff{2}{4}$: the incumbent retains the market but still pays the contract cost of 1.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.18cm}
+    \begin{center}
+        \footnotesize\textbf{The values are illustrative. The contract matters because it changes branch-specific future profits, not merely because money was spent.}
+    \end{center}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Formal Credibility Check}
+    \begin{block}{Threat After Entry}
+        Let $u_I(F)$ be the incumbent's payoff from Fight and $u_I(A)$ its payoff from Accommodate after entry.
+    \end{block}
+    \begin{itemize}
+        \item Fight is credible if $u_I(F)\geq u_I(A)$.
+        \item Fight is an empty threat if $u_I(F)<u_I(A)$.
+        \item Commitment works only if it changes this inequality or removes Accommodate.
+    \end{itemize}
+    \begin{center}\large\textbf{Credibility is a property of future incentives, not present determination.}\end{center}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Why a Pure Sunk Cost May Not Work}
+    \begin{block}{Suppose a prior expenditure $K$ is unrecoverable under both future actions.}
+        \begin{align*}
+            u_I(F)&=R_F-C_F-K,\\
+            u_I(A)&=R_A-C_A-K.
+        \end{align*}
+    \end{block}
+    \begin{align*}
+        u_I(F)-u_I(A)&=(R_F-C_F)-(R_A-C_A).
+    \end{align*}
+    \begin{alertblock}{Result}
+        The common sunk cost $K$ cancels. It does not change the later preference between Fight and Accommodate.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: A Simple Profit Foundation}
+    \begin{block}{Illustrative Components}
+        \[
+            \text{Profit}
+            =
+            \text{market contribution}
+            -
+            \text{competition cost}
+            -
+            \text{capacity or contract cost}.
+        \]
+    \end{block}
+
+    \begin{itemize}
+        \item \textbf{Fight:} include retained demand, lower marginal cost from capacity, and the cost of aggressive output.
+        \item \textbf{Accommodate:} include shared demand and any cost of unused contracted capacity.
+        \item \textbf{Stay out:} include monopoly contribution minus the commitment cost already paid.
+        \item \textbf{Entrant:} include entry cost, expected operating contribution, and its outside option.
+    \end{itemize}
+
+    \begin{alertblock}{Modelling Discipline}
+        State the assumptions first, derive the payoff ranking second, and solve the tree only after the numbers are internally consistent.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Commitment Cost and Profitability}
+    \begin{block}{Commit Only If}
+        \[
+            V_{\text{after rival response}}-K
+            \geq
+            V_{\text{without commitment}}.
+        \]
+    \end{block}
+    \begin{itemize}
+        \item $K$ is the direct cost of creating the commitment.
+        \item The commitment may change the rival's response and continuation value.
+        \item Compare with staged, reversible, contractual, or partnership alternatives.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Signalling Versus Commitment}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.6cm} X X}
+        \toprule
+        & \textbf{Signalling} & \textbf{Commitment} \\
+        \midrule
+        Main effect & Changes beliefs about type or intention & Changes future incentives or feasible actions \\
+        \addlinespace
+        Key requirement & Cost or evidence differs across types & Earlier move is observable and difficult to reverse \\
+        \addlinespace
+        Test & Does the observer update beliefs? & Does the continuation game change? \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.25cm}
+    \begin{alertblock}{They May Coexist}
+        A visible capacity investment can both signal resources and change future production incentives.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Common Errors}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3.35cm} X}
+        \toprule
+        Common Error & Better Check \\
+        \midrule
+        Large spending creates credibility. & Show the changed future payoff, constraint, or action. \\
+        \addlinespace[0.06cm]
+        Sunk cost means the firm must continue. & Ignore common past costs in the later decision. \\
+        \addlinespace[0.06cm]
+        The rival can only Fight or Concede. & Include differentiation, partnership, delay, or imitation. \\
+        \addlinespace[0.06cm]
+        Successful deterrence is profitable. & Subtract commitment cost and compare alternatives. \\
+        \addlinespace[0.06cm]
+        Irreversible means literally impossible to reverse. & Ask whether reversal is sufficiently costly or constrained. \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+\end{document}

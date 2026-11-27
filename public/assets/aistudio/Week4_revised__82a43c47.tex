@@ -1,0 +1,596 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{myslide}
+
+% Consistent player colors throughout the deck.
+% Color is supplemented by payoff order, labels, and bold best-response marks.
+\newcommand{\rowpay}[1]{\textcolor{rowblue}{#1}}
+\newcommand{\colpay}[1]{\textcolor{colred}{#1}}
+\newcommand{\payoff}[2]{(\rowpay{#1},\colpay{#2})}
+
+\title[Mixed Strategies]{Week 4: Mixed Strategies}
+\subtitle{Strategic Randomisation, Expected Payoffs, and Indifference}
+\author{Chiu Yu Ko}
+\institute{CUHK Business School}
+\date{Semester 2026--27 Term 1}
+
+\begin{document}
+
+% --- Frame 1 ---
+\begin{frame}
+    \titlepage
+    \vspace{-0.35cm}
+    \begin{center}
+        \large When predictability makes you exploitable, randomisation can be rational.
+    \end{center}
+    \note[item]{Week 3 introduced best responses, pure-strategy Nash equilibrium, and games with no pure equilibrium. Today we enlarge the strategy set to include probability distributions over actions.}
+\end{frame}
+
+% --- Frame 2 ---
+\begin{frame}{From Week 3 to Week 4}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 3: Pure Strategies}
+                \begin{itemize}
+                    \item Mark best responses
+                    \item Find stable cells
+                    \item Allow one or several equilibria
+                    \item Recognise when no pure equilibrium exists
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 4: Mixed Strategies}
+                \begin{itemize}
+                    \item Randomise over pure actions
+                    \item Calculate expected payoffs
+                    \item Apply indifference conditions
+                    \item Interpret equilibrium frequencies
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}\large\textbf{If every predictable action can be exploited, what pattern can remain stable?}\end{center}
+\end{frame}
+
+% --- Frame 3 ---
+\begin{frame}{Opening Intuition: Rock, Paper, Scissors}
+    \begin{block}{Why No Pure Action Is Stable}
+        Rock is beaten by Paper, Paper is beaten by Scissors, and Scissors is beaten by Rock.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{itemize}
+                \item Always Rock is exploitable.
+                \item Always Paper is exploitable.
+                \item Always Scissors is exploitable.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Stable Behaviour}
+                Use each action with probability $1/3$ so that the opponent cannot profit from predicting one action.
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}\Large\textbf{Randomisation removes the exploitable pattern.}\end{center}
+    \note[item]{The class used rock-paper-scissors to motivate unpredictability and expected payoff before turning to the two-by-two coffee-promotion game.}
+\end{frame}
+
+% --- Frame 4 ---
+\begin{frame}{Today's Learning Outcomes}
+    \begin{block}{By the end of class, you should be able to:}
+        \begin{enumerate}
+            \item distinguish pure and mixed strategies;
+            \item explain why strategic randomisation can prevent exploitation;
+            \item calculate expected payoffs;
+            \item apply the indifference condition;
+            \item solve a two-by-two mixed-strategy Nash equilibrium;
+            \item construct and interpret a defensible business application.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\section{Why Mix?}
+
+% --- Frame 5 ---
+\begin{frame}{Opening Decision: Promotion Timing}
+    \begin{block}{The Situation}
+        A coffee chain chooses whether to promote on \textbf{Monday} or \textbf{Wednesday}. Its rival simultaneously chooses which day to prepare a defensive campaign.
+    \end{block}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.45}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Rival: Prepare Mon} & \textbf{Rival: Prepare Wed} \\
+            \midrule
+            Promote Mon & $\payoff{3}{3}$ & $\payoff{6}{0}$ \\
+            Promote Wed & $\payoff{5}{1}$ & $\payoff{3}{2}$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \vspace{0.2cm}
+    \begin{center}\Large\textbf{Can either player choose one day with certainty and remain stable?}\end{center}
+    \footnotesize
+    \textcolor{rowblue}{First payoff: coffee chain}\hfill
+    \textcolor{colred}{Second payoff: rival}
+    \note[item]{Interpret one payoff unit as approximately HK\$10,000 of contribution profit. Monday offers greater promotional demand, while Wednesday is cheaper and easier for the rival to defend.}
+    \note[item]{If the rival prepares on the correct day, it protects sales but incurs campaign cost. Preparing on the wrong day incurs cost while failing to neutralise the promotion.}
+\end{frame}
+
+% --- Payoff foundation ---
+\begin{frame}{Why Do These Payoffs Differ?}
+    \begin{block}{Business Assumptions}
+        \begin{itemize}
+            \item Monday offers greater potential demand than Wednesday.
+            \item A correctly prepared rival reduces the promotion's effectiveness.
+            \item Preparing a defensive campaign is costly.
+            \item Preparing on the wrong day wastes resources and loses customers.
+        \end{itemize}
+    \end{block}
+
+    \vspace{0.15cm}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Rival predicts correctly}
+            \begin{itemize}
+                \item Mon--Mon: $\payoff{3}{3}$
+                \item Wed--Wed: $\payoff{3}{2}$
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Rival prepares on the wrong day}
+            \begin{itemize}
+                \item Mon--Wed: $\payoff{6}{0}$
+                \item Wed--Mon: $\payoff{5}{1}$
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.1cm}
+    \begin{center}
+        \small\textbf{Monday offers the larger opportunity, but it also attracts more defensive attention.}
+    \end{center}
+
+    \note[item]{The main deck explains the payoff ranking. A fuller profit decomposition is available in the supplementary slides.}
+\end{frame}
+
+% --- Frame 6 ---
+\begin{frame}{Best Responses Cycle}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Prepare Mon} & \textbf{Prepare Wed} \\
+            \midrule
+            Promote Mon & $(\rowpay{3},\mathbf{\colpay{3}})$ & $(\mathbf{\rowpay{6}},\colpay{0})$ \\
+            Promote Wed & $(\mathbf{\rowpay{5}},\colpay{1})$ & $(\rowpay{3},\mathbf{\colpay{2}})$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{enumerate}
+        \item At Mon--Mon, the \textcolor{rowblue}{chain} wants Wednesday.
+        \item At Wed--Mon, the \textcolor{colred}{rival} wants Wednesday.
+        \item At Wed--Wed, the \textcolor{rowblue}{chain} wants Monday.
+        \item At Mon--Wed, the \textcolor{colred}{rival} wants Monday.
+    \end{enumerate}
+    \begin{center}\large\textbf{No cell contains both players' best responses.}\end{center}
+    \note[item]{The cycle is a diagnostic picture, not a literal time path. It shows that no deterministic action pair is mutually stable.}
+\end{frame}
+
+% --- Frame 7 ---
+\begin{frame}{Pure and Mixed Strategies}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Pure Strategy}
+                Choose one action with probability 1.
+                \vspace{0.2cm}
+
+                \textit{Example: always promote Monday.}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Mixed Strategy}
+                Assign probabilities to pure actions, with probabilities summing to 1.
+                \vspace{0.2cm}
+
+                \textit{Example: Monday with $p$, Wednesday with $1-p$.}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.4cm}
+    \begin{alertblock}{Important}
+        Randomisation must be sufficiently unpredictable to the rival. A hidden but inferable rule can still be exploited.
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 8 ---
+\begin{frame}{Expected Payoff}
+    \begin{block}{Definition}
+        Expected payoff is a probability-weighted average of the payoffs from uncertain outcomes.
+    \end{block}
+    \begin{center}
+        \Large $E(u)=\Pr(1)u_1+\Pr(2)u_2+\cdots$
+    \end{center}
+    \begin{block}{Simple Example}
+        If an action gives payoff 5 with probability $0.4$ and payoff 2 with probability $0.6$, then
+        \[
+            E(u)=0.4(5)+0.6(2)=3.2.
+        \]
+    \end{block}
+    \footnotesize The numerical payoffs must be treated as cardinal utility values for expected-payoff calculations.
+\end{frame}
+
+% --- Frame 9 ---
+\begin{frame}{The Indifference Condition}
+    \begin{block}{Core Principle}
+        In a fully mixed equilibrium, every pure strategy used with positive probability gives the player the same expected payoff.
+    \end{block}
+    \begin{itemize}
+        \item Find the chain's probability $p$ by equalising the \textcolor{colred}{rival's} expected payoffs.
+        \item Find the rival's probability $q$ by equalising the \textcolor{rowblue}{chain's} expected payoffs.
+        \item Your mix is determined by the \textbf{other player's payoff entries}.
+    \end{itemize}
+    \vspace{0.25cm}
+    \begin{alertblock}{Why?}
+        If one supported action gave the opponent a strictly higher expected payoff, the opponent would choose it with certainty rather than mix.
+    \end{alertblock}
+\end{frame}
+
+\section{Solve the Mixed Equilibrium}
+
+% --- Frame 10 ---
+\begin{frame}{Step 1: Find the Chain's Mix $p$}
+    \begin{block}{Let $p$ be the probability of Promote Monday.}
+        Choose $p$ so that the \textcolor{colred}{rival} is indifferent between its two preparation days.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Prepare Monday}
+                \begin{align*}
+                    E(R_M)&=\colpay{3}p+\colpay{1}(1-p)\\
+                          &=1+2p
+                \end{align*}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Prepare Wednesday}
+                \begin{align*}
+                    E(R_W)&=\colpay{0}p+\colpay{2}(1-p)\\
+                          &=2-2p
+                \end{align*}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{center}
+        $1+2p=2-2p \quad\Rightarrow\quad \boxed{p=0.25}$
+    \end{center}
+    \begin{center}\small The chain uses Monday 25\% and Wednesday 75\%.\end{center}
+\end{frame}
+
+% --- Frame 11 ---
+\begin{frame}{Step 2: Find the Rival's Mix $q$}
+    \begin{block}{Let $q$ be the probability of Prepare Monday.}
+        Choose $q$ so that the \textcolor{rowblue}{chain} is indifferent between its two promotion days.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Promote Monday}
+                \begin{align*}
+                    E(C_M)&=\rowpay{3}q+\rowpay{6}(1-q)\\
+                          &=6-3q
+                \end{align*}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Promote Wednesday}
+                \begin{align*}
+                    E(C_W)&=\rowpay{5}q+\rowpay{3}(1-q)\\
+                          &=3+2q
+                \end{align*}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{center}
+        $6-3q=3+2q \quad\Rightarrow\quad \boxed{q=0.6}$
+    \end{center}
+    \begin{center}\small The rival prepares Monday 60\% and Wednesday 40\%.\end{center}
+\end{frame}
+
+% --- Frame 12 ---
+\begin{frame}{Interpret and Verify the Equilibrium}
+    \begin{block}{Mixed-Strategy Nash Equilibrium}
+        \begin{itemize}
+            \item \textcolor{rowblue}{Chain:} Promote Mon with $0.25$, Promote Wed with $0.75$.
+            \item \textcolor{colred}{Rival:} Prepare Mon with $0.6$, Prepare Wed with $0.4$.
+        \end{itemize}
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Chain's expected payoff:}
+            \[
+                6-3(0.6)=\rowpay{4.2}
+            \]
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Rival's expected payoff:}
+            \[
+                1+2(0.25)=\colpay{1.5}
+            \]
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Interpret Carefully}
+        Monday is the larger opportunity, so the rival prepares Monday more often. Anticipating this heavier defence, the chain promotes more often on Wednesday.
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 13 ---
+\begin{frame}{A Reliable Mixed-Strategy Workflow}
+    \begin{enumerate}
+        \setlength\itemsep{0.17cm}
+        \item Mark pure best responses and confirm that no pure equilibrium exists.
+        \item Define $p$, $1-p$, $q$, and $1-q$ in words.
+        \item Use the \textcolor{colred}{column player's payoffs} to solve $p$.
+        \item Use the \textcolor{rowblue}{row player's payoffs} to solve $q$.
+        \item Check that probabilities lie between 0 and 1 and sum to 1.
+        \item Substitute back to verify indifference and calculate expected payoffs.
+    \end{enumerate}
+    \begin{alertblock}{Common Error}
+        Do not assume 50--50, and do not use your own payoffs to calculate your own probability.
+    \end{alertblock}
+\end{frame}
+
+\section{Apply the Method}
+
+% --- Frame 14 ---
+\begin{frame}{Application 1: Design a Promotion or Positioning Game}
+    \begin{block}{Group Task}
+        Create a real two-firm case in which one player wants to avoid or surprise the rival, while the rival wants to anticipate or neutralise the move.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Possible strategic dimensions:}
+            \begin{itemize}
+                \item Promotion day or channel
+                \item Customer segment
+                \item Product-launch timing
+                \item Location or offer type
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Required analysis:}
+            \begin{itemize}
+                \item Defend the payoff matrix.
+                \item Show best-response cycling.
+                \item Solve $p$ and $q$.
+                \item Interpret the expected payoffs.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \note[item]{Actual class examples included food-delivery coupons, sports-brand customer segments, smartphone promotions, and supermarket discount timing.}
+\end{frame}
+
+% --- Frame 15 ---
+\begin{frame}{Application 2: Inspection and Deterrence}
+    \begin{block}{Illustrative Structure}
+        An inspector chooses Audit or Do Not Audit; an organisation chooses Comply or Violate.
+    \end{block}
+    \begin{itemize}
+        \item Auditing every case is costly.
+        \item Never auditing may encourage violation.
+        \item A random audit probability can create deterrence while controlling inspection cost.
+        \item The probability depends on audit cost, penalties, detection, and the benefits of violation.
+    \end{itemize}
+    \vspace{0.25cm}
+    \begin{alertblock}{Discussion Question}
+        Whose payoffs determine the audit probability, and whose payoffs determine the compliance probability?
+    \end{alertblock}
+    \note[item]{The class connected this logic to homework checks, ticket inspection, security patrols, quality control, and auditing.}
+\end{frame}
+
+% --- Frame 16 ---
+\begin{frame}{Managerial Interpretation: When Is Randomisation Useful?}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Potential Benefit}
+                \begin{itemize}
+                    \item Reduce competitor pre-emption
+                    \item Preserve surprise or deterrence
+                    \item Test demand across times or segments
+                    \item Prevent exploitation of a fixed pattern
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Potential Cost}
+                \begin{itemize}
+                    \item Operational complexity
+                    \item Customer confusion
+                    \item Information leakage
+                    \item Legal or platform constraints
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \begin{center}\small\textbf{Variation alone does not prove mixing: prices may also change with demand, inventory, or new information.}\end{center}
+\end{frame}
+
+% --- Frame 17 ---
+\begin{frame}{Checklist for a Strong Business Application}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Build the Model}
+                \begin{itemize}
+                    \item Real players and feasible actions
+                    \item Payoffs grounded in demand, cost, or market position
+                    \item No pure equilibrium established
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Solve and Interpret}
+                \begin{itemize}
+                    \item Variables defined clearly
+                    \item Correct cross-player equations
+                    \item Probabilities verified by substitution
+                    \item Implementation risk identified
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Take the Payoffs One Step Further}
+        Explain where the numbers come from using customer demand, profit margins, costs, or another simple economic model.
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 18 ---
+\begin{frame}{Optional Extension: The BOGO Promotion Game}
+    \begin{block}{Save for the Start of Next Class}
+        Two coffee chains choose between a Monday and Friday buy-one-get-one-free promotion. One chain wants to promote when the rival is unprepared; the rival wants to anticipate and match it.
+    \end{block}
+    \begin{enumerate}
+        \item Construct a defendable two-by-two payoff matrix.
+        \item Use a simple demand or profit calculation to justify the numbers.
+        \item Mark best responses and confirm whether mixing is required.
+        \item Define and solve both equilibrium probabilities.
+        \item Verify expected payoffs and state one implementation risk.
+    \end{enumerate}
+    \note[item]{The transcript explicitly saved this activity for the beginning of the next class and asked students to provide a deeper economic basis for the payoff numbers.}
+\end{frame}
+
+\section{Consolidate}
+
+% --- Frame 19 ---
+\begin{frame}{Week 4: Main Takeaways}
+    \begin{enumerate}
+        \setlength\itemsep{0.16cm}
+        \item A mixed strategy is a probability distribution over pure strategies.
+        \item Mixing is relevant when deterministic behaviour is unstable or exploitable.
+        \item Expected payoff is a probability-weighted average.
+        \item Supported strategies must give equal maximum expected payoffs.
+        \item Your probability is found by making the other player indifferent.
+        \item Equilibrium probabilities need not be equal or 50--50.
+        \item Business value depends on payoff foundations and implementation feasibility.
+    \end{enumerate}
+    \begin{center}\large\textbf{Check pure actions. Define probabilities. Equalise the opponent. Verify. Interpret.}\end{center}
+\end{frame}
+
+% --- Frame 20 ---
+\begin{frame}{Exit Ticket and Looking Ahead}
+    \begin{block}{Exit Ticket}
+        Why is your equilibrium probability calculated using the other player's payoffs? Why must the other player be indifferent?
+    \end{block}
+    \vspace{0.35cm}
+    \begin{block}{Before Week 5}
+        Complete the pre-reading on commitment. Come ready to ask:
+        \begin{center}\large\textbf{How can an observable, difficult-to-reverse action change a rival's response?}\end{center}
+    \end{block}
+\end{frame}
+
+% ==================================================
+% SUPPLEMENTARY SLIDES
+% ==================================================
+\appendix
+\section*{Supplementary Information}
+
+\begin{frame}[noframenumbering]{Supplementary: Rock--Paper--Scissors Expected Payoff}
+    \begin{block}{Opponent Mixes Equally}
+        Against probabilities $(1/3,1/3,1/3)$, choosing Rock gives
+        \[
+            \frac13(0)+\frac13(-1)+\frac13(1)=0.
+        \]
+    \end{block}
+    \begin{itemize}
+        \item Paper also gives expected payoff 0.
+        \item Scissors also gives expected payoff 0.
+        \item Every pure action is a best response, so the player is willing to mix.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Deriving the Promotion Payoffs}
+    \begin{block}{Illustrative Logic}
+        \centering
+        Payoff = customer contribution $-$ promotion or defence cost
+    \end{block}
+
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \textbf{Rival predicts correctly}
+            \begin{itemize}
+                \item Mon--Mon, $\payoff{3}{3}$: high demand, but the defence limits the promotion.
+                \item Wed--Wed, $\payoff{3}{2}$: the defence works, but protects a smaller opportunity.
+            \end{itemize}
+        \end{column}
+
+        \begin{column}{0.485\textwidth}
+            \textbf{Rival prepares on the wrong day}
+            \begin{itemize}
+                \item Mon--Wed, $\payoff{6}{0}$: the chain captures the larger Monday opportunity.
+                \item Wed--Mon, $\payoff{5}{1}$: the chain gains, but Wednesday demand is lower.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.25cm}
+    \begin{center}
+        \footnotesize\textbf{The values are illustrative; their ranking should follow from demand, margins, customer movement, and preparation costs.}
+    \end{center}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: General Two-by-Two Setup}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.45}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Column: Left} & \textbf{Column: Right} \\
+            \midrule
+            Row: Up   & $(\rowpay{a},\colpay{e})$ & $(\rowpay{b},\colpay{f})$ \\
+            Row: Down & $(\rowpay{c},\colpay{g})$ & $(\rowpay{d},\colpay{h})$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item Row plays Up with $p$; Column plays Left with $q$.
+        \item Find $p$ from Column's indifference:
+        \[
+            pe+(1-p)g=pf+(1-p)h.
+        \]
+        \item Find $q$ from Row's indifference:
+        \[
+            qa+(1-q)b=qc+(1-q)d.
+        \]
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Full Verification Checklist}
+    \begin{enumerate}
+        \item Confirm that $0\leq p,q\leq1$.
+        \item Confirm that each player's probabilities sum to 1.
+        \item Supported strategies give equal expected payoffs.
+        \item Supported strategies achieve the maximum expected payoff.
+        \item Unsupported strategies give no higher expected payoff.
+    \end{enumerate}
+    \begin{alertblock}{Warning}
+        Algebra can produce a number even when the assumed support is wrong.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Common Errors}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3.6cm} X}
+        \toprule
+        Common Error & Correction \\
+        \midrule
+        Assume mixed strategy means 50--50. & Solve the indifference equations. \\
+        Use your own payoffs to find your probability. & Your mix makes the other player indifferent. \\
+        Mix despite a strictly better action. & Only best responses receive positive probability. \\
+        Call the opponent ``paralysed.'' & The opponent is indifferent, not inactive. \\
+        Treat changing prices as proof of mixing. & Separate strategic randomisation from demand-based change. \\
+        Accept arbitrary payoff numbers. & Ground them in demand, cost, margin, or market position. \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,597 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{myslide}
+
+% Consistent player colors throughout the deck.
+\newcommand{\rowpay}[1]{\textcolor{rowblue}{#1}}
+\newcommand{\colpay}[1]{\textcolor{colred}{#1}}
+\newcommand{\payoff}[2]{(\rowpay{#1},\colpay{#2})}
+
+\title[Repeated Games]{Week 6: Repeated Games}
+\subtitle{Cooperation, Punishment, and the Value of the Future}
+\author{Chiu Yu Ko}
+\institute{CUHK Business School}
+\date{Semester 2026--27 Term 1}
+
+\begin{document}
+
+\begin{frame}
+    \titlepage
+    \vspace{-0.35cm}
+    \begin{center}
+        \large Future interaction can change what is rational today.
+    \end{center}
+    \note[item]{Week 5 studied actions today that change future payoffs. Week 6 reverses the perspective: anticipated future rewards and punishments change current behaviour.}
+\end{frame}
+
+\begin{frame}{From Week 5 to Week 6}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 5: Commitment}
+                \begin{itemize}
+                    \item Act now
+                    \item Change future incentives
+                    \item Influence a later response
+                    \item Restrict future flexibility
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 6: Repetition}
+                \begin{itemize}
+                    \item Play a stage game repeatedly
+                    \item Observe past behaviour
+                    \item Reward cooperation
+                    \item Punish deviation
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}\large\textbf{Commitment changes the future game; repetition makes the future discipline the present.}\end{center}
+\end{frame}
+
+\begin{frame}{Opening Decision: Price Competition Again}
+    \begin{block}{The Stage Game}
+        Two firms simultaneously choose \textbf{Maintain} or \textbf{Discount} in every period.
+    \end{block}
+    \begin{center}
+        \renewcommand{\arraystretch}{1.5}
+        \begin{tabular}{>{\bfseries}lcc}
+            \toprule
+            & \textbf{Rival: Maintain} & \textbf{Rival: Discount} \\
+            \midrule
+            You: Maintain & $\payoff{4}{4}$ & $\payoff{1}{5}$ \\
+            You: Discount & $\payoff{5}{1}$ & $\payoff{2}{2}$ \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+    \begin{itemize}
+        \item In a one-shot game, Discount is strictly dominant.
+        \item Discount--Discount is the unique Nash equilibrium.
+        \item Maintain--Maintain gives both firms a higher payoff.
+    \end{itemize}
+    \begin{center}\large\textbf{Can future interaction sustain Maintain--Maintain today?}\end{center}
+    \footnotesize\textcolor{rowblue}{First payoff: row player}\hfill\textcolor{colred}{Second payoff: column player}
+\end{frame}
+
+\begin{frame}{Today's Learning Outcomes}
+    \begin{block}{By the end of class, you should be able to:}
+        \begin{enumerate}
+            \item distinguish a stage game from a repeated game;
+            \item explain why a known final period unravels cooperation;
+            \item compare finite, indefinite, and infinite horizons;
+            \item describe grim trigger and tit for tat;
+            \item interpret the discount factor $\delta$;
+            \item calculate the minimum $\delta$ that sustains cooperation.
+        \end{enumerate}
+    \end{block}
+\end{frame}
+
+\section{Repeated Interaction}
+
+\begin{frame}{Stage Game Versus Repeated Game}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Stage Game}
+                The strategic interaction played in one period.
+                \begin{itemize}
+                    \item Same players
+                    \item Same available actions
+                    \item One-period payoffs
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Repeated Game}
+                The stage game is played again over time.
+                \begin{itemize}
+                    \item Past actions are observed
+                    \item Current actions affect future responses
+                    \item Total payoff includes future periods
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{center}\large\textbf{The linkage across periods creates reputation, reward, and punishment.}\end{center}
+\end{frame}
+
+\begin{frame}{Why a Known Final Period Unravels Cooperation}
+    \begin{enumerate}
+        \setlength\itemsep{0.28cm}
+        \item In the final period, there is no future punishment, so both firms Discount.
+        \item One period earlier, both know the final period will end in Discount--Discount.
+        \item Therefore, maintaining today cannot protect tomorrow's cooperation.
+        \item The same reasoning moves backward to the first period.
+    \end{enumerate}
+    \begin{alertblock}{Backward-Induction Result}
+        In a finitely repeated Prisoner's Dilemma with a known final period, the one-shot outcome repeats in every period.
+    \end{alertblock}
+    \note[item]{The class applied the same backward-induction logic from sequential games to a two-day, three-day, and general finite repeated game.}
+\end{frame}
+
+\begin{frame}{Three Ways to Model the Horizon}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3.0cm} X X}
+        \toprule
+        Horizon & Meaning & Strategic Implication \\
+        \midrule
+        Finite, known end & Everyone knows the final period & Last-period logic can unravel cooperation \\
+        \addlinespace
+        Indefinite & Interaction continues next period with some probability & No certain final period; future discipline may matter \\
+        \addlinespace
+        Infinite & A theoretical model with no terminal period & Convenient representation of an ongoing relationship \\
+        \bottomrule
+    \end{tabularx}
+    \vspace{0.3cm}
+    \begin{center}\small\textbf{The key is not literal immortality; it is the absence of a known final interaction.}\end{center}
+\end{frame}
+
+\section{Strategies and Patience}
+
+\begin{frame}{Two Repeated-Game Strategies}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Grim Trigger}
+                \begin{itemize}
+                    \item Begin by cooperating.
+                    \item Continue while nobody deviates.
+                    \item After any deviation, punish forever.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Tit for Tat}
+                \begin{itemize}
+                    \item Begin by cooperating.
+                    \item Copy the rival's previous action.
+                    \item Punishment can end after cooperation resumes.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \vspace{0.3cm}
+    \begin{alertblock}{Trade-off}
+        Grim trigger creates a stronger deterrent; tit for tat is more forgiving and may recover more easily from mistakes.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{The Discount Factor $\delta$}
+    \begin{block}{Interpretation}
+        The discount factor measures how strongly a player values future payoffs relative to current payoffs.
+    \end{block}
+    \begin{itemize}
+        \item $0\leq\delta\leq1$.
+        \item A larger $\delta$ means greater patience or a more likely continuation.
+        \item A smaller $\delta$ means short-sightedness or an uncertain future relationship.
+        \item A payoff next period worth 4 today contributes $4\delta$.
+        \item A payoff two periods later contributes $4\delta^2$.
+    \end{itemize}
+    \begin{center}\large\textbf{Cooperation is easier when the future matters more.}\end{center}
+\end{frame}
+
+\begin{frame}{The Value of Cooperating Forever}
+    \begin{block}{Maintain--Maintain Gives 4 Every Period}
+        \[
+            V_C=4+4\delta+4\delta^2+4\delta^3+\cdots
+        \]
+    Solving for geometric sum:
+        \[
+            \boxed{V_C=\frac{4}{1-\delta}}
+        \]
+    \end{block}
+    \begin{itemize}
+        \item The first 4 is today's payoff.
+        \item Future 4s are discounted by increasing powers of $\delta$.
+        \item This is an infinite geometric series.
+    \end{itemize}
+    \note[item]{The class showed the subtraction proof for the geometric-series formula. The detailed proof is retained in the appendix rather than the main lesson.}
+\end{frame}
+
+\begin{frame}{The Value of Deviating Once}
+    \begin{block}{One-Time Gain Followed by Grim Punishment}
+        A unilateral Discount gives 5 today. From the next period onward, both firms Discount and the deviator receives 2 each period.
+    \end{block}
+    \begin{align*}
+        V_D
+            &=5+2\delta+2\delta^2+2\delta^3+\cdots\\
+            &=5+\frac{2\delta}{1-\delta}.
+    \end{align*}
+    \begin{center}\large\textbf{Temptation is immediate; punishment is delayed.}\end{center}
+\end{frame}
+
+\begin{frame}{When Can Grim Trigger Sustain Cooperation?}
+    \begin{block}{No-Deviation Condition}
+        Cooperation is sustainable when its value is at least as large as the value of deviating:
+        \[
+            \frac{4}{1-\delta}
+            \geq
+            5+\frac{2\delta}{1-\delta}.
+        \]
+    Solving for $\delta$:
+        \[
+            \boxed{\delta\geq\frac13}
+        \]
+    \end{block}
+
+    \begin{alertblock}{Interpretation}
+        If the future is important enough, the loss of future cooperation outweighs the one-period gain from discounting.
+    \end{alertblock}
+\end{frame}
+
+
+
+\begin{frame}{Why Focus on Grim Trigger?}
+    \begin{itemize}
+        \item It uses the harshest simple punishment in the pricing game.
+        \item A harsher punishment can sustain cooperation at a lower discount factor.
+        \item Therefore, grim trigger provides a clean benchmark for the minimum patience needed under severe punishment.
+        \item A forgiving rule changes the recovery path; its threshold must be calculated rather than assumed.
+    \end{itemize}
+    \begin{alertblock}{But Harshness Has a Cost}
+        If actions are observed imperfectly, permanent punishment can destroy cooperation after a mistake or false signal.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Monitoring and Recovery}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Monitoring Problem}
+                \begin{itemize}
+                    \item Secret discounts may be hidden.
+                    \item Low demand may resemble cheating.
+                    \item Quality or effort may be difficult to verify.
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Recovery Problem}
+                \begin{itemize}
+                    \item Permanent punishment may be excessive.
+                    \item Forgiveness helps recover from errors.
+                    \item Measurable performance supports credible responses.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{center}\small\textbf{Effective repeated relationships need observation, attribution, and a workable path back to cooperation.}\end{center}
+\end{frame}
+
+\section{Applications}
+
+\begin{frame}{Application 1: Long-Term Buyer--Supplier Relationship}
+    \begin{block}{Group Task}
+        Model a buyer choosing Pay on Time or Delay Payment and a supplier choosing High Quality or Low Quality.
+    \end{block}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \textbf{Build the stage game:}
+            \begin{itemize}
+                \item Explain all four payoff cells.
+                \item Identify the cooperative outcome.
+                \item Identify each player's temptation.
+                \item Identify the punishment outcome.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Analyse repetition:}
+            \begin{itemize}
+                \item Calculate the minimum $\delta$.
+                \item Use two conditions if payoffs are asymmetric.
+                \item Identify which player is more likely to deviate.
+                \item Compare the threshold with the business setting.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Application 2: Asymmetric Relationships}
+    \begin{block}{Why Two Conditions May Be Needed}
+        A powerful buyer and a dependent supplier may have different cooperative payoffs, temptation gains, punishment payoffs, and discount factors.
+    \end{block}
+    \begin{itemize}
+        \item Calculate the buyer's no-deviation condition.
+        \item Calculate the supplier's no-deviation condition.
+        \item Cooperation requires both conditions to hold.
+        \item The player with the higher threshold is harder to discipline.
+    \end{itemize}
+    \begin{alertblock}{Managerial Question}
+        Which side has more to gain from cheating now, and which side has more to lose from ending the relationship?
+    \end{alertblock}
+    \note[item]{Student presentations applied this logic to branded buyers and manufacturers, technology buyers and memory suppliers, construction contracts, supermarkets, fitness services, and outsourced video editing.}
+\end{frame}
+
+\begin{frame}{Checklist for a Strong Repeated-Game Application}
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Build the Model}
+                \begin{itemize}
+                    \item Real players and repeated action
+                    \item Defensible stage-game payoffs
+                    \item Clear cooperative and punishment outcomes
+                    \item Monitoring assumptions stated
+                \end{itemize}
+            \end{block}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Solve and Interpret}
+                \begin{itemize}
+                    \item Cooperation and deviation values correct
+                    \item Minimum $\delta$ calculated
+                    \item Asymmetry handled when relevant
+                    \item Threshold compared with the real relationship
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{alertblock}{Final Check}
+        Can you explain where the payoff numbers come from and why the proposed punishment is credible and observable?
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}{Application Debrief}
+    \begin{enumerate}
+        \setlength\itemsep{0.25cm}
+        \item What is the one-period temptation to deviate?
+        \item What future payoff is lost after deviation?
+        \item Which player requires the larger discount factor?
+        \item Is the proposed punishment credible and sufficiently observable?
+        \item Would forgiveness improve the relationship under noisy information?
+    \end{enumerate}
+    \begin{block}{Managerial Lesson}
+        Cooperation depends on both incentives and institutions: future value, monitoring, punishment, and recovery.
+    \end{block}
+\end{frame}
+
+\begin{frame}{Optional Extension: Design a Repeated Relationship}
+    \begin{block}{Use If Time Allows, or Continue Next Class}
+        Select a real repeated relationship, such as retailer--supplier, platform--creator, employer--contractor, government--vendor, or competing firms.
+    \end{block}
+    \begin{enumerate}
+        \item Construct and defend the stage-game payoff matrix.
+        \item Specify grim trigger or a more forgiving response rule.
+        \item Calculate the minimum discount factor for every tempted player.
+        \item Explain monitoring errors and how cooperation can recover.
+        \item Recommend one change that lowers the required threshold.
+    \end{enumerate}
+\end{frame}
+
+\section{Consolidate}
+
+\begin{frame}{Week 6: Main Takeaways}
+    \begin{enumerate}
+        \setlength\itemsep{0.14cm}
+        \item A repeated game links today's action to future responses.
+        \item A known final period can unravel cooperation through backward induction.
+        \item An indefinite or infinite horizon allows future discipline to matter.
+        \item Grim trigger is harsh; tit for tat is more forgiving.
+        \item The discount factor captures patience and continuation value.
+        \item Cooperation is sustainable when its discounted value exceeds deviation value.
+        \item Monitoring and recovery determine whether the strategy works in practice.
+    \end{enumerate}
+    \begin{center}\large\textbf{Define the stage game. Specify punishment. Compare future values. Interpret the threshold.}\end{center}
+\end{frame}
+
+\begin{frame}{Exit Ticket and Looking Ahead}
+    \begin{block}{Exit Ticket}
+        Why does a known final period undermine cooperation? In the pricing game, what does $\delta\geq1/3$ mean economically?
+    \end{block}
+    \vspace{0.3cm}
+    \begin{block}{Managerial Reflection}
+        What can a firm change to make cooperation easier without relying on an excessively harsh punishment?
+    \end{block}
+\end{frame}
+
+\appendix
+\section*{Supplementary Information}
+
+\begin{frame}[noframenumbering]{Supplementary: Deriving the Pricing Payoffs}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \textbf{Maintain outcomes}
+            \begin{itemize}
+                \item Maintain--Maintain, $\payoff{4}{4}$: both protect margin and share demand.
+                \item Maintain--Discount, $\payoff{1}{5}$: the discounter captures customers; the maintainer loses demand.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.485\textwidth}
+            \textbf{Discount outcomes}
+            \begin{itemize}
+                \item Discount--Maintain, $\payoff{5}{1}$: the row firm captures customers through a unilateral discount.
+                \item Discount--Discount, $\payoff{2}{2}$: both protect volume but sacrifice margin.
+            \end{itemize}
+        \end{column}
+    \end{columns}
+    \vspace{0.2cm}
+    \begin{center}\footnotesize\textbf{The values are illustrative rankings; a real application should derive them from price, demand, margin, and customer switching.}\end{center}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Geometric-Series Derivation}
+    \begin{align*}
+        V_C &=4+4\delta+4\delta^2+\cdots,\\
+        \delta V_C &=4\delta+4\delta^2+4\delta^3+\cdots.
+    \end{align*}
+    Subtracting gives
+    \[
+        (1-\delta)V_C=4,
+        \qquad
+        \boxed{V_C=\frac{4}{1-\delta}}.
+    \]
+    \begin{block}{General Formula}
+        For $|r|<1$,
+        \[
+            a+ar+ar^2+\cdots=\frac{a}{1-r}.
+        \]
+    \end{block}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Solving the Threshold Step by Step}
+    \begin{align*}
+        \frac{4}{1-\delta}
+            &\geq 5+\frac{2\delta}{1-\delta}\\
+        4 &\geq 5(1-\delta)+2\delta\\
+        4 &\geq 5-3\delta\\
+        3\delta &\geq 1\\
+        \delta &\geq \frac13.
+    \end{align*}
+    \begin{alertblock}{Interpretation}
+        The continuation value must be large enough to offset the immediate gain of $5-4=1$.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: General Grim-Trigger Threshold}
+    \begin{block}{Let}
+        $R$ be the cooperative payoff, $T$ the one-period temptation payoff, and $P$ the punishment payoff.
+    \end{block}
+
+    \begin{align*}
+        \frac{R}{1-\delta}
+            &\geq T+\frac{\delta P}{1-\delta}\Longleftrightarrow 
+        \delta \geq \frac{T-R}{T-P}.
+    \end{align*}
+
+    \begin{itemize}
+        \item Cooperation is easier when $R$ is larger.
+        \item Cooperation is harder when the temptation gain $T-R$ is larger.
+        \item A lower punishment payoff $P$ strengthens deterrence.
+    \end{itemize}
+
+    \begin{alertblock}{Scope}
+        This formula applies to grim trigger with a constant punishment payoff. A different response rule requires its own continuation-value calculation.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Symmetric and Asymmetric Thresholds}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Symmetric Game}
+                Both players have the same $R$, $T$, and $P$.
+                \[
+                    \delta\geq\frac{T-R}{T-P}.
+                \]
+                One condition checks both players.
+            \end{block}
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Asymmetric Game}
+                Calculate separately:
+                \[
+                    \delta_1\geq\frac{T_1-R_1}{T_1-P_1},
+                \]
+                \[
+                    \delta_2\geq\frac{T_2-R_2}{T_2-P_2}.
+                \]
+            \end{block}
+        \end{column}
+    \end{columns}
+    \begin{center}\small\textbf{Both players' conditions must hold for mutual cooperation to persist.}\end{center}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Grim Trigger Versus Tit for Tat}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.7cm} X X}
+        \toprule
+        & \textbf{Grim Trigger} & \textbf{Tit for Tat} \\
+        \midrule
+        Initial action & Cooperate & Cooperate \\
+        Response & Punish forever after deviation & Copy the rival's previous action \\
+        Strength & Strong deterrence & Forgiving and responsive \\
+        Weakness & Fragile under mistakes & May create retaliation cycles \\
+        Threshold & Lower under severe punishment & Often requires greater patience \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Exact Tit-for-Tat Calculation}
+    \small
+    \begin{block}{After One Unilateral Deviation}
+        Exact Tit for Tat makes each player copy the rival's previous action. The original deviator's payoff stream becomes
+        \[
+            5,\ 1,\ 5,\ 1,\ldots
+        \]
+        because play alternates between $(D,M)$ and $(M,D)$.
+    \end{block}
+
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.48\textwidth}
+            \textbf{Continue cooperating}
+            \[
+                V_C=\frac{4}{1-\delta}
+            \]
+        \end{column}
+        \begin{column}{0.48\textwidth}
+            \textbf{Deviate under exact Tit for Tat}
+            \[
+                V_D^{TFT}
+                =5+\delta+5\delta^2+\delta^3+\cdots
+                =\frac{5+\delta}{1-\delta^2}
+            \]
+        \end{column}
+    \end{columns}
+
+    \begin{center}
+        $V_C\geq V_D^{TFT}
+        \quad\Longleftrightarrow\quad
+        \boxed{\delta\geq\frac13}$
+    \end{center}
+
+    \note[item]{The punishment payoff for the original deviator is 1 in the next period, not 2. A payoff of 2 would describe mutual Discount rather than exact Tit for Tat.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: What the Tit-for-Tat Check Establishes}
+    \begin{block}{Cooperative-Path Incentive Check}
+        The calculation shows when a player prefers not to initiate a deviation from mutual cooperation.
+    \end{block}
+
+    \begin{alertblock}{Important Qualification}
+        This condition alone does not establish that exact Tit for Tat is subgame perfect. Incentives must also be checked after asymmetric histories and along the alternating punishment path.
+    \end{alertblock}
+
+    \begin{itemize}
+        \item Exact Tit for Tat may create repeated retaliation after one deviation or mistake.
+        \item A reset or forgiveness convention changes the strategy and its payoff stream.
+        \item Always specify the complete history-dependent response rule before calculating a threshold.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Common Errors}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{5cm} X}
+        \toprule
+        Common Error & Better Check \\
+        \midrule
+        Repeat the one-shot matrix without a history-dependent strategy. & Specify how future play changes after cooperation or deviation. \\
+        \addlinespace
+        Ignore the final period in a finite game. & Solve the final period and work backward. \\
+        \addlinespace
+        Add future payoffs without discounting. & Weight period $t$ by $\delta^t$. \\
+        \addlinespace
+        Use one condition in an asymmetric relationship. & Check every player with an incentive to deviate. \\
+        \addlinespace
+        Assume punishment is perfectly triggered. & State monitoring, attribution, and recovery assumptions. \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+\end{document}

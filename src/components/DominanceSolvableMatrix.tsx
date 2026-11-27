@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { MathTex } from "./MathTex";
 
 export interface MatrixPreset {
   id: string;
@@ -186,6 +187,15 @@ export const DominanceSolvableMatrix: React.FC<{
   const [showTikzModal, setShowTikzModal] = useState<boolean>(false);
   const [copiedTikz, setCopiedTikz] = useState<boolean>(false);
 
+  useEffect(() => {
+    if (!showTikzModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowTikzModal(false);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [showTikzModal]);
+
   const preset = MATRIX_PRESETS.find(p => p.id === selectedPresetId) || MATRIX_PRESETS[0];
 
   // Which rows and columns are currently eliminated in IESDS mode
@@ -298,21 +308,21 @@ ${preset.p1Actions.map((rowName, r) =>
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs space-y-0">
+    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs space-y-0">
       {/* Header Bar */}
       <div className="bg-slate-900 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-400 animate-pulse"></span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-400">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-blue-400" aria-hidden="true"></span>
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-300">
               Interactive Normal-Form Payoff Matrix
             </span>
-            <span className="px-2 py-0.5 bg-blue-950 text-blue-300 border border-blue-800 text-[10px] font-semibold rounded">
+            <span className="px-2 py-0.5 bg-blue-950 text-blue-200 border border-blue-800 text-xs font-semibold rounded">
               {preset.badge}
             </span>
             {preset.isDominanceSolvable && (
-              <span className="px-2 py-0.5 bg-emerald-950 text-emerald-300 border border-emerald-800 text-[10px] font-semibold rounded">
-                ✓ Dominance Solvable
+              <span className="px-2 py-0.5 bg-emerald-950 text-emerald-200 border border-emerald-800 text-xs font-semibold rounded">
+                <span aria-hidden="true">✓</span> Dominance Solvable
               </span>
             )}
           </div>
@@ -327,12 +337,13 @@ ${preset.p1Actions.map((rowName, r) =>
         {/* Preset Selector */}
         <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
           <select
+            aria-label="Select payoff matrix scenario"
             value={selectedPresetId}
             onChange={(e) => {
               setSelectedPresetId(e.target.value);
               setEliminationStep(0);
             }}
-            className="text-xs bg-slate-800 text-slate-100 border border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500 font-medium"
+            className="text-xs bg-slate-800 text-slate-100 border border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-400 font-medium"
           >
             {MATRIX_PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
@@ -342,84 +353,99 @@ ${preset.p1Actions.map((rowName, r) =>
           </select>
 
           <button
+            type="button"
             onClick={() => setShowTikzModal(true)}
-            className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition-colors"
+            className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition-colors"
             title="View LaTeX code"
           >
-            <span>📐</span> LaTeX
+            <span aria-hidden="true">📐</span> LaTeX
           </button>
         </div>
       </div>
 
       {/* Mode Selector & Action Toolbar */}
-      <div className="bg-slate-50 border-b border-slate-200 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
         {/* Method Mode Selector */}
-        <div className="flex items-center gap-1.5 text-xs font-semibold">
+        <div
+          role="tablist"
+          aria-label="Matrix solution method"
+          className="flex flex-wrap items-center gap-1.5 text-xs font-semibold"
+        >
           <button
+            type="button"
+            role="tab"
+            aria-selected={analysisMode === "iesds"}
             onClick={() => setAnalysisMode("iesds")}
             className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
               analysisMode === "iesds"
                 ? "bg-blue-800 text-white shadow-2xs"
-                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
-            <span>✂️</span> 1. Iterated Elimination (IESDS)
+            <span aria-hidden="true">✂️</span> 1. Iterated Elimination (IESDS)
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={analysisMode === "best_response"}
             onClick={() => setAnalysisMode("best_response")}
             className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
               analysisMode === "best_response"
                 ? "bg-emerald-800 text-white shadow-2xs"
-                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             }`}
           >
-            <span>🎯</span> 2. Best-Response (Nash Intersection)
+            <span aria-hidden="true">🎯</span> 2. Best-Response (Nash Intersection)
           </button>
         </div>
 
         {/* IESDS Stepper Controls */}
         {analysisMode === "iesds" && preset.eliminationSteps.length > 0 && (
-          <div className="flex items-center gap-1.5 text-xs font-semibold">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
             <button
+              type="button"
               onClick={() => setEliminationStep(0)}
               disabled={eliminationStep === 0}
-              className="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-2.5 py-1 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              ⏮ Reset
+              <span aria-hidden="true">⏮</span> Reset
             </button>
             <button
+              type="button"
               onClick={() => setEliminationStep(Math.max(0, eliminationStep - 1))}
               disabled={eliminationStep === 0}
-              className="px-2.5 py-1 rounded bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-2.5 py-1 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
-              ◀ Step Back
+              <span aria-hidden="true">◀</span> Step Back
             </button>
             <button
+              type="button"
               onClick={() => setEliminationStep(Math.min(preset.eliminationSteps.length, eliminationStep + 1))}
               disabled={isFullySolved}
-              className="px-3 py-1 rounded bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
+              className="px-3 py-1 rounded bg-blue-700 hover:bg-blue-800 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
             >
-              {isFullySolved ? "✓ All Dominated Eliminated" : `Eliminate Step (${eliminationStep + 1}/${preset.eliminationSteps.length}) ▶`}
+              {isFullySolved ? "All Dominated Eliminated" : `Eliminate Step (${eliminationStep + 1}/${preset.eliminationSteps.length}) ▶`}
             </button>
             <button
+              type="button"
               onClick={() => setEliminationStep(preset.eliminationSteps.length)}
               disabled={isFullySolved}
-              className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
+              className="px-2.5 py-1 rounded bg-emerald-700 hover:bg-emerald-800 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
             >
-              ⚡ Auto-Solve
+              <span aria-hidden="true">⚡</span> Auto-Solve
             </button>
           </div>
         )}
 
         {/* Legend */}
-        <div className="flex items-center gap-3 text-[11px] font-semibold text-slate-600 ml-auto">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300 ml-auto">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-            <span>{preset.player1} ($u_1$)</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-blue-600" aria-hidden="true"></span>
+            <span>{preset.player1} (<MathTex math="u_1" />)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
-            <span>{preset.player2} ($u_2$)</span>
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
+            <span>{preset.player2} (<MathTex math="u_2" />)</span>
           </div>
         </div>
       </div>
@@ -429,19 +455,19 @@ ${preset.p1Actions.map((rowName, r) =>
         <div className="inline-block min-w-[520px] max-w-2xl w-full">
           {/* Column Player Header Bar */}
           <div className="text-center pb-2">
-            <span className="px-3 py-1 bg-emerald-950 text-emerald-300 border border-emerald-800 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span className="px-3 py-1 bg-emerald-950 text-emerald-200 border border-emerald-800 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" aria-hidden="true"></span>
               Column Player: {preset.player2}
             </span>
           </div>
 
-          <table className="w-full border-collapse select-none">
+          <table className="w-full border-collapse select-none" aria-label={`${preset.name} payoff matrix`}>
             <thead>
               <tr>
                 {/* Top-Left Diagonal Header */}
-                <th className="p-3 w-40 bg-slate-800/80 border border-slate-700 text-left align-bottom">
-                  <div className="text-[10px] text-slate-400 uppercase tracking-wider">
-                    <span className="text-blue-400 font-bold">{preset.player1.split(" ")[0]}</span> ↓ \ <span className="text-emerald-400 font-bold">{preset.player2.split(" ")[0]}</span> →
+                <th scope="col" className="p-3 w-40 bg-slate-800/80 border border-slate-700 text-left align-bottom">
+                  <div className="text-xs text-slate-300 uppercase tracking-wider">
+                    <span className="text-blue-300 font-bold">{preset.player1.split(" ")[0]}</span> ↓ \ <span className="text-emerald-300 font-bold">{preset.player2.split(" ")[0]}</span> →
                   </div>
                 </th>
                 {preset.p2Actions.map((colName, colIdx) => {
@@ -449,15 +475,16 @@ ${preset.p1Actions.map((rowName, r) =>
                   return (
                     <th
                       key={colIdx}
+                      scope="col"
                       className={`p-3 text-center border border-slate-700 font-bold text-xs transition-all relative ${
                         isColEliminated
-                          ? "bg-slate-900/60 text-slate-500 opacity-40"
+                          ? "bg-slate-900/60 text-slate-400 opacity-50"
                           : "bg-slate-800 text-slate-100"
                       }`}
                     >
                       <div>{colName}</div>
                       {isColEliminated && (
-                        <span className="absolute top-1 right-1 text-[9px] px-1 py-0.2 bg-red-950 text-red-400 border border-red-800 rounded">
+                        <span className="inline-block mt-1 text-xs px-1.5 py-0.5 bg-red-950 text-red-200 border border-red-800 rounded">
                           Eliminated
                         </span>
                       )}
@@ -474,22 +501,23 @@ ${preset.p1Actions.map((rowName, r) =>
                 return (
                   <tr key={rowIdx}>
                     {/* Row Header */}
-                    <td
-                      className={`p-3 border border-slate-700 font-bold text-xs transition-all relative ${
+                    <th
+                      scope="row"
+                      className={`p-3 border border-slate-700 font-bold text-xs text-left transition-all relative ${
                         isRowEliminated
-                          ? "bg-slate-900/60 text-slate-500 opacity-40"
+                          ? "bg-slate-900/60 text-slate-400 opacity-50"
                           : "bg-slate-800 text-slate-100"
                       }`}
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-1">
                         <span>{rowName}</span>
                         {isRowEliminated && (
-                          <span className="text-[9px] px-1 py-0.2 bg-red-950 text-red-400 border border-red-800 rounded">
+                          <span className="text-xs px-1.5 py-0.5 bg-red-950 text-red-200 border border-red-800 rounded">
                             Eliminated
                           </span>
                         )}
                       </div>
-                    </td>
+                    </th>
 
                     {/* Payoff Cells */}
                     {preset.p2Actions.map((_, colIdx) => {
@@ -506,7 +534,7 @@ ${preset.p1Actions.map((rowName, r) =>
                           key={colIdx}
                           className={`p-4 border text-center transition-all relative ${
                             isCellEliminated
-                              ? "bg-slate-950/80 border-slate-800 opacity-30"
+                              ? "bg-slate-950/80 border-slate-800 opacity-40"
                               : isNash
                               ? "bg-emerald-950/40 border-emerald-500 ring-2 ring-emerald-400/80 shadow-lg"
                               : "bg-slate-900/90 border-slate-700 hover:bg-slate-800/80"
@@ -514,8 +542,8 @@ ${preset.p1Actions.map((rowName, r) =>
                         >
                           {/* Strikethrough line if cell eliminated */}
                           {isCellEliminated && (
-                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                              <div className="w-full border-t-2 border-red-600/70 rotate-[-12deg]"></div>
+                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+                              <div className="w-full border-t-2 border-red-500/70 rotate-[-12deg]"></div>
                             </div>
                           )}
 
@@ -525,41 +553,41 @@ ${preset.p1Actions.map((rowName, r) =>
                             <span
                               className={`relative px-1 py-0.5 rounded ${
                                 isP1Best && analysisMode === "best_response" && !isCellEliminated
-                                  ? "bg-blue-900/70 text-blue-300 font-extrabold underline decoration-blue-400 decoration-2"
-                                  : "text-blue-400"
+                                  ? "bg-blue-900/70 text-blue-200 font-extrabold underline decoration-blue-300 decoration-2"
+                                  : "text-blue-300"
                               }`}
                             >
                               {u1}
                               {isP1Best && analysisMode === "best_response" && !isCellEliminated && (
-                                <span className="text-[10px] ml-0.5 text-blue-300" title="Player 1 Best Response">★</span>
+                                <span className="text-xs ml-0.5 text-blue-200" title="Player 1 Best Response" aria-label="Player 1 best response">★</span>
                               )}
                             </span>
 
-                            <span className="text-slate-500">,</span>
+                            <span className="text-slate-300">,</span>
 
                             {/* Player 2 Payoff */}
                             <span
                               className={`relative px-1 py-0.5 rounded ${
                                 isP2Best && analysisMode === "best_response" && !isCellEliminated
-                                  ? "bg-emerald-900/70 text-emerald-300 font-extrabold underline decoration-emerald-400 decoration-2"
-                                  : "text-emerald-400"
+                                  ? "bg-emerald-900/70 text-emerald-200 font-extrabold underline decoration-emerald-300 decoration-2"
+                                  : "text-emerald-300"
                               }`}
                             >
                               {u2}
                               {isP2Best && analysisMode === "best_response" && !isCellEliminated && (
-                                <span className="text-[10px] ml-0.5 text-emerald-300" title="Player 2 Best Response">★</span>
+                                <span className="text-xs ml-0.5 text-emerald-200" title="Player 2 Best Response" aria-label="Player 2 best response">★</span>
                               )}
                             </span>
                           </div>
 
                           {/* Unit / Badge */}
-                          <div className="text-[9px] text-slate-400 mt-1">
+                          <div className="text-xs text-slate-300 mt-1">
                             {preset.unit}
                           </div>
 
                           {/* Nash Equilibrium Indicator */}
                           {isNash && !isCellEliminated && (
-                            <div className="mt-1.5 inline-block px-1.5 py-0.5 bg-emerald-500 text-slate-950 font-bold text-[9px] rounded-full uppercase tracking-wider animate-pulse">
+                            <div className="mt-1.5 inline-block px-2 py-0.5 bg-emerald-400 text-slate-950 dark:text-slate-50 font-bold text-xs rounded-full uppercase tracking-wider">
                               ★ Nash Equilibrium
                             </div>
                           )}
@@ -574,8 +602,8 @@ ${preset.p1Actions.map((rowName, r) =>
 
           {/* Row Player Label on bottom */}
           <div className="text-left pt-2">
-            <span className="px-3 py-1 bg-blue-950 text-blue-300 border border-blue-800 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-blue-400"></span>
+            <span className="px-3 py-1 bg-blue-950 text-blue-200 border border-blue-800 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-blue-400" aria-hidden="true"></span>
               Row Player: {preset.player1}
             </span>
           </div>
@@ -583,12 +611,12 @@ ${preset.p1Actions.map((rowName, r) =>
       </div>
 
       {/* Narrative & Step Explanation Panel */}
-      <div className="p-4 sm:p-5 bg-slate-50 border-t border-slate-200 space-y-3">
+      <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 space-y-3" aria-live="polite">
         {analysisMode === "iesds" ? (
           <div>
-            <div className="flex items-center justify-between border-b border-slate-200/80 pb-2 mb-2">
-              <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-[11px] font-mono">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 pb-2 mb-2">
+              <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <span className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300 flex items-center justify-center text-xs font-mono">
                   {eliminationStep}
                 </span>
                 <span>
@@ -597,29 +625,29 @@ ${preset.p1Actions.map((rowName, r) =>
                     : `Elimination Round ${eliminationStep}: Pruning ${currentStepNote?.actionName}`}
                 </span>
               </div>
-              <span className="text-[11px] font-semibold text-slate-500 font-mono">
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 font-mono">
                 {eliminationStep} of {preset.eliminationSteps.length} rounds completed
               </span>
             </div>
 
             {eliminationStep === 0 ? (
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                Click <strong>"Eliminate Next Dominated Strategy ▶"</strong> to step through the iterated elimination of strictly dominated strategies (IESDS). Notice how rational players rule out inferior actions, simplifying the matrix step-by-step.
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                Click <strong>&ldquo;Eliminate Step ▶&rdquo;</strong> to step through the iterated elimination of strictly dominated strategies (IESDS). Notice how rational players rule out inferior actions, simplifying the matrix step-by-step.
               </p>
             ) : (
-              <div className="space-y-2 text-xs sm:text-sm text-slate-800 leading-relaxed">
-                <div className="p-3 bg-white border border-slate-200 rounded-lg">
-                  <div className="font-bold text-blue-950 mb-1">
+              <div className="space-y-2 text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg">
+                  <div className="font-bold text-blue-950 dark:text-blue-100 mb-1">
                     {currentStepNote?.explanation}
                   </div>
-                  <div className="text-[11px] text-slate-500">
+                  <div className="text-xs text-slate-600 dark:text-slate-400">
                     Strict Dominance Axiom: A rational player NEVER chooses an action that yields strictly lower payoff than another action across all opposing moves.
                   </div>
                 </div>
 
                 {isFullySolved && (
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-950">
-                    <strong className="block text-emerald-900 font-bold mb-1">
+                  <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-lg text-emerald-950 dark:text-emerald-100">
+                    <strong className="block text-emerald-900 dark:text-emerald-200 font-bold mb-1">
                       ★ Dominance Solvability Reached:
                     </strong>
                     <p className="text-xs leading-relaxed">
@@ -632,29 +660,29 @@ ${preset.p1Actions.map((rowName, r) =>
           </div>
         ) : (
           <div className="space-y-2">
-            <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-              <div className="text-xs font-bold text-slate-900 flex items-center gap-2">
-                <span>🎯</span> Best-Response Underline Analysis (Nash's Method)
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 pb-2">
+              <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <span aria-hidden="true">🎯</span> Best-Response Underline Analysis (Nash&apos;s Method)
               </div>
-              <span className="text-[11px] font-bold text-emerald-700">
+              <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
                 Found {bestResponses.nashEquilibria.length} Pure Strategy Nash Equilibria
               </span>
             </div>
 
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-              In simultaneous-move games, underline each player's highest payoff in each row or column:
+            <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              In simultaneous-move games, underline each player&apos;s highest payoff in each row or column:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <div className="bg-white p-2.5 rounded border border-blue-200 space-y-1">
-                <strong className="text-blue-900 block">Row Player ({preset.player1})</strong>
-                <p className="text-slate-600 text-[11px]">
-                  For every column Beta could pick, find Alpha's highest blue number (marked with ★).
+              <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-blue-200 dark:border-blue-900/60 space-y-1">
+                <strong className="text-blue-950 dark:text-blue-100 block">Row Player ({preset.player1})</strong>
+                <p className="text-slate-700 dark:text-slate-300 text-xs">
+                  For every column Beta could pick, find Alpha&apos;s highest blue number (marked with ★).
                 </p>
               </div>
-              <div className="bg-white p-2.5 rounded border border-emerald-200 space-y-1">
-                <strong className="text-emerald-900 block">Column Player ({preset.player2})</strong>
-                <p className="text-slate-600 text-[11px]">
-                  For every row Alpha could pick, find Beta's highest green number (marked with ★).
+              <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-emerald-200 dark:border-emerald-900/60 space-y-1">
+                <strong className="text-emerald-950 dark:text-emerald-100 block">Column Player ({preset.player2})</strong>
+                <p className="text-slate-700 dark:text-slate-300 text-xs">
+                  For every row Alpha could pick, find Beta&apos;s highest green number (marked with ★).
                 </p>
               </div>
             </div>
@@ -669,16 +697,25 @@ ${preset.p1Actions.map((rowName, r) =>
 
       {/* LaTeX TikZ Modal */}
       {showTikzModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="dominance-tikz-modal-title"
+        >
+          <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl max-w-2xl w-full border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
               <div>
-                <h4 className="font-bold text-sm">LaTeX Payoff Matrix Generator</h4>
-                <p className="text-xs text-slate-400">Copy & compile directly in Overleaf or LaTeX Beamer</p>
+                <h4 id="dominance-tikz-modal-title" className="font-bold text-sm">
+                  LaTeX Payoff Matrix Generator
+                </h4>
+                <p className="text-xs text-slate-300">Copy &amp; compile directly in Overleaf or LaTeX Beamer</p>
               </div>
               <button
+                type="button"
                 onClick={() => setShowTikzModal(false)}
-                className="text-slate-400 hover:text-white text-lg font-bold px-2 py-1"
+                aria-label="Close LaTeX modal"
+                className="text-slate-300 hover:text-white text-lg font-bold px-2 py-1"
               >
                 ✕
               </button>
@@ -688,20 +725,22 @@ ${preset.p1Actions.map((rowName, r) =>
               <pre className="whitespace-pre-wrap">{tikzCode}</pre>
             </div>
 
-            <div className="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-              <span className="text-xs text-slate-500 font-sans">
+            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <span className="text-xs text-slate-600 dark:text-slate-400 font-sans">
                 {copiedTikz ? "✓ Copied to clipboard!" : "Ready to paste into LaTeX document"}
               </span>
               <div className="flex gap-2">
                 <button
+                  type="button"
                   onClick={copyTikz}
-                  className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-colors"
+                  className="px-4 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold transition-colors"
                 >
                   {copiedTikz ? "✓ Copied!" : "Copy LaTeX"}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setShowTikzModal(false)}
-                  className="px-3 py-1.5 bg-slate-200 hover:bg-slate-300 text-slate-700 rounded-lg text-xs font-semibold"
+                  className="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold"
                 >
                   Close
                 </button>
@@ -713,3 +752,4 @@ ${preset.p1Actions.map((rowName, r) =>
     </div>
   );
 };
+

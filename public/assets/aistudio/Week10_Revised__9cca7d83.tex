@@ -1,0 +1,692 @@
+\documentclass[aspectratio=169,12pt]{beamer}
+\usepackage{myslide}
+
+\title[Asymmetric Information]{Week 10: Asymmetric Information}
+\subtitle{Adverse Selection, Moral Hazard, Signalling, and Screening}
+\author{Chiu Yu Ko}
+\institute{CUHK Business School}
+\date{Semester 2026--27 Term 1}
+
+\begin{document}
+
+% ==================================================
+% MAIN DECK
+% ==================================================
+
+% --- Frame 1 ---
+\begin{frame}
+    \titlepage
+    \vspace{-0.35cm}
+    \begin{center}
+        \large When one side knows something the other side cannot observe, markets and contracts can change dramatically.
+    \end{center}
+
+    \note[item]{The actual class introduced asymmetric information after the Week 9 bargaining exercise and interactive game review.}
+    \note[item]{The main Week 10 focus was qualitative: adverse selection, moral hazard, signalling, screening, warranties, certification, reputation, and incentive design.}
+\end{frame}
+
+% --- Frame 2 ---
+\begin{frame}{From Week 9 to Week 10}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 9: Bargaining}
+                \begin{itemize}
+                    \setlength\itemsep{0.10cm}
+                    \item Parties know the bargaining structure.
+                    \item They divide value through offers and packages.
+                    \item Patience and fallback options affect bargaining power.
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Week 10: Hidden Information}
+                \begin{itemize}
+                    \setlength\itemsep{0.10cm}
+                    \item One side may know quality, risk, or ability.
+                    \item Effort or risk-taking may be hidden after agreement.
+                    \item Contracts and institutions try to reveal or control information.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.25cm}
+    \begin{center}
+        \large\textbf{Before dividing value, ask whether the parties even know the same relevant facts.}
+    \end{center}
+\end{frame}
+
+% --- Frame 3 ---
+\begin{frame}{Week 9 Application Debrief: The Fintech Bargain}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \begin{block}{What Students Modelled}
+                \begin{itemize}
+                    \setlength\itemsep{0.06cm}
+                    \item Technology value and cooperative surplus
+                    \item Startup runway and bank patience
+                    \item Alternative financing or buyers
+                    \item Acquisition, minority investment, or partnership
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.485\textwidth}
+            \begin{block}{What the Discussion Revealed}
+                \begin{itemize}
+                    \setlength\itemsep{0.06cm}
+                    \item Technology quality is uncertain.
+                    \item Management quality is uncertain.
+                    \item The bank cannot observe every future action.
+                    \item Deal structure can shift risk and incentives.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.15cm}
+    \begin{alertblock}{Bridge to Week 10}
+        Bargaining becomes harder when one side knows more about quality, risk, or future behaviour than the other side.
+    \end{alertblock}
+
+    \note[item]{The recording began with student fintech presentations. Students discussed runway, alternative finance, acquisition structure, staged payments, licensing, and management quality. Those examples naturally motivate asymmetric information.}
+\end{frame}
+
+% --- Frame 4 ---
+\begin{frame}{Opening Decision: What Would You Pay for an Unknown Used Device?}
+    \begin{block}{The Situation}
+        Half the devices are high quality and worth HK\$10,000 to buyers. Half are low quality and worth HK\$2,000. Buyers cannot observe quality before purchase.
+    \end{block}
+
+    \begin{center}
+        \Large
+        Expected value before anyone exits:
+        \[
+            0.5(10{,}000)+0.5(2{,}000)=\text{HK}\$6{,}000.
+        \]
+    \end{center}
+
+    \begin{alertblock}{Question}
+        If high-quality owners require more than HK\$6,000 to sell, who remains in the market after buyers offer HK\$6,000?
+    \end{alertblock}
+
+    \note[item]{This follows the used-car and two-quality examples discussed in class. The key insight is that the original average changes when high-quality sellers exit.}
+\end{frame}
+
+% --- Frame 5 ---
+\begin{frame}{Today's Learning Outcomes}
+    \begin{block}{By the end of class, you should be able to:}
+        \begin{enumerate}
+            \item identify who knows what and when;
+            \item explain the lemons mechanism and adverse selection;
+            \item distinguish adverse selection from moral hazard;
+            \item explain signalling and screening in business settings;
+            \item distinguish pooling from separating outcomes;
+            \item recommend practical institutions or contracts that reduce information problems.
+        \end{enumerate}
+    \end{block}
+
+    \note[item]{The actual class explicitly skipped detailed Bayesian updating and advanced mathematical contract design. Those are therefore supplementary rather than main-deck requirements.}
+\end{frame}
+
+\section{Why Information Matters}
+
+% --- Frame 6 ---
+\begin{frame}{Markets Work Differently When Quality Is Hidden}
+    \begin{block}{Standard Market Logic}
+        When buyers and sellers can evaluate what they trade, prices help allocate goods and support mutually beneficial exchange.
+    \end{block}
+
+    \begin{alertblock}{Information Friction}
+        If sellers know quality but buyers cannot observe it, the market price must reflect expected quality rather than the true quality of each individual item.
+    \end{alertblock}
+
+    \begin{center}
+        \large\textbf{The price changes participation; participation then changes average quality.}
+    \end{center}
+
+    \note[item]{The lecture began the asymmetric-information section by contrasting standard supply-and-demand efficiency with markets containing information frictions.}
+\end{frame}
+
+% --- Frame 7 ---
+\begin{frame}{The Lemons Mechanism: Quality Can Unravel}
+    \begin{enumerate}
+        \setlength\itemsep{0.18cm}
+        \item Buyers cannot identify each item's quality, so they pay for expected quality.
+        \item Sellers with sufficiently high quality refuse the pooled price and exit.
+        \item Once good sellers leave, the average quality of remaining items falls.
+        \item Buyers lower willingness to pay again.
+        \item Further high-quality sellers may exit, shrinking trade even more.
+    \end{enumerate}
+
+    \vspace{0.25cm}
+    \begin{alertblock}{Adverse Selection}
+        The terms of trade change who chooses to participate, and the remaining pool becomes worse from the uninformed side's perspective.
+    \end{alertblock}
+
+    \note[item]{The recording first used a continuous quality example from 0 to 100, where an average-price offer removes above-average sellers and causes repeated downward revision.}
+\end{frame}
+
+% --- Frame 8 ---
+\begin{frame}{Worked Example: From HK\$6,000 to a Worse Pool}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Initial Population}
+                \begin{itemize}
+                    \item 50\% high quality: HK\$10,000
+                    \item 50\% low quality: HK\$2,000
+                    \item Initial expected buyer value: HK\$6,000
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{After the HK\$6,000 Offer}
+                \begin{itemize}
+                    \item High-quality owners may refuse to sell.
+                    \item Low-quality owners are more willing to accept.
+                    \item Buyers infer that the remaining pool is worse.
+                    \item Willingness to pay therefore falls.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.25cm}
+    \begin{center}
+        \large\textbf{The key mistake is treating the original 50--50 population as fixed after the price changes participation.}
+    \end{center}
+\end{frame}
+
+% --- Frame 9 ---
+\begin{frame}{Adverse Selection Versus Moral Hazard}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3cm} X X}
+        \toprule
+        & Adverse Selection & Moral Hazard \\
+        \midrule
+        Hidden problem & Type or quality & Action or effort \\
+        \addlinespace[0.08cm]
+        Timing & Before agreement & After agreement \\
+        \addlinespace[0.08cm]
+        Example & Risky borrowers seek generous loans & Borrower takes more risk after receiving funds \\
+        \addlinespace[0.08cm]
+        Typical response & Signal, screen, certify & Monitor, reward output, share risk \\
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{0.25cm}
+    \begin{center}
+        \small\textbf{First diagnose the timing: hidden type before the contract or hidden action afterward?}
+    \end{center}
+\end{frame}
+
+% --- Frame 10 ---
+\begin{frame}{Moral Hazard: Monitor Inputs or Reward Outputs?}
+    \begin{block}{Problem}
+        A manager wants a worker or agent to exert effort, but direct monitoring may be costly or incomplete.
+    \end{block}
+
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Monitor the Input}
+                \begin{itemize}
+                    \item Observe attendance or activity
+                    \item Install monitoring technology
+                    \item Audit actions directly
+                    \item More information, but often costly
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Reward the Output}
+                \begin{itemize}
+                    \item Sales commission
+                    \item Performance bonus
+                    \item Service quality or complaint metrics
+                    \item Cheaper, but output may be noisy
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \note[item]{The recording repeatedly used sales staff and output-based incentives to explain why firms often measure results rather than observing every action.}
+\end{frame}
+
+\section{Signalling and Screening}
+
+% --- Frame 11 ---
+\begin{frame}{Signalling: The Informed Side Tries to Prove Its Type}
+    \begin{block}{Signal}
+        An informed party chooses an observable action that changes what the uninformed party believes.
+    \end{block}
+
+    \begin{itemize}
+        \item Warranty or guarantee
+        \item Collateral or retained financial exposure
+        \item Audited financial statements or certification
+        \item Education, credentials, or reputation
+        \item A costly action that is easier for a strong type to sustain
+    \end{itemize}
+
+    \begin{alertblock}{Credibility Test}
+        A signal separates types only when the strong type wants to use it and imitation is unattractive for the weak type.
+    \end{alertblock}
+
+    \note[item]{The lecture stressed that an effective signal must be costly or differentially attractive. If everyone can make the same claim cheaply, it does not reveal type.}
+\end{frame}
+
+% --- Frame 12 ---
+\begin{frame}{Screening: The Uninformed Side Designs the Choice}
+    \begin{block}{Screening}
+        The uninformed party creates tests, requirements, or contract menus so that different types reveal themselves through their choices.
+    \end{block}
+
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Lending Example}
+                \begin{itemize}
+                    \item Low interest / high collateral
+                    \item High interest / low collateral
+                    \item Financial statements and certification
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Employment Example}
+                \begin{itemize}
+                    \item Different KPI contracts
+                    \item Probation or performance targets
+                    \item Higher reward with tougher requirements
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.2cm}
+    \begin{center}
+        \small\textbf{Signalling is initiated by the informed side; screening is designed by the uninformed side.}
+    \end{center}
+\end{frame}
+
+% --- Frame 13 ---
+\begin{frame}{Pooling and Separating Outcomes}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Pooling}
+                Good and bad types choose the same observable action.
+
+                \vspace{0.15cm}
+                The action does not reveal which type is present.
+            \end{alertblock}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Separating}
+                Different types choose different observable actions.
+
+                \vspace{0.15cm}
+                The action allows the uninformed side to distinguish types.
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.35cm}
+    \begin{center}
+        \large\textbf{A signal loses informational value when everyone can imitate it.}
+    \end{center}
+
+    \note[item]{The class used education as a signalling example: credentials are informative only when they help distinguish capability rather than becoming a common credential held by almost everyone.}
+\end{frame}
+
+\section{Institutions and Business Applications}
+
+% --- Frame 14 ---
+\begin{frame}{Warranty: Signal, Risk Transfer, and New Incentives}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{block}{Why a Warranty Helps}
+                \begin{itemize}
+                    \item Reassures buyers about hidden quality
+                    \item Transfers defect risk back to the seller
+                    \item Can be cheaper for genuinely high-quality firms
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Why a Warranty Creates Problems}
+                \begin{itemize}
+                    \item Customers may use the product less carefully
+                    \item Generous returns can attract abuse
+                    \item Claim costs can make the policy unsustainable
+                \end{itemize}
+            \end{alertblock}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.2cm}
+    \begin{center}
+        \small\textbf{A rule that reduces adverse selection can simultaneously create moral hazard.}
+    \end{center}
+
+    \note[item]{The recording discussed product warranties, generous return policies, customer abuse, phone protection, and long warranties as quality signals.}
+\end{frame}
+
+% --- Frame 15 ---
+\begin{frame}{Reviews, Certification, Audit, and Reputation}
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{2.7cm} X}
+        \toprule
+        Institution & How It Reduces the Information Problem \\
+        \midrule
+        Customer reviews & Reveal past experience to future buyers \\
+        \addlinespace[0.08cm]
+        Certification & Provides independent evidence of quality or capability \\
+        \addlinespace[0.08cm]
+        Audit & Verifies information that the informed party reports \\
+        \addlinespace[0.08cm]
+        Reputation & Uses a history of performance to support future trust \\
+        \bottomrule
+    \end{tabularx}
+
+    \vspace{0.25cm}
+    \begin{alertblock}{Institutional Requirement}
+        Verification matters only when the reviewer, certifier, or auditor is itself credible.
+    \end{alertblock}
+
+    \note[item]{The class connected reviews to platforms such as OpenRice and e-commerce sites, auditing to public-company financial statements, and reputation to repeated good performance.}
+\end{frame}
+
+% --- Frame 16 ---
+\begin{frame}{One Problem Can Create Another}
+    \begin{block}{Design Trade-off}
+        Information remedies change behaviour. A mechanism should therefore be evaluated both before and after contracting.
+    \end{block}
+
+    \small
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3.3cm} X X}
+        \toprule
+        Mechanism & Problem It Helps & New Problem to Check \\
+        \midrule
+        Generous warranty & Hidden product quality & Carelessness or claim abuse \\
+        \addlinespace[0.08cm]
+        Collateral & Borrower screening / lender protection & Excludes good but asset-poor borrowers \\
+        \addlinespace[0.08cm]
+        Output-based pay & Hidden effort & Gaming or neglect of unmeasured tasks \\
+        \addlinespace[0.08cm]
+        Tough KPI menu & Self-selection & Excessive risk or valuable-worker exit \\
+        \bottomrule
+    \end{tabularx}
+
+    \begin{center}
+        \small\textbf{Solve the information problem without creating a larger incentive problem.}
+    \end{center}
+\end{frame}
+
+% --- Frame 17 ---
+\begin{frame}{A Practical Information-Problem Canvas}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \textbf{Diagnose}
+            \begin{tabularx}{\linewidth}{>{\bfseries}p{0.45cm} X}
+                1 & Who knows what that the other side does not? \\
+                \addlinespace[0.08cm]
+                2 & Does the hidden problem arise before or after agreement? \\
+                \addlinespace[0.08cm]
+                3 & How does it change price, participation, effort, or risk? \\
+            \end{tabularx}
+        \end{column}
+
+        \begin{column}{0.485\textwidth}
+            \textbf{Design}
+            \begin{tabularx}{\linewidth}{>{\bfseries}p{0.45cm} X}
+                4 & Signal, screen, monitor, or certify? \\
+                \addlinespace[0.08cm]
+                5 & Why can the wrong type not imitate cheaply? \\
+                \addlinespace[0.08cm]
+                6 & What new moral-hazard or participation problem appears? \\
+            \end{tabularx}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.25cm}
+    \begin{alertblock}{Answer Standard}
+        State the information friction, explain the behavioural response, recommend one mechanism, and identify one unintended consequence.
+    \end{alertblock}
+\end{frame}
+
+% --- Frame 18 ---
+
+\begin{frame}{Next-Class Application: Rebuild Trust in the HK Phone}
+    \begin{block}{Scenario}
+        A smartphone brand has improved product quality, but customers remember earlier reliability problems and cannot observe today's true quality before purchase.
+    \end{block}
+
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \textbf{Diagnose}
+
+            \vspace{0.06cm}
+            \begin{tabularx}{\linewidth}{>{\bfseries}p{0.42cm} X}
+                1 & What quality information is hidden? \\
+                \addlinespace[0.08cm]
+                2 & Why may buyers still expect low quality? \\
+                \addlinespace[0.08cm]
+                3 & Adverse selection, moral hazard, or both? \\
+            \end{tabularx}
+        \end{column}
+
+        \begin{column}{0.485\textwidth}
+            \textbf{Design}
+
+            \vspace{0.06cm}
+            \begin{tabularx}{\linewidth}{>{\bfseries}p{0.42cm} X}
+                4 & Choose one credible signal or guarantee. \\
+                \addlinespace[0.08cm]
+                5 & Why is imitation harder for a low-quality brand? \\
+                \addlinespace[0.08cm]
+                6 & What unintended incentive or participation problem may arise? \\
+            \end{tabularx}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.18cm}
+    \begin{alertblock}{Bring to the Next Class}
+        \textbf{hidden information $\rightarrow$ market problem $\rightarrow$ mechanism $\rightarrow$ credibility $\rightarrow$ unintended consequence}. 
+    \end{alertblock}
+
+    \note[item]{Use the same six-part information-problem canvas introduced on the previous slide.}
+    \note[item]{The compact tabular layout avoids the large vertical gaps created by itemize and enumerate environments.}
+\end{frame}
+
+
+\section{Consolidate}
+
+% --- Frame 19 ---
+\begin{frame}{Week 10: Main Takeaways}
+    \small
+    \begin{columns}[T,onlytextwidth]
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Diagnose the Friction}
+                \begin{itemize}
+                    \setlength\itemsep{0.08cm}
+                    \item Hidden quality can create adverse selection.
+                    \item Hidden action can create moral hazard.
+                    \item Participation changes the composition of the market.
+                \end{itemize}
+            \end{block}
+        \end{column}
+
+        \begin{column}{0.485\textwidth}
+            \begin{block}{Design the Response}
+                \begin{itemize}
+                    \setlength\itemsep{0.08cm}
+                    \item Informed parties can signal.
+                    \item Uninformed parties can screen or monitor.
+                    \item Verification, incentives, and unintended effects matter.
+                \end{itemize}
+            \end{block}
+        \end{column}
+    \end{columns}
+
+    \vspace{0.28cm}
+    \begin{center}
+        \large\textbf{Identify hidden information. Predict selection or behaviour. Design a credible mechanism. Check the new incentives.}
+    \end{center}
+\end{frame}
+
+% --- Frame 20 ---
+\begin{frame}{Exit Ticket and Looking Ahead}
+    \begin{block}{Exit Ticket}
+        Explain the difference between adverse selection and moral hazard. Then give one example of signalling and one example of screening.
+    \end{block}
+
+    \vspace{0.35cm}
+    \begin{block}{Before the Next Class}
+        Prepare the one-page HK Phone recommendation. Focus on the information problem, the mechanism, credibility, and one unintended consequence.
+    \end{block}
+\end{frame}
+
+% ==================================================
+% SUPPLEMENTARY SLIDES
+% ==================================================
+\appendix
+\section*{Supplementary Information}
+
+\begin{frame}[noframenumbering]
+    \begin{center}
+        {\Huge\textbf{Optional Supplementary Slides}\par}
+        \vspace{0.65cm}
+        {\Large Continuous lemons example, incentives, Bayes' rule, and contract menus\par}
+        \vspace{0.55cm}
+        {\normalsize These slides are not part of the main Week 10 slide count.\par}
+    \end{center}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Continuous Lemons Example}
+    \begin{block}{Illustrative Quality Distribution}
+        Suppose quality is uniformly distributed from 0 to 100 and buyers cannot observe individual quality.
+    \end{block}
+
+    \begin{enumerate}
+        \item Initial average quality is 50, so buyers offer 50.
+        \item Sellers with quality above 50 reject the offer.
+        \item Remaining quality is now between 0 and 50, with average 25.
+        \item Buyers revise the offer to 25; sellers above 25 exit.
+        \item Repeating the logic can make the market shrink toward the lowest qualities.
+    \end{enumerate}
+
+    \begin{alertblock}{Teaching Point}
+        Price affects participation, and participation changes the expected quality underlying the next price.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Separating Incentive Conditions}
+    \begin{block}{Candidate Separation}
+        High type chooses signal $s$; low type chooses no signal $n$.
+    \end{block}
+
+    \begin{align*}
+        U_H(s) &\geq U_H(n),\\
+        U_L(n) &\geq U_L(s).
+    \end{align*}
+
+    \begin{itemize}
+        \item The high type must want to send the signal.
+        \item The low type must prefer not to imitate it.
+        \item Receiver response must make these incentives internally consistent.
+        \item Participation constraints also matter if signalling is optional.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Bayes' Rule---Not Required in the Main Lesson}
+    \begin{block}{If a Later Application Requires Belief Updating}
+        \[
+            P(H\mid S)
+            =\frac{P(S\mid H)P(H)}{P(S\mid H)P(H)+P(S\mid L)P(L)}.
+        \]
+    \end{block}
+
+    \begin{itemize}
+        \item $P(H)$ is the prior probability of high quality.
+        \item Signal likelihoods describe how often each type generates the evidence.
+        \item The posterior belief can then affect price, lending, hiring, or contract terms.
+    \end{itemize}
+
+    \begin{alertblock}{Course Scope}
+        The actual Week 10 class explicitly told students that the deferred HK Phone exercise did not require the Bayesian question.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Screening with a Contract Menu}
+    \begin{block}{Illustrative Loan Menu}
+        \begin{itemize}
+            \item Contract A: lower interest, higher collateral.
+            \item Contract B: higher interest, lower collateral.
+        \end{itemize}
+    \end{block}
+
+    \begin{align*}
+        U_{\text{safe}}(A)&\geq U_{\text{safe}}(B),\\
+        U_{\text{risky}}(B)&\geq U_{\text{risky}}(A).
+    \end{align*}
+
+    \begin{itemize}
+        \item The menu screens only if intended types self-select.
+        \item Collateral can also protect the lender after default.
+        \item Wealth may confound screening because good borrowers can be asset poor.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Education as a Signal}
+    \begin{block}{Separating Logic}
+        Education can signal ability when high-ability workers find obtaining the credential less costly than low-ability workers and employers reward the credential.
+    \end{block}
+
+    \begin{itemize}
+        \item If everyone obtains the same credential, the signal can become less informative.
+        \item The credential need not itself create all of the productivity difference for signalling to matter.
+        \item Real educational returns combine signalling, human-capital accumulation, networks, access, and institutional reputation.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: IPOs and Information Asymmetry}
+    \begin{itemize}
+        \item Sellers or insiders may know more about firm quality than outside investors.
+        \item Disclosure, auditing, underwriters, lockups, retained ownership, and governance can reduce information problems.
+        \item IPO underpricing has multiple proposed explanations; information asymmetry is only one family of explanations.
+    \end{itemize}
+
+    \begin{alertblock}{Modelling Discipline}
+        Do not interpret an IPO, retained ownership, or underpricing as proof of quality without specifying the mechanism and competing explanations.
+    \end{alertblock}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Supplementary: Common Errors}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.08}
+    \begin{tabularx}{\textwidth}{>{\bfseries}p{3.8cm} X}
+        \toprule
+        Common Error & Better Check \\
+        \midrule
+        Treat expected quality as fixed after sellers exit. & Recalculate beliefs after participation changes. \\
+        \addlinespace[0.06cm]
+        Call every expensive action a credible signal. & Check whether weak types would imitate profitably. \\
+        \addlinespace[0.06cm]
+        Treat adverse selection and moral hazard as identical. & Diagnose hidden type before contract versus hidden action afterward. \\
+        \addlinespace[0.06cm]
+        Assume monitoring is always superior. & Compare monitoring cost with the value and noise of output measures. \\
+        \addlinespace[0.06cm]
+        Solve one information problem and stop. & Check whether the remedy creates a new participation or incentive problem. \\
+        \bottomrule
+    \end{tabularx}
+\end{frame}
+
+\end{document}

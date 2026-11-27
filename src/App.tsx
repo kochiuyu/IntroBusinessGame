@@ -10,6 +10,28 @@ import { MechanismDesignSimulator } from "./components/MechanismDesignSimulator"
 import { BargainingSimulator } from "./components/BargainingSimulator";
 import { AsymmetricInfoSimulator } from "./components/AsymmetricInfoSimulator";
 import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench";
+import { GlobalSearchModal, SearchDestination } from "./components/GlobalSearchModal";
+import { OligopolySimulator } from "./components/OligopolySimulator";
+import {
+  ExamAndMistakeWorkbench,
+  QuizMode,
+  MistakeEntry,
+  ExamAttemptRecord,
+} from "./components/ExamAndMistakeWorkbench";
+import { MathTex } from "./components/MathTex";
+import { OverviewRoadmapView } from "./components/OverviewRoadmapView";
+import {
+  computeStrategicRadarProfile,
+  evaluateAllLeaderboardBadges,
+  type BadgeHistoryRecord,
+  type EvaluatedCompetencyBadge,
+} from "./data/competencyBadges";
+import {
+  SidebarCompetencyPanel,
+  BadgeUnlockToast,
+} from "./components/SidebarCompetencyPanel";
+import { PresenterModeModal } from "./components/PresenterModeModal";
+import { CURATED_WEEK_DECKS } from "./data/curatedDecks";
 
 // --- Clean Inline Lucide Icons ---
     const Icon = ({ name, className = "w-5 h-5", ...props }) => {
@@ -43,7 +65,8 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
         printer: <><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></>,
         code: <><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></>,
         gitBranch: <><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></>,
-        table: <><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></>
+        table: <><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></>,
+        present: <><path d="M2 3h20"/><path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/></>
       };
 
       // Parse Tailwind width/height classes into explicit pixel dimensions for fallback safety
@@ -98,14 +121,14 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
     // --- Official Course Recaps Data (Synthesized from Lecture Materials) ---
     const WEEK0_RECAP = {
       weekId: 0,
-      title: "Course Overview: Strategic Diagnosis & Methodological Foundations",
+      title: "Course Overview & Strategic Diagnosis: Methodological Foundations and Whole-Course Roadmap",
       chineseTitle: "課程全景導覽：策略診斷框架與方法論基礎",
-      duration: "Foundational Overview • Whole-Course Architecture",
+      duration: "14 Core Slides + 6 Supplementary • Lecture Material",
       markdownPath: "./recaps/week00-recap.md",
       academicTakeaway: "Make better decisions when other decision-makers are thinking too: diagnose the problem, define the players and payoffs, and choose the representation that matches reality.",
       chineseTakeaway: "當其他決策者也在深謀遠慮時，做出更優決策：先診斷策略問題，釐清參與者與回報，再選用符合真實時序與資訊結構的博弈模型。",
-      readTime: "6 min read • Course Syllabus & Playbook",
-      intro: "Week 0 establishes the guiding mental model and strategic diagnosis framework applied across the entire executive course (Weeks 1–10 core modules plus Week 11 Course Conclusion & Executive Synthesis). Game theory is not a collection of manipulative tricks, nor is it abstract mathematics detached from business realities. It is a disciplined conceptual framework to reason systematically when competitive outcomes depend on interacting decisions.",
+      readTime: "14 Core Slides + 6 Supplementary",
+      intro: "Week 0 establishes the guiding mental model and 5-Step Strategic Diagnosis Framework applied across the entire executive course (Weeks 1–10 core modules plus Week 11 Course Conclusion & Executive Synthesis) in the exact unified web-notes and presentation format. Across four core sections—Strategic Mindset, The Diagnostic Framework, Course Roadmap & Standards, and Consolidate—students learn what game theory is and is not, match matrices vs. trees to timing, review the 40/20/40 assessment and AI policy, and access 6 shared Optional Supplementary slides.",
       sections: [
         {
           id: "w0-core-philosophy",
@@ -142,127 +165,87 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
 
     const WEEK1_RECAP = {
       weekId: 1,
-      title: "Course Recap: Introduction to Game Theory",
-      chineseTitle: "課堂精華回顧：博弈論導論與策略互動",
-      duration: "3 Hours • Lecture Seminar Recap",
+      title: "Course Recap: The Nature of Strategic Interaction",
+      chineseTitle: "課堂精華回顧：策略互動的本質與囚徒困境",
+      duration: "18 Core Slides + 8 Supplementary • Lecture Material",
       markdownPath: "./recaps/week01-recap.md",
-      academicTakeaway: "A strategic decision cannot be properly evaluated without considering how other players are likely to respond.",
-      chineseTakeaway: "任何商業策略決策若不預先考量競爭對手的可能反應，便無法得到正確的評估與結論。",
-      readTime: "7 min read • Executive Synthesis",
-      intro: "The first class introduced game theory as the study of interactive decision-making. Unlike an individual decision problem, a strategic decision cannot be evaluated independently because its outcome also depends on what other decision-makers do. A firm considering whether to reduce prices, offer coupons, advertise, charge an additional fee, or invest in technology must therefore anticipate how competitors are likely to respond.",
+      academicTakeaway: "When your best decision depends on what someone else decides, model the game first, compare payoffs through best responses, check for dominance, and question the assumptions.",
+      chineseTakeaway: "當你的最佳決策取決於對手的選擇時，先為博弈建模，透過最佳反應比較報酬、識別優勢策略，並檢視模型背後的假設。",
+      readTime: "6 min read • Aligned with Revised Slides",
+      intro: "Week 1 introduces strategic interaction at a clear, practical level: situations where your best choice depends on what someone else chooses. Using a simple 2×2 Pricing Game and three real-world business cases, we learn how to structure a game into players, actions, and payoffs, solve it with best responses and strictly dominant strategies, and recognize when changing an assumption changes the entire prediction.",
       sections: [
         {
           id: "w1-elements",
-          title: "Basic Elements of a Game",
-          chineseTitle: "博弈的三大基本要素",
-          summary: "A game can be analyzed by identifying three fundamental elements: Players, Strategies, and Payoffs.",
+          title: "1. Diagnose the Game: Players, Actions & Payoffs",
+          chineseTitle: "診斷博弈：參與者、行動與報酬",
+          summary: "Before debating what will happen, write down three core elements and check the information structure.",
           points: [
-            { label: "Players", desc: "The individuals, firms, or organizations making decisions." },
-            { label: "Strategies", desc: "The actions available to each player." },
-            { label: "Payoffs", desc: "The consequences of each possible combination of actions." }
+            { label: "Players", desc: "Who are the decision-makers whose choices interact? (e.g., Firm A and Firm B)" },
+            { label: "Actions", desc: "What specific choices can each player make? (e.g., Keep High Price or Cut Price)" },
+            { label: "Payoffs", desc: "What does each player get under every combination of choices? (profit, share, or value)" }
           ],
-          insight: "Defining these elements correctly is essential. In business applications, payoffs may include not only immediate profits but also market share, customer acquisition, reputation, and future competitive position. Different conclusions about a game may therefore arise because people assign different payoffs to the same outcomes."
-        },
-        {
-          id: "w1-timing",
-          title: "Simultaneous and Sequential Decisions",
-          chineseTitle: "同時決策與序貫決策的差異",
-          content: [
-            "The class distinguished between simultaneous-move games and sequential-move games.",
-            "In a simultaneous-move game, each player chooses without observing the other players' current choices. The decisions do not have to occur at exactly the same time. The defining feature is that each player acts without knowing what the others have chosen.",
-            "In a sequential-move game, one player acts first and another responds after observing that action. The order of decisions can affect the outcome because an early action may influence the choices available to others. This introduces the strategic importance of timing and commitment."
-          ]
+          insight: "Simultaneous moves are about information, not the clock. A game is simultaneous whenever each player must choose without seeing what the other player chose—even if the decisions happen on different days."
         },
         {
           id: "w1-responses",
-          title: "Best Responses and Dominant Strategies",
-          chineseTitle: "最佳反應與優勢策略",
+          title: "2. Payoff Matrices & Best Responses",
+          chineseTitle: "報酬矩陣與最佳反應分析",
           content: [
-            "The class initially focused on one-shot simultaneous-move games.",
-            "A best response is the action that gives a player the highest payoff for a particular action taken by another player. Strategic analysis therefore requires players to consider what they should do under each possible action of their opponent.",
-            "A dominant strategy is an action that is the player's best response regardless of what the other player chooses. Although choosing a dominant strategy is individually rational, it does not necessarily lead to the best collective outcome."
+            "In a 2×2 payoff matrix, each cell lists a pair of numbers: the first (blue) number is the Row player's payoff, and the second (red) number is the Column player's payoff.",
+            "In the Pricing Game—with payoffs (8, 8) if both keep High, (2, 12) or (12, 2) if only one cuts, and (4, 4) if both Cut—we solve by holding the rival's choice fixed and asking: what is my best response?",
+            "If Firm B keeps High, Firm A compares Cut (12) vs. High (8), so Cut is Firm A's best response. If Firm B Cuts, Firm A compares Cut (4) vs. High (2), so Cut is again Firm A's best response."
           ]
         },
         {
           id: "w1-dilemma",
-          title: "The Prisoner's Dilemma",
-          chineseTitle: "囚徒困境：個體理性與集體利益的衝突",
+          title: "3. Strictly Dominant Strategies & The Prisoner's Dilemma",
+          chineseTitle: "嚴格優勢策略與囚徒困境",
           content: [
-            "The prisoner's dilemma illustrated the conflict between individual incentives and collective welfare. Each player has an incentive to act aggressively or defect, regardless of what the other player does. As a result, both players choose their dominant strategies.",
-            "However, the resulting outcome is worse for both players than mutual cooperation would have been. The problem is not simply a lack of understanding or communication. Each player has an individual incentive to deviate from cooperation, even when both recognize its collective benefit."
+            "An action is a strictly dominant strategy if it gives a strictly higher payoff than every other choice no matter what the other player does. In the Pricing Game, Cut is strictly dominant for both Firm A and Firm B.",
+            "Because both firms follow their own individual incentive to Cut, the predicted outcome is (Cut, Cut) with payoffs (4, 4)—even though both firms would earn (8, 8) if both kept High prices.",
+            "This is the essence of the Prisoner's Dilemma: the problem is not stupidity or confusion, but a conflict between individual rationality and joint interest."
           ],
-          coreRule: "Individually rational decisions can produce a collectively undesirable outcome."
+          coreRule: "Individual incentives can push both sides into an outcome that leaves everyone worse off than cooperation."
         },
         {
           id: "w1-applications",
-          title: "Real-World Business Applications",
-          chineseTitle: "六大商業實戰應用場景剖析",
-          summary: "These examples show why business decisions must be analyzed in relation to competitors' actions rather than solely on their direct costs and benefits.",
+          title: "4. Three Business Applications",
+          chineseTitle: "三大商業實戰應用案例",
+          summary: "The same diagnostic lens applies across industries—and also shows when a situation is NOT a Prisoner's Dilemma.",
           cases: [
             {
-              tag: "Price War",
-              name: "Price Competition",
-              detail: "Two firms may both benefit from maintaining relatively high prices, but each firm has an incentive to reduce its price to attract customers. Once one firm cuts its price, the other may respond in the same way. The result can be a price war in which both firms earn lower profits."
-            },
-            {
-              tag: "Food Delivery",
-              name: "Food-Delivery Coupon Warfare",
-              detail: "Each company may use coupons to attract customers from its competitor. If both offer substantial discounts, neither gains a lasting competitive advantage, while both bear the cost of the promotion."
-            },
-            {
-              tag: "Marketing",
-              name: "Advertising Spending Wars",
-              detail: "Competing firms may advertise heavily because reducing advertising unilaterally could result in lost visibility or market share. If both advertise aggressively, their relative positions may remain similar while both incur substantial costs."
-            },
-            {
-              tag: "Aviation",
-              name: "Airline Baggage Fees",
-              detail: "Whether charging a fee is attractive depends on competitors' policies and on how customers respond. The analysis therefore requires careful specification of the payoffs."
-            },
-            {
-              tag: "E-Commerce",
-              name: "Shipping and Promotional Policies",
-              detail: "Free shipping or discounts may attract customers when introduced by one company, but the advantage may disappear when competitors imitate the policy."
+              tag: "Platforms",
+              name: "Food-Delivery Vouchers",
+              detail: "Competing platforms face strong pressure to issue subsidies to steal orders. If both subsidize heavily, market shares remain roughly balanced while margins are burned—a classic Prisoner's Dilemma."
             },
             {
               tag: "Tech & AI",
-              name: "Strategic Investment in AI Hardware",
-              detail: "Companies may invest heavily not only because of the direct benefits, but also because failing to match competitors' investments could create a long-term strategic disadvantage."
+              name: "AI Hardware Investment",
+              detail: "Tech firms invest aggressively in compute and AI infrastructure because falling behind a rival carries severe strategic risk, even when mutual heavy spending squeezes near-term returns."
+            },
+            {
+              tag: "Aviation",
+              name: "Airline Baggage Policy",
+              detail: "Not every competitive choice is a symmetric dilemma. When carriers differ in brand positioning, customer loyalty, or cost structure, one airline may profitably differentiate (e.g., keeping free bags) while rivals charge fees."
             }
           ]
         },
         {
-          id: "w1-nash",
-          title: "Nash Equilibrium",
-          chineseTitle: "納什均衡與策略穩定性",
+          id: "w1-assumptions",
+          title: "5. Solving the Game vs. Checking the Assumptions",
+          chineseTitle: "求解博弈與檢視假設",
           content: [
-            "The class also introduced Nash equilibrium. An outcome is a Nash equilibrium when each player's strategy is a best response to the strategies chosen by the others. No player can improve their payoff by changing their own action alone.",
-            "A Nash equilibrium is therefore strategically stable, but it is not necessarily desirable. In the prisoner's dilemma, mutual defection is a Nash equilibrium because neither player can benefit from changing alone. Nevertheless, both players would be better off under mutual cooperation.",
-            "This finding challenges the idea that rational individual choices always produce an efficient collective outcome."
-          ]
-        },
-        {
-          id: "w1-cooperation",
-          title: "Cooperation, Self-Restraint, and Repeated Interaction",
-          chineseTitle: "合作、自我克制與重複博弈（以 OPEC 為例）",
-          content: [
-            "The class briefly considered how repeated interaction can change strategic incentives. In a one-time game, a player may exploit a short-term opportunity without facing future consequences. When the same players interact repeatedly, aggressive behavior may lead to retaliation, loss of trust, or reduced cooperation later.",
-            "The discussion of OPEC illustrated this difficulty. Oil producers may collectively benefit from limiting output, but each producer has an incentive to increase its own production while others exercise restraint. Sustaining cooperation therefore requires discipline, monitoring, and credible consequences for deviation.",
-            "This relates to the broader idea of self-restraint. Strategic success may require players to resist an immediate gain in order to preserve a more valuable long-term relationship. However, self-restraint is difficult when a player cannot be confident that others will behave similarly."
-          ]
-        },
-        {
-          id: "w1-commitment",
-          title: "Commitment and Unpredictability",
-          chineseTitle: "戰略承諾與不可預測性",
+            "Solving a payoff matrix is mechanical once the numbers are written down, but real strategic judgment comes from questioning whether those numbers and rules match reality.",
+            "Ask what could change the prediction: What if one firm moves first and commits? What if firms compete repeatedly over time? What if customers reward reliability or capacity limits cap the upside of cutting price?"
+          ],
           tools: [
             {
-              tool: "Commitment (戰略承諾)",
-              desc: "A player may influence others by taking an action that is difficult or costly to reverse. A commitment is effective only if other players regard it as credible. Commitment makes intended behavior more predictable and credible."
+              tool: "Payoff Decomposition (報酬拆解)",
+              desc: "In the Pricing Game, the dilemma arises because Temptation (12) > Reward (8) > Punishment (4) > Sucker (2). Change that ranking and the dilemma can disappear."
             },
             {
-              tool: "Unpredictability (不可預測性)",
-              desc: "In some competitive situations, being predictable allows an opponent to choose an effective response. Varying one's behavior may therefore create a strategic advantage by making it difficult for competitors to anticipate and counter."
+              tool: "Bridge to Week 2 (下週預告)",
+              desc: "Next class relaxes simultaneous play: what happens when one player moves first and the rival observes that move before responding?"
             }
           ]
         }
@@ -271,14 +254,14 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
 
     const WEEK2_RECAP = {
       weekId: 2,
-      title: "Course Recap: Sequential Games and Backward Induction",
+      title: "Course Recap: Games with Sequential Moves",
       chineseTitle: "課堂精華回顧：序貫博弈與向後歸納法",
-      duration: "3 Hours • Extensive Form Seminar Recap",
+      duration: "19 Core Slides + 12 Supplementary • Lecture Material",
       markdownPath: "./recaps/week02-recap.md",
-      academicTakeaway: "Timing changes strategic incentives. In a sequential game, a player should anticipate how later players will respond before selecting an initial action.",
-      chineseTakeaway: "決策時機直接改變了策略激勵機制。在序貫博弈中，決策者必須在採取初始行動之前，充分預判後續參與者的可能回應。",
-      readTime: "8 min read • Executive Synthesis",
-      intro: "The second class reviewed strategic interdependence, dominant strategies, and the prisoner's dilemma before introducing sequential games, in which players move in a particular order. The main focus was how the timing of decisions affects strategic behavior and how players can anticipate future responses when making current decisions.",
+      academicTakeaway: "When later players can observe and respond, timing changes the game. Read forward, solve backward via backward induction, and explain the timing mechanism.",
+      chineseTakeaway: "當後來者能觀察先行者的行動並作出回應時，決策順序會改變博弈結果。正向閱讀博弈樹，逆向歸納求解，並釐清先動或後動優勢的機制。",
+      readTime: "6 min read • Aligned with Revised Slides",
+      intro: "Week 2 introduces sequential-move games where later players observe earlier actions before responding. Using the Entry Game, an Extended Entry Game, and a First- vs. Second-Mover timing comparison alongside three business applications, we learn how to read and solve game trees via backward induction, separate credible from non-credible threats, distinguish actions from complete strategies, and defend payoff assumptions.",
       sections: [
         {
           id: "w2-interdependence",
@@ -437,14 +420,14 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
 
     const WEEK3_RECAP = {
       weekId: 3,
-      title: "Course Recap: Games with Simultaneous Moves and Nash Equilibrium",
-      chineseTitle: "課堂精華回顧：同時博弈、納什均衡與寡頭競爭",
-      duration: "3 Hours • Quantitative Workshop & Case Lab",
+      title: "Course Recap: Simultaneous Competition",
+      chineseTitle: "課堂精華回顧：同時競爭、最佳回應與納什均衡",
+      duration: "20 Core Slides + 10 Supplementary • Lecture Material",
       markdownPath: "./recaps/week03-recap.md",
-      academicTakeaway: "In simultaneous moves, no player observes the other's choice before acting. Strategic stability requires that every player chooses their best response to the choices of everyone else.",
-      chineseTakeaway: "在同時博弈中，參與者在決策時無法預知對手的當前選擇。戰略穩定性要求每一位參與者的決策，都必須是對其他所有人決策的最佳回應（Best Response）。",
-      readTime: "9 min read • Executive Quantitative Synthesis",
-      intro: "Week 3 advances from sequential decisions into games with simultaneous moves, where executives must commit capital without observing competitor choices in real time. The session establishes the formal mathematics of best response functions, Iterated Elimination of Strictly Dominated Strategies (IESDS), the concept of strategic stability through Nash Equilibrium, the four archetypal 2x2 games, and the foundational oligopoly models of Cournot (quantity) and Bertrand (price) competition.",
+      academicTakeaway: "Choose without observing the rival, but reason about the rival's incentives. Construct the matrix, mark best responses, find every stable outcome, and defend the business logic.",
+      chineseTakeaway: "在無法觀察對手當下決策時，仍須推演對手的誘因。建立報酬矩陣、標記最佳回應、找出所有穩定均衡，並為背後的商業邏輯提出論證。",
+      readTime: "6 min read • Aligned with Revised Slides",
+      intro: "Week 3 transitions from sequential trees to simultaneous-move payoff matrices where neither player observes the rival's current choice before committing. Using Capacity Competition, Price Competition, Product Standards, Competitive Positioning, and a 3×3 Iterated Elimination walkthrough alongside two real-firm application workshops, we learn to mark best responses, identify one, several, or no pure-strategy Nash equilibria, prune strictly dominated strategies, and defend the business assumptions behind every payoff ranking.",
       sections: [
         {
           id: "w3-simultaneous-timing",
@@ -515,14 +498,14 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
 
     const WEEK4_RECAP = {
       weekId: 4,
-      title: "Course Recap: Mixed Strategies & Strategic Randomisation",
+      title: "Course Recap: Mixed Strategies",
       chineseTitle: "課堂精華回顧：混合策略、預期收益與無差異原則",
-      duration: "3 Hours • Strategic Randomisation Seminar",
+      duration: "21 Core Slides + 7 Supplementary • Lecture Material",
       markdownPath: "./recaps/week04-recap.md",
-      academicTakeaway: "When predictability makes you exploitable, randomisation can be rational.",
-      chineseTakeaway: "當可預測性使你處於被動劣勢時，戰略性隨機化即是理性選擇。在混合策略納什均衡中，你的混合概率是透過使對手在各純策略間無差異而決定的。",
-      readTime: "10 min read • Executive Synthesis (Slides 1–26)",
-      intro: "Week 4 resolves the fundamental dilemma of games with zero pure-strategy Nash equilibria (such as Matching Pennies, Competitive Auditing, and Retail Price Promotions). When any predictable pure move allows a competitor to counter and exploit you, executives must adopt Mixed Strategies. This session covers the Indifference Principle, algebraic calculation of optimal mixing probabilities (p* and q*), empirical testing in sports and business, and modern managerial applications in algorithmic dynamic repricing, security screening, and corporate compliance audits.",
+      academicTakeaway: "When predictability makes you exploitable, randomisation can be rational. Check pure actions, define probabilities, equalise the opponent, verify, and interpret.",
+      chineseTakeaway: "當可預測性使你易受針對時，策略性隨機化即是理性選擇。先檢查純策略、定義概率、令對手無差異、代入驗證，再解讀商業含義。",
+      readTime: "6 min read • Aligned with Revised Slides",
+      intro: "Week 4 extends simultaneous-move games to mixed strategies when no pure-strategy Nash equilibrium exists. Starting from Rock–Paper–Scissors and solving the Coffee Chain Promotion Timing game step by step, we calculate expected payoffs, apply the cross-player indifference condition to find equilibrium probabilities (p = 0.25, q = 0.60), verify expected payoffs (4.2 and 1.5), and apply strategic randomisation to promotion timing, positioning, and inspection-deterrence cases.",
       sections: [
         {
           id: "w4-unpredictability",
@@ -578,13 +561,13 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
     const WEEK5_RECAP = {
       weekId: 5,
       title: "Course Recap: Commitment and Strategic Moves",
-      chineseTitle: "課堂精華回顧：戰略承諾、可信度與未來激勵重塑",
-      duration: "3 Hours • Credibility & Irreversibility Seminar",
+      chineseTitle: "課堂精華回顧：戰略承諾、可信度與改變未來誘因",
+      duration: "21 Core Slides + 9 Supplementary • Lecture Material",
       markdownPath: "./recaps/week05-recap.md",
-      academicTakeaway: "Commitment changes the game; cheap talk describes the game you wish existed.",
-      chineseTakeaway: "戰略承諾改變了博弈本質；空談只是描述了你一廂情願的博弈。唯有在未來的決策節點依然最優或無法逆轉，威脅或承諾才具備可信度。",
-      readTime: "11 min read • Executive Synthesis (Slides 1–28)",
-      intro: "Week 5 investigates strategic moves: observable earlier actions that deliberately alter future incentives, payoff matrices, or available options before rivals respond. While Week 4 focused on managing predictability through mixed strategies, Week 5 shifts to restricting flexibility to force favorable responses from competitors. This seminar examines the classic Entry Deterrence Game, backward-induction credibility testing, the four pillars of strategic commitment, the boundary between sunk costs and true commitment devices, and the core strategic trade-off between commitment and flexibility.",
+      academicTakeaway: "A commitment is powerful only when it changes what will be rational later. Solve the baseline, change the game, solve again, and compare net value.",
+      chineseTakeaway: "唯有改變了未來的理性選擇，戰略承諾才真正有效。先解基準博弈、再改變未來誘因、重新向後歸納求解，最後比較淨價值。",
+      readTime: "6 min read • Aligned with Revised Slides",
+      intro: "Week 5 shifts from preserving flexibility (Week 4) to deliberately restricting flexibility through observable, costly-to-reverse strategic commitments. Using the sequential entry game before and after a supply-contract commitment alongside the complete multi-stage tree, we test credibility at future nodes, distinguish commitment from cheap talk, costly signals, and pure sunk costs, evaluate four commitment devices, and weigh strategic influence against flexibility.",
       sections: [
         {
           id: "w5-entry-deterrence",
@@ -655,14 +638,14 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
 
     const WEEK6_RECAP = {
       weekId: 6,
-      title: "Course Recap: Repeated Games — Cooperation, Punishment, and the Value of the Future",
+      title: "Course Recap: Repeated Games",
       chineseTitle: "課堂精華回顧：重複博弈、懲罰機制與未來的價值",
-      duration: "3 Hours • Dynamic Strategy Workshop & Case Lab",
+      duration: "21 Core Slides + 11 Supplementary • Lecture Material",
       markdownPath: "./recaps/week06-recap.md",
-      academicTakeaway: "Future interaction can change what is rational today: repetition makes the future discipline the present.",
-      chineseTakeaway: "未來的策略互動，能夠從根本上改變今天的理性選擇：重複博弈讓未來的長期利益，約束今天的短期投機。",
-      readTime: "11 min read • Executive Synthesis (Slides 1–30)",
-      intro: "Week 6 transitions from upfront irreversible commitments (Week 5) to repeated interactions over time. When competitors know they will meet again tomorrow, the threat of future retaliation can transform a destructive Prisoner's Dilemma into sustainable tacit cooperation. This seminar investigates backward-induction unraveling in finite games, indefinite horizons, the discount factor delta (patience), the Grim Trigger threshold delta* = (T - R)/(T - P) = 1/3, Tit for Tat dynamics, asymmetric supply chain relationships, and monitoring errors.",
+      academicTakeaway: "Future interaction can change what is rational today. Define the stage game, specify punishment, compare future values, and interpret the threshold.",
+      chineseTakeaway: "未來的策略互動能改變今天的理性選擇。界定階段博弈、設定懲罰規則、比較折現後的未來價值，並解讀合作門檻。",
+      readTime: "6 min read • Aligned with Revised Slides",
+      intro: "Week 6 shifts from upfront commitment (Week 5) to repeated interaction over time, where future rewards and punishments discipline today's behaviour. Using repeated price competition (Maintain vs. Discount), we explain why a known final period unravels cooperation, compare finite, indefinite, and infinite horizons, contrast Grim Trigger with Tit for Tat, derive the minimum discount factor δ ≥ 1/3, and apply dual thresholds and monitoring/recovery principles to buyer–supplier relationships.",
       sections: [
         {
           id: "w6-opening-dilemma",
@@ -735,14 +718,14 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
 
     const WEEK7_RECAP = {
       weekId: 7,
-      title: "Course Recap: Auctions I — Bidding, Information, and Auction Rules",
-      chineseTitle: "課堂精華回顧：拍賣與競價策略（上）— 四種基本拍賣機制與競價策略",
-      duration: "3 Hours • Mechanism Design & Bidding Lab",
+      title: "Course Recap: Auctions I",
+      chineseTitle: "課堂精華回顧：拍賣與競價策略（上）— 競價、資訊與拍賣規則",
+      duration: "28 Core Slides + 5 Supplementary • Lecture Material",
       markdownPath: "./recaps/week07-recap.md",
-      academicTakeaway: "When values are private, auction rules shape what bidders reveal and how aggressively they compete.",
-      chineseTakeaway: "當估值屬於私有資訊時，拍賣機制的規則將從根本上決定競標者如何揭露資訊，以及競爭的激烈程度。",
-      readTime: "12 min read • Executive Synthesis (Slides 1–31)",
-      intro: "Week 7 transitions from repeated interactions over time (Week 6) to asymmetric private information and auction mechanisms. Auctions map submitted bids into allocations and payments. When sellers cannot directly observe buyers' valuations, mechanism rules determine whether bidders reveal their true willingness to pay or strategically shade bids. This seminar examines the four canonical auction formats (First-Price Sealed-Bid, Second-Price/Vickrey, English Ascending, Dutch Descending), the mathematical proof of weak dominance for truthful bidding in Vickrey auctions, optimal bid shading b*(v) = [(n-1)/n] · v, the Revenue Equivalence Theorem benchmark, the Winner's Curse in common-value assets, platform proxy bidding, and multi-attribute procurement scoring.",
+      academicTakeaway: "When values are private, auction rules shape what bidders reveal and how aggressively they compete. Identify the value environment, read the payment rule, derive the incentive, and test the assumptions.",
+      chineseTakeaway: "當估值屬於私有資訊時，拍賣規則會塑造競標者揭露的資訊與競爭強度。先判斷估值環境、閱讀支付規則、推導競標誘因，再檢驗假設條件。",
+      readTime: "7 min read • Aligned with Revised Slides",
+      intro: "Week 7 shifts from repeated interaction over time (Week 6) to private information and auction mechanisms that map bids into allocation and payment. Comparing First-Price, Second-Price, English, and Dutch formats across private- and common-value settings, we verify why truthful bidding is weakly dominant in a second-price auction, analyse first-price bid shading, unpack revenue equivalence and the winner's curse, and examine proxy bidding, digital ads, spectrum packages, and multi-attribute reverse procurement.",
       sections: [
         {
           id: "w7-opening-dilemma",
@@ -835,14 +818,14 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
 
     const WEEK8_RECAP = {
       weekId: 8,
-      title: "Course Recap: Auctions II — Mechanism Design, Collusion & Ad Auctions",
-      chineseTitle: "課堂精華回顧：拍賣與機制設計（下）— 贏家詛咒防範、反共謀與機制優化",
-      duration: "3 Hours • Mechanism Design & High-Tech Bidding Lab",
+      title: "Course Recap: Auctions Part 2 — Smart Auction Design",
+      chineseTitle: "課堂精華回顧：拍賣與機制設計（下）— 賣方、買方與平台的智慧拍賣設計",
+      duration: "18 Core Slides + 10 Supplementary • Lecture Material",
       markdownPath: "./recaps/week08-recap.md",
-      academicTakeaway: "How smart auction design stops companies from overpaying or cheating.",
-      chineseTakeaway: "明智的機制設計如何從根本上阻止企業過度出價或勾結作弊。",
-      readTime: "14 min read • Executive Synthesis",
-      intro: "Week 8 advances from single-item bidding strategies (Week 7) to the perspective of the Mechanism Designer. In high-stakes business allocations—such as digital search keyword ads, multi-billion spectrum auctions, and public procurement tenders—standard market assumptions break down due to two lethal market failures: the Winner's Curse in common-value assets, and illegal bid-rigging cartels. This seminar demonstrates how format selection (open vs. sealed) cures information asymmetry and destroys cartels, derives the Myerson optimal reserve price r* = (V_max + v_0)/2, analyzes Google Ads Generalized Second Price (GSP) position auctions where truthful bidding fails, and explores Simultaneous Multi-Round Ascending (SMRA) spectrum designs.",
+      academicTakeaway: "The designer chooses rules that shape entry, information, allocation, payment, and trust. Define the objective, choose the rule, predict the response, and stress-test the mechanism.",
+      chineseTakeaway: "設計者選擇的規則會塑造參與門檻、資訊揭露、配置、支付與市場信任。先界定目標、選擇規則、預測競標反應，並壓力測試機制風險。",
+      readTime: "6 min read • Aligned with Revised Slides",
+      intro: "Week 8 shifts from Week 7's bidder perspective to the mechanism designer's perspective. Starting with the HK$60M reserve-price trade-off, we compare posted prices against auctions, match open, sealed, and multi-round formats to information needs, balance learning against privacy in repeated platforms, design participation and packaging boundaries, combine price with quality or predicted performance, diagnose bid-rigging rings, and apply the Five-Part Design Canvas to ad platforms and public tenders.",
       sections: [
         {
           id: "w8-market-failures",
@@ -904,14 +887,14 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
 
     const WEEK9_RECAP = {
       weekId: 9,
-      title: "Course Recap: Bargaining & Negotiation — Surplus, Patience, and Deal Structure",
-      chineseTitle: "課堂精華回顧：博弈論談判術與價值分配 — 合作剩餘、耐心程度與協議結構",
-      duration: "3 Hours • Bilateral Bargaining & Value Division Lab",
+      title: "Bargaining and Negotiation: Surplus, Patience, and Deal Structure",
+      chineseTitle: "談判與協商：合作剩餘、耐心程度與協議結構",
+      duration: "19 Core Slides + 13 Supplementary • Lecture Material",
       markdownPath: "./recaps/week09-recap.md",
-      academicTakeaway: "Negotiating parties split cooperative surplus based on disagreement points, relative patience, and deal packaging.",
-      chineseTakeaway: "談判雙方依據談判破裂底線、相對耐心程度與多維度條款打包來分配合作剩餘。",
-      readTime: "12 min read • Executive Synthesis",
-      intro: "Week 9 transitions from anonymous multi-bidder auctions to identified bilateral bargaining. When two parties can create economic surplus F that is realized only upon agreement, the central conflict is distributional: how is that surplus divided? This lecture compares the axiomatic Nash Bargaining benchmark with non-cooperative dynamic games (finite backward induction and the infinite-horizon Rubinstein model with asymmetric discount factors δ_1, δ_2). Crucially, the lecture proves why bargaining solely over a single price traps parties in zero-sum battles, and introduces the Five-Part Negotiation Canvas to bundle non-price terms (exclusivity, payment acceleration, earnouts) that expand the total pie beyond fixed constraints.",
+      academicTakeaway: "Parties may agree that trade creates value but disagree about how to divide it—set the Nash benchmark, solve the Rubinstein offer process, and package non-price terms to expand and protect value.",
+      chineseTakeaway: "雙方同意合作能創造價值卻在分配上存在分歧：先確立納許基準、解出輪流出價與耐心影響，再透過多維度條款打包做大並保護合作成果。",
+      readTime: "19 Core Slides + 13 Supplementary",
+      intro: "Week 9 moves from multi-bidder auction design to bilateral bargaining where identified parties negotiate terms and divide cooperative surplus X. Following the exact classroom deck, we compare the static symmetric Nash bargaining benchmark against dynamic alternating-offer games (one-, two-, and three-round backward induction converging to the infinite-horizon Rubinstein limit) and apply the Five-Part Negotiation Canvas to multi-issue package deals, with 13 shared Optional Supplementary slides covering BATNA/ZOPA, disagreement payoffs, graphical and weighted Nash bargaining, unequal-patience Rubinstein shares, business applications, and common errors.",
       sections: [
         {
           id: "w9-nash-solution",
@@ -968,14 +951,14 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
 
     const WEEK10_RECAP = {
       weekId: 10,
-      title: "Course Recap: Asymmetric Information — Adverse Selection, Moral Hazard, Signalling, and Screening",
-      chineseTitle: "課堂精華回顧：資訊不對稱 — 逆向選擇、道德風險、信號傳遞與甄別機制",
-      duration: "3 Hours • Hidden Information & Mechanism Design Lab",
+      title: "Asymmetric Information: Adverse Selection, Moral Hazard, Signalling, and Screening",
+      chineseTitle: "資訊不對稱：逆向選擇、道德風險、信號傳遞與甄別機制",
+      duration: "20 Core Slides + 9 Supplementary • Lecture Material",
       markdownPath: "./recaps/week10-recap.md",
-      academicTakeaway: "Before dividing value, ask whether the parties even know the same relevant facts.",
-      chineseTakeaway: "在分配合作剩餘之前，先問清楚雙方是否掌握相同的關鍵事實。",
-      readTime: "12 min read • Executive Synthesis (28 Slides)",
-      intro: "Week 10 uncovers a deeper friction that precedes value division: what happens when one side holds critical information that the other side cannot observe? We classify asymmetric information by timing—Adverse Selection (hidden type or quality before contracting) versus Moral Hazard (hidden action or effort after contracting). Using the HK$10,000 / HK$2,000 used device market and continuous unraveling, we prove why price changes participation and why remedies like warranties, collateral menus, input monitoring, and output bonuses must pass separating credibility checks while guarding against newly created unintended distortions.",
+      academicTakeaway: "When one side knows something the other side cannot observe, markets and contracts change dramatically—diagnose hidden type vs. hidden action, design a credible mechanism, and check new incentives.",
+      chineseTakeaway: "當一方掌握對方無法觀察的關鍵資訊時，必須先診斷簽約前隱藏類型或簽約後隱藏行動，再設計具公信力的機制並檢視衍生誘因。",
+      readTime: "20 Core Slides + 9 Supplementary",
+      intro: "Week 10 moves from complete-information bargaining to markets and contracts shaped by hidden information. Following the exact classroom deck, we examine why hidden quality triggers the lemons unraveling mechanism, distinguish adverse selection (hidden type before agreement) from moral hazard (hidden action afterward), contrast signalling and screening alongside pooling vs. separating outcomes, evaluate real institutions (warranties, reviews, certification, audits, reputation), and apply the six-step Information-Problem Canvas to the HK Phone trust case—with 9 shared Optional Supplementary slides covering continuous lemons, separating incentive conditions, Bayes' rule, loan screening menus, education signalling, IPOs, and common errors.",
       sections: [
         {
           id: "w10-lemons",
@@ -1032,14 +1015,14 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
 
     const WEEK11_RECAP = {
       weekId: 11,
-      title: "Course Recap: Course Conclusion & Executive Strategic Synthesis",
-      chineseTitle: "課程總結與高階策略實戰整合",
-      duration: "Capstone Synthesis • 10-Week Executive Playbook",
+      title: "Course Conclusion and Executive Synthesis: Unifying Strategic Diagnosis, Mechanism Design, and Incentive Audits",
+      chineseTitle: "課程總結與高階策略整合：策略診斷、機制設計與次生激勵審計",
+      duration: "16 Core Slides + 8 Supplementary • Lecture Material",
       markdownPath: "./recaps/week11-recap.md",
       academicTakeaway: "Diagnose the strategic architecture before selecting the model—and audit how every remedy shifts secondary incentives.",
       chineseTakeaway: "先精準診斷局勢的時序、重複度與資訊結構，再挑選對應模型；並始終檢驗方案是否引發次生激勵扭曲。",
-      readTime: "10 min read • Whole-Course Synthesis (Weeks 1–10)",
-      intro: "Week 11 concludes Strategic Thinking by unifying Weeks 1 through 10 into a single operational diagnostic playbook. Across Phase I (Map the Game: W1–W3), Phase II (Shape Behavior: W4–W6), and Phase III (Design Deals & Information: W7–W10), executives learn how to classify messy multi-stage business challenges, cross-reference core equilibrium formulas, and verify that solving one strategic failure does not trigger unintended incentives elsewhere.",
+      readTime: "16 Core Slides + 8 Supplementary",
+      intro: "Week 11 concludes Strategic Thinking in the exact unified web-notes and presentation architecture of Weeks 1–10. Across four core sections—The Three-Phase Architecture (Map, Shape, Design), the Five-Gate Master Diagnostic Framework & Second-Order Incentive Audit, Multi-Stage Capstone Integration, and Course Consolidation—executives unify Weeks 1–10 into one operational playbook, supported by 8 shared Optional Supplementary slides assembling the complete 10-week formula ledger, cross-model bridges, recurring strategic errors, and master key terms.",
       sections: [
         {
           id: "w11-three-phases",
@@ -1071,34 +1054,32 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
     const CURRICULUM_DATA = [
       {
         id: 0,
-        title: "Course Overview: Strategic Foundations & Course Architecture",
-        chineseTitle: "課程全景導覽：10週核心架構與課程總結",
+        title: "Course Overview & Strategic Diagnosis — Methodological Foundations and Roadmap",
+        chineseTitle: "課程全景導覽：策略診斷框架與12單元全局架構",
         status: "active",
-        duration: "Foundational Overview • Whole-Course Roadmap",
+        duration: "14 Core Slides + 6 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040084294102929468",
         recap: WEEK0_RECAP,
         coreConcepts: [
-          "Strategic Diagnosis Mindset",
+          "Strategic Interdependence vs. Isolated Decision-Making",
           "What Game Theory Is (and Is NOT)",
-          "5-Step Strategic Diagnosis Framework",
-          "Simultaneous vs. Sequential Representations",
-          "Normal Form Matrix vs. Extensive Form Tree",
-          "Players, Actions, Payoffs & Information",
-          "10-Week Core Curriculum + Capstone Synthesis",
-          "Competitive Advantage & Sustainable Moats"
+          "The 5-Step Strategic Diagnosis Framework (Decision, Game, Structure, Analysis, Recommendation)",
+          "Payoff Matrix (Normal Form) vs. Game Tree (Extensive Form) Timing Test",
+          "Three-Phase Course Architecture (Map W1–W3, Shape W4–W6, Design W7–W10) + W11 Synthesis",
+          "Assessment Architecture (40/20/40), AI Policy (Approach 1) & Active Study Discipline"
         ],
         businessCases: [
-          "Duopoly Price Wars vs. Non-Price Competition",
-          "First-Mover Commitment vs. Second-Mover Option Value",
-          "Auction Mechanisms, Bargaining & Asymmetric Information",
-          "Reputation Building & Cross-Framework Synthesis"
+          "Orientation Case: Allocating $20M R&D Capital in an Enterprise Software Duopoly",
+          "Six Core Business Inquiries Across Price Wars, Preemption, Auctions, Bargaining & Hidden Info",
+          "Simultaneous vs. Sequential Timing Diagnostics & Weekly Case Memo Structure"
         ],
         slidePath: "./slides/week00.pdf",
-        pageCount: 32,
+        pageCount: 14,
         executiveSummary: [
-          "Strategic Discipline: Business strategy without game theory reduces to wishful thinking. In every market, competitor actions shape your outcomes as much as your own.",
-          "Diagnose Before Modeling: Apply the 5-Step Framework: Decision, Game, Structure, Analysis, Recommendation. Never jump straight to solutions without mapping payoffs and rival options.",
-          "Representation Matches Timing: Use simultaneous normal-form matrices for blind or real-time moves; use sequential extensive-form trees with backward induction for staged commitments."
+          "Strategic Discipline: Business strategy without game theory reduces to wishful thinking—your move changes rivals' incentives, and their response changes your optimal decision.",
+          "Diagnose Before Modelling: Apply the 5-Step Framework (Decision, Game, Structure, Analysis, Recommendation) and select a model only after diagnosing the strategic problem.",
+          "Representation Matches Information Timing: Use simultaneous normal-form matrices when players choose without observing rivals' moves, and sequential extensive-form trees when later movers observe earlier actions.",
+          "Course Roadmap & Active Mastery: Build matrices and trees yourself, stress-test one assumption to find boundary conditions, and follow Approach 1 independent reasoning standards."
         ],
         caseAnalysis: {
           title: "Executive Strategic Diagnosis: Launching in a Duopoly",
@@ -1121,30 +1102,26 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
         preReadingUrl: "https://x.com/kochiuyu/status/2040035988567888116",
         recap: WEEK1_RECAP,
         coreConcepts: [
-          "Interactive Decision-Making",
-          "Players, Strategies, Payoffs",
-          "Simultaneous vs. Sequential Moves",
-          "Best Responses & Dominant Strategies",
+          "Strategic Interdependence (Players, Actions, Payoffs)",
+          "Simultaneous Moves (Information, Not Clock Time)",
+          "Reading a 2×2 Payoff Matrix",
+          "Best Responses (Hold the Rival Fixed)",
+          "Strictly Dominant Strategies",
           "The Prisoner's Dilemma & Price Wars",
-          "Nash Equilibrium & Strategic Stability",
-          "Cooperation, Self-Restraint & Repeated Interaction (OPEC)",
-          "Strategic Commitment vs. Unpredictability"
+          "Solving the Game vs. Checking the Assumptions"
         ],
         businessCases: [
-          "Price Competition & Price Wars",
-          "Food-Delivery Coupon Warfare",
-          "Corporate Advertising Arms Race",
-          "Airline Baggage Fees & Unbundling",
-          "Free Shipping & Promotional Policies",
-          "Strategic Investment in AI Hardware",
-          "OPEC Oil Quota Discipline & Monitoring"
+          "Pricing Game: High Price vs. Cut Price",
+          "Food-Delivery Vouchers & Subsidy Wars",
+          "AI Hardware & Compute Investment",
+          "Airline Baggage Policy & Asymmetric Payoffs"
         ],
         slidePath: "./slides/week01.pdf",
-        pageCount: 46,
+        pageCount: 18,
         executiveSummary: [
-          "Interdependence Dictates Outcomes: In an oligopoly, your optimal pricing and marketing decisions cannot be made in isolation. Your competitive payoff depends fundamentally on the anticipated reactions of your strategic rivals.",
-          "Identify and Prune Dominated Options: An executive should systematically detect strictly dominated moves (actions that yield inferior returns regardless of rival decisions) to eliminate strategic noise and narrow executive attention.",
-          "Overcome the Prisoner's Dilemma Structurally: Unilateral price cuts trigger defensive matching, destroying industry margins. Value preservation demands structural redesign: brand differentiation, loyalty lock-ins, or credible long-term cooperation."
+          "Model Before Guessing: Start every strategic problem by naming the players, their available actions, and the payoffs under every combination—remembering that simultaneous play means choosing without observing the rival's move.",
+          "Think in Best Responses & Spot Dominance: Hold the rival's choice fixed to find your best response. When one move beats every alternative regardless of what the rival does, it is strictly dominant—which can lock both firms into a Prisoner's Dilemma like (Cut, Cut) = (4, 4) instead of (High, High) = (8, 8).",
+          "Question the Payoffs Before Trusting the Model: Real cases like food-delivery vouchers, AI hardware spending, and airline baggage policies show that changing customer reactions, cost asymmetries, or timing can break the dilemma and change the right strategy."
         ],
         caseAnalysis: {
           title: "Coca-Cola vs. Pepsi: The Multi-Billion Dollar Advertising Dilemma",
@@ -1169,35 +1146,34 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
       },
       {
         id: 2,
-        title: "Games with Sequential Moves & Backward Induction",
+        title: "Games with Sequential Moves",
         chineseTitle: "序貫博弈與向後歸納法",
         status: "active",
-        duration: "3 Hours • Extensive Form Lab",
+        duration: "19 Core Slides + 12 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040208298969047342",
         recap: WEEK2_RECAP,
         coreConcepts: [
-          "Extensive Form (Game Trees & Decision Nodes)",
-          "Actions vs. Strategies (Complete Contingency Plan)",
-          "Backward Induction (3-Step Algorithm)",
-          "Market Entry: Accommodate vs. Fight Price Wars",
-          "Credible Threats vs. Non-Credible Cheap Talk",
-          "First-Mover vs. Second-Mover Advantages",
-          "Technology Launch Timing: Pioneer vs. Wait & Learn",
-          "Platform Entry Modes & Regulatory Responses"
+          "Simultaneous vs. Sequential Moves (Observation & Order)",
+          "Reading & Constructing a Game Tree",
+          "Backward Induction (Solve Later Decisions First)",
+          "Credible vs. Non-Credible Threats",
+          "Action vs. Complete Strategy",
+          "First-Mover Advantage (Commitment & Position)",
+          "Second-Mover Advantage (Information & Flexibility)"
         ],
         businessCases: [
-          "Market Entry: Entrant vs. Incumbent Deterrence",
-          "Excess Capacity Preemption as Credible Commitment",
-          "Tech Product Launch Timing (Pioneer vs. Follower)",
-          "Platform Entry vs. Regulatory Approval Game",
-          "Netflix vs. Blockbuster (Sequential Disruption Timing)"
+          "Entry Game: Enter vs. Stay Out & Fight vs. Accommodate",
+          "Extended Entry Game: Remain vs. Withdraw After Fight",
+          "Technology Launch Timing (Commit Early vs. Wait & Learn)",
+          "Platform Entry Modes & Regulatory Responses",
+          "Optional Extension: The Foldable-Phone Decision"
         ],
         slidePath: "./slides/week02.pdf",
-        pageCount: 52,
+        pageCount: 19,
         executiveSummary: [
-          "Look Forward, Reason Backward: Successful strategy demands anticipating terminal responses before making an opening move. Map the endgame first; then calculate which path leads rivals to select choices aligned with your objectives.",
-          "Credibility Requires Irreversibility: An empty threat ('We will start an all-out price war if you enter') is discounted by rational rivals when fighting is suboptimal post-entry. Deterrence only functions if you pre-commit sunk capital or burn bridges.",
-          "Evaluate Timing Advantages Carefully: First-movers capture advantages only when scale economies, patents, or switching costs create defensive barriers. In fast-evolving tech shifts, fast-followers often exploit the pioneer's costly mistakes."
+          "Read Forward, Solve Backward: A game tree records who moves, what they observe, and terminal payoffs. Solve the last player's decision first, then fold backward to choose the opening move.",
+          "Test Threat Credibility at the Decision Node: An incumbent's threat to Fight fails when Accommodate gives a higher continuation payoff (3 > 1). A complete strategy must specify choices even at nodes off the predicted path.",
+          "Timing Advantage Depends on the Mechanism: Moving first wins when early commitment reshapes the follower's response (5 > 2); moving later wins when information, learning, and flexibility outweigh early commitment (6 > 5)."
         ],
         caseAnalysis: {
           title: "Netflix vs. Blockbuster: The Backward Induction of Digital Distribution",
@@ -1214,35 +1190,34 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
       },
       {
         id: 3,
-        title: "Games with Simultaneous Moves & Nash Equilibrium",
-        chineseTitle: "同時博弈與納什均衡分析",
+        title: "Simultaneous Competition",
+        chineseTitle: "同時競爭：最佳回應、納什均衡與重複剔除",
         status: "active",
-        duration: "3 Hours • Quantitative Workshop & Case Lab",
+        duration: "20 Core Slides + 10 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040209356831199262",
         recap: WEEK3_RECAP,
         coreConcepts: [
-          "Simultaneous Decision-Making",
-          "Normal Form (Payoff Matrix) Representation",
-          "Best Response Functions",
-          "Strict Dominance & IESDS Pruning",
-          "Nash Equilibrium & Strategic Stability",
-          "4 Classic 2x2 Archetypes (Dilemma, Coordination, Chicken, Matching Pennies)",
-          "Cournot (Quantity) vs. Bertrand (Price) Competition",
-          "The Bertrand Paradox & Escaping Price Traps"
+          "Simultaneous Moves (Observation vs. Clock Time)",
+          "Best Response (Conditional on Rival's Choice)",
+          "Pure-Strategy Nash Equilibrium (Mutual Best Responses)",
+          "Dominant Strategy vs. Nash Equilibrium",
+          "Three Patterns: One, Two, or No Pure Equilibrium",
+          "Iterated Elimination of Strictly Dominated Strategies (IESDS)",
+          "Strategic Stability vs. Collective Desirability"
         ],
         businessCases: [
-          "Airbus vs. Boeing (Wide-Body Capacity Preemption)",
-          "Sony PlayStation vs. Microsoft Xbox Launch Pricing",
-          "OPEC+ Crude Oil Production Quotas & Cartel Cheating",
-          "EV Supercharging Standards: NACS vs. CCS Coordination War",
-          "Semiconductor Fab Node Allocations (TSMC vs. Samsung)"
+          "Opening Decision: Capacity Competition (High vs. Low)",
+          "One Pure Equilibrium: Price Competition (Cut vs. Maintain)",
+          "Two Pure Equilibria: Product Standards (Standard A vs. B)",
+          "No Pure Equilibrium: Competitive Positioning (Segment A vs. B)",
+          "Worked 3×3 Matrix: Iterated Elimination & Real Pricing / Feature Battles"
         ],
         slidePath: "./slides/week03.pdf",
-        pageCount: 24,
+        pageCount: 20,
         executiveSummary: [
-          "Formulate Conjectures Before Action: In simultaneous competition, you cannot wait to see what rivals do. Model their best responses mathematically rather than assuming they will make convenient errors.",
-          "Prune Dominated Moves Systematically: Execute Iterated Elimination of Strictly Dominated Strategies (IESDS) to collapse complex multi-variable options into dominance-solvable solutions.",
-          "Compete on Capacity Rather than Homogeneous Price: In oligopolistic markets, competing in quantities (Cournot) preserves operating margins; competing purely in prices (Bertrand) triggers a race to marginal cost."
+          "Mark Best Responses One Player at a Time: Hold the rival's strategy fixed, compare first (blue) payoffs vertically for Row and second (red) payoffs horizontally for Column; cells where marks overlap are pure-strategy Nash equilibria.",
+          "Recognise Three Equilibrium Patterns & Prune Dominated Moves: Games can have one (Price Competition), two (Product Standards), or no pure equilibria (Competitive Positioning), and larger matrices can be simplified step by step via Iterated Elimination of Strictly Dominated Strategies.",
+          "Defend the Business Logic Behind the Payoffs: Strategic stability does not guarantee collective desirability (High–High vs. Low–Low), and mechanical matrix solving is only persuasive when the underlying payoff rankings match real firm incentives."
         ],
         caseAnalysis: {
           title: "Airbus vs. Boeing: Wide-Body Capacity Allocation & Duopoly Preemption",
@@ -1281,34 +1256,34 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
       },
       {
         id: 4,
-        title: "Mixed Strategies & Randomization in Strategy",
-        chineseTitle: "混合策略與隨機化決策",
+        title: "Mixed Strategies",
+        chineseTitle: "混合策略：隨機化、預期收益與無差異原則",
         status: "active",
-        duration: "3 Hours • Algorithmic Strategy Seminar",
+        duration: "21 Core Slides + 7 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040211996885532677",
         recap: WEEK4_RECAP,
         coreConcepts: [
-          "Indifference Principle in Mixed Strategies",
-          "Dynamic Algorithmic Pricing & Flash Sales",
-          "Zero Pure-Strategy Equilibrium Games",
-          "Auditing Games & Corporate Compliance",
-          "Unpredictability as an Offensive Moat",
-          "Empirical Sports Econometrics (Penalty Kicks & Tennis)",
-          "Security Inspection & Cyber-Defense Resource Allocation"
+          "Pure vs. Mixed Strategies & Unpredictability",
+          "Best-Response Cycling (No Pure Equilibrium)",
+          "Expected Payoff & Cardinal Utility Values",
+          "The Indifference Condition (Cross-Player Equations)",
+          "Solving 2×2 Mixed-Strategy Nash Equilibria (p and q)",
+          "Verification by Substitution & Support Checks",
+          "Managerial Benefits, Costs & Implementation Risks of Randomisation"
         ],
         businessCases: [
-          "Amazon Dynamic Algorithmic Repricing",
-          "Target vs. Walmart Surprise Weekend Promotions",
-          "IRS Audit Selection & Financial Fraud Detection",
-          "Airline Revenue Management & Seat Class Randomization",
-          "Airport Security Patrol Randomization (Stackelberg Games)"
+          "Opening Intuition: Rock, Paper, Scissors (1/3 Uniform Mix)",
+          "Coffee Chain Promotion Timing (Mon vs. Wed: p = 0.25, q = 0.60)",
+          "Application 1: Real-Firm Promotion or Positioning Game",
+          "Application 2: Inspection, Auditing & Deterrence",
+          "Optional Extension: The BOGO Promotion Game"
         ],
         slidePath: "./slides/week04.pdf",
-        pageCount: 26,
+        pageCount: 21,
         executiveSummary: [
-          "Unpredictability as an Offensive Moat: When deterministic behaviour is unstable or exploitable (Rock-Paper-Scissors), strategic stability demands deliberate randomisation.",
-          "The Indifference Principle Engine: Your equilibrium probability p* is calculated by equalising the OTHER player's payoffs, not your own.",
-          "Defend the Larger Opportunity: In asymmetric games, the defender concentrates defensive resources on the highest-stake opportunity (Monday), leading the attacker to strike the secondary flank (Wednesday) more often."
+          "Randomisation Removes Exploitable Patterns: When best responses cycle with no overlapping cell (Rock–Paper–Scissors, Promotion Timing), choosing any single action deterministically invites counter-exploitation.",
+          "Equalise the Opponent's Payoffs, Not Your Own: Your equilibrium mix p is solved from the column player's indifference equations (p = 0.25), and your rival's mix q is solved from your own payoffs (q = 0.60)—never assume 50–50.",
+          "Interpret the Counter-Intuition & Weigh Implementation Costs: Because Monday offers larger traffic, the rival defends Monday more often (60%), leading the chain to promote more often on Wednesday (75%); in practice, weigh surprise against operational complexity and customer confusion."
         ],
         caseAnalysis: {
           title: "Coffee Chain Promotion Timing: Monday vs. Wednesday",
@@ -1347,34 +1322,34 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
       },
       {
         id: 5,
-        title: "Commitment & Strategic Moves: Credibility & Irreversibility",
-        chineseTitle: "戰略承諾、沉沒成本與未來激勵重塑",
+        title: "Commitment and Strategic Moves",
+        chineseTitle: "戰略承諾、可信度與改變未來誘因",
         status: "active",
-        duration: "3 Hours • Credibility & Irreversibility Seminar",
+        duration: "21 Core Slides + 9 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040215057498620112",
         recap: WEEK5_RECAP,
         coreConcepts: [
           "Strategic Commitment vs. Cheap Talk",
-          "Testing Credibility at Future Decision Nodes",
-          "Sequential Entry Game & Backward Induction",
-          "Four Commitment Devices (Capacity, Contracts, Public Stances, Burning Bridges)",
-          "Sunk Costs vs. Changes in Continuation Incentives",
-          "Commitment vs. Flexibility Trade-off",
-          "Costly Signalling vs. Strategic Commitment"
+          "Credibility & Backward Induction at Future Nodes",
+          "Costly Signals vs. Commitment Devices",
+          "Pure Sunk Costs vs. Changed Continuation Incentives",
+          "Four Commitment Devices (Capacity, Contract, Delegation, Architecture)",
+          "Complete Multi-Stage Entry-Commitment Game (Net Value 4 > 3)",
+          "Commitment vs. Flexibility Trade-off & Quality Checklist"
         ],
         businessCases: [
-          "TSMC Leading-Edge Fab Expansion (Preemptive CapEx)",
-          "AI Infrastructure: Dedicated Hardware vs. Cloud Contracts vs. On-Demand",
-          "Platform Exclusivity & Content Licensing Lock-in",
-          "Airline Fleet Financing Take-or-Pay Guarantees",
-          "Walmart Rural Saturation & Distribution Center Preemption"
+          "Baseline Entry Game: Enter & Accommodate (4, 3)",
+          "Supply-Contract Commitment & Complete Multi-Stage Tree (2, 4)",
+          "Application 1: Capacity or Supplier Commitment",
+          "Application 2: When a Long-Term Contract Backfires",
+          "Optional Extension: The AI Infrastructure Decision"
         ],
         slidePath: "./slides/week05.pdf",
-        pageCount: 28,
+        pageCount: 21,
         executiveSummary: [
-          "Commitment changes the game; cheap talk describes the game you wish existed: An unbacked threat has zero deterrent power when reversing or accommodating is privately optimal.",
-          "Test Credibility at the Future Decision Node: A strategic move is only credible if the threatened action is subgame-perfect and self-enforcing after the rival acts.",
-          "Sunk Costs Do Not Equal Commitment: A past cost K subtracted from both outcomes drops out of the margin. An action is a commitment device only if it changes continuation marginal costs, capacity, or penalties."
+          "Commitment Changes the Game; Cheap Talk Does Not: A verbal threat to Fight fails when Accommodate yields a higher continuation payoff (3 > 1); credibility requires an earlier, observable, costly-to-reverse change to future payoffs or actions.",
+          "Solve Before, Change the Game, Solve Again, Compare Net Value: A visible supply contract (cost 1) flips post-entry incentives to Fight (4 > 2), deters entry (2 > 0), and raises net incumbent payoff from 3 to 4.",
+          "Separate Sunk Costs from Commitment & Weigh Flexibility: A common unrecoverable expense cancels out of later choices; the best commitment is the least costly reliable change that survives environmental uncertainty."
         ],
         caseAnalysis: {
           title: "Entry Deterrence & Credible Capacity Commitment",
@@ -1413,35 +1388,33 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
       },
       {
         id: 6,
-        title: "Repeated Games: Cooperation, Punishment & Value of the Future",
+        title: "Repeated Games",
         chineseTitle: "重複博弈：合作、懲罰與未來的價值",
         status: "active",
-        duration: "3 Hours • Dynamic Strategy Workshop & Case Lab",
+        duration: "21 Core Slides + 11 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040215365813498301",
         recap: WEEK6_RECAP,
         coreConcepts: [
           "Stage Game vs. Repeated Game",
-          "Backward Induction Unraveling in Known Horizons",
-          "Three Horizons: Finite, Indefinite, Infinite",
+          "Finite-Horizon Unraveling via Backward Induction",
+          "Finite, Indefinite, and Infinite Horizons",
           "Grim Trigger vs. Tit for Tat Strategies",
-          "The Discount Factor δ (Patience & Continuation Prob)",
-          "Geometric Series Derivation: V_C = R / (1 - δ)",
-          "Critical Cooperation Threshold: δ >= (T - R) / (T - P) = 1/3",
-          "Asymmetric Relationships & Dual Thresholds",
-          "Monitoring Noise, Imperfect Signals & Forgiveness"
+          "The Discount Factor δ & Geometric-Series Valuation",
+          "Minimum Cooperation Threshold (δ ≥ 1/3 & General Formula)",
+          "Asymmetric Dual Thresholds, Monitoring Noise & Recovery"
         ],
         businessCases: [
-          "Duopoly Pricing Game (Maintain vs. Discount)",
-          "Long-Term Buyer–Supplier Relationship (Quality & Payment)",
-          "Global Container Shipping Alliances (2M & Ocean Alliance)",
-          "Convenience Store Density Treaties (7-Eleven Japan)"
+          "Repeated Price Competition (Maintain vs. Discount: δ ≥ 1/3)",
+          "Application 1: Long-Term Buyer–Supplier Relationship",
+          "Application 2: Asymmetric Buyer & Supplier Thresholds",
+          "Optional Extension: Design a Repeated Business Relationship"
         ],
         slidePath: "./slides/week06.pdf",
-        pageCount: 30,
+        pageCount: 21,
         executiveSummary: [
-          "Future interaction changes what is rational today: The shadow of the future disciplines short-term opportunism when interactions are repeated without a known terminal date.",
-          "Backward induction unravels finite horizons: In any finitely repeated Prisoner's Dilemma with a known final round, the incentive to defect in round T ripples backward to round 1.",
-          "The Grim Trigger threshold δ* = (T - R)/(T - P): Cooperation is sustainable if and only if patience δ exceeds the ratio of immediate temptation gain to total future punishment loss. In the benchmark pricing game, δ >= 1/3."
+          "Repetition Makes the Future Discipline the Present: A known final period unravels cooperation backward to period 1, whereas an ongoing indefinite horizon allows future rewards and punishments to sustain Maintain–Maintain (4, 4).",
+          "Compare Discounted Cooperation Against One-Time Deviation: Under Grim Trigger, V_C = 4/(1 − δ) beats V_D = 5 + 2δ/(1 − δ) whenever δ ≥ 1/3 (and in general whenever δ ≥ (T − R)/(T − P)).",
+          "Design for Asymmetry, Monitoring & Recovery: Asymmetric partners require two separate no-deviation checks, and under imperfect observation firms need clear attribution and forgiving recovery rules rather than accidental permanent punishment."
         ],
         caseAnalysis: {
           title: "Tacit Collusion & Grim Trigger in Duopoly Pricing & Shipping Alliances",
@@ -1480,36 +1453,34 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
       },
       {
         id: 7,
-        title: "Auctions I — Bidding, Information, and Auction Rules",
-        chineseTitle: "拍賣與競價策略（上）：四種基本拍賣機制與競價策略",
+        title: "Auctions I: Bidding, Information, and Auction Rules",
+        chineseTitle: "拍賣與競價策略（上）：競價、資訊與拍賣規則",
         status: "active",
-        duration: "3 Hours • Mechanism Design & Bidding Lab",
+        duration: "28 Core Slides + 5 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040217851693609308",
         recap: WEEK7_RECAP,
         coreConcepts: [
-          "First-Price Sealed-Bid (FPSB) Strategic Shading",
-          "Vickrey Second-Price (SPSB) Weak Dominance",
-          "English Ascending vs. Dutch Descending Formats",
-          "Private Values vs. Common Values & Winner's Curse",
-          "Revenue Equivalence Theorem & Benchmark Assumptions",
-          "Platform Proxy Bidding & Digital Ad Opportunities",
-          "Reverse Auctions & Two-Dimensional Procurement Scoring"
+          "Auctions as Allocation-and-Payment Mechanisms",
+          "Private Values vs. Common Values",
+          "Four Standard Formats (First-Price, Second-Price, English, Dutch)",
+          "Second-Price Truthful Bidding (Weak Dominance & Cutoff vs. Payment)",
+          "First-Price Bid-Shading Trade-off",
+          "Revenue Equivalence Benchmark & Winner's Curse",
+          "Proxy Bidding, Digital Ads, Spectrum Packages & Reverse Procurement"
         ],
         businessCases: [
-          "Commercial Operating License Allocation (HK$100,000 Dilemma)",
-          "Platform Proxy Bidding Mechanics (eBay Automatic Bidding)",
-          "Digital Search Advertising Clicks & Quality Scores (Google Ads)",
-          "Radio Spectrum Combinatorial Packaging (Complements & Substitutes)",
-          "Corporate Sourcing & Two-Dimensional Reverse Procurement"
+          "Opening Decision: A Licence Worth HK$100,000 (Rule A vs. Rule B)",
+          "Worked Checks: Underbidding (100 vs. 80) & Overbidding (100 vs. 110)",
+          "Proxy Bidding, Digital Advertising & Spectrum Licences",
+          "Reverse Auctions & Price–Quality Procurement Scoring",
+          "Next-Class Application: HK$50/Click Digital Ad Opportunity"
         ],
         slidePath: "./slides/week07.pdf",
-        pageCount: 31,
+        pageCount: 28,
         executiveSummary: [
-          "Auctions are formal allocation-and-payment mechanisms: when sellers do not know buyers' private willingness to pay, auction rules dictate how aggressively buyers bid.",
-          "Second-Price Truthful Revelation: in a Vickrey second-price auction, bidding your exact valuation (b = v) is a weakly dominant strategy regardless of rival behavior.",
-          "First-Price Bid Shading: bidding full value guarantees zero profit; risk-neutral bidders with uniform values shade bids to b*(v) = [(n-1)/n] · v to maximize expected surplus.",
-          "Revenue Equivalence Benchmark: under risk neutrality, symmetry, independent private values, and efficient allocation, all four canonical formats yield identical expected seller revenue.",
-          "The Winner's Curse: in common-value assets, winning implies your estimate was the most optimistic error among all bidders; rational bidding requires downward shading for adverse selection."
+          "Read the Payment Rule First: Auctions pair an allocation rule with a payment rule. In a private-value second-price auction, your bid sets the winning cutoff while a rival's bid sets payment—making truthful bidding weakly dominant.",
+          "Shade Strategically in First-Price Auctions & Beware the Winner's Curse: Paying your own bid requires balancing winning probability against surplus; in common-value auctions, winning itself signals an optimistic estimate.",
+          "Real-World Design Goes Beyond Benchmark Equivalence: Revenue equivalence is a benchmark under risk neutrality, symmetry, and independent values—in practice, proxy increments, ad relevance, spectrum complementarity, and procurement quality scores shape performance."
         ],
         caseAnalysis: {
           title: "The Commercial License Allocation: Rule A (First-Price) vs. Rule B (Second-Price)",
@@ -1525,34 +1496,33 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
       },
       {
         id: 8,
-        title: "Auctions II — Mechanism Design, Collusion & Ad Auctions",
-        chineseTitle: "拍賣與機制設計（下）：贏家詛咒防範、反共謀與機制優化",
+        title: "Auctions Part 2: Smart Auction Design",
+        chineseTitle: "拍賣與機制設計（下）：賣方、買方與平台的智慧拍賣設計",
         status: "active",
-        duration: "3 Hours • Mechanism Design & High-Tech Bidding Lab",
+        duration: "18 Core Slides + 10 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040235773405126877",
         recap: WEEK8_RECAP,
         coreConcepts: [
-          "The Winner's Curse in Common-Value Settings & Information Aggregation",
-          "Bid-Rigging Cartels & Collusion Breakdown (Open vs. Sealed Bids)",
-          "Myerson Optimal Reserve Price Derivation r* = (V_max + v_0) / 2",
-          "Generalized Second Price (GSP) Position Auctions in Search Advertising",
-          "Simultaneous Multi-Round Ascending (SMRA) Spectrum Package Auctions",
-          "Milgrom-Weber Linkage Principle & Transparency in Public Tenders"
+          "Designer Perspective: Objectives, Fallback Options & Constraints",
+          "Posted Price vs. Auction & Mapping the Environment",
+          "Format Choice: Open, Sealed-Bid, and Multi-Round",
+          "Reserve Prices: Fewer Bidders vs. Stronger Selection",
+          "Information Disclosure, Privacy & Repeated Platform Trust",
+          "Participation, Market Packaging, Quality Scoring & Bid-Rigging Safeguards",
+          "The Five-Part Design Canvas (Rule → Response → Outcome → Risk)"
         ],
         businessCases: [
-          "Google Search Ads Keyword Auctions (GSP Multi-Slot Bidding & CTR Decay)",
-          "FCC Radio Spectrum Multi-Billion Dollar Sales (Complementarities & Exposure Risk)",
-          "Public Infrastructure Construction Tenders (Breaking Bidding Rings with Sealed Bids)",
-          "Offshore Deepwater Oil Drilling Block Bidding (Adverse Selection & Signals)"
+          "Opening Decision: HK$60M Reserve vs. HK$40M & HK$50M Bids",
+          "Platform Ad Auctions (Search, Maps, YouTube, TV & Display Slots)",
+          "Building-Renovation Collusion & Bid-Rigging Patterns",
+          "Next-Class Application: Redesigning a Public Tender"
         ],
         slidePath: "./slides/week08.pdf",
-        pageCount: 56,
+        pageCount: 18,
         executiveSummary: [
-          "Mechanism Design Mindset: Move from the bidder's tactical shading to the designer's architecture, engineering rules that prevent market failures.",
-          "Curing the Winner's Curse: Open Ascending (English) formats aggregate information in real time as competitors drop out, mitigating the Winner's Curse and increasing seller revenue.",
-          "Collusion & Cartel Breakdown: Open ascending formats enable cartels through instant punishment; confidential First-Price Sealed-Bid (FPSB) formats create a dominant incentive to secretly defect, destroying bidding rings.",
-          "Optimal Reserve Prices: Setting r* = (V_max + v_0)/2 trades off higher clearing prices against unsold inventory risk; r* is independent of the number of bidders.",
-          "GSP Position Auctions: Unlike single-item Vickrey auctions, truthful bidding is not dominant in Google Ads GSP; advertisers strategically shade bids to win lower-ranked slots at steep discounts."
+          "Start With Objective, Fallback & Environment: Auctions outperform posted prices when values shift rapidly or items are unique; match open, sealed, or multi-round formats to whether bidder learning outweighs privacy and collusion risks.",
+          "Balance Reserves, Packaging & Non-Price Scoring: A reserve price protects fallback value and screens stronger entrants at the risk of fewer bidders; reward total buyer or platform value by combining price with predicted performance, quality, and compliance.",
+          "Use the Five-Part Design Canvas: Recommend one coherent mechanism and trace the causal chain—rule → bidder response → outcome → risk and proportionate safeguard."
         ],
         caseAnalysis: {
           title: "Digital Search Keyword Advertising: Generalized Second Price (GSP)",
@@ -1568,35 +1538,35 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
       },
       {
         id: 9,
-        title: "Bargaining & Negotiation — Surplus, Patience, and Deal Structure",
-        chineseTitle: "博弈論談判術與價值分配：合作剩餘、耐心程度與協議結構",
+        title: "Bargaining and Negotiation — Surplus, Patience, and Deal Structure",
+        chineseTitle: "談判與協商：合作剩餘、耐心程度與協議結構",
         status: "active",
-        duration: "3 Hours • Bilateral Bargaining & Value Division Lab",
+        duration: "19 Core Slides + 13 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040239801547579872",
         recap: WEEK9_RECAP,
         coreConcepts: [
-          "Total Cooperative Surplus F & Net Surplus [F - (d_1 + d_2)]",
-          "Nash Bargaining Solution (Axiomatic 50-50 Split of Net Gain)",
-          "Finite Alternating Offers & Backward Induction (Ultimatum to T Rounds)",
-          "Rubinstein Infinite-Horizon Alternating Offers & Patience Asymmetries (δ_1, δ_2)",
-          "First-Mover Advantage & Frictionless Limit Convergence (δ -> 1)",
-          "Multi-Issue Package Deals & Pie Expansion Beyond the Fixed-Price Trap",
-          "The Five-Part Negotiation Canvas & Zone of Possible Agreement (ZOPA)"
+          "Cooperative Surplus (X) & Feasible Agreements",
+          "Static Nash Bargaining Benchmark (Symmetric 50–50 Split & Disagreement Payoffs)",
+          "One-, Two-, and Three-Round Alternating Offers via Backward Induction",
+          "Rubinstein Infinite-Horizon Limit: Patience (δ) & First-Mover Advantage",
+          "Multi-Issue Package Trades Beyond the Single-Issue Fixed-Pie Trap",
+          "The Five-Part Negotiation Canvas & Contract Safeguards",
+          "BATNA, ZOPA, Graphical & Weighted Nash, and Unequal-Patience Rubinstein (Supplementary)"
         ],
         businessCases: [
-          "Fintech Startup Runway vs. Tier-1 Bank Strategic Financing (HK$100M Valuation Duel)",
-          "Supplier-Retailer Territory Exclusivity & Payment Milestone Package Bundling",
-          "Cross-Border Tech M&A Synergy Division & Earnout Safeguard Structures",
-          "Executive Employment Compensation Packages (Equity Vesting vs. Base Salary)"
+          "Opening HK$100M Bilateral Surplus Split & Week 8 Public Tender Debrief",
+          "Distribution Partnership Negotiation (Price, Launch Timing, Risk & Exclusivity)",
+          "Next-Class Application: Hong Kong Fintech Startup (3-Month Runway) vs. Bank",
+          "M&A Synergies, Buyer–Supplier Contracts, Venture Financing & Employment Deals"
         ],
         slidePath: "./slides/week09.pdf",
-        pageCount: 31,
+        pageCount: 19,
         executiveSummary: [
-          "Transition from Auctions to Bargaining: Move from anonymous mechanism design with multiple bidders to identified bilateral negotiations where parties create and divide cooperative surplus F.",
-          "Axiomatic Benchmark (Nash 1950): When parties have equal bargaining weights, each guarantees their disagreement payoff d_i and they split the remaining net surplus (F - d_1 - d_2) 50-50.",
-          "Backward Induction in Finite Horizon: In T-round bargaining, the last proposer holds terminal leverage. Immediate agreement occurs in Round 1 because the proposer matches the counterparty's discounted continuation value.",
-          "Rubinstein Infinite Horizon (1982): Unique stationary subgame perfect equilibrium x_1* = (1 - δ_2)/(1 - δ_1·δ_2). Impatience (low δ) destroys bargaining power; as delay vanishes (δ -> 1), shares converge to the symmetric Nash 50-50 split.",
-          "Package Trades Beyond Fixed Pies: Single-issue price bargaining creates zero-sum deadlocks; bundling non-price terms (exclusivity, payment acceleration, warranties) expands total cooperative value F."
+          "From Auctions to Bargaining: Auctions select among competing offers, whereas bargaining shapes the offer itself and divides jointly created cooperative surplus X.",
+          "Static Nash Benchmark: Under zero disagreement payoffs and equal weight, Nash splits X equally 50–50—a clean baseline that abstracts from offer sequence and delay costs.",
+          "Finite Backward Induction to Rubinstein Limit: Solving 1-, 2-, and 3-round offers reveals how last-offer leverage fades into the infinite-horizon split 1/(1+δ) vs. δ/(1+δ), where patience and proposal order govern shares.",
+          "Beyond a Fixed Pie: Trading asymmetrically valued non-price terms—timing, financing, risk allocation, control, and contingent milestones—expands total cooperative surplus X.",
+          "Five-Part Negotiation Canvas: Structure recommendations around the causal chain from cooperative surplus and Nash benchmark to Rubinstein process advantage, package trade, and safeguard."
         ],
         caseAnalysis: {
           title: "Fintech Startup vs. Regional Bank: Runway Impatience & Surplus Division",
@@ -1612,36 +1582,35 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
       },
       {
         id: 10,
-        title: "Asymmetric Information — Adverse Selection, Moral Hazard, Signalling & Screening",
+        title: "Asymmetric Information — Adverse Selection, Moral Hazard, Signalling, and Screening",
         chineseTitle: "資訊不對稱：逆向選擇、道德風險、信號傳遞與甄別機制",
         status: "active",
-        duration: "3 Hours • Hidden Information & Mechanism Design Lab",
+        duration: "20 Core Slides + 9 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040243779912057131",
         recap: WEEK10_RECAP,
         coreConcepts: [
-          "Used Device Market Unraveling (Akerlof Lemons & Continuous Truncation)",
-          "Adverse Selection (Ex-Ante Hidden Type) vs. Moral Hazard (Ex-Post Hidden Action)",
-          "Monitoring Inputs vs. Rewarding Outputs (Cost, Noise & Metric Gaming)",
-          "Costly Signalling & Separating Conditions (U_H(s) ≥ U_H(n) & U_L(n) ≥ U_L(s))",
-          "Screening Contract Menus (Interest Rate vs. Collateral & Wealth Confounders)",
-          "Pooling vs. Separating Outcomes & Supporting Trust Institutions",
-          "The 6-Step Information-Problem Canvas & Unintended Consequences"
+          "The Lemons Mechanism & Participation-Driven Quality Unraveling",
+          "Adverse Selection (Hidden Type Before Agreement) vs. Moral Hazard (Hidden Action Afterward)",
+          "Moral Hazard Remedies: Monitoring Inputs vs. Rewarding Outputs",
+          "Costly Signalling (Informed Side) vs. Screening Menus (Uninformed Side)",
+          "Pooling vs. Separating Outcomes & Imitation Credibility Tests",
+          "Trust Institutions: Warranties, Reviews, Certification, Audits & Reputation",
+          "The Six-Step Information-Problem Canvas & Unintended Consequences"
         ],
         businessCases: [
-          "Rebuild Trust in the HK Phone (Warranty Signalling vs. Buyer Moral Hazard)",
-          "Unknown Used Smartphone Market (HK$10,000 High vs. HK$2,000 Lemon Crash)",
-          "Commercial Bank Loan Menu Screening (Collateral vs. Asset-Poor Exclusion)",
-          "Enterprise Sales Compensation (Direct Audits vs. Commission Gaming)",
-          "IPO Quality Certification, Independent Audits & Seller Reputation"
+          "Week 9 Fintech Bargain Debrief & Unknown Used Device Market (HK$10,000 vs. HK$2,000)",
+          "Product Warranties & Return Policies: Quality Signal vs. Customer Carelessness",
+          "Lending Collateral Menus, Employment KPIs & Platform Reviews (OpenRice / E-Commerce)",
+          "Next-Class Application: Rebuild Trust in the HK Phone"
         ],
         slidePath: "./slides/week10.pdf",
-        pageCount: 28,
+        pageCount: 20,
         executiveSummary: [
-          "Diagnose Information Timing First: Distinguish Adverse Selection (hidden type or quality before agreement) from Moral Hazard (hidden action or effort after agreement).",
-          "Expect Participation Feedback Loops: Price affects seller participation, and seller exit shifts expected pool quality downward—treating a 50–50 pool as fixed after high-quality exit is a classic analytical failure.",
-          "Enforce Separating Credibility: A signal only separates strong from weak types when it satisfies U_H(s) ≥ U_H(n) AND U_L(n) ≥ U_L(s); weak types must find imitation strictly unprofitable.",
-          "Balance Screening Against Exclusion: Contract menus (e.g., low rate/high collateral vs. high rate/low collateral) trigger self-selection, yet high collateral can unintentionally exclude creditworthy, asset-poor borrowers.",
-          "Audit Every Unintended Consequence: Warranties invite buyer carelessness, output pay triggers metric gaming, and strict KPIs deter risk-averse talent—always run the 6-Step Information-Problem Canvas."
+          "Price Changes Participation: In hidden-quality markets, buyers price expected quality, high-quality sellers exit, and average quality unravels downward.",
+          "Diagnose Timing First: Separate Adverse Selection (hidden type or quality before agreement) from Moral Hazard (hidden action or effort after agreement).",
+          "Signalling vs. Screening: Informed parties initiate costly signals; uninformed parties design tests or contract menus—both separate types only when weak types find imitation unattractive.",
+          "Institutions Need Credibility: Warranties, reviews, certifications, audits, and reputation reduce frictions only when verification itself is trustworthy.",
+          "Audit New Incentives: Solving one information friction can trigger carelessness, exclusion, or metric gaming—apply the six-step Diagnose & Design canvas to check unintended consequences."
         ],
         caseAnalysis: {
           title: "Rebuild Trust in the HK Phone: Costly Signalling Under Skeptical Buyers",
@@ -1657,28 +1626,35 @@ import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench"
       },
       {
         id: 11,
-        title: "Course Conclusion & Executive Strategic Synthesis",
-        chineseTitle: "課程總結與高階策略實戰整合",
+        title: "Course Conclusion and Executive Synthesis — Strategic Diagnosis, Mechanism Design, and Incentive Audits",
+        chineseTitle: "課程總結與高階策略整合：策略診斷、機制設計與次生激勵審計",
         status: "active",
-        duration: "Course Synthesis • Complete Weeks 1–10 Integration",
+        duration: "16 Core Slides + 8 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040255996518703307",
         recap: WEEK11_RECAP,
         coreConcepts: [
-          "Master Game-Selection Diagnostic Flowchart (W1–W10)",
-          "Unified Three-Phase Strategic Architecture (Map, Shape, Design)",
-          "10-Week Governing Formulas & Thresholds Reference Ledger",
-          "Commitment Credibility vs. Mixed-Strategy Randomisation",
-          "Auction Design, Rubinstein Patience & Asymmetric Information Integration",
-          "Second-Order Incentive Audit (Detecting Secondary Distortions)"
+          "The Three-Phase Strategic Architecture: Map (W1–W3), Shape (W4–W6), Design (W7–W10)",
+          "Five-Gate Master Game-Selection Diagnostic Checklist (Timing, Horizon, Stability, Mechanism, Information)",
+          "Five Cross-Course Integration Principles (Credibility, Patience δ, Selection, Collusion, Side Effects)",
+          "The Second-Order Incentive Audit & Balancing Safeguards",
+          "Multi-Stage Capstone Integration & The Five-Step Executive Decision Memo Standard",
+          "Complete 10-Week Master Formula Ledger & Cross-Model Comparisons (Supplementary)"
         ],
         businessCases: [
-          "Sovereign 5G SMRA Spectrum Bidding & Post-Auction Repeated Pricing",
-          "Cash-Constrained SaaS M&A Under Code Quality Asymmetry",
-          "Hardware Capacity Commitment, Warranty Signalling & Promo Randomisation",
-          "Integrated Enterprise Telecom & OEM Hardware Tender"
+          "Week 10 Debrief: Rebuilding Trust in the HK Phone (Warranty Signalling & Moral Hazard)",
+          "Multi-Stage Capstone: ApexTel 5G SMRA Spectrum, CoreEquip OEM Trust, Runway Bargain & Retail Duopoly",
+          "Cross-Course Strategic Lever Selection Across Pricing, Tenders, M&A, and Compensation",
+          "Second-Order Incentive Audits for Capacity, Grim Trigger, Reserves, Warranties & Output Pay"
         ],
         slidePath: "",
-        pageCount: 0,
+        pageCount: 16,
+        executiveSummary: [
+          "Three-Phase Executive Progression: Phase I maps given incentives (W1–W3), Phase II reshapes expectations via mixing, commitment, and repeated play (W4–W6), and Phase III engineers auction, deal, and information rules (W7–W10).",
+          "Diagnose Before Solving: Run the Five-Gate Master Checklist—Timing, Horizon, Stability, Allocation vs. Split, and Information—before selecting any model or formula.",
+          "Unifying Cross-Course Forces: Credible commitment (W2+W5), patience δ (W6+W9), and selection/information feedback (W7+W8+W10) recur across every domain of business strategy.",
+          "Second-Order Incentive Audit: Before approving any mechanism, check who exits, who games the metric, and who retaliates—and attach balancing safeguards.",
+          "Executive Memo Cadence: Structure boardroom recommendations along one causal chain: strategic architecture → baseline failure → credible mechanism → second-order safeguard."
+        ],
         caseAnalysis: {
           title: "Capstone Cross-Course Integration: Multi-Stage Telecom Spectrum, OEM Trust & Supply Bargaining",
           subtitle: "Synthesizing Auctions (W8), Asymmetric Information (W10), Bargaining (W9) & Repeated Competition (W5–W6)",
@@ -2977,33 +2953,35 @@ const MIXED_STRATEGY_PRESETS = [
       }, [payoffs]);
 
       return (
-        <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs space-y-6">
-          <div className="border-b border-slate-100 pb-3">
-            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-xs space-y-6">
+          <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
               Strategic Interaction Lab · 2×2 Normal Form Simulator
             </div>
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 mt-0.5">
-              Payoff Matrix & Nash Equilibrium Solver
+            <h3 className="font-serif text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50 mt-0.5">
+              Payoff Matrix &amp; Nash Equilibrium Solver
             </h3>
-            <p className="text-xs text-slate-600 mt-0.5">
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               Simulate best response dynamics, pure Nash equilibria, and mixed strategy randomization probabilities via the Indifference Principle.
             </p>
           </div>
 
           {/* Preset Buttons */}
           <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-700">
-              Lecture Scenarios & Presets:
+            <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Lecture Scenarios &amp; Presets:
             </div>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lecture scenario presets">
               {MATRIX_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
+                  type="button"
+                  aria-pressed={selectedPresetId === preset.id}
                   onClick={() => handleSelectPreset(preset)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                     selectedPresetId === preset.id
-                      ? "bg-slate-900 text-white shadow-xs"
-                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                      ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 shadow-xs"
+                      : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
                   }`}
                 >
                   {preset.name}
@@ -3019,16 +2997,16 @@ const MIXED_STRATEGY_PRESETS = [
 
           {/* Interactive Matrix Display & Inputs */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7 bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-4">
-              <div className="flex items-center justify-between text-xs text-slate-600">
-                <span className="font-semibold text-slate-700">Payoff Legend:</span>
+            <div className="lg:col-span-7 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
+              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
+                <span className="font-semibold text-slate-700 dark:text-slate-300">Payoff Legend:</span>
                 <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1.5 font-medium text-blue-700">
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>
+                  <span className="flex items-center gap-1.5 font-medium text-blue-700 dark:text-blue-400">
+                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-400 inline-block" aria-hidden="true"></span>
                     {p1Name || "Row Player"}
                   </span>
-                  <span className="flex items-center gap-1.5 font-medium text-emerald-700">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
+                  <span className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400 inline-block" aria-hidden="true"></span>
                     {p2Name || "Col Player"}
                   </span>
                 </div>
@@ -3038,100 +3016,104 @@ const MIXED_STRATEGY_PRESETS = [
                 <table className="w-full border-collapse text-center">
                   <thead>
                     <tr>
-                      <th className="p-2.5 border border-slate-200 bg-slate-100/80 text-xs font-medium text-slate-500 w-1/3">
+                      <th scope="col" className="p-2.5 border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-300 w-1/3">
                         {p1Name} \ {p2Name}
                       </th>
-                      <th className="p-2.5 border border-slate-200 bg-slate-100 text-xs font-bold text-emerald-800 w-1/3">
+                      <th scope="col" className="p-2.5 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-xs font-bold text-emerald-800 dark:text-emerald-300 w-1/3">
                         {a1Name}
                       </th>
-                      <th className="p-2.5 border border-slate-200 bg-slate-100 text-xs font-bold text-emerald-800 w-1/3">
+                      <th scope="col" className="p-2.5 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-xs font-bold text-emerald-800 dark:text-emerald-300 w-1/3">
                         {a2Name}
                       </th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td className="p-2.5 border border-slate-200 bg-slate-100 text-xs font-bold text-blue-800">
+                      <th scope="row" className="p-2.5 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-xs font-bold text-blue-800 dark:text-blue-300">
                         {a1Name}
-                      </td>
+                      </th>
                       {/* (0, 0) */}
-                      <td className={`p-3 border border-slate-200 transition-colors ${
+                      <td className={`p-3 border border-slate-200 dark:border-slate-700 transition-colors ${
                         solution.equilibria.some(([r, c]) => r === 0 && c === 0)
-                          ? "bg-emerald-50/90 ring-2 ring-emerald-500"
-                          : "bg-white hover:bg-slate-50"
+                          ? "bg-emerald-50/90 dark:bg-emerald-950/50 ring-2 ring-emerald-500"
+                          : "bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                       }`}>
-                        <div className="flex items-center justify-center gap-1.5">
+                        <div className="flex items-center justify-center gap-2.5 pt-1">
                           <div className="relative">
                             <input
                               type="number"
+                              aria-label={`${p1Name} payoff when ${p1Name} plays ${a1Name} and ${p2Name} plays ${a1Name}`}
                               value={payoffs[0][0][0]}
                               onChange={(e) => handlePayoffChange(0, 0, 0, e.target.value)}
-                              className="w-13 px-1 py-1 text-center bg-white border border-slate-300 rounded text-blue-700 font-mono font-bold text-sm focus:border-blue-500 focus:outline-none"
+                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-blue-700 dark:text-blue-300 font-mono font-bold text-sm focus:border-blue-600 focus:outline-none"
                             />
                             {solution.br1[0][0] && (
-                              <span className="absolute -top-1.5 -right-1.5 px-1 bg-blue-600 text-white text-[9px] font-bold rounded-full">
-                                BR
+                              <span className="mt-1 block text-xs font-bold text-blue-700 dark:text-blue-400" title="Best response for row player">
+                                ★ BR
                               </span>
                             )}
                           </div>
-                          <span className="text-slate-400 font-bold">,</span>
+                          <span className="text-slate-600 dark:text-slate-400 font-bold" aria-hidden="true">,</span>
                           <div className="relative">
                             <input
                               type="number"
+                              aria-label={`${p2Name} payoff when ${p1Name} plays ${a1Name} and ${p2Name} plays ${a1Name}`}
                               value={payoffs[0][0][1]}
                               onChange={(e) => handlePayoffChange(0, 0, 1, e.target.value)}
-                              className="w-13 px-1 py-1 text-center bg-white border border-slate-300 rounded text-emerald-700 font-mono font-bold text-sm focus:border-emerald-500 focus:outline-none"
+                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-emerald-700 dark:text-emerald-300 font-mono font-bold text-sm focus:border-emerald-600 focus:outline-none"
                             />
                             {solution.br2[0][0] && (
-                              <span className="absolute -top-1.5 -right-1.5 px-1 bg-emerald-600 text-white text-[9px] font-bold rounded-full">
-                                BR
+                              <span className="mt-1 block text-xs font-bold text-emerald-800 dark:text-emerald-400" title="Best response for column player">
+                                ★ BR
                               </span>
                             )}
                           </div>
                         </div>
                         {solution.equilibria.some(([r, c]) => r === 0 && c === 0) && (
-                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] border border-emerald-300">
+                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-bold text-xs border border-emerald-400 dark:border-emerald-700">
                             ★ Nash Eq
                           </div>
                         )}
                       </td>
                       {/* (0, 1) */}
-                      <td className={`p-3 border border-slate-200 transition-colors ${
+                      <td className={`p-3 border border-slate-200 dark:border-slate-700 transition-colors ${
                         solution.equilibria.some(([r, c]) => r === 0 && c === 1)
-                          ? "bg-emerald-50/90 ring-2 ring-emerald-500"
-                          : "bg-white hover:bg-slate-50"
+                          ? "bg-emerald-50/90 dark:bg-emerald-950/50 ring-2 ring-emerald-500"
+                          : "bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                       }`}>
-                        <div className="flex items-center justify-center gap-1.5">
+                        <div className="flex items-center justify-center gap-2.5 pt-1">
                           <div className="relative">
                             <input
                               type="number"
+                              aria-label={`${p1Name} payoff when ${p1Name} plays ${a1Name} and ${p2Name} plays ${a2Name}`}
                               value={payoffs[0][1][0]}
                               onChange={(e) => handlePayoffChange(0, 1, 0, e.target.value)}
-                              className="w-13 px-1 py-1 text-center bg-white border border-slate-300 rounded text-blue-700 font-mono font-bold text-sm focus:border-blue-500 focus:outline-none"
+                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-blue-700 dark:text-blue-300 font-mono font-bold text-sm focus:border-blue-600 focus:outline-none"
                             />
                             {solution.br1[0][1] && (
-                              <span className="absolute -top-1.5 -right-1.5 px-1 bg-blue-600 text-white text-[9px] font-bold rounded-full">
-                                BR
+                              <span className="mt-1 block text-xs font-bold text-blue-700 dark:text-blue-400" title="Best response for row player">
+                                ★ BR
                               </span>
                             )}
                           </div>
-                          <span className="text-slate-400 font-bold">,</span>
+                          <span className="text-slate-600 dark:text-slate-400 font-bold" aria-hidden="true">,</span>
                           <div className="relative">
                             <input
                               type="number"
+                              aria-label={`${p2Name} payoff when ${p1Name} plays ${a1Name} and ${p2Name} plays ${a2Name}`}
                               value={payoffs[0][1][1]}
                               onChange={(e) => handlePayoffChange(0, 1, 1, e.target.value)}
-                              className="w-13 px-1 py-1 text-center bg-white border border-slate-300 rounded text-emerald-700 font-mono font-bold text-sm focus:border-emerald-500 focus:outline-none"
+                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-emerald-700 dark:text-emerald-300 font-mono font-bold text-sm focus:border-emerald-600 focus:outline-none"
                             />
                             {solution.br2[0][1] && (
-                              <span className="absolute -top-1.5 -right-1.5 px-1 bg-emerald-600 text-white text-[9px] font-bold rounded-full">
-                                BR
+                              <span className="mt-1 block text-xs font-bold text-emerald-800 dark:text-emerald-400" title="Best response for column player">
+                                ★ BR
                               </span>
                             )}
                           </div>
                         </div>
                         {solution.equilibria.some(([r, c]) => r === 0 && c === 1) && (
-                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] border border-emerald-300">
+                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-bold text-xs border border-emerald-400 dark:border-emerald-700">
                             ★ Nash Eq
                           </div>
                         )}
@@ -3139,87 +3121,91 @@ const MIXED_STRATEGY_PRESETS = [
                     </tr>
 
                     <tr>
-                      <td className="p-2.5 border border-slate-200 bg-slate-100 text-xs font-bold text-blue-800">
+                      <th scope="row" className="p-2.5 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-xs font-bold text-blue-800 dark:text-blue-300">
                         {a2Name}
-                      </td>
+                      </th>
                       {/* (1, 0) */}
-                      <td className={`p-3 border border-slate-200 transition-colors ${
+                      <td className={`p-3 border border-slate-200 dark:border-slate-700 transition-colors ${
                         solution.equilibria.some(([r, c]) => r === 1 && c === 0)
-                          ? "bg-emerald-50/90 ring-2 ring-emerald-500"
-                          : "bg-white hover:bg-slate-50"
+                          ? "bg-emerald-50/90 dark:bg-emerald-950/50 ring-2 ring-emerald-500"
+                          : "bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                       }`}>
-                        <div className="flex items-center justify-center gap-1.5">
+                        <div className="flex items-center justify-center gap-2.5 pt-1">
                           <div className="relative">
                             <input
                               type="number"
+                              aria-label={`${p1Name} payoff when ${p1Name} plays ${a2Name} and ${p2Name} plays ${a1Name}`}
                               value={payoffs[1][0][0]}
                               onChange={(e) => handlePayoffChange(1, 0, 0, e.target.value)}
-                              className="w-13 px-1 py-1 text-center bg-white border border-slate-300 rounded text-blue-700 font-mono font-bold text-sm focus:border-blue-500 focus:outline-none"
+                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-blue-700 dark:text-blue-300 font-mono font-bold text-sm focus:border-blue-600 focus:outline-none"
                             />
                             {solution.br1[1][0] && (
-                              <span className="absolute -top-1.5 -right-1.5 px-1 bg-blue-600 text-white text-[9px] font-bold rounded-full">
-                                BR
+                              <span className="mt-1 block text-xs font-bold text-blue-700 dark:text-blue-400" title="Best response for row player">
+                                ★ BR
                               </span>
                             )}
                           </div>
-                          <span className="text-slate-400 font-bold">,</span>
+                          <span className="text-slate-600 dark:text-slate-400 font-bold" aria-hidden="true">,</span>
                           <div className="relative">
                             <input
                               type="number"
+                              aria-label={`${p2Name} payoff when ${p1Name} plays ${a2Name} and ${p2Name} plays ${a1Name}`}
                               value={payoffs[1][0][1]}
                               onChange={(e) => handlePayoffChange(1, 0, 1, e.target.value)}
-                              className="w-13 px-1 py-1 text-center bg-white border border-slate-300 rounded text-emerald-700 font-mono font-bold text-sm focus:border-emerald-500 focus:outline-none"
+                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-emerald-700 dark:text-emerald-300 font-mono font-bold text-sm focus:border-emerald-600 focus:outline-none"
                             />
                             {solution.br2[1][0] && (
-                              <span className="absolute -top-1.5 -right-1.5 px-1 bg-emerald-600 text-white text-[9px] font-bold rounded-full">
-                                BR
+                              <span className="mt-1 block text-xs font-bold text-emerald-800 dark:text-emerald-400" title="Best response for column player">
+                                ★ BR
                               </span>
                             )}
                           </div>
                         </div>
                         {solution.equilibria.some(([r, c]) => r === 1 && c === 0) && (
-                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] border border-emerald-300">
+                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-bold text-xs border border-emerald-400 dark:border-emerald-700">
                             ★ Nash Eq
                           </div>
                         )}
                       </td>
                       {/* (1, 1) */}
-                      <td className={`p-3 border border-slate-200 transition-colors ${
+                      <td className={`p-3 border border-slate-200 dark:border-slate-700 transition-colors ${
                         solution.equilibria.some(([r, c]) => r === 1 && c === 1)
-                          ? "bg-emerald-50/90 ring-2 ring-emerald-500"
-                          : "bg-white hover:bg-slate-50"
+                          ? "bg-emerald-50/90 dark:bg-emerald-950/50 ring-2 ring-emerald-500"
+                          : "bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70"
                       }`}>
-                        <div className="flex items-center justify-center gap-1.5">
+                        <div className="flex items-center justify-center gap-2.5 pt-1">
                           <div className="relative">
                             <input
                               type="number"
+                              aria-label={`${p1Name} payoff when ${p1Name} plays ${a2Name} and ${p2Name} plays ${a2Name}`}
                               value={payoffs[1][1][0]}
                               onChange={(e) => handlePayoffChange(1, 1, 0, e.target.value)}
-                              className="w-13 px-1 py-1 text-center bg-white border border-slate-300 rounded text-blue-700 font-mono font-bold text-sm focus:border-blue-500 focus:outline-none"
+                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-blue-700 dark:text-blue-300 font-mono font-bold text-sm focus:border-blue-600 focus:outline-none"
                             />
                             {solution.br1[1][1] && (
-                              <span className="absolute -top-1.5 -right-1.5 px-1 bg-blue-600 text-white text-[9px] font-bold rounded-full">
-                                BR
+                              <span className="mt-1 block text-xs font-bold text-blue-700 dark:text-blue-400" title="Best response for row player">
+                                ★ BR
                               </span>
                             )}
                           </div>
-                          <span className="text-slate-400 font-bold">,</span>
+                          <span className="text-slate-600 dark:text-slate-400 font-bold" aria-hidden="true">,</span>
                           <div className="relative">
                             <input
                               type="number"
+                              aria-label={`${p2Name} payoff when ${p1Name} plays ${a2Name} and ${p2Name} plays ${a2Name}`}
                               value={payoffs[1][1][1]}
                               onChange={(e) => handlePayoffChange(1, 1, 1, e.target.value)}
-                              className="w-13 px-1 py-1 text-center bg-white border border-slate-300 rounded text-emerald-700 font-mono font-bold text-sm focus:border-emerald-500 focus:outline-none"
+                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-emerald-700 dark:text-emerald-300 font-mono font-bold text-sm focus:border-emerald-600 focus:outline-none"
                             />
                             {solution.br2[1][1] && (
-                              <span className="absolute -top-1.5 -right-1.5 px-1 bg-emerald-600 text-white text-[9px] font-bold rounded-full">
-                                BR
+                              <span className="mt-1 block text-xs font-bold text-emerald-800 dark:text-emerald-400" title="Best response for column player">
+                                ★ BR
                               </span>
                             )}
                           </div>
                         </div>
                         {solution.equilibria.some(([r, c]) => r === 1 && c === 1) && (
-                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px] border border-emerald-300">
+                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-bold text-xs border border-emerald-400 dark:border-emerald-700">
                             ★ Nash Eq
                           </div>
                         )}
@@ -3228,50 +3214,53 @@ const MIXED_STRATEGY_PRESETS = [
                   </tbody>
                 </table>
               </div>
-              <p className="text-[11px] text-slate-500 text-center font-mono">
+              <p className="text-xs text-slate-600 dark:text-slate-400 text-center font-mono">
                 Edit numbers in the cells above to test arbitrary normal-form games.
               </p>
             </div>
 
             {/* Strategic Analysis & Solver Results */}
-            <div className="lg:col-span-5 bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5 space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <div
+              className="lg:col-span-5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4"
+              aria-live="polite"
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
+                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
                   Equilibrium Diagnostic
                 </span>
-                <span className="text-[11px] font-mono text-slate-500">
+                <span className="text-xs font-mono text-slate-600 dark:text-slate-400">
                   {solution.equilibria.length} Pure Nash Eq
                 </span>
               </div>
 
               <div>
-                <h4 className="text-xs font-semibold text-slate-700 uppercase">
+                <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase">
                   Pure Strategy Nash Equilibria:
                 </h4>
                 {solution.equilibria.length === 0 ? (
-                  <div className="mt-1.5 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2.5">
+                  <div className="mt-1.5 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-950 dark:text-amber-200 space-y-2.5">
                     <p>
                       <strong>No Pure Strategy Nash Equilibrium exists.</strong> Best responses cycle endlessly. Rational behavior requires deliberate randomization (Mixed Strategy) so the opponent cannot anticipate moves.
                     </p>
                     {solution.hasValidMixed && solution.mixedP !== null && solution.mixedQ !== null && (
-                      <div className="pt-2 border-t border-amber-200 space-y-2">
-                        <div className="flex items-center gap-1.5 text-blue-900 font-bold font-mono text-xs">
-                          <Icon name="target" className="w-3.5 h-3.5 text-blue-600" />
+                      <div className="pt-2 border-t border-amber-200 dark:border-amber-800/60 space-y-2">
+                        <div className="flex items-center gap-1.5 text-blue-900 dark:text-blue-300 font-bold font-mono text-xs">
+                          <Icon name="target" className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
                           <span>Mixed Strategy Nash Equilibrium (MSNE):</span>
                         </div>
-                        <div className="bg-white p-3 rounded-lg border border-slate-200 space-y-1.5 text-xs font-mono">
-                          <div className="flex justify-between items-center text-slate-800">
-                            <span>{p1Name} (p*):</span>
-                            <span className="text-blue-700 font-bold">{(solution.mixedP * 100).toFixed(1)}% {a1Name}</span>
+                        <div className="bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs font-mono">
+                          <div className="flex justify-between items-center text-slate-800 dark:text-slate-200">
+                            <span>{p1Name} (<MathTex tex="p^*" />):</span>
+                            <span className="text-blue-700 dark:text-blue-400 font-bold">{(solution.mixedP * 100).toFixed(1)}% {a1Name}</span>
                           </div>
-                          <div className="flex justify-between items-center text-slate-800">
-                            <span>{p2Name} (q*):</span>
-                            <span className="text-emerald-700 font-bold">{(solution.mixedQ * 100).toFixed(1)}% {a1Name}</span>
+                          <div className="flex justify-between items-center text-slate-800 dark:text-slate-200">
+                            <span>{p2Name} (<MathTex tex="q^*" />):</span>
+                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">{(solution.mixedQ * 100).toFixed(1)}% {a1Name}</span>
                           </div>
                           {solution.mixedExpRow !== null && solution.mixedExpCol !== null && (
-                            <div className="pt-2 border-t border-slate-100 text-[11px] text-slate-600 flex justify-between">
-                              <span>E[Payoff({p1Name})]: <strong className="text-blue-800">{solution.mixedExpRow.toFixed(2)}</strong></span>
-                              <span>E[Payoff({p2Name})]: <strong className="text-emerald-800">{solution.mixedExpCol.toFixed(2)}</strong></span>
+                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 flex justify-between gap-2 flex-wrap">
+                              <span>E[Payoff({p1Name})]: <strong className="text-blue-800 dark:text-blue-300">{solution.mixedExpRow.toFixed(2)}</strong></span>
+                              <span>E[Payoff({p2Name})]: <strong className="text-emerald-800 dark:text-emerald-300">{solution.mixedExpCol.toFixed(2)}</strong></span>
                             </div>
                           )}
                         </div>
@@ -3286,14 +3275,14 @@ const MIXED_STRATEGY_PRESETS = [
                       const p1val = payoffs[r][c][0];
                       const p2val = payoffs[r][c][1];
                       return (
-                        <div key={idx} className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs flex items-center justify-between">
+                        <div key={idx} className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs flex items-center justify-between">
                           <div>
-                            <span className="font-bold text-emerald-950">[{rowAction}, {colAction}]</span>
-                            <div className="text-[11px] text-slate-600 mt-0.5">
-                              Payoffs: <span className="text-blue-700 font-mono font-bold">{p1val}</span> ({p1Name}) vs <span className="text-emerald-700 font-mono font-bold">{p2val}</span> ({p2Name})
+                            <span className="font-bold text-emerald-950 dark:text-emerald-200">[{rowAction}, {colAction}]</span>
+                            <div className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
+                              Payoffs: <span className="text-blue-700 dark:text-blue-400 font-mono font-bold">{p1val}</span> ({p1Name}) vs <span className="text-emerald-700 dark:text-emerald-400 font-mono font-bold">{p2val}</span> ({p2Name})
                             </div>
                           </div>
-                          <span className="px-2 py-0.5 bg-emerald-200 text-emerald-800 text-[10px] font-bold rounded">
+                          <span className="px-2 py-0.5 bg-emerald-200 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 text-xs font-bold rounded">
                             Stable
                           </span>
                         </div>
@@ -3326,16 +3315,16 @@ const MIXED_STRATEGY_PRESETS = [
 
       return (
         <div className="space-y-6">
-          <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
               <div>
-                <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                  Publication & Presentation Visuals
+                <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                  Publication &amp; Presentation Visuals
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mt-1">
+                <h3 className="font-serif text-lg font-semibold text-slate-900 dark:text-slate-50 mt-1">
                   GameTikz Studio — LaTeX TikZ Diagram Generator
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
                   Visual generator for extensive-form decision trees, normal-form strategic bimatrices, and mixed-strategy trees.
                 </p>
               </div>
@@ -3343,71 +3332,67 @@ const MIXED_STRATEGY_PRESETS = [
                 href="https://kochiuyu.github.io/GameTikzStudio/"
                 target="_blank"
                 rel="noreferrer"
-                className="px-3.5 py-1.5 text-xs font-medium bg-slate-900 text-white hover:bg-slate-800 rounded-lg flex items-center gap-1.5 self-start sm:self-center transition-colors"
+                className="px-3.5 py-1.5 text-xs font-medium bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg flex items-center gap-1.5 self-start sm:self-center transition-colors"
               >
-                Open Standalone Studio <Icon name="externalLink" className="w-3.5 h-3.5" />
+                Open Standalone Studio <Icon name="externalLink" className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
             </div>
 
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              <button
-                onClick={() => setActiveSnippetTab("tree")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                  activeSnippetTab === "tree" ? "bg-slate-900 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                }`}
-              >
-                Extensive Form Tree
-              </button>
-              <button
-                onClick={() => setActiveSnippetTab("matrix")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                  activeSnippetTab === "matrix" ? "bg-slate-900 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                }`}
-              >
-                Normal Form Matrix
-              </button>
-              <button
-                onClick={() => setActiveSnippetTab("mixed")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                  activeSnippetTab === "mixed" ? "bg-slate-900 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                }`}
-              >
-                Mixed Strategy Matrix
-              </button>
-              <button
-                onClick={() => setActiveSnippetTab("timeline")}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                  activeSnippetTab === "timeline" ? "bg-slate-900 text-white" : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                }`}
-              >
-                Sequential Timeline
-              </button>
+            <div
+              role="tablist"
+              aria-label="LaTeX TikZ diagram templates"
+              className="mt-4 flex flex-wrap gap-1.5"
+            >
+              {(
+                [
+                  { id: "tree", label: "Extensive Form Tree" },
+                  { id: "matrix", label: "Normal Form Matrix" },
+                  { id: "mixed", label: "Mixed Strategy Matrix" },
+                  { id: "timeline", label: "Sequential Timeline" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSnippetTab === tab.id}
+                  onClick={() => setActiveSnippetTab(tab.id)}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                    activeSnippetTab === tab.id
+                      ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950"
+                      : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
 
-            <div className="mt-4 relative bg-slate-900 rounded-lg p-4 font-mono text-xs text-slate-200 overflow-x-auto">
-              <div className="flex justify-between items-center pb-2 mb-2 border-b border-slate-800 text-[11px] text-slate-400">
+            <div className="mt-4 relative bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-lg p-4 font-mono text-xs text-slate-200 overflow-x-auto">
+              <div className="flex justify-between items-center pb-2 mb-2 border-b border-slate-800 text-xs text-slate-300">
                 <span>{currentTemplate.title} — {currentTemplate.description}</span>
                 <button
+                  type="button"
                   onClick={() => handleCopy(activeSnippetTab, currentTemplate.code)}
-                  className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-xs flex items-center gap-1 transition-colors"
+                  className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded text-xs flex items-center gap-1 transition-colors"
                 >
-                  {copiedId === activeSnippetTab ? <Icon name="check" className="w-3.5 h-3.5 text-emerald-400" /> : <Icon name="save" className="w-3.5 h-3.5" />}
-                  {copiedId === activeSnippetTab ? "Copied!" : "Copy LaTeX"}
+                  {copiedId === activeSnippetTab ? <Icon name="check" className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" /> : <Icon name="save" className="w-3.5 h-3.5" aria-hidden="true" />}
+                  <span aria-live="polite">{copiedId === activeSnippetTab ? "Copied!" : "Copy LaTeX"}</span>
                 </button>
               </div>
-              <pre className="text-slate-300 text-[11px] leading-relaxed overflow-x-auto">{currentTemplate.code}</pre>
+              <pre className="text-slate-200 text-xs leading-relaxed overflow-x-auto">{currentTemplate.code}</pre>
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs">
-            <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-slate-600">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
+            <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
               <span className="font-medium">Live Canvas: https://kochiuyu.github.io/GameTikzStudio/</span>
-              <span className="text-[11px] text-slate-500">Visual Editor</span>
+              <span className="text-xs text-slate-600 dark:text-slate-400">Visual Editor</span>
             </div>
             <iframe
               src="https://kochiuyu.github.io/GameTikzStudio/"
               title="GameTikzStudio"
-              className="w-full h-[700px] border-0"
+              className="w-full h-[700px] border-0 bg-white"
             />
           </div>
         </div>
@@ -3450,32 +3435,453 @@ const MIXED_STRATEGY_PRESETS = [
       },
     ];
 
+    const COMPLETED_WEEKS_STORAGE_KEY = "stgt_completed_weeks_v1";
+    const QUIZ_ANSWERS_STORAGE_KEY = "stgt_quiz_answers_v1";
+    const MISTAKE_BANK_STORAGE_KEY = "stgt_mistake_bank_v1";
+    const EXAM_HISTORY_STORAGE_KEY = "stgt_exam_history_v1";
+    const THEME_STORAGE_KEY = "stgt_theme_v1";
+    const BADGE_HISTORY_STORAGE_KEY = "stgt_badge_history_v1";
+
+    type MainTab = "overview" | "modules" | "tools" | "quizzes";
+    type WeekSubTab = "notes" | "simulator" | "exercise";
+    type ToolsSubTab = "matrix" | "oligopoly" | "tikz";
+
+    interface ParsedHashState {
+      activeTab: MainTab;
+      selectedWeekId: number;
+      weekSubTab: WeekSubTab;
+      toolsSubTab: ToolsSubTab;
+      quizMode: QuizMode;
+      quizWeekFilter: number | "all";
+      presentOnLoad?: boolean;
+    }
+
+    const parseHashRoute = (rawHash: string): Partial<ParsedHashState> => {
+      const cleaned = rawHash.replace(/^#\/?/, "").trim();
+      if (!cleaned) return {};
+      const [pathPart, queryPart] = cleaned.split("?");
+      const segments = pathPart.split("/").filter(Boolean);
+      if (segments.length === 0) return {};
+
+      const head = segments[0].toLowerCase();
+      if (head === "overview") {
+        return { activeTab: "overview", presentOnLoad: false };
+      }
+      if (head === "week" || head === "modules") {
+        const parsedWeek = Number(segments[1]);
+        const validWeek = Number.isInteger(parsedWeek) && parsedWeek >= 0 && parsedWeek <= 11 ? parsedWeek : 4;
+        const rawSub = (segments[2] || "").toLowerCase();
+        if (rawSub === "present") {
+          return {
+            activeTab: "modules",
+            selectedWeekId: validWeek,
+            weekSubTab: "notes",
+            presentOnLoad: true,
+          };
+        }
+        const validSub: WeekSubTab =
+          rawSub === "simulator" || rawSub === "exercise" || rawSub === "notes"
+            ? (rawSub as WeekSubTab)
+            : "notes";
+        return {
+          activeTab: "modules",
+          selectedWeekId: validWeek,
+          weekSubTab: validSub,
+          presentOnLoad: false,
+        };
+      }
+      if (head === "tools") {
+        const rawTool = (segments[1] || "").toLowerCase();
+        const validTool: ToolsSubTab =
+          rawTool === "oligopoly" || rawTool === "tikz" || rawTool === "matrix"
+            ? (rawTool as ToolsSubTab)
+            : "matrix";
+        return { activeTab: "tools", toolsSubTab: validTool, presentOnLoad: false };
+      }
+      if (head === "quizzes") {
+        const rawMode = (segments[1] || "").toLowerCase();
+        const validMode: QuizMode =
+          rawMode === "exam" || rawMode === "mistakes" || rawMode === "practice"
+            ? (rawMode as QuizMode)
+            : "practice";
+        let weekFilter: number | "all" = "all";
+        if (queryPart) {
+          const params = new URLSearchParams(queryPart);
+          const wParam = params.get("week");
+          if (wParam && wParam !== "all") {
+            const wNum = Number(wParam);
+            if (Number.isInteger(wNum) && wNum >= 1 && wNum <= 11) {
+              weekFilter = wNum;
+            }
+          }
+        }
+        return {
+          activeTab: "quizzes",
+          quizMode: validMode,
+          quizWeekFilter: weekFilter,
+          presentOnLoad: false,
+        };
+      }
+      return {};
+    };
+
+    const buildHashRoute = (
+      state: ParsedHashState & { presentingWeekId?: number | null }
+    ): string => {
+      if (state.presentingWeekId !== null && state.presentingWeekId !== undefined) {
+        return `#/week/${state.presentingWeekId}/present`;
+      }
+      if (state.activeTab === "overview") return "#/overview";
+      if (state.activeTab === "modules") return `#/week/${state.selectedWeekId}/${state.weekSubTab}`;
+      if (state.activeTab === "tools") return `#/tools/${state.toolsSubTab}`;
+      if (state.quizMode === "practice" && state.quizWeekFilter !== "all") {
+        return `#/quizzes/practice?week=${state.quizWeekFilter}`;
+      }
+      return `#/quizzes/${state.quizMode}`;
+    };
+
     function App() {
-      const [activeTab, setActiveTab] = useState<"overview" | "modules" | "tools" | "quizzes">("modules");
-      const [selectedWeekId, setSelectedWeekId] = useState<number>(4);
-      const [weekSubTab, setWeekSubTab] = useState<"notes" | "slides" | "simulator" | "exercise">("notes");
-      const [toolsSubTab, setToolsSubTab] = useState<"matrix" | "tikz">("matrix");
-      const [slideModalWeek, setSlideModalWeek] = useState<number | null>(null);
-      const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
-      const [quizWeekFilter, setQuizWeekFilter] = useState<number | "all">("all");
+      const initialRoute = useMemo(() => {
+        if (typeof window === "undefined") return {};
+        return parseHashRoute(window.location.hash);
+      }, []);
+
+      const [activeTab, setActiveTab] = useState<MainTab>(initialRoute.activeTab ?? "overview");
+      const [selectedWeekId, setSelectedWeekId] = useState<number>(initialRoute.selectedWeekId ?? 4);
+      const [weekSubTab, setWeekSubTab] = useState<WeekSubTab>(initialRoute.weekSubTab ?? "notes");
+      const [toolsSubTab, setToolsSubTab] = useState<ToolsSubTab>(initialRoute.toolsSubTab ?? "matrix");
+      const [quizMode, setQuizMode] = useState<QuizMode>(initialRoute.quizMode ?? "practice");
+      const [presentingWeekId, setPresentingWeekId] = useState<number | null>(
+        initialRoute.presentOnLoad ? (initialRoute.selectedWeekId ?? 4) : null
+      );
+      const [presentingLaunchOpts, setPresentingLaunchOpts] = useState<{
+        section: "main" | "appendix";
+        slideIndex: number;
+        nonce: number;
+      }>({ section: "main", slideIndex: 0, nonce: 0 });
+
+      const openPresenterAt = (
+        weekId: number,
+        opts?: { section?: "main" | "appendix"; slideIndex?: number }
+      ) => {
+        setPresentingLaunchOpts((prev) => ({
+          section: opts?.section ?? "main",
+          slideIndex: opts?.slideIndex ?? 0,
+          nonce: prev.nonce + 1,
+        }));
+        setPresentingWeekId(weekId);
+      };
+      const [theme, setTheme] = useState<"light" | "dark">(() => {
+        if (typeof window === "undefined") return "light";
+        try {
+          const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+          if (saved === "dark" || saved === "light") return saved;
+        } catch {
+          // ignore
+        }
+        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      });
+      const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>(() => {
+        try {
+          const raw = window.localStorage.getItem(QUIZ_ANSWERS_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      });
+      const [completedWeeks, setCompletedWeeks] = useState<number[]>(() => {
+        try {
+          const raw = window.localStorage.getItem(COMPLETED_WEEKS_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      });
+      const [mistakeBank, setMistakeBank] = useState<Record<string, MistakeEntry>>(() => {
+        try {
+          const raw = window.localStorage.getItem(MISTAKE_BANK_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      });
+      const [examHistory, setExamHistory] = useState<ExamAttemptRecord[]>(() => {
+        try {
+          const raw = window.localStorage.getItem(EXAM_HISTORY_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      });
+      const [badgeHistory, setBadgeHistory] = useState<Record<string, BadgeHistoryRecord>>(() => {
+        try {
+          const raw = window.localStorage.getItem(BADGE_HISTORY_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      });
+      const [quizWeekFilter, setQuizWeekFilter] = useState<number | "all">(initialRoute.quizWeekFilter ?? "all");
       const [showExerciseSolution, setShowExerciseSolution] = useState<boolean>(false);
       const [mobileRailOpen, setMobileRailOpen] = useState<boolean>(false);
+      const [searchOpen, setSearchOpen] = useState<boolean>(false);
+      const [progressAnnouncement, setProgressAnnouncement] = useState<string>("");
+      const [copiedLink, setCopiedLink] = useState<boolean>(false);
+
+      const mobileCloseBtnRef = useRef<HTMLButtonElement>(null);
 
       const selectedWeek = useMemo(() => {
         return CURRICULUM_DATA.find(w => w.id === selectedWeekId) || CURRICULUM_DATA[4];
       }, [selectedWeekId]);
 
       useEffect(() => {
-        setShowExerciseSolution(false);
-        if (!selectedWeek.slidePath && weekSubTab === "slides") {
-          setWeekSubTab("notes");
+        const root = document.documentElement;
+        root.classList.toggle("dark", theme === "dark");
+        root.style.colorScheme = theme;
+        try {
+          window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+        } catch {
+          // ignore storage errors
         }
-      }, [selectedWeekId, selectedWeek.slidePath, weekSubTab]);
+      }, [theme]);
 
-      const filteredQuizQuestions = useMemo(() => {
-        if (quizWeekFilter === "all") return QUIZ_QUESTIONS;
-        return QUIZ_QUESTIONS.filter(q => q.weekId === quizWeekFilter);
-      }, [quizWeekFilter]);
+      const toggleTheme = () => {
+        setTheme((prev) => {
+          const next = prev === "dark" ? "light" : "dark";
+          setProgressAnnouncement(`Switched to ${next} appearance.`);
+          return next;
+        });
+      };
+
+      useEffect(() => {
+        try {
+          window.localStorage.setItem(COMPLETED_WEEKS_STORAGE_KEY, JSON.stringify(completedWeeks));
+        } catch {
+          // ignore storage quota errors
+        }
+      }, [completedWeeks]);
+
+      useEffect(() => {
+        try {
+          window.localStorage.setItem(QUIZ_ANSWERS_STORAGE_KEY, JSON.stringify(quizAnswers));
+        } catch {
+          // ignore storage quota errors
+        }
+      }, [quizAnswers]);
+
+      useEffect(() => {
+        try {
+          window.localStorage.setItem(MISTAKE_BANK_STORAGE_KEY, JSON.stringify(mistakeBank));
+        } catch {
+          // ignore storage quota errors
+        }
+      }, [mistakeBank]);
+
+      useEffect(() => {
+        try {
+          window.localStorage.setItem(EXAM_HISTORY_STORAGE_KEY, JSON.stringify(examHistory));
+        } catch {
+          // ignore storage quota errors
+        }
+      }, [examHistory]);
+
+      useEffect(() => {
+        try {
+          window.localStorage.setItem(BADGE_HISTORY_STORAGE_KEY, JSON.stringify(badgeHistory));
+        } catch {
+          // ignore storage quota errors
+        }
+      }, [badgeHistory]);
+
+      useEffect(() => {
+        setShowExerciseSolution(false);
+      }, [selectedWeekId]);
+
+      // Bidirectional Hash Deep-Link Sync
+      useEffect(() => {
+        const nextHash = buildHashRoute({
+          activeTab,
+          selectedWeekId,
+          weekSubTab,
+          toolsSubTab,
+          quizMode,
+          quizWeekFilter,
+          presentingWeekId,
+        });
+        if (window.location.hash !== nextHash) {
+          window.location.hash = nextHash;
+        }
+      }, [activeTab, selectedWeekId, weekSubTab, toolsSubTab, quizMode, quizWeekFilter, presentingWeekId]);
+
+      useEffect(() => {
+        const onHashChange = () => {
+          const parsed = parseHashRoute(window.location.hash);
+          if (parsed.activeTab !== undefined) setActiveTab(parsed.activeTab);
+          if (parsed.selectedWeekId !== undefined) setSelectedWeekId(parsed.selectedWeekId);
+          if (parsed.weekSubTab !== undefined) setWeekSubTab(parsed.weekSubTab);
+          if (parsed.toolsSubTab !== undefined) setToolsSubTab(parsed.toolsSubTab);
+          if (parsed.quizMode !== undefined) setQuizMode(parsed.quizMode);
+          if (parsed.quizWeekFilter !== undefined) setQuizWeekFilter(parsed.quizWeekFilter);
+          if (parsed.presentOnLoad) {
+            setPresentingWeekId(parsed.selectedWeekId ?? 4);
+          } else if (parsed.presentOnLoad === false) {
+            setPresentingWeekId(null);
+          }
+        };
+        window.addEventListener("hashchange", onHashChange);
+        return () => window.removeEventListener("hashchange", onHashChange);
+      }, []);
+
+      const copyShareableLink = async () => {
+        const url = window.location.href;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(url);
+          } else {
+            throw new Error("Clipboard API unavailable");
+          }
+        } catch {
+          const el = document.createElement("textarea");
+          el.value = url;
+          el.setAttribute("readonly", "");
+          el.style.position = "absolute";
+          el.style.left = "-9999px";
+          document.body.appendChild(el);
+          el.select();
+          document.execCommand("copy");
+          document.body.removeChild(el);
+        }
+        setCopiedLink(true);
+        setProgressAnnouncement("Shareable link copied to clipboard.");
+        window.setTimeout(() => setCopiedLink(false), 2000);
+      };
+
+      // Global Cmd/Ctrl+K search shortcut & Escape handler for drawers
+      useEffect(() => {
+        const onGlobalKeyDown = (e: KeyboardEvent) => {
+          if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            setSearchOpen(prev => !prev);
+          } else if (e.key === "Escape") {
+            if (mobileRailOpen) {
+              setMobileRailOpen(false);
+            }
+          }
+        };
+        window.addEventListener("keydown", onGlobalKeyDown);
+        return () => window.removeEventListener("keydown", onGlobalKeyDown);
+      }, [mobileRailOpen]);
+
+      useEffect(() => {
+        if (mobileRailOpen) {
+          const prevOverflow = document.body.style.overflow;
+          document.body.style.overflow = "hidden";
+          const t = window.setTimeout(() => mobileCloseBtnRef.current?.focus(), 10);
+          return () => {
+            document.body.style.overflow = prevOverflow;
+            window.clearTimeout(t);
+          };
+        }
+      }, [mobileRailOpen]);
+
+      const toggleWeekCompleted = (weekId: number) => {
+        setCompletedWeeks(prev => {
+          const exists = prev.includes(weekId);
+          const next = exists ? prev.filter(id => id !== weekId) : [...prev, weekId].sort((a, b) => a - b);
+          setProgressAnnouncement(
+            exists
+              ? `Week ${weekId} marked as not completed.`
+              : `Week ${weekId} marked as studied.`
+          );
+          return next;
+        });
+      };
+
+      const recordMistake = (questionId: string, wrongIndex?: number, flagged?: boolean) => {
+        setMistakeBank(prev => {
+          const existing = prev[questionId];
+          return {
+            ...prev,
+            [questionId]: {
+              questionId,
+              missedCount: (existing?.missedCount ?? 0) + 1,
+              flagged: flagged !== undefined ? flagged : (existing?.flagged ?? false),
+              resolved: false,
+              lastWrongIndex: wrongIndex !== undefined ? wrongIndex : existing?.lastWrongIndex,
+              updatedAt: new Date().toISOString(),
+            },
+          };
+        });
+      };
+
+      const toggleQuestionFlag = (questionId: string) => {
+        setMistakeBank(prev => {
+          const existing = prev[questionId];
+          const nextFlagged = !(existing?.flagged ?? false);
+          if (!nextFlagged && (existing?.missedCount ?? 0) === 0) {
+            const copy = { ...prev };
+            delete copy[questionId];
+            return copy;
+          }
+          return {
+            ...prev,
+            [questionId]: {
+              questionId,
+              missedCount: existing?.missedCount ?? 0,
+              flagged: nextFlagged,
+              resolved: nextFlagged ? false : (existing?.resolved ?? false),
+              lastWrongIndex: existing?.lastWrongIndex,
+              updatedAt: new Date().toISOString(),
+            },
+          };
+        });
+      };
+
+      const resolveMistake = (questionId: string) => {
+        setMistakeBank(prev => {
+          const existing = prev[questionId];
+          if (!existing) return prev;
+          return {
+            ...prev,
+            [questionId]: {
+              ...existing,
+              resolved: true,
+              flagged: false,
+              updatedAt: new Date().toISOString(),
+            },
+          };
+        });
+      };
+
+      const resetAllStudyProgress = () => {
+        setCompletedWeeks([]);
+        setQuizAnswers({});
+        setMistakeBank({});
+        setExamHistory([]);
+        setProgressAnnouncement("All local study progress, quiz answers, exam history, and mistake records have been reset.");
+      };
+
+      const handleSearchNavigate = (dest: SearchDestination) => {
+        if (dest.kind === "week") {
+          setSelectedWeekId(dest.weekId);
+          setActiveTab("modules");
+          setWeekSubTab(dest.subTab);
+        } else if (dest.kind === "cases") {
+          setSelectedWeekId(dest.weekId);
+          setActiveTab("modules");
+          setWeekSubTab("exercise");
+        } else if (dest.kind === "tools") {
+          setActiveTab("tools");
+          setToolsSubTab(dest.subTab);
+        } else if (dest.kind === "quiz") {
+          setActiveTab("quizzes");
+          setQuizMode(dest.mode ?? "practice");
+          setQuizWeekFilter(dest.weekId);
+        }
+        setMobileRailOpen(false);
+      };
 
       const totalQuizAnswered = Object.keys(quizAnswers).length;
       const totalQuizCorrect = useMemo(() => {
@@ -3491,72 +3897,324 @@ const MIXED_STRATEGY_PRESETS = [
         setMobileRailOpen(false);
       };
 
+      const searchableWeeks = useMemo(() => {
+        return CURRICULUM_DATA.map((w) => ({
+          id: w.id,
+          title: w.title,
+          chineseTitle: w.chineseTitle,
+          duration: w.duration,
+          coreConcepts: w.coreConcepts,
+          businessCases: w.businessCases,
+          takeaway: w.recap?.academicTakeaway,
+        }));
+      }, []);
+
+      const searchableQuizzes = useMemo(() => {
+        return QUIZ_QUESTIONS.map((q) => ({
+          id: q.id,
+          weekId: q.weekId,
+          weekTag: q.weekTag,
+          title: q.title,
+          question: q.question,
+        }));
+      }, []);
+
+      const completedCount = completedWeeks.length;
+      const progressPct = Math.round((completedCount / CURRICULUM_DATA.length) * 100);
+
+      const allLeaderboardBadges = useMemo(
+        () =>
+          evaluateAllLeaderboardBadges({
+            completedWeeks,
+            quizAnswers,
+            questions: QUIZ_QUESTIONS,
+            examHistory,
+          }),
+        [completedWeeks, quizAnswers, examHistory]
+      );
+
+      const competencyBadges = useMemo(
+        () => allLeaderboardBadges.slice(0, 8),
+        [allLeaderboardBadges]
+      );
+
+      const strategicRadarProfile = useMemo(
+        () =>
+          computeStrategicRadarProfile({
+            completedWeeks,
+            quizAnswers,
+            questions: QUIZ_QUESTIONS,
+          }),
+        [completedWeeks, quizAnswers]
+      );
+
+      const [newlyEarnedBadge, setNewlyEarnedBadge] = useState<EvaluatedCompetencyBadge | null>(null);
+      const prevEarnedIdsRef = useRef<Set<string> | null>(null);
+
+      // Record exact ISO timestamps whenever any of the 40 competency badges is earned or mastered
+      useEffect(() => {
+        setBadgeHistory((prev) => {
+          let changed = false;
+          const next: Record<string, BadgeHistoryRecord> = { ...prev };
+          const baseNow = Date.now();
+          let offset = 0;
+
+          for (const badge of allLeaderboardBadges) {
+            const existing = next[badge.id];
+            if (badge.earned) {
+              if (!existing) {
+                const stamp = new Date(baseNow + offset).toISOString();
+                offset += 10;
+                next[badge.id] = {
+                  badgeId: badge.id,
+                  earnedAt: stamp,
+                  masteredAt: badge.mastered ? stamp : undefined,
+                  unlockedVia: badge.unlockedVia,
+                };
+                changed = true;
+              } else if (badge.mastered && !existing.masteredAt) {
+                next[badge.id] = {
+                  ...existing,
+                  masteredAt: new Date(baseNow + offset).toISOString(),
+                  unlockedVia: badge.unlockedVia,
+                };
+                offset += 10;
+                changed = true;
+              }
+            } else if (existing) {
+              delete next[badge.id];
+              changed = true;
+            }
+          }
+
+          return changed ? next : prev;
+        });
+      }, [allLeaderboardBadges]);
+
+      useEffect(() => {
+        const currentEarnedIds = new Set(
+          competencyBadges.filter((b) => b.earned).map((b) => b.id)
+        );
+        if (prevEarnedIdsRef.current === null) {
+          prevEarnedIdsRef.current = currentEarnedIds;
+          return;
+        }
+        const unlocked = competencyBadges.find(
+          (b) => b.earned && !prevEarnedIdsRef.current!.has(b.id)
+        );
+        prevEarnedIdsRef.current = currentEarnedIds;
+        if (unlocked) {
+          setNewlyEarnedBadge(unlocked);
+        }
+      }, [competencyBadges]);
+
+      useEffect(() => {
+        if (!newlyEarnedBadge) return;
+        const timer = window.setTimeout(() => setNewlyEarnedBadge(null), 6000);
+        return () => window.clearTimeout(timer);
+      }, [newlyEarnedBadge]);
+
+      const handleCompetencyAction = (action: {
+        type: "week" | "quiz" | "exam";
+        weekId?: number;
+      }) => {
+        setMobileRailOpen(false);
+        if (action.type === "week" && action.weekId !== undefined) {
+          setSelectedWeekId(action.weekId);
+          setActiveTab("modules");
+          setWeekSubTab("notes");
+        } else if (action.type === "exam") {
+          setActiveTab("quizzes");
+          setQuizMode("exam");
+        } else {
+          setActiveTab("quizzes");
+          setQuizMode("practice");
+        }
+      };
+
       const renderSidebarContent = () => (
-        <nav aria-label="Course Weeks" className="space-y-5">
-          {SIDEBAR_WEEK_GROUPS.map((group) => (
-            <div key={group.label} className="space-y-1">
-              <div className="px-2.5 text-[11px] font-semibold text-slate-400 tracking-wide">
-                {group.label}
-              </div>
-              <div className="space-y-0.5">
-                {group.items.map((item) => {
-                  const isActive = activeTab === "modules" && selectedWeekId === item.id;
-                  return (
-                    <button
-                      type="button"
-                      key={item.id}
-                      onClick={() => selectWeekFromRail(item.id)}
-                      className={`w-full px-2.5 py-2 rounded-lg text-left text-[13px] transition-colors flex items-center gap-2.5 whitespace-nowrap ${
-                        isActive
-                          ? "bg-blue-50 text-blue-900 font-semibold"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-slate-100/80 font-medium"
-                      }`}
-                    >
-                      <span
-                        className={`font-mono tabular-nums text-xs w-6 shrink-0 ${
-                          isActive ? "text-blue-700 font-semibold" : "text-slate-400"
+        <div className="space-y-4">
+          {/* Global Search Trigger */}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileRailOpen(false);
+              setSearchOpen(true);
+            }}
+            className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-left text-xs text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 transition-colors"
+            aria-label="Search course concepts, weeks, and business cases (Ctrl+K)"
+          >
+            <span className="flex items-center gap-2 truncate">
+              <svg
+                className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 shrink-0"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path strokeLinecap="round" d="m21 21-4.3-4.3" />
+              </svg>
+              <span className="truncate font-medium">Search course...</span>
+            </span>
+            <kbd className="font-mono text-xs text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 rounded shrink-0">
+              ⌘K
+            </kbd>
+          </button>
+
+          {/* Workspace Utilities Strip: Theme Toggle + Copy Shareable Link */}
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-pressed={theme === "dark"}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+            >
+              {theme === "dark" ? (
+                <svg className="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" />
+                  <path strokeLinecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+              ) : (
+                <svg className="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+              )}
+              <span>{theme === "dark" ? "Light" : "Dark"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={copyShareableLink}
+              aria-label="Copy shareable link to current view"
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+            >
+              <span>{copiedLink ? "✓ Copied" : "Copy Link"}</span>
+            </button>
+          </div>
+
+          {/* Local Study Progress Summary */}
+          <div className="px-2.5 py-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-slate-800 dark:text-slate-200">Study Progress</span>
+              <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300 font-semibold">
+                {completedCount}/{CURRICULUM_DATA.length}
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-valuenow={progressPct}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label={`Course study progress: ${completedCount} of ${CURRICULUM_DATA.length} modules completed`}
+              className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"
+            >
+              <div
+                className="h-full bg-blue-700 dark:bg-blue-500 transition-all duration-200"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+            <div className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+              Quizzes: {totalQuizCorrect}/{totalQuizAnswered || 0} correct ({QUIZ_QUESTIONS.length} total)
+            </div>
+            <SidebarCompetencyPanel
+              badges={competencyBadges}
+              leaderboardBadges={allLeaderboardBadges}
+              badgeHistory={badgeHistory}
+              radarProfile={strategicRadarProfile}
+              onTriggerAction={handleCompetencyAction}
+            />
+          </div>
+
+          <nav aria-label="Course Weeks" className="space-y-5">
+            {SIDEBAR_WEEK_GROUPS.map((group) => (
+              <div key={group.label} className="space-y-1">
+                <div className="px-2.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  {group.label}
+                </div>
+                <div className="space-y-0.5">
+                  {group.items.map((item) => {
+                    const isActive = activeTab === "modules" && selectedWeekId === item.id;
+                    const isDone = completedWeeks.includes(item.id);
+                    return (
+                      <button
+                        type="button"
+                        key={item.id}
+                        aria-current={isActive ? "page" : undefined}
+                        onClick={() => selectWeekFromRail(item.id)}
+                        className={`w-full min-h-[38px] px-2.5 py-2 rounded-lg text-left text-[13px] transition-colors flex items-center justify-between gap-2 whitespace-nowrap ${
+                          isActive
+                            ? "bg-blue-50 dark:bg-blue-950/60 text-blue-950 dark:text-blue-200 font-semibold"
+                            : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium"
                         }`}
                       >
-                        W{item.id}
-                      </span>
-                      <span className="truncate">{item.shortTitle}</span>
-                    </button>
-                  );
-                })}
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`font-mono tabular-nums text-xs w-6 shrink-0 ${
+                              isActive ? "text-blue-800 dark:text-blue-300 font-semibold" : "text-slate-600 dark:text-slate-400"
+                            }`}
+                          >
+                            W{item.id}
+                          </span>
+                          <span className="truncate">{item.shortTitle}</span>
+                        </span>
+                        {isDone && (
+                          <span
+                            className="text-emerald-700 dark:text-emerald-400 font-bold text-xs shrink-0"
+                            aria-label="Completed"
+                            title="Completed"
+                          >
+                            ✓
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-          ))}
-        </nav>
+            ))}
+          </nav>
+        </div>
       );
 
       return (
-        <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans selection:bg-blue-500/20 selection:text-blue-900">
-          {/* Clean Three-Zone Top Bar */}
-          <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 h-14 flex items-center">
+        <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B1120] text-slate-800 dark:text-slate-200 flex flex-col font-sans selection:bg-blue-500/20 selection:text-blue-900 dark:selection:text-blue-200 transition-colors">
+          <a href="#main-content" className="skip-link">
+            Skip to main content
+          </a>
+          <div className="sr-only" aria-live="polite">
+            {progressAnnouncement}
+          </div>
+
+          {/* Strict Three-Zone Executive Top Bar */}
+          <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 h-14 flex items-center">
             <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-8">
               {/* Zone 1: Single-line Brand Title (+ mobile menu button) */}
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
                   onClick={() => setMobileRailOpen(true)}
-                  className="lg:hidden p-1.5 -ml-1.5 text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-100"
+                  aria-expanded={mobileRailOpen}
+                  aria-controls="mobile-weeks-drawer"
+                  className="lg:hidden p-2 -ml-1.5 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
                   aria-label="Open course weeks menu"
                 >
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                   </svg>
                 </button>
                 <button
                   type="button"
                   onClick={() => setActiveTab("overview")}
-                  className="text-sm sm:text-base font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 focus:outline-none"
+                  className="font-serif text-sm sm:text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 rounded"
                 >
                   Strategic Thinking: Game Theory
                 </button>
               </div>
 
               {/* Zone 2: Clean Single-Line Nav Links */}
-              <nav className="hidden md:flex items-center gap-6 text-[13px] font-medium">
+              <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 text-[13px] font-medium">
                 {(
                   [
                     { id: "overview", label: "Overview" },
@@ -3570,11 +4228,12 @@ const MIXED_STRATEGY_PRESETS = [
                     <button
                       type="button"
                       key={navItem.id}
+                      aria-current={active ? "page" : undefined}
                       onClick={() => setActiveTab(navItem.id)}
                       className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 ${
                         active
-                          ? "border-blue-700 text-slate-900 font-semibold"
-                          : "border-transparent text-slate-500 hover:text-slate-900"
+                          ? "border-blue-700 dark:border-blue-400 text-slate-900 dark:text-white font-semibold"
+                          : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                       }`}
                     >
                       {navItem.label}
@@ -3586,28 +4245,20 @@ const MIXED_STRATEGY_PRESETS = [
               {/* Zone 3: Single Primary Contextual Action */}
               <div className="flex items-center shrink-0">
                 {activeTab === "modules" ? (
-                  selectedWeek?.slidePath ? (
-                    <button
-                      type="button"
-                      onClick={() => setSlideModalWeek(selectedWeekId)}
-                      className="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
-                    >
-                      View Slides
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => setWeekSubTab("simulator")}
-                      className="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
-                    >
-                      Synthesis Lab
-                    </button>
-                  )
+                  <button
+                    type="button"
+                    onClick={() => setPresentingWeekId(selectedWeekId)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    title={`Launch classroom Presenter Mode for Week ${selectedWeekId}`}
+                  >
+                    <Icon name="present" className="w-3.5 h-3.5" aria-hidden="true" />
+                    Present
+                  </button>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setActiveTab("modules")}
-                    className="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    className="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0"
                   >
                     Open Week {selectedWeekId}
                   </button>
@@ -3617,43 +4268,81 @@ const MIXED_STRATEGY_PRESETS = [
           </header>
 
           {/* Mobile Secondary Nav Bar (clean single row when md:hidden) */}
-          <div className="md:hidden border-b border-slate-200 bg-white px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs font-medium">
-            {(
-              [
-                { id: "overview", label: "Overview" },
-                { id: "modules", label: `Week ${selectedWeekId}` },
-                { id: "tools", label: "Solvers" },
-                { id: "quizzes", label: "Quizzes" },
-              ] as const
-            ).map((navItem) => (
+          <nav aria-label="Mobile navigation" className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-2 flex items-center justify-between gap-3 overflow-x-auto text-xs font-medium">
+            <div className="flex items-center gap-4">
+              {(
+                [
+                  { id: "overview", label: "Overview" },
+                  { id: "modules", label: `Week ${selectedWeekId}` },
+                  { id: "tools", label: "Solvers" },
+                  { id: "quizzes", label: "Quizzes" },
+                ] as const
+              ).map((navItem) => (
+                <button
+                  type="button"
+                  key={navItem.id}
+                  aria-current={activeTab === navItem.id ? "page" : undefined}
+                  onClick={() => setActiveTab(navItem.id)}
+                  className={`whitespace-nowrap shrink-0 py-1 ${
+                    activeTab === navItem.id ? "text-blue-800 dark:text-blue-400 font-semibold" : "text-slate-600 dark:text-slate-400"
+                  }`}
+                >
+                  {navItem.label}
+                </button>
+              ))}
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                key={navItem.id}
-                onClick={() => setActiveTab(navItem.id)}
-                className={`whitespace-nowrap shrink-0 py-0.5 ${
-                  activeTab === navItem.id ? "text-blue-700 font-semibold" : "text-slate-600"
-                }`}
+                onClick={toggleTheme}
+                aria-pressed={theme === "dark"}
+                className="px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-md shrink-0 whitespace-nowrap"
+                aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               >
-                {navItem.label}
+                {theme === "dark" ? "Light" : "Dark"}
               </button>
-            ))}
-          </div>
+              <button
+                type="button"
+                onClick={copyShareableLink}
+                className="px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-md shrink-0 whitespace-nowrap"
+                aria-label="Copy shareable link to current view"
+              >
+                {copiedLink ? "✓" : "Link"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-md shrink-0 whitespace-nowrap"
+                aria-label="Search course"
+              >
+                Search
+              </button>
+            </div>
+          </nav>
 
           {/* Mobile Slide-Out Week Drawer */}
           {mobileRailOpen && (
-            <div className="fixed inset-0 z-50 lg:hidden flex">
+            <div
+              id="mobile-weeks-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Course Modules Navigation"
+              className="fixed inset-0 z-50 lg:hidden flex"
+            >
               <div
-                className="fixed inset-0 bg-slate-900/40"
+                className="fixed inset-0 bg-slate-950/60"
+                aria-hidden="true"
                 onClick={() => setMobileRailOpen(false)}
               />
-              <aside className="relative w-72 max-w-[85vw] bg-white h-full overflow-y-auto p-5 border-r border-slate-200 shadow-xl space-y-5">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200">
-                  <span className="font-bold text-sm text-slate-900">Course Modules</span>
+              <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-slate-950 h-full overflow-y-auto p-5 border-r border-slate-200 dark:border-slate-800 shadow-xl space-y-5">
+                <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+                  <span className="font-serif font-semibold text-sm text-slate-900 dark:text-slate-50">Course Modules</span>
                   <button
+                    ref={mobileCloseBtnRef}
                     type="button"
                     onClick={() => setMobileRailOpen(false)}
-                    className="p-1 text-slate-400 hover:text-slate-700 rounded"
-                    aria-label="Close menu"
+                    className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-slate-800"
+                    aria-label="Close modules menu"
                   >
                     <Icon name="x" className="w-4 h-4" />
                   </button>
@@ -3666,213 +4355,100 @@ const MIXED_STRATEGY_PRESETS = [
           {/* Main Workspace: Persistent Left Rail + Calm Editorial Canvas */}
           <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col lg:flex-row gap-8 items-start">
             {/* Desktop Left Week Sidebar Rail */}
-            <aside className="hidden lg:block w-60 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2">
+            <aside aria-label="Course Modules Sidebar" className="hidden lg:block w-60 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2">
               {renderSidebarContent()}
             </aside>
 
             {/* Primary Content Canvas */}
-            <main className="flex-1 min-w-0 w-full">
+            <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 w-full focus:outline-none">
 
-              {/* VIEW 1: STREAMLINED COURSE OVERVIEW */}
+              {/* VIEW 1: EXECUTIVE EDITORIAL OVERVIEW & VISUAL COURSE ROADMAP */}
               {activeTab === "overview" && (
-                <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-10 space-y-10 animate-fadeIn">
-                  {/* Editorial Course Hero */}
-                  <div className="space-y-4 max-w-3xl">
-                    <div className="text-xs font-medium text-slate-500">
-                      Executive Master &amp; MBA · Prof. Chiu Yu Ko · 12 Modules
-                    </div>
-                    <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight text-balance leading-tight">
-                      Strategic Thinking: Game Theory for Business Strategy
-                    </h1>
-                    <p className="text-[15px] text-slate-600 leading-relaxed">
-                      A focused 10-week core curriculum plus a capstone synthesis covering competitive pricing, strategic commitment, repeated interaction, auctions, bargaining, and asymmetric information.
-                    </p>
-                    <div className="pt-2 flex flex-wrap items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedWeekId(0);
-                          setActiveTab("modules");
-                          setWeekSubTab("notes");
-                        }}
-                        className="px-4 py-2 text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors"
-                      >
-                        Start with Week 0
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedWeekId(11);
-                          setActiveTab("modules");
-                          setWeekSubTab("simulator");
-                        }}
-                        className="px-4 py-2 text-xs font-medium text-slate-700 hover:text-slate-900 border border-slate-200 hover:bg-slate-50 rounded-lg transition-colors"
-                      >
-                        Open Week 11 Synthesis Lab
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* 3-Step Analytical Method */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-slate-200">
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-mono tabular-nums text-blue-700 font-semibold">01. Diagnose</div>
-                      <h2 className="text-sm font-semibold text-slate-900">Map Players &amp; Timing</h2>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        Identify decision-makers, action sets, move order (simultaneous vs. sequential), and private information.
-                      </p>
-                    </div>
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-mono tabular-nums text-blue-700 font-semibold">02. Represent</div>
-                      <h2 className="text-sm font-semibold text-slate-900">Formalize Payoffs</h2>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        Structure choices into normal-form matrices or extensive game trees with explicit continuation payoffs.
-                      </p>
-                    </div>
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-mono tabular-nums text-blue-700 font-semibold">03. Solve</div>
-                      <h2 className="text-sm font-semibold text-slate-900">Predict Equilibrium</h2>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        Apply backward induction, IESDS, Nash equilibrium, and mechanism design before committing capital.
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Phase-Grouped Syllabus Index */}
-                  <div className="pt-8 border-t border-slate-200 space-y-6">
-                    <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-                      <div>
-                        <h2 className="text-lg font-bold text-slate-900">
-                          Course Syllabus (Weeks 0–11)
-                        </h2>
-                        <p className="text-sm text-slate-500">
-                          Select any week to open concise notes, interactive simulators, or slide decks.
-                        </p>
-                      </div>
-                      <span className="text-xs font-mono tabular-nums text-slate-400">
-                        10 Core Modules · 1 Synthesis
-                      </span>
-                    </div>
-
-                    <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
-                      {CURRICULUM_DATA.map((week) => (
-                        <div
-                          key={week.id}
-                          className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                        >
-                          <div className="flex items-start gap-4 min-w-0">
-                            <span className="font-mono tabular-nums text-xs font-semibold text-slate-400 w-7 pt-1 shrink-0">
-                              W{week.id}
-                            </span>
-                            <div className="min-w-0 space-y-0.5">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedWeekId(week.id);
-                                  setActiveTab("modules");
-                                  setWeekSubTab("notes");
-                                }}
-                                className="text-left text-sm font-semibold text-slate-900 hover:text-blue-700 transition-colors block"
-                              >
-                                {week.title}
-                              </button>
-                              <div className="text-xs text-slate-500">
-                                {week.chineseTitle} · {week.coreConcepts.slice(0, 2).join(" · ")}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-4 pl-11 sm:pl-0 shrink-0 text-xs font-medium">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedWeekId(week.id);
-                                setActiveTab("modules");
-                                setWeekSubTab("notes");
-                              }}
-                              className="text-slate-600 hover:text-slate-900 transition-colors whitespace-nowrap"
-                            >
-                              Read Notes
-                            </button>
-                            {week.slidePath ? (
-                              <button
-                                type="button"
-                                onClick={() => setSlideModalWeek(week.id)}
-                                className="text-blue-700 hover:text-blue-900 transition-colors whitespace-nowrap"
-                              >
-                                Slides (PDF)
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSelectedWeekId(week.id);
-                                  setActiveTab("modules");
-                                  setWeekSubTab("simulator");
-                                }}
-                                className="text-blue-700 hover:text-blue-900 transition-colors whitespace-nowrap"
-                              >
-                                Synthesis Lab
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                <OverviewRoadmapView
+                  curriculum={CURRICULUM_DATA}
+                  completedWeeks={completedWeeks}
+                  totalQuizAnswered={totalQuizAnswered}
+                  totalQuizCorrect={totalQuizCorrect}
+                  totalQuizCount={QUIZ_QUESTIONS.length}
+                  mistakeBank={mistakeBank}
+                  examHistory={examHistory}
+                  onToggleWeekCompleted={toggleWeekCompleted}
+                  onResetAllProgress={resetAllStudyProgress}
+                  onOpenWeek={(weekId, subTab) => {
+                    setSelectedWeekId(weekId);
+                    setActiveTab("modules");
+                    setWeekSubTab(subTab ?? "notes");
+                  }}
+                  onPresentWeek={(weekId) => {
+                    setSelectedWeekId(weekId);
+                    openPresenterAt(weekId);
+                  }}
+                  onOpenTool={(tool) => {
+                    setActiveTab("tools");
+                    setToolsSubTab(tool);
+                  }}
+                  onOpenQuizMode={(mode) => {
+                    setActiveTab("quizzes");
+                    setQuizMode(mode);
+                  }}
+                  competencyBadges={competencyBadges}
+                  onTriggerCompetencyAction={handleCompetencyAction}
+                />
               )}
 
               {/* VIEW 2: WEEKLY STUDY WORKSPACE */}
               {activeTab === "modules" && (
-                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-8 lg:p-10 space-y-6 animate-fadeIn">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-8 lg:p-10 space-y-6 animate-fadeIn">
                   {/* Quiet Editorial Module Header */}
-                  <div className="space-y-5 pb-5 border-b border-slate-200">
+                  <div className="space-y-5 pb-5 border-b border-slate-200 dark:border-slate-800">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-                          <span className="font-mono tabular-nums text-blue-700 font-semibold">
+                        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 font-medium">
+                          <span className="font-mono tabular-nums text-blue-800 dark:text-blue-400 font-semibold">
                             Week {selectedWeek.id} of 11
                           </span>
                           <span aria-hidden="true">·</span>
                           <span>{selectedWeek.duration}</span>
                         </div>
-                        <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight text-balance">
+                        <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight text-balance">
                           {selectedWeek.title}
                         </h1>
-                        <p className="text-xs sm:text-sm text-slate-500">
+                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                           {selectedWeek.chineseTitle}
                         </p>
                       </div>
 
-                      {/* Primary Resource Action + Prev/Next */}
+                      {/* Completion Toggle + Primary Resource Action + Prev/Next */}
                       <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                        {selectedWeek.slidePath ? (
-                          <a
-                            href={selectedWeek.slidePath}
-                            download
-                            className="px-3 py-1.5 text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
-                          >
-                            <Icon name="download" className="w-3.5 h-3.5" />
-                            PDF ({selectedWeek.pageCount}p)
-                          </a>
-                        ) : (
-                          <a
-                            href="./recaps/all-weeks-compendium.md"
-                            download
-                            className="px-3 py-1.5 text-xs font-medium border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
-                          >
-                            <Icon name="download" className="w-3.5 h-3.5" />
-                            Compendium (.md)
-                          </a>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => toggleWeekCompleted(selectedWeek.id)}
+                          aria-pressed={completedWeeks.includes(selectedWeek.id)}
+                          className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
+                            completedWeeks.includes(selectedWeek.id)
+                              ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
+                              : "bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                          }`}
+                        >
+                          {completedWeeks.includes(selectedWeek.id) ? "✓ Studied" : "Mark Complete"}
+                        </button>
 
-                        <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden text-xs">
+                        <button
+                          type="button"
+                          onClick={() => setPresentingWeekId(selectedWeek.id)}
+                          className="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                          title="Launch fullscreen classroom presentation deck for this week"
+                        >
+                          <Icon name="present" className="w-3.5 h-3.5" aria-hidden="true" />
+                          Present
+                        </button>
+
+                        <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden text-xs">
                           <button
                             type="button"
                             disabled={selectedWeekId <= 0}
                             onClick={() => setSelectedWeekId(selectedWeekId - 1)}
-                            className="px-2.5 py-1.5 text-slate-600 hover:bg-slate-50 disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                            className="px-2.5 py-1.5 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
                             aria-label="Previous week"
                           >
                             ←
@@ -3881,7 +4457,7 @@ const MIXED_STRATEGY_PRESETS = [
                             type="button"
                             disabled={selectedWeekId >= 11}
                             onClick={() => setSelectedWeekId(selectedWeekId + 1)}
-                            className="px-2.5 py-1.5 border-l border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-35 disabled:pointer-events-none transition-colors"
+                            className="px-2.5 py-1.5 border-l border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
                             aria-label="Next week"
                           >
                             →
@@ -3891,49 +4467,63 @@ const MIXED_STRATEGY_PRESETS = [
                     </div>
 
                     {/* Single Primary Workspace Tab Strip */}
-                    <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit max-w-full overflow-x-auto text-xs font-medium">
+                    <div
+                      role="tablist"
+                      aria-label="Module study views"
+                      onKeyDown={(e) => {
+                        const availableTabs: Array<"notes" | "simulator" | "exercise"> = [
+                          "notes",
+                          "simulator",
+                          "exercise",
+                        ];
+                        const idx = availableTabs.indexOf(weekSubTab);
+                        if (e.key === "ArrowRight") {
+                          e.preventDefault();
+                          setWeekSubTab(availableTabs[(idx + 1) % availableTabs.length]);
+                        } else if (e.key === "ArrowLeft") {
+                          e.preventDefault();
+                          setWeekSubTab(availableTabs[(idx - 1 + availableTabs.length) % availableTabs.length]);
+                        }
+                      }}
+                      className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 rounded-lg w-fit max-w-full overflow-x-auto text-xs font-medium"
+                    >
                       <button
                         type="button"
+                        role="tab"
+                        aria-selected={weekSubTab === "notes"}
                         onClick={() => setWeekSubTab("notes")}
                         className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
                           weekSubTab === "notes"
-                            ? "bg-white text-slate-900 shadow-xs font-semibold"
-                            : "text-slate-600 hover:text-slate-900"
+                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
+                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                         }`}
                       >
-                        Notes &amp; Proofs
+                        {CURATED_WEEK_DECKS[selectedWeekId]
+                          ? "Lecture Material"
+                          : "Notes & Proofs"}
                       </button>
-                      {selectedWeek.slidePath && (
-                        <button
-                          type="button"
-                          onClick={() => setWeekSubTab("slides")}
-                          className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                            weekSubTab === "slides"
-                              ? "bg-white text-slate-900 shadow-xs font-semibold"
-                              : "text-slate-600 hover:text-slate-900"
-                          }`}
-                        >
-                          Slides ({selectedWeek.pageCount})
-                        </button>
-                      )}
                       <button
                         type="button"
+                        role="tab"
+                        aria-selected={weekSubTab === "simulator"}
                         onClick={() => setWeekSubTab("simulator")}
                         className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
                           weekSubTab === "simulator"
-                            ? "bg-white text-slate-900 shadow-xs font-semibold"
-                            : "text-slate-600 hover:text-slate-900"
+                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
+                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                         }`}
                       >
                         Interactive Lab
                       </button>
                       <button
                         type="button"
+                        role="tab"
+                        aria-selected={weekSubTab === "exercise"}
                         onClick={() => setWeekSubTab("exercise")}
                         className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
                           weekSubTab === "exercise"
-                            ? "bg-white text-slate-900 shadow-xs font-semibold"
-                            : "text-slate-600 hover:text-slate-900"
+                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
+                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                         }`}
                       >
                         Case Challenge
@@ -3950,75 +4540,35 @@ const MIXED_STRATEGY_PRESETS = [
                         setSelectedWeekId(wId);
                         if (tab) setWeekSubTab(tab);
                       }}
+                      onPresentWeek={openPresenterAt}
                     />
-                  )}
-
-                  {/* SUBTAB 2: SLIDE VIEWER */}
-                  {weekSubTab === "slides" && (
-                    selectedWeek.slidePath ? (
-                      <div className="space-y-4">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                          <div className="text-xs text-slate-500">
-                            {selectedWeek.slidePath.split("/").pop()} · {selectedWeek.pageCount} Slides
-                          </div>
-                          <div className="flex items-center gap-3 text-xs font-medium">
-                            <a
-                              href={selectedWeek.slidePath}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-slate-600 hover:text-slate-900"
-                            >
-                              Open in Tab ↗
-                            </a>
-                            <a
-                              href={selectedWeek.slidePath}
-                              download
-                              className="px-3 py-1.5 bg-slate-900 text-white hover:bg-slate-800 rounded-lg transition-colors"
-                            >
-                              Download PDF
-                            </a>
-                          </div>
-                        </div>
-
-                        <div className="w-full bg-slate-100 rounded-xl overflow-hidden border border-slate-200 h-[650px] sm:h-[780px]">
-                          <iframe
-                            src={selectedWeek.slidePath}
-                            title={`Slides for Week ${selectedWeek.id}`}
-                            className="w-full h-full border-0"
-                          />
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="py-12 text-center space-y-4">
-                        <h3 className="text-base font-semibold text-slate-900">
-                          Week {selectedWeek.id} Uses Interactive Synthesis Tools Instead of Slides
-                        </h3>
-                        <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
-                          Explore the interactive Diagnostic Flowchart, 10-Week Formula Cheat Sheet, and Capstone Drills in the Interactive Lab.
-                        </p>
-                        <div className="flex items-center justify-center gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setWeekSubTab("simulator")}
-                            className="px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800 transition-colors"
-                          >
-                            Open Synthesis Workbench
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setWeekSubTab("notes")}
-                            className="px-4 py-2 border border-slate-200 text-slate-700 text-xs font-medium rounded-lg hover:bg-slate-50 transition-colors"
-                          >
-                            Read Notes
-                          </button>
-                        </div>
-                      </div>
-                    )
                   )}
 
                   {/* SUBTAB 3: INTERACTIVE SIMULATOR */}
                   {weekSubTab === "simulator" && (
                     <div className="space-y-6">
+                      {selectedWeekId === 3 && (
+                        <div className="p-4 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="space-y-0.5 text-xs">
+                            <div className="font-bold text-slate-900 dark:text-slate-100">
+                              Explore Week 3 Continuous Competition Models
+                            </div>
+                            <p className="text-slate-700 dark:text-slate-300">
+                              Analyze Cournot reaction curves, Stackelberg leadership, and Bertrand price competition in the interactive Oligopoly Solver.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveTab("tools");
+                              setToolsSubTab("oligopoly");
+                            }}
+                            className="px-3.5 py-2 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
+                          >
+                            Open Oligopoly Solver →
+                          </button>
+                        </div>
+                      )}
                       {selectedWeekId === 11 ? (
                         <CourseSynthesisWorkbench
                           onNavigateToWeek={(wId, tab) => {
@@ -4056,14 +4606,14 @@ const MIXED_STRATEGY_PRESETS = [
                       {selectedWeek?.caseAnalysis ? (
                         <div className="space-y-8 animate-fadeIn">
                           <div className="space-y-2 max-w-3xl">
-                            <div className="text-xs font-medium text-blue-700">
+                            <div className="text-xs font-medium text-blue-700 dark:text-blue-400">
                               Decision Challenge · Week {selectedWeek.id}
                             </div>
-                            <h2 className="text-xl font-bold text-slate-900 text-balance">
+                            <h2 className="font-serif text-xl font-semibold text-slate-900 dark:text-slate-50 text-balance">
                               {selectedWeek.caseAnalysis.title}
                             </h2>
                             {selectedWeek.caseAnalysis.subtitle && (
-                              <p className="text-sm text-slate-500">
+                              <p className="text-sm text-slate-600 dark:text-slate-400">
                                 {selectedWeek.caseAnalysis.subtitle}
                               </p>
                             )}
@@ -4071,10 +4621,10 @@ const MIXED_STRATEGY_PRESETS = [
 
                           {/* Executive Scenario */}
                           <div className="space-y-2 max-w-3xl">
-                            <div className="text-xs font-semibold text-slate-500">
+                            <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                               Scenario Context
                             </div>
-                            <p className="text-[15px] text-slate-800 leading-relaxed">
+                            <p className="text-[15px] text-slate-800 dark:text-slate-200 leading-relaxed">
                               {selectedWeek.caseAnalysis.scenario}
                             </p>
                           </div>
@@ -4093,33 +4643,33 @@ const MIXED_STRATEGY_PRESETS = [
                           {/* Payoff Matrix if applicable */}
                           {selectedWeek.caseAnalysis.matrix && (
                             <div className="space-y-3">
-                              <div className="text-xs font-semibold text-slate-700">
+                              <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
                                 Payoff Matrix: {selectedWeek.caseAnalysis.matrix.player1} vs. {selectedWeek.caseAnalysis.matrix.player2}
                               </div>
                               <div className="overflow-x-auto">
-                                <table className="w-full max-w-2xl text-xs text-center border-collapse border border-slate-200">
+                                <table className="w-full max-w-2xl text-xs text-center border-collapse border border-slate-200 dark:border-slate-700">
                                   <thead>
-                                    <tr className="border-b border-slate-200 bg-slate-50">
-                                      <th className="p-3 text-left text-slate-600 font-semibold border-r border-slate-200">
+                                    <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
+                                      <th className="p-3 text-left text-slate-600 dark:text-slate-400 font-semibold border-r border-slate-200 dark:border-slate-700">
                                         {selectedWeek.caseAnalysis.matrix.player1} \ {selectedWeek.caseAnalysis.matrix.player2}
                                       </th>
                                       {selectedWeek.caseAnalysis.matrix.actions.map((act: string, aIdx: number) => (
-                                        <th key={aIdx} className="p-3 font-semibold text-slate-800 border-r last:border-r-0 border-slate-200">
+                                        <th key={aIdx} className="p-3 font-semibold text-slate-800 dark:text-slate-200 border-r last:border-r-0 border-slate-200 dark:border-slate-700">
                                           {act}
                                         </th>
                                       ))}
                                     </tr>
                                   </thead>
-                                  <tbody className="divide-y divide-slate-200">
+                                  <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
                                     {selectedWeek.caseAnalysis.matrix.actions.map((rowAct: string, rIdx: number) => (
                                       <tr key={rIdx}>
-                                        <td className="p-3 text-left font-semibold text-slate-800 bg-slate-50/60 border-r border-slate-200">
+                                        <td className="p-3 text-left font-semibold text-slate-800 dark:text-slate-200 bg-slate-50/60 dark:bg-slate-950/60 border-r border-slate-200 dark:border-slate-700">
                                           {rowAct}
                                         </td>
                                         {selectedWeek.caseAnalysis.matrix.payoffs[rIdx].map((payoff: [string, string], cIdx: number) => (
-                                          <td key={cIdx} className="p-3 bg-white font-mono tabular-nums text-slate-900 border-r last:border-r-0 border-slate-200">
-                                            <span className="text-blue-700 font-semibold">{payoff[0]}</span>,{" "}
-                                            <span className="text-emerald-700 font-semibold">{payoff[1]}</span>
+                                          <td key={cIdx} className="p-3 bg-white dark:bg-slate-900 font-mono tabular-nums text-slate-900 dark:text-slate-100 border-r last:border-r-0 border-slate-200 dark:border-slate-700">
+                                            <span className="text-blue-700 dark:text-blue-400 font-semibold">{payoff[0]}</span>,{" "}
+                                            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{payoff[1]}</span>
                                           </td>
                                         ))}
                                       </tr>
@@ -4132,11 +4682,11 @@ const MIXED_STRATEGY_PRESETS = [
 
                           {/* Extensive Tree description */}
                           {selectedWeek.caseAnalysis.treeDescription && selectedWeek.id !== 2 && (
-                            <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-1.5 max-w-3xl">
-                              <div className="text-xs font-semibold text-slate-600">
+                            <div className="p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl space-y-1.5 max-w-3xl">
+                              <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                 Extensive-Form Sequence
                               </div>
-                              <p className="text-xs text-slate-700 font-mono leading-relaxed">
+                              <p className="text-xs text-slate-700 dark:text-slate-300 font-mono leading-relaxed">
                                 {selectedWeek.caseAnalysis.treeDescription}
                               </p>
                             </div>
@@ -4144,11 +4694,11 @@ const MIXED_STRATEGY_PRESETS = [
 
                           {/* Challenge Question */}
                           {selectedWeek.caseAnalysis.prompt && (
-                            <div className="p-5 bg-amber-50/60 border border-amber-200 rounded-xl space-y-1.5 max-w-3xl">
-                              <div className="text-xs font-semibold text-amber-900">
+                            <div className="p-5 bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl space-y-1.5 max-w-3xl">
+                              <div className="text-xs font-semibold text-amber-900 dark:text-amber-300">
                                 Your Strategic Question
                               </div>
-                              <p className="text-[15px] text-slate-900 leading-relaxed font-medium">
+                              <p className="text-[15px] text-slate-900 dark:text-slate-100 leading-relaxed font-medium">
                                 {selectedWeek.caseAnalysis.prompt}
                               </p>
                             </div>
@@ -4156,39 +4706,39 @@ const MIXED_STRATEGY_PRESETS = [
 
                           {/* Model Solution Toggle */}
                           {selectedWeek.caseAnalysis.solution && (
-                            <div className="pt-2 border-t border-slate-200 space-y-4 max-w-3xl">
+                            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-4 max-w-3xl">
                               <button
                                 type="button"
                                 onClick={() => setShowExerciseSolution(!showExerciseSolution)}
-                                className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                                className="px-4 py-2 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                               >
                                 <Icon name={showExerciseSolution ? "eyeOff" : "eye"} className="w-4 h-4" />
                                 {showExerciseSolution ? "Hide Model Solution" : "Reveal Model Solution"}
                               </button>
 
                               {showExerciseSolution && (
-                                <div className="p-5 bg-slate-50 border border-slate-200 rounded-xl space-y-4 animate-fadeIn text-sm">
+                                <div className="p-5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl space-y-4 animate-fadeIn text-sm">
                                   <div>
-                                    <div className="text-xs font-semibold text-blue-700">
+                                    <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">
                                       Equilibrium Solution
                                     </div>
-                                    <p className="font-mono text-slate-900 mt-1 font-semibold">
+                                    <p className="font-mono text-slate-900 dark:text-slate-100 mt-1 font-semibold">
                                       {selectedWeek.caseAnalysis.solution.equilibrium}
                                     </p>
                                   </div>
                                   <div>
-                                    <div className="text-xs font-semibold text-slate-600">
+                                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                       Derivation &amp; Best Responses
                                     </div>
-                                    <p className="text-slate-700 leading-relaxed mt-1">
+                                    <p className="text-slate-700 dark:text-slate-300 leading-relaxed mt-1">
                                       {selectedWeek.caseAnalysis.solution.breakdown}
                                     </p>
                                   </div>
-                                  <div className="pt-3 border-t border-slate-200">
-                                    <div className="text-xs font-semibold text-slate-600">
+                                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+                                    <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                       Executive Takeaway
                                     </div>
-                                    <p className="text-slate-900 leading-relaxed mt-1 font-medium">
+                                    <p className="text-slate-900 dark:text-slate-100 leading-relaxed mt-1 font-medium">
                                       {selectedWeek.caseAnalysis.solution.managerialTakeaway}
                                     </p>
                                   </div>
@@ -4199,24 +4749,24 @@ const MIXED_STRATEGY_PRESETS = [
                         </div>
                       ) : (
                         <div className="py-12 text-center space-y-4">
-                          <h3 className="text-base font-semibold text-slate-900">
+                          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">
                             Executive Case Analysis · Week {selectedWeek.id}
                           </h3>
-                          <p className="text-sm text-slate-500 max-w-md mx-auto">
+                          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
                             Explore the full lecture notes or jump directly to Week 1&apos;s pricing dilemma case.
                           </p>
                           <div className="flex items-center justify-center gap-3">
                             <button
                               type="button"
                               onClick={() => setWeekSubTab("notes")}
-                              className="px-3.5 py-1.5 border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium rounded-lg transition-colors"
+                              className="px-3.5 py-1.5 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium rounded-lg transition-colors"
                             >
                               Read Lecture Notes
                             </button>
                             <button
                               type="button"
                               onClick={() => setSelectedWeekId(1)}
-                              className="px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold rounded-lg transition-colors"
+                              className="px-3.5 py-1.5 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-semibold rounded-lg transition-colors"
                             >
                               Try Week 1 Case
                             </button>
@@ -4230,27 +4780,63 @@ const MIXED_STRATEGY_PRESETS = [
 
               {/* VIEW 3: TOOLS & SOLVERS */}
               {activeTab === "tools" && (
-                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-8 space-y-6 animate-fadeIn">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-8 space-y-6 animate-fadeIn">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
                     <div>
-                      <div className="text-xs font-medium text-slate-500">Interactive Strategic Calculators</div>
-                      <h1 className="text-xl font-bold text-slate-900 mt-0.5">Tools &amp; Solvers</h1>
+                      <div className="text-xs font-medium text-slate-600 dark:text-slate-400">Interactive Strategic Calculators</div>
+                      <h1 className="font-serif text-2xl font-semibold text-slate-900 dark:text-slate-50 mt-0.5">Tools &amp; Solvers</h1>
                     </div>
-                    <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg w-fit text-xs font-medium">
+                    <div
+                      role="tablist"
+                      aria-label="Select strategic solver tool"
+                      onKeyDown={(e) => {
+                        const toolsOrder: ToolsSubTab[] = ["matrix", "oligopoly", "tikz"];
+                        const idx = toolsOrder.indexOf(toolsSubTab);
+                        if (e.key === "ArrowRight") {
+                          e.preventDefault();
+                          setToolsSubTab(toolsOrder[(idx + 1) % toolsOrder.length]);
+                        } else if (e.key === "ArrowLeft") {
+                          e.preventDefault();
+                          setToolsSubTab(toolsOrder[(idx - 1 + toolsOrder.length) % toolsOrder.length]);
+                        }
+                      }}
+                      className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 rounded-lg w-fit max-w-full overflow-x-auto text-xs font-medium"
+                    >
                       <button
                         type="button"
+                        role="tab"
+                        aria-selected={toolsSubTab === "matrix"}
                         onClick={() => setToolsSubTab("matrix")}
-                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
-                          toolsSubTab === "matrix" ? "bg-white text-slate-900 shadow-xs font-semibold" : "text-slate-600 hover:text-slate-900"
+                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          toolsSubTab === "matrix"
+                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
+                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                         }`}
                       >
                         2×2 Matrix Solver
                       </button>
                       <button
                         type="button"
+                        role="tab"
+                        aria-selected={toolsSubTab === "oligopoly"}
+                        onClick={() => setToolsSubTab("oligopoly")}
+                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          toolsSubTab === "oligopoly"
+                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
+                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                        }`}
+                      >
+                        Oligopoly Solver
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={toolsSubTab === "tikz"}
                         onClick={() => setToolsSubTab("tikz")}
-                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
-                          toolsSubTab === "tikz" ? "bg-white text-slate-900 shadow-xs font-semibold" : "text-slate-600 hover:text-slate-900"
+                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                          toolsSubTab === "tikz"
+                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
+                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
                         }`}
                       >
                         GameTikz Studio
@@ -4259,231 +4845,106 @@ const MIXED_STRATEGY_PRESETS = [
                   </div>
 
                   {toolsSubTab === "matrix" && <PayoffMatrixSimulator initialPresetId="coffee_chain" />}
+                  {toolsSubTab === "oligopoly" && <OligopolySimulator />}
                   {toolsSubTab === "tikz" && <GameTikzStudioView />}
                 </div>
               )}
 
-              {/* VIEW 4: QUIZZES */}
+              {/* VIEW 4: QUIZZES, MOCK EXAMS & MISTAKE REVIEW */}
               {activeTab === "quizzes" && (
-                <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-8 lg:p-10 space-y-8 animate-fadeIn">
-                  {/* Editorial Quiz Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-slate-200">
-                    <div className="space-y-1 max-w-2xl">
-                      <div className="text-xs font-medium text-slate-500">
-                        Modules 1–10 &amp; Capstone Synthesis
-                      </div>
-                      <h1 className="text-xl sm:text-2xl font-bold text-slate-900 text-balance">
-                        Strategic Decision Quizzes
-                      </h1>
-                      <p className="text-sm text-slate-600 leading-relaxed">
-                        Self-contained scenario drills testing backward induction, Nash equilibria, mixed strategies, commitment, auctions, bargaining, and asymmetric information.
-                      </p>
-                    </div>
-
-                    <div className="shrink-0 sm:text-right space-y-1">
-                      <div className="text-xs text-slate-500 font-medium">Score</div>
-                      <div className="text-lg font-bold text-slate-900 font-mono tabular-nums">
-                        <span className="text-emerald-700">{totalQuizCorrect}</span> / {totalQuizAnswered}{" "}
-                        <span className="text-xs font-normal text-slate-400">
-                          ({QUIZ_QUESTIONS.length} total)
-                        </span>
-                      </div>
-                      {totalQuizAnswered > 0 && (
-                        <div className="flex items-center sm:justify-end gap-3 text-xs">
-                          <span className="text-slate-500 tabular-nums">
-                            {Math.round((totalQuizCorrect / totalQuizAnswered) * 100)}% accuracy
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => setQuizAnswers({})}
-                            className="text-rose-700 hover:text-rose-900 font-medium underline"
-                          >
-                            Reset
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Clean Module Filter */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setQuizWeekFilter("all")}
-                      className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 whitespace-nowrap ${
-                        quizWeekFilter === "all"
-                          ? "bg-slate-900 text-white font-semibold"
-                          : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                      }`}
-                    >
-                      All ({QUIZ_QUESTIONS.length})
-                    </button>
-                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(wId => {
-                      const count = QUIZ_QUESTIONS.filter(q => q.weekId === wId).length;
-                      const weekBadge =
-                        wId === 11 ? "Synthesis" :
-                        wId === 10 ? "Asymmetric Info" :
-                        wId === 9 ? "Bargaining" :
-                        wId === 8 ? "Mechanisms" :
-                        wId === 7 ? "Auctions I" :
-                        wId === 6 ? "Repeated Games" :
-                        wId === 5 ? "Commitment" :
-                        wId === 4 ? "Mixed" :
-                        wId === 3 ? "Nash Eq" :
-                        wId === 2 ? "Sequential" : "Dilemmas";
-                      return (
-                        <button
-                          type="button"
-                          key={wId}
-                          onClick={() => setQuizWeekFilter(wId)}
-                          className={`px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 whitespace-nowrap ${
-                            quizWeekFilter === wId
-                              ? "bg-blue-700 text-white font-semibold"
-                              : "bg-slate-100 hover:bg-slate-200 text-slate-700"
-                          }`}
-                        >
-                          W{wId}: {weekBadge} ({count})
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Clean Editorial Question Stream */}
-                  <div className="divide-y divide-slate-200">
-                    {filteredQuizQuestions.map((q, idx) => {
-                      const selected = quizAnswers[q.id];
-                      const isAnswered = selected !== undefined;
-                      const isCorrect = isAnswered && selected === q.correctIndex;
-
-                      return (
-                        <article key={q.id} className="py-7 first:pt-2 last:pb-0 space-y-4 max-w-3xl">
-                          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                            <span className="text-slate-500 font-medium">
-                              Question {idx + 1} · {q.weekTag}
-                            </span>
-                            {isAnswered && (
-                              <span
-                                className={`font-semibold ${
-                                  isCorrect ? "text-emerald-700" : "text-rose-700"
-                                }`}
-                              >
-                                {isCorrect ? "✓ Correct" : "✗ Review Rationale"}
-                              </span>
-                            )}
-                          </div>
-
-                          {q.title && (
-                            <h3 className="text-base font-bold text-slate-900 leading-snug">
-                              {q.title}
-                            </h3>
-                          )}
-
-                          {q.scenario && (
-                            <p className="text-sm text-slate-600 leading-relaxed bg-slate-50/80 border border-slate-200 rounded-lg p-4">
-                              {q.scenario}
-                            </p>
-                          )}
-
-                          <p className="text-[15px] font-semibold text-slate-900 leading-snug">
-                            {q.question}
-                          </p>
-
-                          <div className="space-y-2">
-                            {q.options.map((opt, optIdx) => (
-                              <button
-                                type="button"
-                                key={optIdx}
-                                onClick={() => setQuizAnswers(prev => ({ ...prev, [q.id]: optIdx }))}
-                                className={`w-full text-left p-3.5 rounded-lg text-sm border transition-colors flex items-start justify-between gap-3 ${
-                                  selected === optIdx
-                                    ? optIdx === q.correctIndex
-                                      ? "bg-emerald-50 border-emerald-400 text-emerald-950 font-medium"
-                                      : "bg-rose-50 border-rose-300 text-rose-950 font-medium"
-                                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                                }`}
-                              >
-                                <div className="flex items-start gap-2.5">
-                                  <span className="font-mono text-xs text-slate-400 shrink-0 mt-0.5">
-                                    {String.fromCharCode(65 + optIdx)}.
-                                  </span>
-                                  <span>{opt}</span>
-                                </div>
-                                {selected === optIdx && (
-                                  <span className="font-mono text-xs font-bold shrink-0">
-                                    {optIdx === q.correctIndex ? "✓" : "✗"}
-                                  </span>
-                                )}
-                              </button>
-                            ))}
-                          </div>
-
-                          {isAnswered && (
-                            <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg text-sm text-slate-700 space-y-1 animate-fadeIn">
-                              <div className="text-xs font-semibold text-slate-900">
-                                Strategic Rationale
-                              </div>
-                              <p className="leading-relaxed">{q.rationale}</p>
-                            </div>
-                          )}
-                        </article>
-                      );
-                    })}
-                  </div>
-                </div>
+                <ExamAndMistakeWorkbench
+                  questions={QUIZ_QUESTIONS}
+                  quizMode={quizMode}
+                  onChangeQuizMode={setQuizMode}
+                  practiceAnswers={quizAnswers}
+                  onUpdatePracticeAnswer={(qId, optIdx) =>
+                    setQuizAnswers(prev => ({ ...prev, [qId]: optIdx }))
+                  }
+                  onResetPracticeAnswers={() => {
+                    setQuizAnswers({});
+                    setProgressAnnouncement("Practice quiz responses cleared.");
+                  }}
+                  quizWeekFilter={quizWeekFilter}
+                  onChangeQuizWeekFilter={setQuizWeekFilter}
+                  mistakeBank={mistakeBank}
+                  onRecordMistake={recordMistake}
+                  onToggleFlag={toggleQuestionFlag}
+                  onResolveMistake={resolveMistake}
+                  onClearMistakeBank={() => {
+                    setMistakeBank({});
+                    setProgressAnnouncement("Mistake review queue cleared.");
+                  }}
+                  examHistory={examHistory}
+                  onSaveExamAttempt={(attempt) =>
+                    setExamHistory(prev => [attempt, ...prev].slice(0, 20))
+                  }
+                  onClearExamHistory={() => {
+                    setExamHistory([]);
+                    setProgressAnnouncement("Mock exam history cleared.");
+                  }}
+                  onNavigateToWeek={(wId, subTab) => {
+                    setSelectedWeekId(wId);
+                    setActiveTab("modules");
+                    setWeekSubTab(subTab ?? "notes");
+                  }}
+                  onAnnouncement={(msg) => setProgressAnnouncement(msg)}
+                />
               )}
             </main>
           </div>
 
-          {/* Fullscreen Slide Modal */}
-          {slideModalWeek !== null && (
-            <div className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-fadeIn">
-              <div className="bg-white rounded-xl shadow-2xl border border-slate-200 w-full max-w-5xl h-[92vh] flex flex-col overflow-hidden">
-                <div className="px-5 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-                  <div>
-                    <h4 className="text-sm font-bold text-slate-900">
-                      Week {slideModalWeek} Slide Deck · {CURRICULUM_DATA.find(w => w.id === slideModalWeek)?.title}
-                    </h4>
-                    <p className="text-xs text-slate-500">Executive Education Curriculum</p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <a
-                      href={CURRICULUM_DATA.find(w => w.id === slideModalWeek)?.slidePath}
-                      download
-                      className="px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-md flex items-center gap-1 transition-colors"
-                    >
-                      <Icon name="download" className="w-3.5 h-3.5" />
-                      Download
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => setSlideModalWeek(null)}
-                      className="p-1.5 text-slate-400 hover:text-slate-700 rounded-md transition-colors"
-                      aria-label="Close modal"
-                    >
-                      <Icon name="x" className="w-5 h-5" />
-                    </button>
-                  </div>
-                </div>
-                <div className="flex-1 bg-slate-100 p-2">
-                  <iframe
-                    src={CURRICULUM_DATA.find(w => w.id === slideModalWeek)?.slidePath}
-                    title="Slide Modal Viewer"
-                    className="w-full h-full rounded border border-slate-200 bg-white"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
+          {/* Global Command Search Dialog */}
+          <GlobalSearchModal
+            isOpen={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            weeks={searchableWeeks}
+            quizzes={searchableQuizzes}
+            onNavigate={handleSearchNavigate}
+          />
+
+          {/* Fullscreen Classroom Presenter Mode (Unified Web Curriculum Slides) */}
+          <PresenterModeModal
+            week={
+              presentingWeekId !== null
+                ? CURRICULUM_DATA.find((w) => w.id === presentingWeekId) ?? null
+                : null
+            }
+            theme={theme}
+            initialSection={presentingLaunchOpts.section}
+            initialSlideIndex={presentingLaunchOpts.slideIndex}
+            launchNonce={presentingLaunchOpts.nonce}
+            onToggleTheme={toggleTheme}
+            onClose={() => setPresentingWeekId(null)}
+            onJumpToWeekLab={(wId) => {
+              setSelectedWeekId(wId);
+              setActiveTab("modules");
+              setWeekSubTab("simulator");
+            }}
+            onJumpToWeekQuiz={(wId) => {
+              setActiveTab("quizzes");
+              setQuizMode("practice");
+              setQuizWeekFilter(wId);
+            }}
+            onPresentAnotherWeek={(wId) => {
+              setSelectedWeekId(wId);
+              openPresenterAt(wId);
+            }}
+          />
 
           {/* Quiet Academic Footer */}
-          <footer className="mt-auto border-t border-slate-200 bg-white py-5 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
+          <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-5 px-4 sm:px-6 lg:px-8 text-xs text-slate-600 dark:text-slate-400">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-              <span className="font-medium text-slate-700">
+              <span className="font-serif font-semibold text-slate-800 dark:text-slate-200">
                 Strategic Thinking: Game Theory for Business Strategy
               </span>
               <span>Executive Strategic Decision Sciences · Weeks 0–11</span>
             </div>
           </footer>
+
+          <BadgeUnlockToast
+            badge={newlyEarnedBadge}
+            onDismiss={() => setNewlyEarnedBadge(null)}
+          />
         </div>
       );
     }
