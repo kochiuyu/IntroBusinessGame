@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import type { BeamerFrameSlide, CuratedWeekDeck } from "../data/curatedDecks";
 import { BeamerSlideRenderer } from "./BeamerSlideRenderer";
 import { buildDeckOutlineSections } from "./PresenterSectionOutline";
+import { ExportPptxModal } from "./ExportPptxModal";
 
 interface UnifiedSlideWebViewProps {
   deck: CuratedWeekDeck;
@@ -12,7 +13,7 @@ interface UnifiedSlideWebViewProps {
   }) => void;
 }
 
-interface SlideWebCardProps {
+interface SlideWebSectionProps {
   slide: BeamerFrameSlide;
   indexLabel: string;
   section: "main" | "appendix";
@@ -22,7 +23,7 @@ interface SlideWebCardProps {
   onPresentAt?: UnifiedSlideWebViewProps["onPresentAt"];
 }
 
-const SlideWebCard: React.FC<SlideWebCardProps> = ({
+const SlideWebSection: React.FC<SlideWebSectionProps> = ({
   slide,
   indexLabel,
   section,
@@ -34,7 +35,7 @@ const SlideWebCard: React.FC<SlideWebCardProps> = ({
   const maxStep = slide.revealStages ? Math.max(0, slide.revealStages.length - 1) : 0;
   const hasSteps = maxStep > 0;
 
-  // On the web reading view, default to full revealed state for effortless study;
+  // On the web reading view, default to full revealed state for effortless textbook reading;
   // clicking "Step-by-Step" enters interactive walkthrough mode starting at step 0.
   const [stepModeActive, setStepModeActive] = useState(false);
   const [revealStep, setRevealStep] = useState(maxStep);
@@ -59,37 +60,41 @@ const SlideWebCard: React.FC<SlideWebCardProps> = ({
   return (
     <article
       id={`web-slide-${slide.id}`}
-      className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden scroll-mt-32"
+      className="group py-8 sm:py-10 first:pt-5 last:pb-4 scroll-mt-36"
     >
-      {/* Quiet Editorial Card Control Header */}
-      <div className="px-5 sm:px-7 py-2.5 border-b border-slate-100 dark:border-slate-800/80 bg-slate-50/70 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+      {/* Quiet Editorial Margin Bar (Unboxed, Low-Chrome) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs">
         <div className="flex items-center gap-2 min-w-0">
           <span
             className={`font-mono tabular-nums font-semibold shrink-0 ${
               section === "appendix"
                 ? "text-amber-800 dark:text-amber-300"
-                : "text-blue-700 dark:text-blue-400"
+                : "text-blue-800 dark:text-blue-400"
             }`}
           >
             {indexLabel}
           </span>
-          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
-            ·
-          </span>
-          <span className="text-slate-600 dark:text-slate-400 truncate">
-            {slide.title}
-          </span>
+          {slide.sectionTag && (
+            <>
+              <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-slate-500 dark:text-slate-400 truncate">
+                {slide.sectionTag}
+              </span>
+            </>
+          )}
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 opacity-85 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
           {hasSteps && (
             <button
               type="button"
               onClick={handleToggleStepMode}
-              className={`px-2.5 py-1 rounded-md border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-md text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 stepModeActive
-                  ? "bg-blue-700 dark:bg-blue-500 text-white border-blue-700 dark:border-blue-500"
-                  : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  ? "bg-blue-800 dark:bg-blue-500 text-white"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 hover:bg-stone-100 dark:hover:bg-slate-800/80"
               }`}
               title="Toggle interactive step-by-step classroom reveal on this slide"
             >
@@ -102,10 +107,10 @@ const SlideWebCard: React.FC<SlideWebCardProps> = ({
               type="button"
               aria-expanded={notesVisible}
               onClick={() => setLocalNotesOpen(!notesVisible)}
-              className={`px-2.5 py-1 rounded-md border text-[11px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`px-2.5 py-1 rounded-md text-[11.5px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 notesVisible
-                  ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border-slate-900 dark:border-slate-100"
-                  : "border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 hover:bg-stone-100 dark:hover:bg-slate-800/80"
               }`}
             >
               {notesVisible ? "Hide Note" : "Study Note"}
@@ -122,7 +127,7 @@ const SlideWebCard: React.FC<SlideWebCardProps> = ({
                   slideIndex,
                 })
               }
-              className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+              className="px-2.5 py-1 rounded-md text-[11.5px] font-medium text-slate-500 dark:text-slate-400 hover:text-blue-800 dark:hover:text-blue-300 hover:bg-stone-100 dark:hover:bg-slate-800/80 transition-colors cursor-pointer whitespace-nowrap"
               title={`Open Presenter Mode directly on ${indexLabel}`}
             >
               Present ↗
@@ -131,8 +136,8 @@ const SlideWebCard: React.FC<SlideWebCardProps> = ({
         </div>
       </div>
 
-      {/* Exact Same Beamer Slide Content as Presenter Mode */}
-      <div className="px-5 sm:px-8 py-6 sm:py-7">
+      {/* Seamless Editorial Textbook Content Flow (100% Parity with Presenter Mode) */}
+      <div>
         <BeamerSlideRenderer
           slide={slide}
           revealStep={stepModeActive ? revealStep : maxStep}
@@ -141,41 +146,45 @@ const SlideWebCard: React.FC<SlideWebCardProps> = ({
             setRevealStep(nextStep);
           }}
           hideRevealBar={!stepModeActive}
+          editorialWebMode
         />
       </div>
 
-      {/* Collapsible Instructor / Study Notes Drawer */}
+      {/* Collapsible Scholarly Marginalia / Instructor Notes Drawer */}
       {hasNotes && notesVisible && (
-        <div className="px-5 sm:px-8 py-4 border-t border-slate-200/80 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-950/60 space-y-2.5 text-xs animate-fadeIn">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-slate-700 dark:text-slate-300">
-              Instructor &amp; Study Notes
+        <aside
+          aria-label={`Instructor and study notes for ${slide.title}`}
+          className="mt-6 px-5 py-4 rounded-xl border border-stone-200/85 dark:border-slate-800 bg-[#F7F5F0]/80 dark:bg-slate-950/55 space-y-2.5 text-xs animate-fadeIn"
+        >
+          <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-200/70 dark:border-slate-800">
+            <span className="font-serif text-[13px] font-semibold text-slate-800 dark:text-slate-200">
+              Instructor Commentary &amp; Study Notes
             </span>
             <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
               ~{slide.speakerNotes.suggestedMinutes} min
             </span>
           </div>
 
-          <ul className="space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-4">
+          <ul className="space-y-1.5 text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-4 max-w-[68ch]">
             {slide.speakerNotes.talkingPoints.map((pt, i) => (
               <li key={i}>{pt}</li>
             ))}
           </ul>
 
           {slide.speakerNotes.bilingualCue && (
-            <p className="text-slate-600 dark:text-slate-400 pt-1">
-              <strong className="text-slate-800 dark:text-slate-200">中文要點：</strong>
+            <p className="text-[13px] text-slate-600 dark:text-slate-400 pt-1 leading-relaxed max-w-[68ch]">
+              <strong className="font-semibold text-slate-800 dark:text-slate-200">中文要點：</strong>
               {slide.speakerNotes.bilingualCue}
             </p>
           )}
 
           {slide.speakerNotes.pitfallAlert && (
-            <p className="text-amber-900 dark:text-amber-300 pt-1">
+            <p className="text-[13px] text-amber-900 dark:text-amber-300 pt-1 leading-relaxed max-w-[68ch]">
               <strong className="font-semibold">Watch out: </strong>
               {slide.speakerNotes.pitfallAlert}
             </p>
           )}
-        </div>
+        </aside>
       )}
     </article>
   );
@@ -187,6 +196,14 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
 }) => {
   const [globalShowNotes, setGlobalShowNotes] = useState(false);
   const [activeAnchorId, setActiveAnchorId] = useState<string>("main-opening");
+  const [showExportPptxModal, setShowExportPptxModal] = useState(false);
+  const [readingProgressPct, setReadingProgressPct] = useState(0);
+  const streamContainerRef = useRef<HTMLDivElement>(null);
+
+  const moduleTitle = useMemo(() => {
+    const raw = deck.mainSlides[0]?.title ?? `Week ${deck.weekId}`;
+    return raw.replace(/^Week\s+\d+\s*[:·–—-]\s*/i, "").trim() || `Week ${deck.weekId}`;
+  }, [deck.mainSlides, deck.weekId]);
 
   const mainSections = useMemo(
     () => buildDeckOutlineSections(deck.mainSlides, "main"),
@@ -218,12 +235,40 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
           setActiveAnchorId(id);
         }
       },
-      { rootMargin: "-120px 0px -65% 0px", threshold: 0.01 }
+      { rootMargin: "-130px 0px -65% 0px", threshold: 0.01 }
     );
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [mainSections, hasAppendix]);
+
+  // Smooth reading-depth progress hairline along sticky chapter bar
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateProgress = () => {
+      const el = streamContainerRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const totalScrollable = Math.max(1, el.offsetHeight - window.innerHeight * 0.55);
+      const scrolled = Math.min(totalScrollable, Math.max(0, 120 - rect.top));
+      setReadingProgressPct(Math.round((scrolled / totalScrollable) * 100));
+    };
+
+    const onScroll = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      rafId = window.requestAnimationFrame(updateProgress);
+    };
+
+    updateProgress();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [deck.weekId]);
 
   const scrollToSection = (sectionId: string) => {
     setActiveAnchorId(sectionId);
@@ -234,31 +279,56 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      {/* Unified Source-of-Truth Top Action Strip */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
-        <div className="space-y-0.5">
-          <div className="text-xs font-medium text-blue-700 dark:text-blue-400">
-            Unified Slides &amp; Notes · Same Flow as Class Projection
+    <div ref={streamContainerRef} className="space-y-6">
+      {/* Quiet Editorial Edition Action Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="space-y-0.5 min-w-0">
+          <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            Unified Lecture Monograph · Identical Flow to Class Projection
           </div>
-          <p className="text-xs text-slate-600 dark:text-slate-400 font-mono tabular-nums">
-            {deck.mainSlides.length} core slides
-            {hasAppendix ? ` · ${deck.appendixSlides.length} optional supplementary slides at the end` : ""}
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+            {deck.mainSlides.length} core frames
+            {hasAppendix ? ` · ${deck.appendixSlides.length} supplementary frames in appendix` : ""}
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             aria-pressed={globalShowNotes}
             onClick={() => setGlobalShowNotes((prev) => !prev)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
               globalShowNotes
                 ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border-slate-900 dark:border-slate-100"
-                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
+                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-stone-200 dark:border-slate-700 hover:bg-stone-50 dark:hover:bg-slate-800"
             }`}
           >
             {globalShowNotes ? "Hide All Study Notes" : "Show All Study Notes"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowExportPptxModal(true)}
+            aria-haspopup="dialog"
+            aria-expanded={showExportPptxModal}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-amber-400/80 dark:hover:border-amber-600/80 hover:bg-amber-50/40 dark:hover:bg-amber-950/30 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <svg
+              className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+              <path d="M12 17v4" />
+              <path d="M9.5 13V7h2.7a2 2 0 1 1 0 4H9.5" />
+            </svg>
+            Export PPTX
           </button>
 
           {onPresentAt && (
@@ -271,7 +341,7 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
                   slideIndex: 0,
                 })
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white transition-colors cursor-pointer whitespace-nowrap"
             >
               <svg
                 className="w-3.5 h-3.5"
@@ -293,12 +363,22 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
         </div>
       </div>
 
-      {/* Sticky Thematic Section Outline Bar (Mirrors Presenter Mode Outline) */}
+      {/* Sticky Editorial Chapter Bar with Live Reading-Depth Hairline */}
       <nav
         aria-label="Week lecture sections"
-        className="sticky top-[57px] z-20 -mx-1 px-3 py-1 rounded-xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs shadow-xs"
+        className="sticky top-[56px] z-20 -mx-6 sm:-mx-10 lg:-mx-14 px-6 sm:px-10 lg:px-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-y border-stone-200/90 dark:border-slate-800"
       >
-        <div className="flex items-center justify-between gap-2 overflow-x-auto">
+        <div
+          aria-hidden="true"
+          className="absolute top-0 left-0 right-0 h-[2px] bg-transparent overflow-hidden"
+        >
+          <div
+            className="h-full bg-blue-800 dark:bg-blue-400 transition-[width] duration-150 ease-out"
+            style={{ width: `${readingProgressPct}%` }}
+          />
+        </div>
+
+        <div className="flex items-center justify-between gap-3 overflow-x-auto py-1">
           <div className="flex items-stretch gap-1 min-w-0">
             {mainSections.map((sec) => {
               const isActive = activeAnchorId === sec.id;
@@ -322,7 +402,7 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
                   <span
                     className={`font-mono tabular-nums text-[10.5px] ${
                       isActive
-                        ? "text-blue-700 dark:text-blue-400 font-bold"
+                        ? "text-blue-800 dark:text-blue-400 font-bold"
                         : "text-slate-400 dark:text-slate-500"
                     }`}
                   >
@@ -335,7 +415,7 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2 bottom-0 h-[2px] rounded-full bg-blue-700 dark:bg-blue-400"
+                      className="absolute inset-x-2 -bottom-1 h-[2px] bg-blue-800 dark:bg-blue-400"
                     />
                   )}
                 </button>
@@ -344,7 +424,7 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
           </div>
 
           {hasAppendix && (
-            <div className="pl-2.5 border-l border-slate-200 dark:border-slate-800 shrink-0">
+            <div className="pl-3 border-l border-stone-200 dark:border-slate-800 shrink-0">
               <button
                 type="button"
                 onClick={() => scrollToSection("web-supplementary")}
@@ -355,11 +435,11 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
                     : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-medium"
                 }`}
               >
-                Supplementary ({deck.appendixSlides.length})
+                Appendix ({deck.appendixSlides.length})
                 {activeAnchorId === "web-supplementary" && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-1 bottom-0 h-[2px] rounded-full bg-amber-600 dark:bg-amber-400"
+                    className="absolute inset-x-1 -bottom-1 h-[2px] bg-amber-700 dark:bg-amber-400"
                   />
                 )}
               </button>
@@ -368,27 +448,28 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
         </div>
       </nav>
 
-      {/* CORE LECTURE SLIDES (Grouped in Exact Thematic Order) */}
-      <div className="space-y-12 max-w-4xl mx-auto">
+      {/* CORE LECTURE STREAM (Clean Borderless Editorial Textbook Flow) */}
+      <div className="space-y-12 max-w-[820px] mx-auto pt-2">
         {mainSections.map((sec) => {
           const sectionSlides = deck.mainSlides.slice(sec.startIndex, sec.endIndex + 1);
           const rangeLabel =
             sec.slideCount === 1
-              ? `Slide ${sec.startIndex + 1}`
-              : `Slides ${sec.startIndex + 1}–${sec.endIndex + 1}`;
+              ? `Frame ${sec.startIndex + 1}`
+              : `Frames ${sec.startIndex + 1}–${sec.endIndex + 1}`;
 
           return (
             <section
               key={sec.id}
               id={`web-section-${sec.id}`}
-              className="space-y-5 scroll-mt-32"
+              className="scroll-mt-36"
             >
-              <div className="flex items-baseline justify-between gap-4 pb-2 border-b border-slate-200 dark:border-slate-800">
-                <div className="flex items-baseline gap-2.5">
-                  <span className="font-mono tabular-nums text-xs font-bold text-blue-700 dark:text-blue-400">
+              {/* Chapter Section Heading */}
+              <div className="flex items-baseline justify-between gap-4 pb-3 border-b-2 border-stone-300/90 dark:border-slate-700">
+                <div className="flex items-baseline gap-3">
+                  <span className="font-mono tabular-nums text-xs font-bold text-blue-800 dark:text-blue-400">
                     {sec.keyHint.padStart(2, "0")}
                   </span>
-                  <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
+                  <h2 className="font-serif text-xl sm:text-[1.45rem] font-semibold text-slate-950 dark:text-slate-50 tracking-tight">
                     {sec.label}
                   </h2>
                 </div>
@@ -397,14 +478,15 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
                 </span>
               </div>
 
-              <div className="space-y-5">
+              {/* Continuous Hairline-Separated Textbook Slides */}
+              <div className="divide-y divide-stone-200/90 dark:divide-slate-800">
                 {sectionSlides.map((slide, offset) => {
                   const absoluteIdx = sec.startIndex + offset;
                   return (
-                    <SlideWebCard
+                    <SlideWebSection
                       key={slide.id}
                       slide={slide}
-                      indexLabel={`Slide ${String(absoluteIdx + 1).padStart(2, "0")} / ${String(deck.mainSlides.length).padStart(2, "0")}`}
+                      indexLabel={`${String(absoluteIdx + 1).padStart(2, "0")} / ${String(deck.mainSlides.length).padStart(2, "0")}`}
                       section="main"
                       slideIndex={absoluteIdx}
                       weekId={deck.weekId}
@@ -418,22 +500,22 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
           );
         })}
 
-        {/* OPTIONAL SUPPLEMENTARY SECTION AT THE END (100% Parity with Slide Appendix) */}
+        {/* OPTIONAL SUPPLEMENTARY APPENDIX (Calm Editorial Chapter Divider) */}
         {hasAppendix && (
           <section
             id="web-section-web-supplementary"
-            className="pt-8 border-t-2 border-slate-300 dark:border-slate-700 space-y-6 scroll-mt-32"
+            className="pt-10 border-t-2 border-stone-300 dark:border-slate-700 scroll-mt-36"
           >
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
-              <div className="space-y-1">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-stone-200 dark:border-slate-800">
+              <div className="space-y-1.5 max-w-2xl">
                 <div className="text-xs font-semibold text-amber-800 dark:text-amber-300">
-                  Optional Supplementary Material · Not Part of Core {deck.mainSlides.length}-Slide Count
+                  Appendix · Optional Supplementary Reference ({deck.appendixSlides.length} Frames)
                 </div>
-                <h2 className="font-serif text-2xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
-                  Supplementary Slides &amp; Reference
+                <h2 className="font-serif text-2xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight">
+                  Supplementary Material &amp; Technical Derivations
                 </h2>
-                <p className="text-xs text-slate-600 dark:text-slate-400">
-                  Identical to the Supplementary Appendix in Presenter Mode. Use for deeper payoff construction, dominance checks, sensitivity analysis, and quick revision.
+                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Identical to the Supplementary Appendix in Presenter Mode. Consult for deeper payoff construction, dominance checks, sensitivity analysis, and quick revision.
                 </p>
               </div>
 
@@ -447,19 +529,19 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
                       slideIndex: 0,
                     })
                   }
-                  className="px-3.5 py-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50/70 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100/70 dark:hover:bg-amber-900/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="px-3.5 py-2 rounded-lg border border-amber-300/90 dark:border-amber-700/80 bg-amber-50/70 dark:bg-amber-950/35 text-amber-900 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100/70 dark:hover:bg-amber-900/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  Present Supplementary ({deck.appendixSlides.length}) ↗
+                  Present Appendix ({deck.appendixSlides.length}) ↗
                 </button>
               )}
             </div>
 
-            <div className="space-y-5">
+            <div className="divide-y divide-stone-200/90 dark:divide-slate-800">
               {deck.appendixSlides.map((slide, idx) => (
-                <SlideWebCard
+                <SlideWebSection
                   key={slide.id}
                   slide={slide}
-                  indexLabel={`Supplementary S${idx + 1} / ${deck.appendixSlides.length}`}
+                  indexLabel={`Appendix S${idx + 1} / ${deck.appendixSlides.length}`}
                   section="appendix"
                   slideIndex={idx}
                   weekId={deck.weekId}
@@ -471,6 +553,18 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
           </section>
         )}
       </div>
+
+      <ExportPptxModal
+        open={showExportPptxModal}
+        week={{
+          id: deck.weekId,
+          title: moduleTitle,
+          chineseTitle: "",
+        }}
+        mainSlides={deck.mainSlides}
+        appendixSlides={deck.appendixSlides}
+        onClose={() => setShowExportPptxModal(false)}
+      />
     </div>
   );
 };

@@ -32,6 +32,10 @@ import {
 } from "./components/SidebarCompetencyPanel";
 import { PresenterModeModal } from "./components/PresenterModeModal";
 import { CURATED_WEEK_DECKS } from "./data/curatedDecks";
+import { QUIZ_QUESTIONS } from "./data/quizQuestions";
+import { PayoffMatrixSolver } from "./components/PayoffMatrixSolver";
+import { GameTikzStudio } from "./components/GameTikzStudio";
+import type { TikzExportPayload } from "./utils/tikzExport";
 
 // --- Clean Inline Lucide Icons ---
     const Icon = ({ name, className = "w-5 h-5", ...props }) => {
@@ -1669,777 +1673,7 @@ import { CURATED_WEEK_DECKS } from "./data/curatedDecks";
       }
     ];
 
-    // --- Interactive Strategy Quizzes (Weeks 1 & 2) ---
-    const QUIZ_QUESTIONS = [
-      {
-        id: "q1",
-        weekId: 1,
-        weekTag: "Week 1: Interdependence",
-        title: "Duopoly Fare Wars: Strategic Dominance in Aviation",
-        scenario: "SkyAir and AeroBlue are the only two airlines operating the lucrative non-stop Chicago to London corridor. Demand is highly price-sensitive. If both maintain Premium Fares ($1,200), each nets $50M profit. If SkyAir cuts to Discount Fare ($650) while AeroBlue stays at Premium, SkyAir captures all price-sensitive travelers, generating $70M while AeroBlue collapses to $10M. If AeroBlue discounts while SkyAir stays premium, AeroBlue gets $70M and SkyAir gets $10M. If both discount, both make only $25M due to price erosion.",
-        question: "From an executive decision perspective, what is AeroBlue's strictly dominant strategy, and what is the resulting market equilibrium if both CEOs act with uncoordinated self-interest?",
-        options: [
-          "AeroBlue should maintain Premium Fares regardless of SkyAir's choice; the equilibrium is ($50M, $50M).",
-          "AeroBlue has no dominant strategy and its move must be randomized with equal probability.",
-          "AeroBlue's dominant strategy is to Discount; both airlines discount, arriving at the Nash equilibrium ($25M, $25M).",
-          "AeroBlue should match whatever SkyAir chose in the previous quarter to maintain mutual peace."
-        ],
-        correctIndex: 2,
-        rationale: "Discounting is strictly dominant for AeroBlue: if SkyAir stays Premium, discounting yields $70M vs $50M (+20M). If SkyAir discounts, discounting yields $25M vs $10M (+15M). Since the same holds for SkyAir, both discount, landing in the Pareto-suboptimal Nash Equilibrium ($25M, $25M) — the classic Prisoner's Dilemma."
-      },
-      {
-        id: "q2",
-        weekId: 1,
-        weekTag: "Week 1: Strategic Interdependence",
-        title: "Enterprise Cloud R&D Arms Race",
-        scenario: "Two enterprise software giants are debating whether to allocate an extra $500M into proprietary Generative AI integrations. Industry revenue is fixed. If neither invests, both preserve current operating margins (Payoff: 8, 8). If Company A invests and Company B does not, Company A wins high-value enterprise migration deals (Payoff: 11, 2). If both invest, their competitive edge cancels out and both suffer lower net margins after amortizing R&D (Payoff: 5, 5).",
-        question: "Why is the joint profit-maximizing outcome (Neither Invests) unstable in real-world market competition?",
-        options: [
-          "Because antitrust regulators require every firm to spend equal amounts on technology innovation.",
-          "Because each firm faces a dominant incentive to preempt: if your competitor stays put, you capture enormous market share; if they invest, failing to invest is catastrophic.",
-          "Because cloud software firms are legally bound by shareholder agreements to spend all free cash flow on AI.",
-          "Because customers refuse to purchase software from companies that do not announce quarterly R&D increases."
-        ],
-        correctIndex: 1,
-        rationale: "Unilateral defection pays: 11 > 8 when rival doesn't invest, and 5 > 2 when rival does. 'Neither Invests' cannot sustain itself without a binding enforcement mechanism because the risk of being left behind (payoff 2) combined with the temptation of preemption (payoff 11) drives both to invest (payoff 5)."
-      },
-      {
-        id: "q3",
-        weekId: 2,
-        weekTag: "Week 2: Sequential Moves",
-        title: "Regional Market Entry & The Empty Deterrence Threat",
-        scenario: "Challenger Coffee is deciding whether to Enter (E) or Stay Out (S) of a lucrative downtown metro district dominated by Incumbent Roasters. If Challenger stays out, Incumbent earns $10M monopoly profit and Challenger earns $0M. If Challenger enters, Incumbent can either Accommodate (A) by sharing the market, yielding ($4M for Challenger, $5M for Incumbent), or trigger an aggressive Price War / Fight (F), burning cash with heavy discounting, yielding (-$2M for Challenger, -$1M for Incumbent). Prior to entry, Incumbent holds a press conference threatening: 'We will fight to the death if anyone enters.'",
-        question: "Using backward induction, what is the subgame-perfect equilibrium outcome?",
-        options: [
-          "Challenger stays out because Incumbent's threat of an all-out fight guarantees a -$2M loss.",
-          "Challenger enters, and Incumbent accommodates; Challenger earns $4M and Incumbent earns $5M.",
-          "Challenger enters, and Incumbent initiates the price war to build a tough reputation for future cities.",
-          "Challenger proposes a 50-50 joint venture because game trees cannot resolve sequential conflicts."
-        ],
-        correctIndex: 1,
-        rationale: "Reason backward: At the terminal subgame after Challenger enters, Incumbent compares $5M (Accommodate) vs -$1M (Fight). Rational Incumbent strictly prefers Accommodate. Knowing this terminal choice, Challenger compares $4M (Enter) vs $0M (Stay Out). Challenger confidently Enters. The Incumbent's threat is non-credible 'cheap talk'."
-      },
-      {
-        id: "q4",
-        weekId: 2,
-        weekTag: "Week 2: First-Mover Preemption",
-        title: "EV Supercharging Network Standardization",
-        scenario: "Pioneer Motors moves first and commits $2B to build a nationwide DC fast-charging standard (North American Standard A). Follower Auto then observes Pioneer's finished network. Follower Auto can either (1) Adopt Pioneer's standard (paying a modest licensing fee) or (2) Spend $2.5B constructing a rival proprietary standard B. If Follower adopts, total EV market adoption doubles due to consumer confidence; Pioneer earns $80M royalties and Follower avoids redundant capex, netting $60M. If Follower builds a rival network, standard fragmentation slows EV adoption and both suffer high capital drag ($20M, $10M).",
-        question: "Why did Pioneer Motors' massive irreversible commitment create a strategic first-mover advantage?",
-        options: [
-          "Because spending capital first is always rewarded by consumers regardless of ecosystem compatibility.",
-          "Because the irreversible sunk investment presented Follower with a fait accompli, making adoption Follower's unique profit-maximizing best response.",
-          "Because Pioneer signed an exclusive contract that made it illegal for any follower to build electric vehicle chargers.",
-          "Because Pioneer can renegotiate the licensing fee at will after the follower adopts."
-        ],
-        correctIndex: 1,
-        rationale: "By sinking irreversible capital into a nationwide infrastructure, Pioneer created a decisive strategic commitment. Follower Auto, applying backward induction, evaluates terminal payoffs ($60M vs $10M) and finds adoption vastly superior to fighting a multi-billion dollar standard war."
-      },
-      {
-        id: "q5",
-        weekId: 1,
-        weekTag: "Week 1: Strategic Interdependence",
-        title: "Food-Delivery Coupon Warfare & Capital Depletion",
-        scenario: "FastBites and QuickFeast are the two dominant food-delivery platforms in a metropolitan hub. Offering 30% discount coupons attracts marginal diners. If both abstain, each earns $20M net. If FastBites issues coupons while QuickFeast abstains, FastBites captures 65% market share ($28M) while QuickFeast collapses to $8M. If QuickFeast discounts while FastBites abstains, QuickFeast gets $28M and FastBites gets $8M. If both issue aggressive discount coupons, their market shares remain 50-50, but each absorbs heavy promotional burn, netting only $12M.",
-        question: "Why do both delivery platforms persistently burn investor capital on discount coupons despite knowing both would earn $20M with mutual price restraint?",
-        options: [
-          "Because municipal commercial laws legally compel restaurant apps to offer discounts to consumers.",
-          "Because issuing coupons is each firm's strictly dominant strategy: whether the competitor issues coupons or not, discounting yields a higher individual payoff, trapping both in a Prisoner's Dilemma.",
-          "Because coupon discount costs are fully reimbursed by the credit card payment processing networks.",
-          "Because food-delivery customers are strictly brand-monopolized and never switch services based on price."
-        ],
-        correctIndex: 1,
-        rationale: "Classic Prisoner's Dilemma: If QuickFeast doesn't discount, FastBites earns $28M by discounting vs $20M by abstaining. If QuickFeast discounts, FastBites earns $12M by discounting vs $8M by abstaining. Discounting is strictly dominant for both, producing an individually rational outcome that destroys $16M in collective industry profit."
-      },
-      {
-        id: "q6",
-        weekId: 2,
-        weekTag: "Week 2: Actions vs. Strategies & Timing",
-        title: "Actions vs. Strategies & Technology Launch Timing",
-        scenario: "RoboLogistics is evaluating the launch timing for its autonomous delivery drone. The executive team debates whether to launch immediately in Q1 or wait until Q4 after observing a rival startup's commercial trials.",
-        question: "According to the formal game theory framework, which statement correctly distinguishes between an 'action' and a 'strategy', and identifies the second-mover advantage of waiting?",
-        options: [
-          "An 'action' is a decision at a single node, while a 'strategy' is a complete contingent plan for every possible decision point; waiting provides informational advantages by letting the rival pay pioneering costs while RoboLogistics observes market bugs and adoption.",
-          "An 'action' only applies to board games, whereas a 'strategy' only applies to Fortune 500 public corporations.",
-          "Moving first is always mathematically superior because game theory proves pioneer market share can never be eroded.",
-          "A strategy is a single pricing move, while an action is the entire 5-year corporate vision statement."
-        ],
-        correctIndex: 0,
-        rationale: "In game theory, an action is a specific choice at one decision point, whereas a strategy is a complete contingent plan for every node where a player might act. Furthermore, waiting (second-mover) is advantageous when demand uncertainty and technological bugs are high, allowing the follower to learn from the pioneer's costly mistakes."
-      },
-      {
-        id: "q7",
-        weekId: 3,
-        weekTag: "Week 3: Simultaneous Moves & Best Response",
-        title: "Commercial Aircraft Capacity Preemption (Airbus vs. Boeing)",
-        scenario: "Airbus and Boeing are setting wide-body production schedules simultaneously without observing the other's assembly rate. If both maintain Moderate Capacity (60 aircraft), each earns $8.0B profit. If one expands to High Capacity (80 aircraft) while the other stays Moderate, the aggressive builder captures $10.0B while the conservative builder suffers excess inventory ($2.0B). If both expand to High Capacity, market oversupply slashes profits to $4.0B each.",
-        question: "What is the strategic nature of the High Capacity action for Airbus, and what market equilibrium will emerge if both firms maximize independent shareholder returns?",
-        options: [
-          "High Capacity is Airbus's strictly dominated strategy; the equilibrium is [Moderate, Moderate] ($8.0B, $8.0B).",
-          "High Capacity is Airbus's strictly dominant strategy; both firms choose High Capacity, reaching the unique Nash Equilibrium [High, High] ($4.0B, $4.0B).",
-          "There is no pure strategy Nash equilibrium because capacity games require continuous price randomization.",
-          "Airbus will select Moderate Capacity because duopolists always cooperate tacitly in simultaneous moves."
-        ],
-        correctIndex: 1,
-        rationale: "For Airbus: If Boeing is Moderate, High yields $10B vs $8B. If Boeing is High, High yields $4B vs $2B. High Capacity is strictly dominant regardless of Boeing's choice. By symmetry, the same holds for Boeing. Both select High Capacity, landing at the Nash equilibrium [High, High] ($4.0B, $4.0B) — demonstrating how individual rationality can cut duopoly profits in half."
-      },
-      {
-        id: "q8",
-        weekId: 3,
-        weekTag: "Week 3: IESDS & Dominance Solvability",
-        title: "Iterated Elimination of Strictly Dominated Strategies (IESDS)",
-        scenario: "An executive strategy committee is evaluating a multi-product entry matrix against an aggressive regional rival. Before calculating complex mixed probabilities, the Chief Strategy Officer proposes using Iterated Elimination of Strictly Dominated Strategies (IESDS) to simplify the game tree.",
-        question: "Which of the following represents a mathematically guaranteed property of the IESDS algorithm?",
-        options: [
-          "IESDS can inadvertently eliminate true Nash Equilibria if the wrong player's dominated moves are deleted first.",
-          "IESDS only works on zero-sum games and is inapplicable to corporate business strategy.",
-          "IESDS never eliminates any Nash Equilibrium; furthermore, if IESDS reduces the game to a single profile, that outcome is the unique, predictable Nash Equilibrium.",
-          "IESDS requires both firms to legally sign an agreement disclosing their internal cost functions prior to analysis."
-        ],
-        correctIndex: 2,
-        rationale: "A foundational theorem of game theory states that strictly dominated strategies cannot be part of any Nash Equilibrium (pure or mixed). Therefore, iterated elimination never removes any true equilibrium. When a game is dominance solvable, the surviving profile is the unique, stable Nash equilibrium."
-      },
-      {
-        id: "q9",
-        weekId: 3,
-        weekTag: "Week 3: Cournot vs. Bertrand Competition",
-        title: "The Bertrand Paradox in Price Competition",
-        scenario: "Two tech platforms sell identical cloud storage subscriptions with constant marginal cost MC = $10/user/year. They choose prices simultaneously in an unconstrained market where price-sensitive customers switch entirely to whichever platform is even one cent cheaper.",
-        question: "What does the Bertrand duopoly model predict regarding equilibrium price and profit, and how do successful executives escape this trap?",
-        options: [
-          "Both firms price at monopoly levels ($100/user) and split the market 50-50 without antitrust scrutiny.",
-          "Prices collapse to marginal cost (P = $10), yielding zero economic profit; executives escape via differentiation, capacity limits, and switching costs.",
-          "Both firms alternate pricing high and low each quarter in a guaranteed cyclic cooperative equilibrium.",
-          "Price settles halfway between marginal cost and monopoly price because duopolies always share surplus evenly."
-        ],
-        correctIndex: 1,
-        rationale: "The classic Bertrand Paradox proves that with homogeneous goods and simultaneous price competition, the unilateral incentive to undercut forces equilibrium price down to marginal cost (P* = MC = $10), wiping out all economic profit despite having only two competitors. High-performing executives escape the trap through product differentiation, capacity constraints, customer switching costs, and brand equity."
-      },
-      {
-        id: "q10",
-        weekId: 4,
-        weekTag: "Week 4: Mixed Strategies & The Indifference Principle",
-        title: "The Mathematical Engine of Mixed Strategy Nash Equilibrium",
-        scenario: "Two competing e-commerce platforms must choose whether to launch unexpected flash sales on the weekend. Because any predictable discounting schedule is countered by competitors, both platforms randomize their promotions using mixed strategies (p* and q*).",
-        question: "According to the Indifference Principle of mixed strategy Nash equilibria, what fundamental condition determines the probability p* chosen by Player 1?",
-        options: [
-          "Player 1 chooses p* to maximize Player 1's expected payoff directly without regard to Player 2.",
-          "Player 1 chooses p* such that Player 2 is strictly indifferent between Player 2's available pure strategies.",
-          "Player 1 chooses p* so that both players earn identical profits in all 4 matrix cells.",
-          "Player 1 always sets p* = 0.50 regardless of the underlying payoff numbers."
-        ],
-        correctIndex: 1,
-        rationale: "The foundational insight of mixed strategy Nash equilibria is the Indifference Principle: Player 1 randomizes with probability p* not to optimize their own payoff directly, but to calibrate the opponent's expected payoffs so that Player 2 has no unilateral incentive to favor one pure action over another. If Player 2 preferred one action, they would play it 100% of the time, destroying the equilibrium."
-      },
-      {
-        id: "q11",
-        weekId: 4,
-        weekTag: "Week 4: Business Randomization & Varian's Model",
-        title: "Retail Price Promotions and The Deterrence Paradox in Auditing",
-        scenario: "A retail chain currently schedules 30% off discounts every first weekend of the month. The Chief Commercial Officer proposes switching to algorithmic randomized flash sales based on Varian's Model of Sales.",
-        question: "Why does predictable promotional scheduling destroy operating margins, and how does randomized dynamic pricing solve this problem?",
-        options: [
-          "Predictable discounts cause informed shoppers to defer purchases and allow rivals to undercut 2 days early; randomized promotions price-discriminate effectively by capturing informed searchers while preserving full margins from brand-loyal convenience shoppers.",
-          "Predictable discounts are illegal under federal antitrust law; randomized discounts are required by the SEC.",
-          "Predictable discounts attract too many customers, which causes stores to exceed maximum fire code occupancy.",
-          "Randomized pricing guarantees that all customers pay the exact average cost of production."
-        ],
-        correctIndex: 0,
-        rationale: "Under Varian's Model of Sales, predictable discount calendars train informed consumers to never buy at full price and invite competitor preemption. Unpredictable randomized promotional timing forces convenience-seeking uninformed consumers to pay full price while still capturing price-sensitive deal hunters who invest time to monitor flash markdowns."
-      },
-      {
-        id: "q12",
-        weekId: 5,
-        weekTag: "Week 5: Strategic Moves & Commitment",
-        title: "Entry Deterrence & Sunk Capital Commitment (K = 1)",
-        scenario: "An incumbent monopolist faces a prospective entrant. Without commitment, if entry occurs, accommodating yields duopoly profits (2, 2) while fighting a price war yields (-1, -1) to each. Since 2 > -1, the incumbent's threat to fight is non-credible, and the entrant enters. The incumbent can pay K = 1 upfront in dedicated capacity or take-or-pay supplier contracts before entry occurs, lowering marginal costs so fighting yields (0, 0 net of K=1) and accommodating yields (-1, 2). Monopoly profit with deterrence is 5 - 1 = 4.",
-        question: "Why does sinking irreversible capital K = 1 successfully deter entry, and how does it change the backward induction solution?",
-        options: [
-          "It forces the entrant to pay double the capital cost to enter.",
-          "It alters the incumbent's own future incentives: in the post-commitment subgame, fighting yields 0 which is strictly greater than accommodating (-1), making fighting credible and forcing the entrant to stay out.",
-          "It creates an illegal monopoly trust that automatically shuts down competitor bank accounts.",
-          "It guarantees that the market will permanently operate as a Cournot quantity competition."
-        ],
-        correctIndex: 1,
-        rationale: "Strategic moves work by constraining one's own future options: by spending K = 1 upfront on dedicated capacity, fighting becomes the incumbent's rational best response (0 > -1). The entrant foresees credible fighting and chooses Stay Out (0 > -1), allowing the incumbent to earn net monopoly profit 5 - 1 = 4, superior to accommodating (2)."
-      },
-      {
-        id: "q13",
-        weekId: 5,
-        weekTag: "Week 5: Strategic Moves & Contracting",
-        title: "Most-Favored-Customer (MFC) Price Matching Clauses",
-        scenario: "Two electronics retailers compete in consumer appliances. Retailer A publicly promises all consumers: 'If we ever lower our price or any competitor offers a lower price, we will refund the difference to all past buyers.'",
-        question: "How does a public Most-Favored-Customer clause act as a strategic commitment device rather than just consumer friendliness?",
-        options: [
-          "It increases the cost of unilateral price discounting so severely that Retailer A credibly ties its own hands against initiating price cuts, softening competition across the market.",
-          "It is designed solely to increase sales tax deductions at the end of the fiscal year.",
-          "It legally forces the rival retailer to close down stores in the same geographic radius.",
-          "It guarantees that consumer demand becomes completely price-inelastic."
-        ],
-        correctIndex: 0,
-        rationale: "An MFC clause acts as a strategic commitment: cutting price on marginal units requires refunding all existing customers. This makes price cuts unprofitable, credibly signaling to rivals that Retailer A will not initiate price wars, which fosters tacit industry price elevation."
-      },
-      {
-        id: "q14",
-        weekId: 6,
-        weekTag: "Week 6: Repeated Games & Horizon",
-        title: "The Backward Induction Paradox in Finitely Repeated Games",
-        scenario: "Two commercial suppliers enter a joint consortium with a legally binding, publicly known termination date in exactly 10 quarters (T = 10). Each quarter, they face a Prisoner's Dilemma between cooperative quality maintenance ($4M, $4M) and opportunistic cost-cutting ($5M, $1M). Mutual defection yields ($2M, $2M).",
-        question: "According to backward induction in repeated games with a known terminal period, what equilibrium will emerge throughout the 10 quarters?",
-        options: [
-          "Both suppliers will cooperate peacefully until Quarter 9, and only defect in Quarter 10.",
-          "Both suppliers will cooperate for all 10 quarters because long-term goodwill prevents defection.",
-          "Cooperation unravels completely: both suppliers defect starting in Quarter 1 and in every single subsequent period.",
-          "Suppliers will alternate cheating every other quarter in an exact Tit-for-Tat pattern."
-        ],
-        correctIndex: 2,
-        rationale: "The Known Final Period Unraveling Principle: In round 10, there is no future tomorrow to punish cheating, so defection is strictly dominant for both. Anticipating certain defection in period 10, maintaining cooperation in period 9 cannot protect period 10, so defection becomes dominant in period 9. Backward induction cascades all the way to Round 1! Sustainable tacit cooperation requires an indefinite or infinite horizon without a known terminal date."
-      },
-      {
-        id: "q15",
-        weekId: 6,
-        weekTag: "Week 6: Grim Trigger & Valuation",
-        title: "Critical Discount Factor in Duopoly Pricing (δ ≥ 1/3)",
-        scenario: "Consider a repeated pricing game between two duopolists interacting over an indefinite horizon with discount factor δ. Cooperating (Maintain Price) yields profit R = 4 each round. Cheating (Discount Price) yields temptation profit T = 5 in the current round, after which the rival triggers Grim Trigger retaliation, collapsing payoffs to P = 2 forever.",
-        question: "What is the exact minimum discount factor δ* required to sustain high-margin cooperation under Grim Trigger, and what is its economic interpretation?",
-        options: [
-          "δ ≥ 0.75; firms must be almost completely patient because price wars are extremely mild.",
-          "δ ≥ 1/3 ≈ 0.333; cooperation is sustainable whenever firms discount future cash flows by less than 66.7% per period, because the ongoing loss of 2 per period forever outweighs the one-period gain of 1.",
-          "δ ≥ 0.50; cooperation requires exactly equal weight placed on today and tomorrow.",
-          "δ ≥ 0.10; cooperation is virtually guaranteed in any market structure."
-        ],
-        correctIndex: 1,
-        rationale: "Solving the no-deviation condition: V_C ≥ V_D <=> 4/(1 - δ) ≥ 5 + 2δ/(1 - δ) <=> 4 ≥ 5(1 - δ) + 2δ <=> 4 ≥ 5 - 3δ <=> 3δ ≥ 1 <=> δ ≥ 1/3 ≈ 0.333. General Grim Trigger formula: δ* = (T - R) / (T - P) = (5 - 4) / (5 - 2) = 1/3. Economically, as long as firms place at least 33.3% weight on next period's cash flow, the ongoing penalty (R - P = 4 - 2 = 2 per period forever) heavily deters the one-time temptation gain (T - R = 5 - 4 = 1)."
-      },
-      {
-        id: "q16",
-        weekId: 6,
-        weekTag: "Week 6: Tit for Tat & Retaliation",
-        title: "Exact Tit-for-Tat Calculation & The Alternating Retaliation Cycle",
-        scenario: "Two competing firms operate under Axelrod's exact Tit-for-Tat enforcement strategy in a repeated pricing game with stage payoffs: Reward R = 4, Temptation T = 5, Punishment P = 2, and Sucker payoff S = 1. Suppose Player 1 initiates a unilateral price cut in period 1 against a Tit-for-Tat rival.",
-        question: "What payoff stream does Player 1 receive after that unilateral defection, and what is the exact discount threshold for cooperation to be preferred?",
-        options: [
-          "The payoff stream is 5, 2, 2, 2... and the required threshold is δ ≥ 1/2.",
-          "The payoff stream is 5, 1, 5, 1, 5, 1... because play alternates between (Discount, Maintain) and (Maintain, Discount); cooperation is preferred if and only if δ ≥ (T - R)/(R - S) = 1/3.",
-          "The rival forgives immediately in round 2, giving payoffs 5, 4, 4, 4... so cooperation is impossible.",
-          "Player 1 earns 5 in round 1 and 0 in all subsequent rounds."
-        ],
-        correctIndex: 1,
-        rationale: "Exact Tit-for-Tat makes each firm copy the rival's previous move. A unilateral deviation produces alternating moves: (D, M) -> (M, D) -> (D, M)... yielding payoff stream 5, 1, 5, 1... with continuation value V_D^(TFT) = (5 + δ)/(1 - δ²). Comparing V_C = 4/(1 - δ) against V_D^(TFT) gives 4(1 + δ) ≥ 5 + δ <=> 3δ ≥ 1 <=> δ ≥ 1/3. This matches the general Tit-for-Tat threshold δ* = (T - R)/(R - S) = (5 - 4)/(4 - 1) = 1/3. Notice that without forgiveness, a single deviation locks both players into endless alternating retaliation."
-      },
-      {
-        id: "q17",
-        weekId: 6,
-        weekTag: "Week 6: Asymmetric Relationships",
-        title: "Asymmetric Alliances & The 'Weakest Link' Principle",
-        scenario: "In an industrial supply chain partnership, an enterprise buyer (Player 1) and a specialized tier-1 component supplier (Player 2) cooperate repeatedly over time. The buyer's stage payoffs are R1 = 6, T1 = 8, P1 = 3. The supplier's stage payoffs are R2 = 5, T2 = 9, P2 = 1. Both share a common market discount factor δ.",
-        question: "What are the individual cooperation thresholds for both firms, and what is the binding condition for mutual cooperation to persist?",
-        options: [
-          "δ1* = 0.40, δ2* = 0.50; mutual cooperation requires δ ≥ max(0.40, 0.50) = 0.50, with the supplier serving as the 'weakest link' requiring greater patience.",
-          "Both firms share the exact same threshold δ* = 0.45 calculated by averaging their payoffs.",
-          "Only the OEM's threshold matters because the dominant player sets the contract rules.",
-          "Mutual cooperation is impossible whenever payoffs are asymmetric between supply chain partners."
-        ],
-        correctIndex: 0,
-        rationale: "In asymmetric repeated games, each player's no-deviation condition must hold independently: δ1* = (T1 - R1)/(T1 - P1) = (8 - 6)/(8 - 3) = 2/5 = 0.40; δ2* = (T2 - R2)/(T2 - P2) = (9 - 5)/(9 - 1) = 4/8 = 0.50. Because either side can unilaterally cheat, mutual cooperation requires δ ≥ max(δ1*, δ2*) = 0.50. The supplier is the 'weakest link' because their high temptation gain (9 - 5 = 4) and severe vulnerability demand a higher discount factor to restrain opportunism."
-      },
-      {
-        id: "q18",
-        weekId: 6,
-        weekTag: "Week 6: Discount Factor Decomposition",
-        title: "Managerial De-escalation: Decomposing δ = p / (1 + r)",
-        scenario: "An executive observes that rising central bank interest rates (r) and supply chain uncertainty (lowering continuation probability p) have driven the discount factor δ = p / (1 + r) below the critical Grim Trigger threshold δ* = 1/3, causing price discounting to spread across distributors.",
-        question: "In repeated game theory, which managerial intervention successfully restores cooperation without relying on unlawful collusion or excessively harsh punishments?",
-        options: [
-          "Increasing the frequency of interaction and monitoring cycles (e.g. weekly audits/billing instead of quarterly), which effectively shortens the period length and drives δ per decision period closer to 1.",
-          "Signing an explicit secret price-fixing agreement in violation of antitrust statutes.",
-          "Raising marginal production costs so that price cuts become impossible.",
-          "Suing all distributors simultaneously in commercial court."
-        ],
-        correctIndex: 0,
-        rationale: "Economic decomposition of the discount factor: Since δ = p / (1 + r) where r and p depend on the time interval between interactions, increasing interaction frequency (e.g., from annual to daily/weekly pricing checks) compresses the interest rate per period toward zero and pushes p per period toward 1, dramatically increasing δ. Increasing interaction frequency and transparency is the most potent legitimate managerial tool to sustain tacit cooperation."
-      },
-      {
-        id: "q19",
-        weekId: 6,
-        weekTag: "Week 6: Monitoring Noise & Forgiveness",
-        title: "Monitoring Noise, Attribution Errors & Grim Trigger Fragility",
-        scenario: "In a global shipping alliance, freight rates drop sharply during an unexpected market downturn. Carrier A's booking volume falls by 30%. Carrier A cannot observe whether the drop is caused by an exogenous macroeconomic downturn or secret spot discounting by rival Carrier B.",
-        question: "Why does Grim Trigger fail catastrophically in environments with monitoring noise, and what response rule does game theory recommend?",
-        options: [
-          "Grim Trigger treats every drop in sales as deliberate cheating, triggering irreversible price wars over false alarms; alliances should use threshold punishment with temporary duration (forgiveness) or transparent booking clearinghouses.",
-          "Grim Trigger succeeds because false alarms make competitors even more terrified of cheating.",
-          "Monitoring noise has zero impact on repeated game equilibria under the Folk Theorem.",
-          "Carriers should merge into a single monopoly to eliminate all pricing decisions."
-        ],
-        correctIndex: 0,
-        rationale: "Monitoring Noise and Recovery: In real-world business, observation is noisy (unobservable secret discounts vs macroeconomic demand shocks). Under Grim Trigger, a single false alarm permanently destroys cooperation forever. Sophisticated tacit alliances deploy forgiveness conventions, limited-period retaliations (Green & Porter style), or verified audit clearinghouses to avoid ruinous accidental wars."
-      },
-      {
-        id: "q20",
-        weekId: 7,
-        weekTag: "Week 7: Auctions I — Vickrey Weak Dominance",
-        title: "Second-Price Sealed-Bid (Vickrey) Truthful Bidding Dominance",
-        scenario: "A logistics company participates in a second-price sealed-bid auction for an exclusive port operating permit. Internal NPV analysis values the permit at exactly $100,000. The CFO considers submitting a lower bid of $80,000 to 'be cautious', or an aggressive bid of $120,000 to 'ensure winning'.",
-        question: "Why does bidding the exact valuation of $100,000 weakly dominate both $80,000 and $120,000 for any possible highest rival bid r?",
-        options: [
-          "Bidding $100,000 never increases the payment when winning (since the winner pays the second-highest bid r), while underbidding to $80,000 risks losing profitable outcomes when 80,000 < r < 100,000, and overbidding to $120,000 risks winning at a loss when 100,000 < r < 120,000.",
-          "Because bidding any amount other than your true valuation is strictly prohibited under Federal Reserve banking regulations.",
-          "Because the winner of a second-price auction must pay the exact average of all submitted bids.",
-          "Because underbidding guarantees that the second-highest bid will also decrease proportionally."
-        ],
-        correctIndex: 0,
-        rationale: "In a second-price sealed-bid auction, your bid determines whether you win, but NOT what you pay. If the highest rival bid r < $100,000, bidding $100,000 wins and pays r (surplus $100,000 - r > 0); underbidding to $80,000 either pays the exact same r or causes you to lose when 80k < r < 100k! If r > $100,000, bidding $100,000 loses cleanly and pays $0; overbidding to $120,000 risks winning when 100k < r < 120k and paying r > $100,000, yielding negative surplus. Truthful bidding b = v is a weakly dominant strategy."
-      },
-      {
-        id: "q21",
-        weekId: 7,
-        weekTag: "Week 7: Auctions I — First-Price Strategic Shading",
-        title: "First-Price Sealed-Bid Equilibrium Shading with n Symmetric Bidders",
-        scenario: "In an infrastructure procurement auction using First-Price Sealed-Bid rules, 4 symmetric, risk-neutral construction firms bid for a municipal concession. Valuations are independently and uniformly distributed between $0 and $200 million. EnerCo's private valuation is $160 million.",
-        question: "What is EnerCo's Bayesian Nash Equilibrium bid, and what strategic trade-off does this bid resolve?",
-        options: [
-          "Bid $120 million; it maximizes expected profit by balancing the probability of winning against the profit margin conditional on winning, following the symmetric equilibrium formula b*(v) = [(n-1)/n] · v = (3/4) · $160M.",
-          "Bid $160 million; bidding your exact valuation is always optimal across all auction mechanisms.",
-          "Bid $80 million; risk-neutral bidders always shade their bids by 50% regardless of the number of competitors.",
-          "Bid $200 million; submitting the maximum possible domain valuation guarantees winning without additional cost."
-        ],
-        correctIndex: 0,
-        rationale: "In a first-price auction, the winner pays their own bid. Bidding the true value of $160M yields zero profit upon winning. Each firm faces a trade-off: shading lower increases margin (v - b) if they win, but reduces win probability P(win) = (b/V_max)^(n-1). For n symmetric risk-neutral bidders with uniform valuations on [0, V_max], the unique Bayesian Nash Equilibrium bidding strategy is b*(v) = [(n-1)/n] · v. For n = 4 and v = $160M: b* = (3/4) · $160M = $120 million."
-      },
-      {
-        id: "q22",
-        weekId: 7,
-        weekTag: "Week 7: Auctions I — Revenue Equivalence Theorem",
-        title: "Revenue Equivalence Benchmark & The Role of Risk Aversion",
-        scenario: "A government treasury auctions $10 billion in debt securities. The economic advisory committee debates whether switching from a Second-Price mechanism (English/Vickrey) to a First-Price sealed-bid mechanism (Dutch/FPSB) will increase expected government revenue.",
-        question: "Under the Revenue Equivalence Theorem, when do both formats yield the exact same expected revenue, and how does risk aversion change this conclusion?",
-        options: [
-          "Both formats yield identical expected revenue under risk neutrality, bidder symmetry, independent private values, and efficient allocation; however, if bidders are risk-averse, the First-Price auction yields strictly higher expected seller revenue.",
-          "Both formats always yield identical revenue under all market conditions, including common values and risk aversion.",
-          "Second-Price auctions always yield 50% more revenue than First-Price auctions because the second-highest bid is higher than shaded bids.",
-          "First-Price auctions only yield revenue if there are fewer than three bidders."
-        ],
-        correctIndex: 0,
-        rationale: "The Revenue Equivalence Theorem (Vickrey 1961) establishes that under 4 strict assumptions (risk-neutral bidders, symmetric distribution of valuations, independent private values, and allocation to the highest-valuing bidder), all four canonical auction formats generate identical expected seller revenue. However, if bidders are risk-averse, they fear losing the auction more than paying a slightly higher price, causing them to shade less aggressively. Consequently, risk aversion makes First-Price auctions generate strictly higher expected revenue for the seller than Second-Price auctions."
-      },
-      {
-        id: "q23",
-        weekId: 7,
-        weekTag: "Week 7: Auctions I — Common Values & Winner's Curse",
-        title: "The Winner's Curse in Offshore Resource Extraction",
-        scenario: "Five energy conglomerates bid for an offshore deepwater oil drilling block. The actual quantity and market value of oil in the block is identical for all bidders ($500 million), but each firm conducts independent seismic testing, resulting in noisy estimates: s1 = $580M, s2 = $530M, s3 = $490M, s4 = $460M, s5 = $420M.",
-        question: "Why does naive bidding based on unconditional estimates lead to the Winner's Curse, and how must a rational bidder adjust?",
-        options: [
-          "Winning reveals that the winning bidder had the highest and most optimistic estimation error among all competitors; a rational bidder must condition their bid on the hypothesis of winning and shade their bid downward to account for adverse selection.",
-          "The winner's curse occurs because oil extraction equipment loses all salvage value after drilling commences.",
-          "A rational bidder should always bid double their signal to scare away competitors.",
-          "The winner's curse only occurs if competitors form an illegal bid-rigging cartel."
-        ],
-        correctIndex: 0,
-        rationale: "In common-value auctions, the underlying asset has a shared true value, but private signals are noisy. If all bidders submit bids based on their unconditional estimate E[V|s_i], the bidder with the largest positive error (s1 = $580M) wins and pays a price exceeding true value ($500M), suffering immediate financial losses! A rational bidder recognizes that winning is informative: winning implies having received the highest signal among all competitors. Therefore, rational bidding requires conditioning on E[V | s_i = max_j s_j] < s_i and shading downward to avoid the Winner's Curse."
-      },
-      {
-        id: "q24",
-        weekId: 7,
-        weekTag: "Week 7: Auctions I — Multi-Attribute Procurement",
-        title: "Two-Dimensional Sourcing: Price vs. Quality Scoring",
-        scenario: "A multinational technology conglomerate procures specialized cloud server infrastructure. The Chief Procurement Officer evaluates supplier bids using an announced evaluation formula: Total Score = 60% · Price Score + 40% · Quality/Reliability Score. A new vendor quotes an exceptionally low price that would score 100 on price, but receives a quality rating of only 55 due to lack of ISO security certifications.",
-        question: "Why does modern procurement mechanism design utilize two-dimensional scoring rather than a simple lowest-price reverse auction?",
-        options: [
-          "Pure lowest-price reverse auctions suffer from adverse selection and contractor default, where suppliers underbid below sustainable cost and later deliver substandard quality or fail to perform; multi-attribute scoring balances cost against delivery capability.",
-          "Two-dimensional scoring is designed solely to increase the total duration of the procurement cycle.",
-          "Because software servers cannot be purchased using monetary currency.",
-          "Because quality scores are mathematically guaranteed to decrease total corporate expenditure by 90%."
-        ],
-        correctIndex: 0,
-        rationale: "In industrial and enterprise procurement, price is not the sole dimension of value. A low bid is valuable only if the contractor can reliably deliver the required technical capability, security standards, and uptime reliability. Pure lowest-price auctions create adverse selection, attracting financially precarious vendors who submit unviable bids and subsequently deliver defective systems or declare bankruptcy. Announced multi-attribute scoring formulas formally balance price savings against execution reliability."
-      },
-      {
-        id: "q25",
-        weekId: 7,
-        weekTag: "Week 7: Auctions I — Open Formats",
-        title: "English Ascending vs. Dutch Descending Clock Auctions",
-        scenario: "An international art consignment house conducts two sales: Lot A is sold via an English open ascending auction, where the auctioneer raises the price continuously until only one bidder remains in the room. Lot B is sold via a Dutch open descending auction, where a clock displays a price starting very high and continuously ticks downward until a bidder hits the buzzer.",
-        question: "In independent private-value settings, which sealed-bid mechanisms are strategically equivalent to the English ascending and Dutch descending auctions, respectively?",
-        options: [
-          "English resembles Second-Price (the winner pays the price where the second-highest bidder dropped out); Dutch is strategically equivalent to First-Price (the bidder decides when to stop the clock without observing others and pays that stopping price).",
-          "English resembles First-Price; Dutch resembles Second-Price.",
-          "Both open auction formats are strategically equivalent to pure lottery allocations.",
-          "Neither open auction format bears any mathematical or strategic relationship to sealed-bid auctions."
-        ],
-        correctIndex: 0,
-        rationale: "Under independent private values, in an English auction each bidder stays active until the standing price reaches their valuation. The auction terminates the moment the second-highest bidder drops out, meaning the winner pays approximately the second-highest valuation (matching Second-Price). In a Dutch auction, zero information is revealed as the clock falls. Bidders face the exact same trade-off as in First-Price: waiting longer yields a cheaper purchase price but increases the probability that a rival buzzes first (strategically equivalent to First-Price)."
-      },
-      {
-        id: "q26",
-        weekId: 7,
-        weekTag: "Week 7: Auctions I — Digital Search Ads",
-        title: "Digital Advertising Opportunity & Per-Click Valuation",
-        scenario: "A digital marketing director calculates that each consumer click on a sponsored search ad generates HK$50 in expected profit for the company. The ad network operates a Generalized Second-Price per-click auction.",
-        question: "Why is submitting a maximum bid equal to the true valuation of HK$50 per click the optimal decision, and what happens if the company bids HK$30 or HK$70?",
-        options: [
-          "Bidding HK$50 wins every click where the market clearing price is below HK$50 without inflating what is paid; bidding HK$30 risks losing profitable clicks clearing between HK$30 and HK$50, while bidding HK$70 risks winning clicks that clear above HK$50 at a financial loss.",
-          "Bidding HK$50 forces the search engine to charge exactly HK$50 on every single impression.",
-          "Bidding HK$30 is strictly superior because it guarantees an automatic 40% margin on every customer.",
-          "Bidding HK$70 is always dominant because advertising impression volume always matters more than profitability."
-        ],
-        correctIndex: 0,
-        rationale: "In a second-price digital search auction, your submitted bid determines whether your ad is shown, but your cost-per-click is set by the competitor ranked below you. Bidding your true click value of HK$50 ensures you win all clicks that yield positive return on ad spend (clearing price r < HK$50) without raising what you pay. Underbidding to HK$30 does not reduce your cost per click, but causes you to forfeit clicks clearing between HK$30 and HK$50. Overbidding to HK$70 wins clicks clearing between HK$50 and HK$70, generating a negative return on ad spend."
-      },
-      {
-        id: "q27",
-        weekId: 7,
-        weekTag: "Week 7: Auctions I — Platform Proxy Bidding",
-        title: "Automated Proxy Bidding Mechanics on E-Commerce Platforms",
-        scenario: "On a commercial auction marketplace, a business buyer enters a maximum willingness to pay of $350 for an enterprise server. The current standing bid is $100 with a minimum bid increment of $10. A rival enters a bid of $200.",
-        question: "How does the platform's automated proxy bidding agent execute this instruction, and why does this system mimic an English ascending auction?",
-        options: [
-          "The proxy agent immediately raises the standing bid to $210 (one increment above the rival's $200) and keeps the buyer in the lead, advancing only as rivals bid and stopping strictly at $350.",
-          "The proxy agent immediately bids the full $350, forcing the buyer to pay $350 immediately regardless of competitor bids.",
-          "The proxy agent splits the $350 into 35 micro-bids submitted randomly over the final ten minutes.",
-          "The proxy agent cancels the bid if any rival submits an offer higher than $100."
-        ],
-        correctIndex: 0,
-        rationale: "Platform proxy bidding operationalizes an English ascending auction without requiring continuous human attention: the bidder specifies their private valuation ceiling ($350). The system automatically places the minimum bid needed to maintain the lead (rival's bid + minimum increment = $200 + $10 = $210). If no rival exceeds $350, the bidder wins and pays only the increment above the second-highest rival maximum, preserving consumer surplus."
-      },
-      {
-        id: "q28",
-        weekId: 7,
-        weekTag: "Week 7: Auctions I — Spectrum Combinatorics",
-        title: "Spectrum Package Design: Complementarities vs. Substitutabilities",
-        scenario: "A government communications agency auctions radio spectrum. Region A and Region B are adjacent territories where operating both yields massive network efficiencies (complementarity). In contrast, Frequency Band X and Frequency Band Y in the same city provide identical technical capacity, but holding both yields diminishing returns (substitutability).",
-        question: "Why does auctioning related spectrum licenses as separate, sequential single-item auctions create severe strategic risks for telecom operators?",
-        options: [
-          "Sequential independent auctions create 'exposure risk' where an operator may win Region A at an aggressive price but lose Region B, leaving them with an incomplete, stranded network; package or combinatorial mechanisms allow bidding on bundles directly.",
-          "Sequential auctions are legally prohibited under the United Nations outer space treaty.",
-          "Sequential auctions guarantee that spectrum prices will collapse to zero in all regions.",
-          "Complementary frequency bands automatically cause electromagnetic interference if owned by the same company."
-        ],
-        correctIndex: 0,
-        rationale: "When items exhibit strong complementarities (Region A + Region B together are worth more than the sum of separate values), sequential single-item auctions expose bidders to 'exposure risk'—winning the first item at an aggressive price only to be outbid on the second, resulting in stranded capital. Effective spectrum auction design requires package or combinatorial bidding rules so bidders can condition bids on winning viable bundles."
-      },
-      {
-        id: "q29",
-        weekId: 8,
-        weekTag: "Week 8: Mechanism Design — Collusion & Cartels",
-        title: "Cartel Breakdown: Open Ascending vs. Sealed-Bid First-Price",
-        scenario: "A cartel of three engineering contractors secretly agrees to coordinate bids for a municipal highway tunnel contract worth $60 million. Under their internal agreement, Contractor A is designated to win at an agreed bid of $20 million, while Contractors B and C agree to submit complementary bids above $20 million.",
-        question: "Why is this bidding cartel highly stable in an open ascending English auction, but susceptible to defection and collapse in a First-Price Sealed-Bid (FPSB) auction?",
-        options: [
-          "In an open ascending auction, any cheating is visible immediately in real time, enabling Contractor A to punish the cheater on the spot; in a sealed-bid auction, bids are confidential until opened, giving Contractors B and C an irresistible incentive to secretly submit $20.1 million and steal the entire contract.",
-          "Open ascending auctions are legally monitored by antitrust regulators, whereas sealed-bid auctions allow secret price fixing.",
-          "Sealed-bid auctions mathematically require all contractors to submit the exact same price, preventing any differences in bids.",
-          "Contractor A possesses a legal monopoly that prevents any rival from submitting a bid in open ascending auctions."
-        ],
-        correctIndex: 0,
-        rationale: "In an open ascending auction, monitoring is perfect and instantaneous. If a cartel partner attempts to defect, the designated winner sees the bid rise in real time and can immediately retaliate by bidding up to valuation, destroying the defector's surplus. In contrast, First-Price Sealed-Bid (FPSB) auctions hide bids in sealed envelopes until the deadline. A cartel member faces overwhelming temptation to deviate: by bidding slightly above the cartel target, they steal the entire asset, and other members cannot retroactively alter their bids. Anticipating this temptation, cartel members defect preemptively, causing the cartel to collapse."
-      },
-      {
-        id: "q30",
-        weekId: 8,
-        weekTag: "Week 8: Mechanism Design — Optimal Reserve Prices",
-        title: "Myerson Optimal Reserve Price Derivation",
-        scenario: "An enterprise hardware company auctions decommissioned high-performance computing clusters. Buyer private valuations are uniformly distributed between $0 and $100,000, and the company's internal residual scrap value for keeping an unsold cluster is $0.",
-        question: "According to Myerson's optimal auction theory, what reserve price (r*) should the seller establish to maximize expected revenue, and why should it be strictly positive despite the risk of leaving units unsold?",
-        options: [
-          "Establish a reserve price of $50,000; setting r* = V_max / 2 excludes low-paying buyers to extract higher surplus from high-valuing buyers, where the revenue uplift on successful sales outweighs the probability of non-sale.",
-          "Establish a reserve price of $0; any positive reserve price reduces the probability of sale and is strictly irrational when the seller values the item at $0.",
-          "Establish a reserve price of $100,000; the seller should only transact if a buyer pays the maximum conceivable valuation.",
-          "The optimal reserve price must equal $100,000 divided by the number of bidders in the room."
-        ],
-        correctIndex: 0,
-        rationale: "Under Myerson's optimal auction design with risk-neutral buyers whose valuations are distributed uniformly on [0, V_max] and seller cost v_0 = 0, the seller's expected revenue is E[R(r)] = r · (1 - r/V_max). The first-order condition dE[R]/dr = 1 - 2r/V_max = 0 yields r* = V_max / 2 = $50,000. Even though setting a reserve price creates a positive probability of failing to sell, the higher clearing price extracted on sold units strictly maximizes the seller's expected profit."
-      },
-      {
-        id: "q31",
-        weekId: 8,
-        weekTag: "Week 8: Mechanism Design — Search Ad Auctions (GSP)",
-        title: "Why Truthful Bidding Fails in Generalized Second Price (GSP)",
-        scenario: "In an online search advertising market, two sponsored positions are auctioned via Generalized Second Price (GSP). Position 1 generates 200 clicks/hour and Position 2 generates 120 clicks/hour. Advertiser A values clicks at $10, Advertiser B bids $8, and Advertiser C bids $4. If A bids truthfully ($10), A wins Position 1 and pays B's bid ($8/click), earning (200) · ($10 - $8) = $400/hour.",
-        question: "What happens if Advertiser A strategically shades its bid down to $7 per click (below B's $8 bid), and what does this prove about GSP auctions?",
-        options: [
-          "Advertiser A drops to Position 2 and pays C's bid ($4/click), earning (120) · ($10 - $4) = $720/hour; this proves that truthful bidding (b = v) is NOT a dominant strategy in GSP multi-slot auctions.",
-          "Advertiser A is completely disqualified from the advertising network for submitting a bid below its valuation.",
-          "Advertiser A's hourly profit drops to zero because Position 2 never converts search traffic into sales.",
-          "Advertiser A pays $7 per click for Position 1, proving that GSP is identical to a first-price auction."
-        ],
-        correctIndex: 0,
-        rationale: "In single-item Vickrey auctions, bidding your exact valuation is weakly dominant. But in Generalized Second Price (GSP) position auctions, slots have varying click volumes. When the price gap between Position 1 and Position 2 is large, an advertiser can earn substantially higher total profit by conceding the top position and capturing Position 2 at a deeply discounted price ($720/hr vs. $400/hr). Because bidders have profitable unilateral deviations away from truthful bidding, truthful revelation is not a dominant strategy in GSP."
-      },
-      {
-        id: "q32",
-        weekId: 8,
-        weekTag: "Week 8: Mechanism Design — Common Values & Linkage",
-        title: "The Milgrom-Weber Linkage Principle & The Winner's Curse",
-        scenario: "A government energy bureau auctions deepwater oil exploration leases. The total volume of oil is identical for all bidders (a common value), but each oil company conducts separate geological seismic tests, obtaining imperfect private signals with measurement noise.",
-        question: "Why does an open ascending (English) auction format yield higher expected revenue for the government than a sealed-bid auction in this common-value environment?",
-        options: [
-          "In an open ascending auction, observing rivals drop out provides credible public information about their signals, mitigating the Winner's Curse and allowing remaining bidders to bid more aggressively with reduced adverse selection.",
-          "Open ascending auctions force all oil companies to merge into a single entity before submitting bids.",
-          "Sealed-bid auctions legally allow bidders to withdraw their bids after inspecting competitors' test results.",
-          "Because the law of large numbers guarantees that oil reserves increase in value whenever an auction is held in person."
-        ],
-        correctIndex: 0,
-        rationale: "Under the Milgrom-Weber Linkage Principle, in common-value auctions with affiliated private signals, open formats dynamically reveal information about rivals' signals through their dropout prices. When bidders see respected competitors remaining active, they update their posterior belief about the asset's true value upward, reducing the fear of the Winner's Curse. Because bidders need not shade as severely for adverse selection, open ascending auctions systematically generate higher expected revenue for the seller than sealed-bid formats."
-      },
-      {
-        id: "q33",
-        weekId: 8,
-        weekTag: "Week 8: Mechanism Design — Spectrum & Exposure Risk",
-        title: "Combinatorial Complements & Simultaneous Multi-Round Ascending (SMRA)",
-        scenario: "A telecommunications regulator plans to auction 5G spectrum licenses for Metropolis North and Metropolis South. Operating both regions together creates seamless nationwide coverage worth $500 million to Telecom Alpha, but winning only one region yields isolated infrastructure worth only $150 million.",
-        question: "Why do sequential independent auctions create severe 'exposure risk' for Telecom Alpha, and how does the Simultaneous Multi-Round Ascending (SMRA) design solve this problem?",
-        options: [
-          "Sequential auctions risk an operator winning Metropolis North at a high price only to be outbid on Metropolis South, leaving it with stranded capital; SMRA auctions all licenses in parallel across multiple rounds, allowing operators to back out or adjust package bids as prices evolve.",
-          "Sequential auctions prevent telecommunication towers from transmitting electromagnetic waves across city borders.",
-          "SMRA guarantees that every participating carrier wins an identical spectrum band at zero cost.",
-          "Exposure risk refers to weather-related physical antenna damage during the auction proceedings."
-        ],
-        correctIndex: 0,
-        rationale: "When goods exhibit strong complementarities (super-additivity), auctioning them sequentially exposes bidders to 'exposure risk'—committing high capital to win the first piece without knowing whether they can secure the complementary piece at an affordable price. The Simultaneous Multi-Round Ascending (SMRA) auction, pioneered by Milgrom, Wilson, and McAfee for the FCC, solves this by keeping all regional licenses open for bidding simultaneously round-by-round, supported by activity rules that allow carriers to assemble contiguous regional packages without getting trapped."
-      },
-      {
-        id: "q34",
-        weekId: 9,
-        weekTag: "Week 9: Bargaining — Nash Bargaining Solution",
-        title: "Disagreement Points and Surplus Division",
-        scenario: "Two technology companies can generate $100M of economic surplus if they agree to form a joint venture (F = $100M). If negotiations collapse, Company 1 can deploy its team on an internal project worth $20M (d₁ = $20M), while Company 2 has a fallback project worth $10M (d₂ = $10M).",
-        question: "Assuming both companies possess equal bargaining power (α = 0.5), what is the equilibrium surplus division under the symmetric Nash Bargaining Solution, and what happens if Company 1 improves its fallback project value to $30M?",
-        options: [
-          "Originally, Company 1 gets $55M and Company 2 gets $45M; when d₁ increases to $30M, Company 1 gets $60M and Company 2 gets $40M, transferring $5M directly from Company 2 to Company 1.",
-          "Both companies always split the $100M total surplus 50-50 ($50M each) because outside options are irrelevant once talks commence.",
-          "Company 1 gets $20M and Company 2 gets $10M, with the remaining $70M forfeited as legal fees.",
-          "Company 1 gets $70M and Company 2 gets $30M because Company 1 has twice the fallback payoff of Company 2."
-        ],
-        correctIndex: 0,
-        rationale: "The symmetric Nash Bargaining Solution guarantees each party their disagreement payoff (d_i) and divides the net surplus [F - (d₁ + d₂)] equally 50-50. Initially, net surplus is $100M - ($20M + $10M) = $70M ($35M each), giving Company 1 $20M + $35M = $55M and Company 2 $10M + $35M = $45M. When Company 1 improves its BATNA to d₁ = $30M, net surplus becomes $100M - ($30M + $10M) = $60M ($30M each). Company 1 now gets $30M + $30M = $60M, and Company 2 gets $10M + $30M = $40M. Improving your outside option transfers value dollar-for-dollar from your counterpart's baseline while preserving your equal share of the remaining net gains."
-      },
-      {
-        id: "q35",
-        weekId: 9,
-        weekTag: "Week 9: Bargaining — Finite Alternating Offers",
-        title: "Two-Round Bargaining & Backward Induction",
-        scenario: "A seller and a buyer negotiate over a $100M cooperative surplus across at most two rounds with a per-round discount factor of δ = 0.80. In Round 1, Player 1 (seller) proposes a division. If Player 2 (buyer) rejects, Player 2 makes a final take-it-or-leave-it proposal in Round 2. If rejected in Round 2, both receive $0.",
-        question: "Using backward induction, what proposal will Player 1 make in Round 1, will Player 2 accept, and what are the resulting payoffs?",
-        options: [
-          "Player 1 offers Player 2 $80M and keeps $20M in Round 1; Player 2 accepts immediately because $80M today matches the present value of waiting for Round 2 ($100M × 0.80).",
-          "Player 1 offers Player 2 $0 and keeps $100M; Player 2 accepts because any positive amount is better than zero.",
-          "Player 1 offers $50M and keeps $50M, but Player 2 rejects to capture the entire pie in Round 2.",
-          "Negotiations always break down in Round 1 and reach Round 2, where both receive $0 due to discounting."
-        ],
-        correctIndex: 0,
-        rationale: "We solve by backward induction: In Round 2 (the terminal round), Player 2 holds all proposal power and would demand the full $100M, leaving Player 1 with $0. From the perspective of Round 1, that Round 2 payoff of $100M is worth δ × $100M = 0.80 × $100M = $80M to Player 2. Therefore, in Round 1, Player 1 must offer Player 2 at least $80M to induce acceptance. Player 1 keeps the remaining $100M - $80M = $20M. In subgame perfect equilibrium, Player 2 accepts immediately in Round 1 without delay."
-      },
-      {
-        id: "q36",
-        weekId: 9,
-        weekTag: "Week 9: Bargaining — Rubinstein Infinite Horizon",
-        title: "Asymmetric Patience & Cash Runway Leverage",
-        scenario: "A fintech startup with only 3 months of cash runway (discount factor δ₁ = 0.50) negotiates a strategic equity partnership generating $100M of joint economic value with a well-capitalized commercial bank (discount factor δ₂ = 0.95). Negotiations follow infinite-horizon alternating offers, with the startup making the first offer.",
-        question: "Under the unique stationary subgame perfect equilibrium formula x₁* = (1 - δ₂) / (1 - δ₁ · δ₂), what share does the startup capture, and what is the strategic lesson?",
-        options: [
-          "The startup captures approximately 9.52% ($9.52M), while the bank captures 90.48% ($90.48M); extreme impatience severely erodes bargaining power because the cost of delayed counteroffers is asymmetric.",
-          "The startup captures 50% ($50M) and the bank captures 50% ($50M) because the first proposer always neutralizes impatience.",
-          "The startup captures 95% ($95M) because making the first proposal guarantees capturing the counterpart's discount factor.",
-          "Negotiations continue forever with neither party ever reaching an agreement."
-        ],
-        correctIndex: 0,
-        rationale: "Under Rubinstein's infinite-horizon alternating offers model, the first proposer's equilibrium share is x₁* = (1 - δ₂) / (1 - δ₁ · δ₂). Substituting δ₁ = 0.50 and δ₂ = 0.95 gives: x₁* = (1 - 0.95) / [1 - (0.50 × 0.95)] = 0.05 / (1 - 0.475) = 0.05 / 0.525 ≈ 0.0952 (9.52%). Despite having the first-mover advantage, the startup's tight cash runway makes delay far more painful for the startup than for the bank. The bank can credibly reject low offers knowing the startup cannot endure extended talks, extracting over 90% of the joint surplus."
-      },
-      {
-        id: "q37",
-        weekId: 9,
-        weekTag: "Week 9: Bargaining — Frictionless Limit & First-Mover Advantage",
-        title: "Rubinstein Convergence to the Nash 50-50 Split",
-        scenario: "In an alternating-offers bargaining game where both players share identical discount factors (δ₁ = δ₂ = δ), the first proposer's equilibrium share is x₁* = 1 / (1 + δ) and the responder's share is x₂* = δ / (1 + δ).",
-        question: "What happens to the first-mover advantage and the surplus division as the time delay between successive offer rounds shrinks to zero (δ → 1)?",
-        options: [
-          "The first-mover advantage vanishes and both players' shares converge exactly to 50-50 (x₁* → 0.5, x₂* → 0.5), proving that Nash's axiomatic 50-50 division is the non-cooperative limit of frictionless bargaining.",
-          "The first proposer captures 100% of the surplus because infinite offers eliminate the responder's counteroffer capability.",
-          "Both players receive zero because frictionless bargaining triggers an infinite loop of instantaneous rejections.",
-          "The responder captures 100% of the surplus because late movers always dominate early movers in dynamic games."
-        ],
-        correctIndex: 0,
-        rationale: "For any δ < 1, the first proposer enjoys a structural advantage: x₁* = 1 / (1 + δ) > δ / (1 + δ) = x₂*. For example, when δ = 0.8, x₁* = 55.6% and x₂* = 44.4%. However, as the interval between rounds becomes infinitesimally small, δ approaches 1: lim_{δ→1} 1 / (1 + δ) = 1/2 = 50%, and lim_{δ→1} δ / (1 + δ) = 1/2 = 50%. Ariel Rubinstein's 1982 theorem micro-founded Nash's 1950 axiomatic 50-50 split by demonstrating that it is the precise subgame perfect equilibrium of an infinite-horizon game with frictionless alternating offers."
-      },
-      {
-        id: "q38",
-        weekId: 9,
-        weekTag: "Week 9: Bargaining — Package Deals & Deal Structuring",
-        title: "Expanding the Pie: Single-Issue vs Multi-Attribute Bundling",
-        scenario: "An enterprise SaaS vendor and a prospective retail client are deadlocked over subscription price. The vendor's reservation price is $40k/yr and the client's budget ceiling is $35k/yr, creating a negative surplus (RP_S > RP_B) and an empty Zone of Possible Agreement (ZOPA). However, the client values 24/7 dedicated engineering support at $15k/yr (which costs the vendor only $3k/yr to provide), and the vendor values an upfront 3-year commitment at $12k/yr (which costs the client only $2k/yr in liquidity).",
-        question: "How does bundling these non-price deal terms transform the negotiation?",
-        options: [
-          "It expands the total cooperative surplus by trading asymmetric valuations (giving high-value, low-cost concessions to each side), creating a positive ZOPA where a mutually beneficial agreement exists.",
-          "It violates antitrust laws by forcing multiple commercial products into a single contract.",
-          "It guarantees that both parties will lose money because multi-issue contracts increase administrative complexity.",
-          "It forces the client to pay the vendor's original $40k/yr price without receiving any additional value."
-        ],
-        correctIndex: 0,
-        rationale: "Bargaining over price alone treats the surplus pie as fixed, locking parties in zero-sum battles where agreement is impossible when reservation prices do not overlap. By introducing multi-attribute terms where the parties' relative valuations differ—trading dedicated support (valued at $15k by client, costing $3k to vendor = +$12k net value) and a 3-year commitment (valued at $12k by vendor, costing $2k to client = +$10k net value)—the total pie expands by $22k. This converts a previously negative ZOPA into a strongly positive surplus region where both parties gain substantially."
-      },
-      {
-        id: "q39",
-        weekId: 10,
-        weekTag: "Week 10: Asymmetric Info — Market Unraveling",
-        title: "The Used Smartphone Market & Adverse Selection Exit",
-        scenario: "In an unverified secondary smartphone market, 50% of devices are High Quality (worth HK$10,000 to buyers) and 50% are Low Quality 'lemons' (worth HK$2,000 to buyers). Buyers cannot tell quality prior to purchase. High-quality sellers will not part with their phones for less than HK$7,500, whereas low-quality sellers accept any offer above HK$1,500.",
-        question: "If buyers initially calculate expected value at HK$6,000 and offer HK$6,000, what happens to market participation and the final equilibrium price?",
-        options: [
-          "High-quality sellers exit the market because HK$6,000 is below their HK$7,500 reservation price; rational buyers recognize only lemons remain and revise their willingness to pay down to HK$2,000.",
-          "Half of all high-quality sellers and half of all low-quality sellers continue trading peacefully at HK$6,000 forever.",
-          "Low-quality sellers exit the market first because they earn insufficient profit margin at HK$6,000.",
-          "Buyers raise their offer to HK$10,000 so that every seller is guaranteed a positive surplus."
-        ],
-        correctIndex: 0,
-        rationale: "Price affects participation, and participation alters the underlying pool quality. At an offer of HK$6,000 (the 50–50 expected value), high-quality sellers walk away (HK$6,000 < HK$7,500). Only low-quality sellers remain willing to sell. Rational buyers anticipate this exit, update their belief to 100% lemons, and drop their price ceiling to HK$2,000. Treating the initial 50–50 expected quality as fixed after sellers exit is a classic analytical fallacy."
-      },
-      {
-        id: "q40",
-        weekId: 10,
-        weekTag: "Week 10: Asymmetric Info — Diagnosis Timing",
-        title: "Distinguishing Adverse Selection from Moral Hazard",
-        scenario: "A commercial bank experiences surging loan defaults across its small-business portfolio. The Chief Risk Officer investigates two suspected drivers: (1) high-risk borrowers disproportionately applied for the bank's low-documentation loan product, and (2) some formerly prudent borrowers diverted cash into speculative crypto trading immediately after receiving the funds.",
-        question: "How should the bank classify these two distinct informational problems, and which remedy matches each?",
-        options: [
-          "Driver 1 is Adverse Selection (hidden type before the loan is signed -> remedy via screening menus or collateral); Driver 2 is Moral Hazard (hidden action after the loan is funded -> remedy via covenant monitoring or staged disbursements).",
-          "Both drivers are identical forms of Moral Hazard because both involve borrowers losing bank money.",
-          "Driver 1 is Moral Hazard because applying for a loan is an action; Driver 2 is Adverse Selection because trading crypto reveals a fixed personality trait.",
-          "Neither problem involves asymmetric information as long as interest rates are public."
-        ],
-        correctIndex: 0,
-        rationale: "Always classify asymmetric information by timing relative to the agreement. Hidden type or quality BEFORE contracting (risky borrowers selecting into an unsecured loan) is Adverse Selection, addressed via screening, signalling, or certification. Hidden action or reckless behavior AFTER contracting (diverting funds post-disbursement) is Moral Hazard, addressed via input monitoring, covenants, output incentives, or risk sharing."
-      },
-      {
-        id: "q41",
-        weekId: 10,
-        weekTag: "Week 10: Asymmetric Info — Separating Signalling",
-        title: "When Is a Quality Signal Truly Credible?",
-        scenario: "A smartphone manufacturer wants to convince skeptical consumers that its new flagship model has a low 5% hardware failure rate (worth HK$6,000) rather than the legacy 40% failure rate of inferior rivals (worth HK$2,500). Management considers either spending HK$3M on celebrity billboards or offering a binding HK$4,000 free replacement warranty.",
-        question: "Which conditions define a separating equilibrium where signal s credibly distinguishes High types (H) from Low types (L) over no-signal (n)?",
-        options: [
-          "Both incentive constraints must hold: U_H(s) ≥ U_H(n) so the High type adopts the signal, AND U_L(n) ≥ U_L(s) so the Low type finds imitating the signal strictly unprofitable.",
-          "Any expensive action—including generic advertising—automatically proves high quality even if low-quality firms can afford the exact same expenditure.",
-          "Only U_H(s) ≥ U_H(n) matters; whether a Low type wants to copy the signal does not affect market beliefs.",
-          "Low types must strictly prefer the signal (U_L(s) > U_L(n)) so that everyone pools on the same warranty."
-        ],
-        correctIndex: 0,
-        rationale: "If both High and Low types adopt the same action (like generic advertising that costs the same regardless of defect rate), the outcome is a Pooling Equilibrium that reveals zero information. Separation requires differential costs: the replacement warranty costs the High type only 0.05 × HK$4,000 = HK$200 per unit (preserving profit, U_H(s) ≥ U_H(n)), while costing the Low type 0.40 × HK$4,000 = HK$1,600 per unit, making imitation unprofitable (U_L(n) ≥ U_L(s))."
-      },
-      {
-        id: "q42",
-        weekId: 10,
-        weekTag: "Week 10: Asymmetric Info — Screening Menus & Confounders",
-        title: "Loan Contract Menus & Asset-Poor Exclusion",
-        scenario: "To screen unseen borrower risk, a lender designs a two-option menu: Contract A offers a low 4% interest rate but requires 80% pledged physical collateral; Contract B charges a higher 11% interest rate with only 10% collateral required. Safe founders have a low default probability and keep their collateral, whereas risky founders face high default probability and fear losing pledged assets.",
-        question: "What strategic risk must the lender audit when deploying high-collateral screening menus?",
-        options: [
-          "High collateral requirements can unintentionally exclude creditworthy borrowers who lack pledgeable personal wealth ('asset-poor good borrowers'), distorting participation even when they have strong projects.",
-          "Safe borrowers will always pick the 11% interest rate contract simply to avoid paperwork.",
-          "Collateral menus eliminate all moral hazard automatically after the loan is funded.",
-          "Lenders earn higher profit whenever borrowers default and forfeit low-value collateral."
-        ],
-        correctIndex: 0,
-        rationale: "Under Screening, the uninformed lender designs Contract A (low rate, high collateral) and Contract B (high rate, low collateral) so types self-select cleanly if U_safe(A) ≥ U_safe(B) and U_risky(B) ≥ U_risky(A). However, a critical unintended consequence arises when liquidity or wealth constraints bind: genuinely safe, high-potential entrepreneurs without substantial existing assets fail the collateral threshold and are excluded or forced into expensive contracts."
-      },
-      {
-        id: "q43",
-        weekId: 10,
-        weekTag: "Week 10: Asymmetric Info — Unintended Consequences",
-        title: "Why Remedies Create Secondary Distortions",
-        scenario: "An electronics retailer introduces an unconditional '2-Year No-Questions-Asked Free Replacement Guarantee' to solve buyer distrust over hidden manufacturing defects. Product sales surge, yet warranty claim rates spike unexpectedly—especially for cracked displays and liquid spills—far exceeding factory engineering defect logs.",
-        question: "What classic mechanism-design dynamic explains this claim surge, and how should management redesign the policy?",
-        options: [
-          "The generous warranty solved ex-ante Adverse Selection but triggered ex-post Buyer Moral Hazard (consumer carelessness and claim abuse); management should add physical-abuse exclusions or modest co-pays/deductibles.",
-          "Buyers became smarter about factory failure rates after purchasing the phone.",
-          "Offering a warranty causes manufacturing tolerances on the assembly line to degrade mechanically.",
-          "The warranty created a pooling equilibrium because competitors reduced their interest rates."
-        ],
-        correctIndex: 0,
-        rationale: "Information remedies change incentives both before and after contracting. While an unconditional replacement guarantee credibly signals factory quality (curing Adverse Selection), shifting 100% of breakage cost onto the manufacturer eliminates the customer's incentive to buy a protective case or handle the device carefully (Ex-Post Buyer Moral Hazard). Smart contracts preserve separating power over genuine manufacturing defects while using exclusions or modest deductibles to restore buyer care."
-      },
-      {
-        id: "q44",
-        weekId: 11,
-        weekTag: "Week 11: Course Synthesis — Commitment & Credibility",
-        title: "Distinguishing Cheap Talk From Credible Deterrence",
-        scenario: "An incumbent logistics carrier announces on national television that it will slash freight rates by 50% forever if any rival opens a competing hub. However, the incumbent holds flexible short-term truck leases, carries no dedicated excess sorting capacity, and loses far more profit from a price war than from sharing the corridor.",
-        question: "Combining sequential backward induction and strategic moves, how should a rational challenger evaluate this announcement?",
-        options: [
-          "Discount the announcement as non-credible cheap talk and enter—because once entry is sunk, a profit-maximizing incumbent prefers accommodation over fighting unless prior irreversible capital commitments changed post-entry payoffs.",
-          "Stay out automatically, because public CEO promises are legally enforceable subgame contracts.",
-          "Switch immediately to a First-Price Sealed-Bid shading rule to undercut the incumbent's truck leases.",
-          "Assume the incumbent will randomize 50-50 between fighting and accommodating."
-        ],
-        correctIndex: 0,
-        rationale: "Sequential backward induction strips away empty threats: at the post-entry subgame node, only marginal future payoffs govern choice. Without a prior, observable, costly-to-reverse commitment (K) that turns aggressive defense into the incumbent's best response, verbal bluster cannot deter a rational entrant."
-      },
-      {
-        id: "q45",
-        weekId: 11,
-        weekTag: "Week 11: Course Synthesis — Repeated Play & Noisy Signals",
-        title: "Calibrating Punishment Under Imperfect Monitoring",
-        scenario: "Two regional cloud storage vendors compete monthly over an indefinite horizon with high discount factors (δ = 0.88). Custom enterprise discounting is hidden behind private rebates, so sudden customer churn might mean a rival secretly cheated—or might simply reflect random enterprise budget cycles.",
-        question: "Which cooperative enforcement rule best preserves long-term industry profits in this noisy environment?",
-        options: [
-          "Use bounded temporary punishment paired with calibrated forgiveness (e.g., matching one-period retaliation before resetting), rather than permanent Grim Trigger—because accidental shocks would otherwise trigger irreversible value destruction.",
-          "Deploy an unforgiving Grim Trigger rule that permanently collapses prices on the first dip in quarterly sales.",
-          "Establish a strict 12-month termination clause on market cooperation so both firms know the exact final period.",
-          "Guarantee below-cost pricing in Period 1 to eliminate all future discount factor requirements."
-        ],
-        correctIndex: 0,
-        rationale: "While Grim Trigger achieves the lowest deterministic defection threshold, noisy monitoring introduces false triggers. Bounded retaliation or Win-Stay, Lose-Shift recovery preserves deterrence against sustained cheating while preventing random external shocks from trapping both firms in eternal Bertrand ruin."
-      },
-      {
-        id: "q46",
-        weekId: 11,
-        weekTag: "Week 11: Course Synthesis — Auctions & Collusion Defense",
-        title: "Matching Auction Architecture to Bidders' Primary Threat",
-        scenario: "A municipal treasury must auction commercial broadband licenses across two distinct assets: Asset X has well-understood private local cash flows, yet the few qualified bidders hold regular trade-association dinners and risk forming a cartel. Asset Y carries high shared geological/demand uncertainty where bidders fear overpaying above rival estimates.",
-        question: "How should the auction designer select rules across Asset X and Asset Y?",
-        options: [
-          "Use a sealed First-Price format (with an optimal reserve price) for Asset X to maximize secret cartel defection incentives, and an open ascending English format for Asset Y so transparent dropout prices reveal valuation signals and reduce the Winner's Curse.",
-          "Use an open ascending English auction for Asset X to stop cartels, and a sealed First-Price auction for Asset Y to eliminate the Winner's Curse.",
-          "Eliminate reserve prices entirely on both assets, since lower reserves always guarantee higher auction proceeds.",
-          "Force all bidders to bid identically at their maximum naive signal under generalized second price rules."
-        ],
-        correctIndex: 0,
-        rationale: "Under private values, open ascending auctions help cartels police defectors in real time, whereas sealed First-Price auctions make secret undercutting profitable and shatter bidding rings. Under common-value uncertainty, open English formats provide information linkage across bidders, mitigating Winner's Curse shading and raising expected seller proceeds."
-      },
-      {
-        id: "q47",
-        weekId: 11,
-        weekTag: "Week 11: Course Synthesis — Bargaining Power & Signalling",
-        title: "Negotiating Exit Value Under Impatience & Quality Skepticism",
-        scenario: "A hardware-enabled robotics startup has 4 months of cash remaining and enters bilateral M&A talks with an unhurried industrial conglomerate. Worse, the buyer doubts whether the startup's motor assemblies truly maintain a 2% failure rate versus an industry average of 20%, fearing hidden pre-acquisition lemons.",
-        question: "Which integrated negotiating and contracting package addresses both asymmetric patience and hidden-quality discounting?",
-        options: [
-          "Raise outside alternatives (BATNA) and cash runway first to avoid conceding >85% of net surplus under Rubinstein impatience, then signal motor reliability via a verifiable holdback escrow warranty backed by independent testing rather than uninformative price cuts.",
-          "Accept the buyer's opening 50-50 split of gross revenue without disclosing outside financing options.",
-          "Spend remaining cash on brand billboards to prove low failure rates, since high ad expenditure always guarantees separating equilibrium.",
-          "Sign an unconditional warranty covering physical customer abuse alongside no-audit milestone payments."
-        ],
-        correctIndex: 0,
-        rationale: "Combining Rubinstein bargaining and costly signalling: severe cash burn lowers δ_1 and surrenders almost all bilateral surplus to the patient buyer—raising BATNA/runway restores leverage. On quality distrust, only an incentive-compatible mechanism that costs 10x less for a 2%-defect firm than a 20%-defect firm prevents a lemons valuation discount."
-      },
-      {
-        id: "q48",
-        weekId: 11,
-        weekTag: "Week 11: Course Synthesis — Second-Order Incentive Audits",
-        title: "Auditing Unintended Consequences Across Contracts",
-        scenario: "A FinTech lender solves hidden pre-loan borrower risk by demanding 90% personal real-estate collateral for low-interest loans, while incentivizing loan officers exclusively on weekly loan origination counts without tracking 24-month default rates.",
-        question: "What two unintended secondary distortions predictably emerge from this combined design?",
-        options: [
-          "Heavy collateral screening unintentionally excludes creditworthy but asset-poor founders from financing (participation distortion), while narrow origination bonuses trigger moral-hazard metric gaming—pushing loan officers to approve fragile volume while neglecting unmeasured credit quality.",
-          "Safe wealthy borrowers switch to high-interest unsecured loans, and loan officers begin rejecting all applicants.",
-          "Collateral requirements convert the lending desk into a mixed-strategy Inspection Game with 50-50 approval weights.",
-          "Zero credit losses occur forever because collateral and volume bonuses fully eliminate both adverse selection and moral hazard."
-        ],
-        correctIndex: 0,
-        rationale: "Completing the second-order check across contracts reveals two classic unintended effects: binding wealth constraints lock out profitable asset-poor safe borrowers during screening, and rewarding an easy-to-count output metric (loan volume) induces agent moral hazard that erodes unmeasured long-run portfolio solvency."
-      }
-    ];
+    // QUIZ_QUESTIONS imported from ./data/quizQuestions (55 illustrated cases, 5 per week W1-W11)
 
     // --- Strategic Competencies Checklist ---
     const STRATEGIC_COMPETENCIES = [
@@ -2537,867 +1771,7 @@ import { CURATED_WEEK_DECKS } from "./data/curatedDecks";
     // ==========================================
     // INTERACTIVE 2x2 MATRIX SIMULATOR COMPONENT
     // ==========================================
-    const MATRIX_PRESETS = [
-      {
-        id: "entry_deterrence",
-        name: "Entry Deterrence & Capacity Commitment (Week 5 Slide Case)",
-        p1Name: "Potential Entrant",
-        p2Name: "Incumbent Monopolist",
-        a1Name: "Enter Market",
-        a2Name: "Stay Out of Market",
-        payoffs: [
-          [[-1, 0], [2, -1]],
-          [[0, 4], [0, 4]]
-        ],
-        description: "From Week 5 Slides 11–13: Without commitment, incumbent accommodates entry (2, 2). By investing K=1 in visible capacity, incumbent makes Fighting credible (0 > -1). Entrant chooses Stay Out, securing monopoly profit 5 - 1 = 4 for the incumbent."
-      },
-      {
-        id: "coffee_chain",
-        name: "Coffee Chain Promotion (Classic Strategic Case)",
-        p1Name: "Coffee Chain",
-        p2Name: "Rival Chain",
-        a1Name: "Promote Monday",
-        a2Name: "Promote Wednesday",
-        payoffs: [
-          [[3, 3], [6, 0]],
-          [[5, 1], [3, 2]]
-        ],
-        description: "From Slides 5–13: Simultaneous promotion scheduling duel. No pure Nash equilibrium exists. Chain promotes Mon with p* = 0.25 (Wed 75%); Rival defends Mon with q* = 0.60 (Wed 40%). Expected Payoffs: E[Chain] = 4.2, E[Rival] = 1.5."
-      },
-      {
-        id: "flash_sales",
-        name: "E-Commerce Flash Sales (Amazon vs. Walmart)",
-        p1Name: "Amazon",
-        p2Name: "Walmart",
-        a1Name: "Flash Discount",
-        a2Name: "Maintain Regular Price",
-        payoffs: [
-          [[3, 3], [7, 1]],
-          [[1, 7], [5, 5]]
-        ],
-        description: "Zero pure equilibria. If Walmart maintains, Amazon discounts; if Amazon discounts, Walmart discounts. At p* = 0.50, q* = 0.50, neither is exploited. E[Payoff] = $4.0B."
-      },
-      {
-        id: "tax_audit",
-        name: "Tax Compliance & Corporate Audit",
-        p1Name: "Tax Authority",
-        p2Name: "Corporation",
-        a1Name: "Audit Account",
-        a2Name: "No Audit",
-        payoffs: [
-          [[2, -10], [-1, 0]],
-          [[0, -10], [0, 4]]
-        ],
-        description: "Slide 16 Application: The Auditing Paradox. Severe penalties on tax evasion do not reduce equilibrium corporate evasion; they allow the authority to audit less frequently while maintaining deterrence."
-      },
-      {
-        id: "prisoners_dilemma",
-        name: "Prisoner's Dilemma (Price War)",
-        p1Name: "Firm A (Coke)",
-        p2Name: "Firm B (Pepsi)",
-        a1Name: "Maintain Price (Cooperate)",
-        a2Name: "Discount Price (Defect)",
-        payoffs: [
-          [[20, 20], [4, 28]],
-          [[28, 4], [10, 10]]
-        ],
-        description: "Classic competitive trap: Both firms maximize joint profit at (20, 20), but unilateral price cuts create a dominant incentive to defect. Mutual discounting traps both in (10, 10)."
-      },
-      {
-        id: "coordination_stag",
-        name: "Coordination Game (Tech Standards)",
-        p1Name: "Platform Alpha",
-        p2Name: "Platform Beta",
-        a1Name: "Open Unified Standard",
-        a2Name: "Proprietary Standard",
-        payoffs: [
-          [[25, 25], [0, 12]],
-          [[12, 0], [15, 15]]
-        ],
-        description: "Multiple equilibria: (Open, Open) delivers highest mutual returns (25, 25), but requires strategic trust. If either suspects defection, they retreat to the inferior equilibrium (15, 15)."
-      },
-      {
-        id: "hawk_dove",
-        name: "Chicken / Hawk-Dove (Capacity War)",
-        p1Name: "Boeing",
-        p2Name: "Airbus",
-        a1Name: "Aggressive Expansion",
-        a2Name: "Accommodate / Restrain",
-        payoffs: [
-          [[-20, -20], [30, 8]],
-          [[8, 30], [15, 15]]
-        ],
-        description: "Anti-coordination: If both overbuild mega-capacity, both suffer devastating capital losses (-20, -20). The two pure Nash equilibria require asymmetric capitulation."
-      },
-      {
-        id: "battle_sexes",
-        name: "Battle of the Sexes (Hardware vs Software)",
-        p1Name: "Hardware OEM",
-        p2Name: "Software Devs",
-        a1Name: "Cloud-First Architecture",
-        a2Name: "Edge-AI Architecture",
-        payoffs: [
-          [[22, 14], [3, 3]],
-          [[1, 1], [14, 22]]
-        ],
-        description: "Complementarity with conflicting distribution: Both need to build for the same ecosystem, but Hardware favors Cloud-First while Software favors Edge-AI."
-      },
-      {
-        id: "matching_pennies",
-        name: "Inspection Game (Audit vs Compliance)",
-        p1Name: "Auditor / Regulator",
-        p2Name: "Division Manager",
-        a1Name: "Strict Audit",
-        a2Name: "Random Sampling",
-        payoffs: [
-          [[12, -8], [-4, 10]],
-          [[-8, 8], [4, -4]]
-        ],
-        description: "Zero/Constant-sum tension: No pure strategy Nash equilibrium exists. Rational players must mix strategies probabilistically to keep the adversary from anticipating moves."
-      }
-    ];
-
-    
-const TIKZ_TEMPLATES = {
-        tree: {
-          title: "Extensive Form Game Tree",
-          description: "Subgame perfect equilibrium in an Incumbent vs. Entrant entry game with terminal payoffs.",
-          code: `% \\usepackage{tikz} in preamble
-\\begin{tikzpicture}[scale=1.4, font=\\small,
-  node/.style={circle, fill=black, inner sep=1.5pt},
-  payoff/.style={text=black, font=\\footnotesize}
-]
-  % Initial Node (Player 1: Entrant)
-  \\node[node, label=above:{\\textbf{Entrant}}] (root) at (0, 0) {};
-
-  % Decision Branches
-  \\node[node, label=above:{\\textbf{Incumbent}}] (incumbent) at (2.5, 1) {};
-  \\node[payoff, label=right:{$(0, 10)$}] (stay_out) at (2.5, -1) {};
-
-  % Terminal Nodes
-  \\node[payoff, label=right:{$(2, 3)$}] (accommodate) at (5, 1.8) {};
-  \\node[payoff, label=right:{$(-1, -1)$}] (fight) at (5, 0.2) {};
-
-  % Edges with Action Labels
-  \\draw[thick, ->] (root) -- (incumbent) node[midway, above left] {Enter};
-  \\draw[thick, ->] (root) -- (stay_out) node[midway, below left] {Stay Out};
-  
-  % Highlighted Subgame Perfect Path
-  \\draw[very thick, red, ->] (incumbent) -- (accommodate) node[midway, above left, text=red] {Accommodate*};
-  \\draw[thick, dashed, ->] (incumbent) -- (fight) node[midway, below left] {Price War};
-\\end{tikzpicture}`
-        },
-        matrix: {
-          title: "2x2 Normal Form Payoff Matrix",
-          description: "Oligopoly pricing dilemma formatted as a clean TikZ bimatrix game with best response markings.",
-          code: `% \\usepackage{tikz} in preamble
-\\begin{tikzpicture}[scale=1.2]
-  % Matrix grid & border
-  \\draw[thick] (0,0) grid (4,4);
-  \\draw[thick] (0,2) -- (4,2);
-  \\draw[thick] (2,0) -- (2,4);
-
-  % Player Labels
-  \\node[above] at (2, 4.3) {\\textbf{Firm B (Column Player)}};
-  \\node[left, rotate=90] at (-0.6, 2) {\\textbf{Firm A (Row Player)}};
-
-  % Action Labels
-  \\node[above] at (1, 4) {Maintain High Price};
-  \\node[above] at (3, 4) {Discount / Cut};
-  \\node[left] at (0, 3) {High Price};
-  \\node[left] at (0, 1) {Discount};
-
-  % Payoff Cells (Firm A, Firm B)
-  \\node at (1, 3) {$(10, 10)$};
-  \\node at (3, 3) {$(-2, \\underline{15})$};
-  \\node at (1, 1) {$(\\underline{15}, -2)$};
-  \\node at (3, 1) {\\textbf{$(\\underline{2}, \\underline{2})^*$}};
-\\end{tikzpicture}`
-        },
-        timeline: {
-          title: "Strategic Event Timeline",
-          description: "Multi-stage sequential game showing commitment milestones, rival observation, and market pricing.",
-          code: `% \\usepackage{tikz} in preamble
-\\begin{tikzpicture}[xscale=2.2, font=\\small]
-  % Horizontal timeline axis
-  \\draw[thick, ->] (0,0) -- (4.5,0) node[right] {\\textbf{Time $t$}};
-
-  % Stage ticks & nodes
-  \\foreach \\x/\\t/\\label in {
-    0.5/t=0/Irreversible Capex Investment,
-    2.0/t=1/Market Demand Shock Revealed,
-    3.5/t=2/Simultaneous Price Competition
-  } {
-    \\draw[thick] (\\x, 0.15) -- (\\x, -0.15);
-    \\node[below=5pt, align=center] at (\\x, 0) {\\textbf{\\t} \\\\[2pt] \\footnotesize \\label};
-  }
-
-  % Annotations
-  \\draw[<->, dashed, blue] (0.5, 0.8) -- (2.0, 0.8) node[midway, above] {Commitment Horizon};
-  \\draw[<->, dashed, purple] (2.0, 0.8) -- (3.5, 0.8) node[midway, above] {Information State};
-\\end{tikzpicture}`
-        },
-        mixed: {
-          title: "Mixed Strategy Matrix with Probabilities (Week 04)",
-          description: "2x2 normal form matrix with randomization probabilities p, 1-p, q, 1-q and indifference conditions.",
-          code: `% \\usepackage{tikz} in preamble
-\\begin{tikzpicture}[scale=1.2]
-  % Matrix grid & border
-  \\draw[thick] (0,0) grid (4,4);
-  \\draw[thick] (0,2) -- (4,2);
-  \\draw[thick] (2,0) -- (2,4);
-
-  % Player & Probability Labels
-  \\node[above] at (2, 4.6) {\\textbf{Player 2 (Goalkeeper / Competitor)}};
-  \\node[left, rotate=90] at (-0.8, 2) {\\textbf{Player 1 (Kicker / Firm)}};
-
-  % Action Labels with Probabilities (q, 1-q, p, 1-p)
-  \\node[above] at (1, 4.1) {Action 1: Left ($q$)};
-  \\node[above] at (3, 4.1) {Action 2: Right ($1-q$)};
-  \\node[left] at (-0.1, 3) {Action 1: Left ($p$)};
-  \\node[left] at (-0.1, 1) {Action 2: Right ($1-p$)};
-
-  % Payoff Cells (Row, Column)
-  \\node at (1, 3) {$(1, -1)$};
-  \\node at (3, 3) {$(-1, 1)$};
-  \\node at (1, 1) {$(-1, 1)$};
-  \\node at (3, 1) {$(1, -1)$};
-
-  % Equilibrium annotation
-  \\node[below, font=\\small, align=center] at (2, -0.3) {
-    \\textbf{Mixed Strategy Nash Equilibrium (MSNE):} $p^* = \\frac{1}{2}, \\; q^* = \\frac{1}{2}$ \\\\[2pt]
-    \\textit{Indifference condition:} $E[u_2(\\text{Left})] = E[u_2(\\text{Right})] = 0$
-  };
-\\end{tikzpicture}`
-        }
-      };
-
-const MIXED_STRATEGY_PRESETS = [
-      {
-        id: 0,
-        name: "Coffee Chain Promotion Timing (Classic Strategic Case)",
-        tag: "Official Lecture Case",
-        rowPlayer: "Coffee Chain",
-        colPlayer: "Rival Chain",
-        act1: "Promote Monday",
-        act2: "Promote Wednesday",
-        r11: 3, r12: 6, r21: 5, r22: 3,
-        c11: 3, c12: 0, c21: 1, c22: 2,
-        pStar: 0.25,
-        qStar: 0.60,
-        expPayoffRow: 4.2,
-        expPayoffCol: 1.5,
-        description: "From Slides 5–13: Monday offers larger demand opportunity, so the rival defends Monday more heavily (q* = 0.60). Anticipating this defense, the chain promotes on Wednesday (p* = 0.25 Mon, 0.75 Wed). Chain expected payoff = 4.2; Rival expected payoff = 1.5."
-      },
-      {
-        id: 1,
-        name: "E-Commerce Flash Sales (Amazon vs. Walmart)",
-        tag: "Retail Strategy",
-        rowPlayer: "Amazon",
-        colPlayer: "Walmart",
-        act1: "Flash Discount",
-        act2: "Maintain Margin",
-        r11: 3, r12: 7, r21: 1, r22: 5,
-        c11: 3, c12: 1, c21: 7, c22: 5,
-        pStar: 0.50,
-        qStar: 0.50,
-        expPayoffRow: 4.0,
-        expPayoffCol: 4.0,
-        description: "Zero pure equilibria. If Walmart maintains, Amazon discounts; if Amazon discounts, Walmart discounts; if both discount, both want to escape price war. At p* = 0.50 and q* = 0.50, neither can be exploited."
-      },
-      {
-        id: 2,
-        name: "Corporate Tax Compliance & Audit",
-        tag: "Regulatory Governance",
-        rowPlayer: "Corporation",
-        colPlayer: "Tax Auditor",
-        act1: "Aggressive Evasion",
-        act2: "Strict Compliance",
-        r11: 0, r12: 10, r21: 6, r22: 6,
-        c11: 4, c12: 0, c21: 2, c22: 3,
-        pStar: 0.20,
-        qStar: 0.40,
-        expPayoffRow: 6.0,
-        expPayoffCol: 2.4,
-        description: "Slide 16 Application: The Auditing Paradox. Severe penalties on tax evasion do not reduce equilibrium corporate evasion (p*); instead, they allow the regulatory authority to inspect less frequently (q* = 0.40) while maintaining deterrence."
-      },
-      {
-        id: 3,
-        name: "Rock, Paper, Scissors (Slide 3 Intuition)",
-        tag: "Foundational Model",
-        rowPlayer: "Player 1",
-        colPlayer: "Player 2",
-        act1: "Heads / Action 1",
-        act2: "Tails / Action 2",
-        r11: 1, r12: -1, r21: -1, r22: 1,
-        c11: -1, c12: 1, c21: 1, c22: -1,
-        pStar: 0.50,
-        qStar: 0.50,
-        expPayoffRow: 0.0,
-        expPayoffCol: 0.0,
-        description: "Slide 3 & 21: Symmetric zero-sum conflict. When every predictable action is beaten by an opponent counter, only equal randomization removes the exploitable pattern."
-      }
-    ];
-
-    
-
-    function PayoffMatrixSimulator({ initialPresetId = "coffee_chain" }: { initialPresetId?: string }) {
-      const [selectedPresetId, setSelectedPresetId] = useState(initialPresetId);
-      const activePreset = useMemo(() => {
-        return MATRIX_PRESETS.find(p => p.id === selectedPresetId) || MATRIX_PRESETS[0];
-      }, [selectedPresetId]);
-
-      const [p1Name, setP1Name] = useState(activePreset.p1Name);
-      const [p2Name, setP2Name] = useState(activePreset.p2Name);
-      const [a1Name, setA1Name] = useState(activePreset.a1Name);
-      const [a2Name, setA2Name] = useState(activePreset.a2Name);
-      const [payoffs, setPayoffs] = useState(activePreset.payoffs);
-
-      useEffect(() => {
-        const p = MATRIX_PRESETS.find(item => item.id === selectedPresetId);
-        if (p) {
-          setP1Name(p.p1Name);
-          setP2Name(p.p2Name);
-          setA1Name(p.a1Name);
-          setA2Name(p.a2Name);
-          setPayoffs(p.payoffs);
-        }
-      }, [selectedPresetId]);
-
-      const handleSelectPreset = (p: typeof MATRIX_PRESETS[0]) => {
-        setSelectedPresetId(p.id);
-      };
-
-      const handlePayoffChange = (row: number, col: number, playerIndex: number, val: string) => {
-        const num = parseFloat(val);
-        const updated = [
-          [ [...payoffs[0][0]], [...payoffs[0][1]] ],
-          [ [...payoffs[1][0]], [...payoffs[1][1]] ]
-        ];
-        updated[row][col][playerIndex] = isNaN(num) ? 0 : num;
-        setPayoffs(updated);
-        setSelectedPresetId("custom");
-      };
-
-      const solution = useMemo(() => {
-        const p = payoffs;
-        const col0Max = Math.max(p[0][0][0], p[1][0][0]);
-        const p1Br_00 = p[0][0][0] === col0Max;
-        const p1Br_10 = p[1][0][0] === col0Max;
-
-        const col1Max = Math.max(p[0][1][0], p[1][1][0]);
-        const p1Br_01 = p[0][1][0] === col1Max;
-        const p1Br_11 = p[1][1][0] === col1Max;
-
-        const row0Max = Math.max(p[0][0][1], p[0][1][1]);
-        const p2Br_00 = p[0][0][1] === row0Max;
-        const p2Br_01 = p[0][1][1] === row0Max;
-
-        const row1Max = Math.max(p[1][0][1], p[1][1][1]);
-        const p2Br_10 = p[1][0][1] === row1Max;
-        const p2Br_11 = p[1][1][1] === row1Max;
-
-        const br1 = [
-          [p1Br_00, p1Br_01],
-          [p1Br_10, p1Br_11]
-        ];
-        const br2 = [
-          [p2Br_00, p2Br_01],
-          [p2Br_10, p2Br_11]
-        ];
-
-        const equilibria: [number, number][] = [];
-        for (let r = 0; r < 2; r++) {
-          for (let c = 0; c < 2; c++) {
-            if (br1[r][c] && br2[r][c]) {
-              equilibria.push([r, c]);
-            }
-          }
-        }
-
-        const r11 = p[0][0][0], r12 = p[0][1][0];
-        const r21 = p[1][0][0], r22 = p[1][1][0];
-        const c11 = p[0][0][1], c12 = p[0][1][1];
-        const c21 = p[1][0][1], c22 = p[1][1][1];
-
-        const denomP = (c11 + c22) - (c12 + c21);
-        const numerP = c22 - c21;
-        let mixedP: number | null = null;
-        if (denomP !== 0) {
-          const val = numerP / denomP;
-          if (val >= 0 && val <= 1) mixedP = val;
-        }
-
-        const denomQ = (r11 + r22) - (r12 + r21);
-        const numerQ = r22 - r12;
-        let mixedQ: number | null = null;
-        if (denomQ !== 0) {
-          const val = numerQ / denomQ;
-          if (val >= 0 && val <= 1) mixedQ = val;
-        }
-
-        const hasValidMixed = mixedP !== null && mixedQ !== null;
-        const mixedExpRow = hasValidMixed ? (mixedQ! * r11 + (1 - mixedQ!) * r12) : null;
-        const mixedExpCol = hasValidMixed ? (mixedP! * c11 + (1 - mixedP!) * c21) : null;
-
-        return {
-          br1,
-          br2,
-          equilibria,
-          mixedP,
-          mixedQ,
-          hasValidMixed,
-          mixedExpRow,
-          mixedExpCol
-        };
-      }, [payoffs]);
-
-      return (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-xs space-y-6">
-          <div className="border-b border-slate-100 dark:border-slate-800 pb-3">
-            <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-              Strategic Interaction Lab · 2×2 Normal Form Simulator
-            </div>
-            <h3 className="font-serif text-base sm:text-lg font-semibold text-slate-900 dark:text-slate-50 mt-0.5">
-              Payoff Matrix &amp; Nash Equilibrium Solver
-            </h3>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-              Simulate best response dynamics, pure Nash equilibria, and mixed strategy randomization probabilities via the Indifference Principle.
-            </p>
-          </div>
-
-          {/* Preset Buttons */}
-          <div className="space-y-2">
-            <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-              Lecture Scenarios &amp; Presets:
-            </div>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lecture scenario presets">
-              {MATRIX_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  aria-pressed={selectedPresetId === preset.id}
-                  onClick={() => handleSelectPreset(preset)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    selectedPresetId === preset.id
-                      ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 shadow-xs"
-                      : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
-                  }`}
-                >
-                  {preset.name}
-                </button>
-              ))}
-            </div>
-            {activePreset && (
-              <div className="callout callout-note text-xs mt-2">
-                <strong>Context: </strong> {activePreset.description}
-              </div>
-            )}
-          </div>
-
-          {/* Interactive Matrix Display & Inputs */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-7 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-4">
-              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-                <span className="font-semibold text-slate-700 dark:text-slate-300">Payoff Legend:</span>
-                <div className="flex items-center gap-3">
-                  <span className="flex items-center gap-1.5 font-medium text-blue-700 dark:text-blue-400">
-                    <span className="w-2.5 h-2.5 rounded-full bg-blue-600 dark:bg-blue-400 inline-block" aria-hidden="true"></span>
-                    {p1Name || "Row Player"}
-                  </span>
-                  <span className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 dark:bg-emerald-400 inline-block" aria-hidden="true"></span>
-                    {p2Name || "Col Player"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full border-collapse text-center">
-                  <thead>
-                    <tr>
-                      <th scope="col" className="p-2.5 border border-slate-200 dark:border-slate-700 bg-slate-100/80 dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-300 w-1/3">
-                        {p1Name} \ {p2Name}
-                      </th>
-                      <th scope="col" className="p-2.5 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-xs font-bold text-emerald-800 dark:text-emerald-300 w-1/3">
-                        {a1Name}
-                      </th>
-                      <th scope="col" className="p-2.5 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-xs font-bold text-emerald-800 dark:text-emerald-300 w-1/3">
-                        {a2Name}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row" className="p-2.5 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-xs font-bold text-blue-800 dark:text-blue-300">
-                        {a1Name}
-                      </th>
-                      {/* (0, 0) */}
-                      <td className={`p-3 border border-slate-200 dark:border-slate-700 transition-colors ${
-                        solution.equilibria.some(([r, c]) => r === 0 && c === 0)
-                          ? "bg-emerald-50/90 dark:bg-emerald-950/50 ring-2 ring-emerald-500"
-                          : "bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70"
-                      }`}>
-                        <div className="flex items-center justify-center gap-2.5 pt-1">
-                          <div className="relative">
-                            <input
-                              type="number"
-                              aria-label={`${p1Name} payoff when ${p1Name} plays ${a1Name} and ${p2Name} plays ${a1Name}`}
-                              value={payoffs[0][0][0]}
-                              onChange={(e) => handlePayoffChange(0, 0, 0, e.target.value)}
-                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-blue-700 dark:text-blue-300 font-mono font-bold text-sm focus:border-blue-600 focus:outline-none"
-                            />
-                            {solution.br1[0][0] && (
-                              <span className="mt-1 block text-xs font-bold text-blue-700 dark:text-blue-400" title="Best response for row player">
-                                ★ BR
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-slate-600 dark:text-slate-400 font-bold" aria-hidden="true">,</span>
-                          <div className="relative">
-                            <input
-                              type="number"
-                              aria-label={`${p2Name} payoff when ${p1Name} plays ${a1Name} and ${p2Name} plays ${a1Name}`}
-                              value={payoffs[0][0][1]}
-                              onChange={(e) => handlePayoffChange(0, 0, 1, e.target.value)}
-                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-emerald-700 dark:text-emerald-300 font-mono font-bold text-sm focus:border-emerald-600 focus:outline-none"
-                            />
-                            {solution.br2[0][0] && (
-                              <span className="mt-1 block text-xs font-bold text-emerald-800 dark:text-emerald-400" title="Best response for column player">
-                                ★ BR
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        {solution.equilibria.some(([r, c]) => r === 0 && c === 0) && (
-                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-bold text-xs border border-emerald-400 dark:border-emerald-700">
-                            ★ Nash Eq
-                          </div>
-                        )}
-                      </td>
-                      {/* (0, 1) */}
-                      <td className={`p-3 border border-slate-200 dark:border-slate-700 transition-colors ${
-                        solution.equilibria.some(([r, c]) => r === 0 && c === 1)
-                          ? "bg-emerald-50/90 dark:bg-emerald-950/50 ring-2 ring-emerald-500"
-                          : "bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70"
-                      }`}>
-                        <div className="flex items-center justify-center gap-2.5 pt-1">
-                          <div className="relative">
-                            <input
-                              type="number"
-                              aria-label={`${p1Name} payoff when ${p1Name} plays ${a1Name} and ${p2Name} plays ${a2Name}`}
-                              value={payoffs[0][1][0]}
-                              onChange={(e) => handlePayoffChange(0, 1, 0, e.target.value)}
-                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-blue-700 dark:text-blue-300 font-mono font-bold text-sm focus:border-blue-600 focus:outline-none"
-                            />
-                            {solution.br1[0][1] && (
-                              <span className="mt-1 block text-xs font-bold text-blue-700 dark:text-blue-400" title="Best response for row player">
-                                ★ BR
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-slate-600 dark:text-slate-400 font-bold" aria-hidden="true">,</span>
-                          <div className="relative">
-                            <input
-                              type="number"
-                              aria-label={`${p2Name} payoff when ${p1Name} plays ${a1Name} and ${p2Name} plays ${a2Name}`}
-                              value={payoffs[0][1][1]}
-                              onChange={(e) => handlePayoffChange(0, 1, 1, e.target.value)}
-                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-emerald-700 dark:text-emerald-300 font-mono font-bold text-sm focus:border-emerald-600 focus:outline-none"
-                            />
-                            {solution.br2[0][1] && (
-                              <span className="mt-1 block text-xs font-bold text-emerald-800 dark:text-emerald-400" title="Best response for column player">
-                                ★ BR
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        {solution.equilibria.some(([r, c]) => r === 0 && c === 1) && (
-                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-bold text-xs border border-emerald-400 dark:border-emerald-700">
-                            ★ Nash Eq
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-
-                    <tr>
-                      <th scope="row" className="p-2.5 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 text-xs font-bold text-blue-800 dark:text-blue-300">
-                        {a2Name}
-                      </th>
-                      {/* (1, 0) */}
-                      <td className={`p-3 border border-slate-200 dark:border-slate-700 transition-colors ${
-                        solution.equilibria.some(([r, c]) => r === 1 && c === 0)
-                          ? "bg-emerald-50/90 dark:bg-emerald-950/50 ring-2 ring-emerald-500"
-                          : "bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70"
-                      }`}>
-                        <div className="flex items-center justify-center gap-2.5 pt-1">
-                          <div className="relative">
-                            <input
-                              type="number"
-                              aria-label={`${p1Name} payoff when ${p1Name} plays ${a2Name} and ${p2Name} plays ${a1Name}`}
-                              value={payoffs[1][0][0]}
-                              onChange={(e) => handlePayoffChange(1, 0, 0, e.target.value)}
-                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-blue-700 dark:text-blue-300 font-mono font-bold text-sm focus:border-blue-600 focus:outline-none"
-                            />
-                            {solution.br1[1][0] && (
-                              <span className="mt-1 block text-xs font-bold text-blue-700 dark:text-blue-400" title="Best response for row player">
-                                ★ BR
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-slate-600 dark:text-slate-400 font-bold" aria-hidden="true">,</span>
-                          <div className="relative">
-                            <input
-                              type="number"
-                              aria-label={`${p2Name} payoff when ${p1Name} plays ${a2Name} and ${p2Name} plays ${a1Name}`}
-                              value={payoffs[1][0][1]}
-                              onChange={(e) => handlePayoffChange(1, 0, 1, e.target.value)}
-                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-emerald-700 dark:text-emerald-300 font-mono font-bold text-sm focus:border-emerald-600 focus:outline-none"
-                            />
-                            {solution.br2[1][0] && (
-                              <span className="mt-1 block text-xs font-bold text-emerald-800 dark:text-emerald-400" title="Best response for column player">
-                                ★ BR
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        {solution.equilibria.some(([r, c]) => r === 1 && c === 0) && (
-                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-bold text-xs border border-emerald-400 dark:border-emerald-700">
-                            ★ Nash Eq
-                          </div>
-                        )}
-                      </td>
-                      {/* (1, 1) */}
-                      <td className={`p-3 border border-slate-200 dark:border-slate-700 transition-colors ${
-                        solution.equilibria.some(([r, c]) => r === 1 && c === 1)
-                          ? "bg-emerald-50/90 dark:bg-emerald-950/50 ring-2 ring-emerald-500"
-                          : "bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800/70"
-                      }`}>
-                        <div className="flex items-center justify-center gap-2.5 pt-1">
-                          <div className="relative">
-                            <input
-                              type="number"
-                              aria-label={`${p1Name} payoff when ${p1Name} plays ${a2Name} and ${p2Name} plays ${a2Name}`}
-                              value={payoffs[1][1][0]}
-                              onChange={(e) => handlePayoffChange(1, 1, 0, e.target.value)}
-                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-blue-700 dark:text-blue-300 font-mono font-bold text-sm focus:border-blue-600 focus:outline-none"
-                            />
-                            {solution.br1[1][1] && (
-                              <span className="mt-1 block text-xs font-bold text-blue-700 dark:text-blue-400" title="Best response for row player">
-                                ★ BR
-                              </span>
-                            )}
-                          </div>
-                          <span className="text-slate-600 dark:text-slate-400 font-bold" aria-hidden="true">,</span>
-                          <div className="relative">
-                            <input
-                              type="number"
-                              aria-label={`${p2Name} payoff when ${p1Name} plays ${a2Name} and ${p2Name} plays ${a2Name}`}
-                              value={payoffs[1][1][1]}
-                              onChange={(e) => handlePayoffChange(1, 1, 1, e.target.value)}
-                              className="w-14 px-1 py-1 text-center bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded text-emerald-700 dark:text-emerald-300 font-mono font-bold text-sm focus:border-emerald-600 focus:outline-none"
-                            />
-                            {solution.br2[1][1] && (
-                              <span className="mt-1 block text-xs font-bold text-emerald-800 dark:text-emerald-400" title="Best response for column player">
-                                ★ BR
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        {solution.equilibria.some(([r, c]) => r === 1 && c === 1) && (
-                          <div className="mt-1.5 inline-block px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/60 text-emerald-900 dark:text-emerald-200 font-bold text-xs border border-emerald-400 dark:border-emerald-700">
-                            ★ Nash Eq
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 text-center font-mono">
-                Edit numbers in the cells above to test arbitrary normal-form games.
-              </p>
-            </div>
-
-            {/* Strategic Analysis & Solver Results */}
-            <div
-              className="lg:col-span-5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4"
-              aria-live="polite"
-            >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200 dark:border-slate-800">
-                <span className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
-                  Equilibrium Diagnostic
-                </span>
-                <span className="text-xs font-mono text-slate-600 dark:text-slate-400">
-                  {solution.equilibria.length} Pure Nash Eq
-                </span>
-              </div>
-
-              <div>
-                <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase">
-                  Pure Strategy Nash Equilibria:
-                </h4>
-                {solution.equilibria.length === 0 ? (
-                  <div className="mt-1.5 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-950 dark:text-amber-200 space-y-2.5">
-                    <p>
-                      <strong>No Pure Strategy Nash Equilibrium exists.</strong> Best responses cycle endlessly. Rational behavior requires deliberate randomization (Mixed Strategy) so the opponent cannot anticipate moves.
-                    </p>
-                    {solution.hasValidMixed && solution.mixedP !== null && solution.mixedQ !== null && (
-                      <div className="pt-2 border-t border-amber-200 dark:border-amber-800/60 space-y-2">
-                        <div className="flex items-center gap-1.5 text-blue-900 dark:text-blue-300 font-bold font-mono text-xs">
-                          <Icon name="target" className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
-                          <span>Mixed Strategy Nash Equilibrium (MSNE):</span>
-                        </div>
-                        <div className="bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1.5 text-xs font-mono">
-                          <div className="flex justify-between items-center text-slate-800 dark:text-slate-200">
-                            <span>{p1Name} (<MathTex tex="p^*" />):</span>
-                            <span className="text-blue-700 dark:text-blue-400 font-bold">{(solution.mixedP * 100).toFixed(1)}% {a1Name}</span>
-                          </div>
-                          <div className="flex justify-between items-center text-slate-800 dark:text-slate-200">
-                            <span>{p2Name} (<MathTex tex="q^*" />):</span>
-                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">{(solution.mixedQ * 100).toFixed(1)}% {a1Name}</span>
-                          </div>
-                          {solution.mixedExpRow !== null && solution.mixedExpCol !== null && (
-                            <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 flex justify-between gap-2 flex-wrap">
-                              <span>E[Payoff({p1Name})]: <strong className="text-blue-800 dark:text-blue-300">{solution.mixedExpRow.toFixed(2)}</strong></span>
-                              <span>E[Payoff({p2Name})]: <strong className="text-emerald-800 dark:text-emerald-300">{solution.mixedExpCol.toFixed(2)}</strong></span>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  <div className="mt-1.5 space-y-1.5">
-                    {solution.equilibria.map(([r, c], idx) => {
-                      const rowAction = r === 0 ? a1Name : a2Name;
-                      const colAction = c === 0 ? a1Name : a2Name;
-                      const p1val = payoffs[r][c][0];
-                      const p2val = payoffs[r][c][1];
-                      return (
-                        <div key={idx} className="p-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs flex items-center justify-between">
-                          <div>
-                            <span className="font-bold text-emerald-950 dark:text-emerald-200">[{rowAction}, {colAction}]</span>
-                            <div className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
-                              Payoffs: <span className="text-blue-700 dark:text-blue-400 font-mono font-bold">{p1val}</span> ({p1Name}) vs <span className="text-emerald-700 dark:text-emerald-400 font-mono font-bold">{p2val}</span> ({p2Name})
-                            </div>
-                          </div>
-                          <span className="px-2 py-0.5 bg-emerald-200 dark:bg-emerald-900/80 text-emerald-900 dark:text-emerald-200 text-xs font-bold rounded">
-                            Stable
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    function GameTikzStudioView() {
-      const [activeSnippetTab, setActiveSnippetTab] = useState("tree");
-      const [copiedId, setCopiedId] = useState<string | null>(null);
-
-      const handleCopy = (id: string, text: string) => {
-        try {
-          navigator.clipboard.writeText(text);
-          setCopiedId(id);
-          setTimeout(() => setCopiedId(null), 2000);
-        } catch (e) {
-          console.warn("Failed to copy", e);
-        }
-      };
-
-      const currentTemplate = TIKZ_TEMPLATES[activeSnippetTab as keyof typeof TIKZ_TEMPLATES] || TIKZ_TEMPLATES.tree;
-
-      return (
-        <div className="space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 shadow-xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
-              <div>
-                <div className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
-                  Publication &amp; Presentation Visuals
-                </div>
-                <h3 className="font-serif text-lg font-semibold text-slate-900 dark:text-slate-50 mt-1">
-                  GameTikz Studio — LaTeX TikZ Diagram Generator
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-                  Visual generator for extensive-form decision trees, normal-form strategic bimatrices, and mixed-strategy trees.
-                </p>
-              </div>
-              <a
-                href="https://kochiuyu.github.io/GameTikzStudio/"
-                target="_blank"
-                rel="noreferrer"
-                className="px-3.5 py-1.5 text-xs font-medium bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg flex items-center gap-1.5 self-start sm:self-center transition-colors"
-              >
-                Open Standalone Studio <Icon name="externalLink" className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
-            </div>
-
-            <div
-              role="tablist"
-              aria-label="LaTeX TikZ diagram templates"
-              className="mt-4 flex flex-wrap gap-1.5"
-            >
-              {(
-                [
-                  { id: "tree", label: "Extensive Form Tree" },
-                  { id: "matrix", label: "Normal Form Matrix" },
-                  { id: "mixed", label: "Mixed Strategy Matrix" },
-                  { id: "timeline", label: "Sequential Timeline" },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeSnippetTab === tab.id}
-                  onClick={() => setActiveSnippetTab(tab.id)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                    activeSnippetTab === tab.id
-                      ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950"
-                      : "bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="mt-4 relative bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-lg p-4 font-mono text-xs text-slate-200 overflow-x-auto">
-              <div className="flex justify-between items-center pb-2 mb-2 border-b border-slate-800 text-xs text-slate-300">
-                <span>{currentTemplate.title} — {currentTemplate.description}</span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(activeSnippetTab, currentTemplate.code)}
-                  className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-100 rounded text-xs flex items-center gap-1 transition-colors"
-                >
-                  {copiedId === activeSnippetTab ? <Icon name="check" className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" /> : <Icon name="save" className="w-3.5 h-3.5" aria-hidden="true" />}
-                  <span aria-live="polite">{copiedId === activeSnippetTab ? "Copied!" : "Copy LaTeX"}</span>
-                </button>
-              </div>
-              <pre className="text-slate-200 text-xs leading-relaxed overflow-x-auto">{currentTemplate.code}</pre>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs">
-            <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-600 dark:text-slate-400">
-              <span className="font-medium">Live Canvas: https://kochiuyu.github.io/GameTikzStudio/</span>
-              <span className="text-xs text-slate-600 dark:text-slate-400">Visual Editor</span>
-            </div>
-            <iframe
-              src="https://kochiuyu.github.io/GameTikzStudio/"
-              title="GameTikzStudio"
-              className="w-full h-[700px] border-0 bg-white"
-            />
-          </div>
-        </div>
-      );
-    }
+    // Matrix Solver and GameTikz Studio moved to src/components/PayoffMatrixSolver.tsx & GameTikzStudio.tsx
 
     const SIDEBAR_WEEK_GROUPS = [
       {
@@ -3550,6 +1924,7 @@ const MIXED_STRATEGY_PRESETS = [
       const [selectedWeekId, setSelectedWeekId] = useState<number>(initialRoute.selectedWeekId ?? 4);
       const [weekSubTab, setWeekSubTab] = useState<WeekSubTab>(initialRoute.weekSubTab ?? "notes");
       const [toolsSubTab, setToolsSubTab] = useState<ToolsSubTab>(initialRoute.toolsSubTab ?? "matrix");
+      const [customTikzExport, setCustomTikzExport] = useState<TikzExportPayload | null>(null);
       const [quizMode, setQuizMode] = useState<QuizMode>(initialRoute.quizMode ?? "practice");
       const [presentingWeekId, setPresentingWeekId] = useState<number | null>(
         initialRoute.presentOnLoad ? (initialRoute.selectedWeekId ?? 4) : null
@@ -3626,11 +2001,26 @@ const MIXED_STRATEGY_PRESETS = [
       const [quizWeekFilter, setQuizWeekFilter] = useState<number | "all">(initialRoute.quizWeekFilter ?? "all");
       const [showExerciseSolution, setShowExerciseSolution] = useState<boolean>(false);
       const [mobileRailOpen, setMobileRailOpen] = useState<boolean>(false);
+      const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() => {
+        try {
+          return window.localStorage.getItem("stgt_sidebar_collapsed_v1") === "true";
+        } catch {
+          return false;
+        }
+      });
       const [searchOpen, setSearchOpen] = useState<boolean>(false);
       const [progressAnnouncement, setProgressAnnouncement] = useState<string>("");
       const [copiedLink, setCopiedLink] = useState<boolean>(false);
 
       const mobileCloseBtnRef = useRef<HTMLButtonElement>(null);
+
+      useEffect(() => {
+        try {
+          window.localStorage.setItem("stgt_sidebar_collapsed_v1", String(sidebarCollapsed));
+        } catch {
+          // ignore storage quota errors
+        }
+      }, [sidebarCollapsed]);
 
       const selectedWeek = useMemo(() => {
         return CURRICULUM_DATA.find(w => w.id === selectedWeekId) || CURRICULUM_DATA[4];
@@ -3883,12 +2273,55 @@ const MIXED_STRATEGY_PRESETS = [
         setMobileRailOpen(false);
       };
 
-      const totalQuizAnswered = Object.keys(quizAnswers).length;
+      const totalQuizAnswered = useMemo(
+        () => QUIZ_QUESTIONS.filter((q) => quizAnswers[q.id] !== undefined).length,
+        [quizAnswers]
+      );
       const totalQuizCorrect = useMemo(() => {
-        return Object.entries(quizAnswers).filter(([qId, ans]) => {
-          const question = QUIZ_QUESTIONS.find(q => q.id === qId);
-          return question && question.correctIndex === ans;
-        }).length;
+        return QUIZ_QUESTIONS.filter((q) => quizAnswers[q.id] === q.correctIndex).length;
+      }, [quizAnswers]);
+
+      const quizModuleBreakdown = useMemo(() => {
+        const shortLabels: Record<number, string> = {
+          0: "Diagnosis",
+          1: "Dilemmas",
+          2: "Sequential",
+          3: "Nash Eq",
+          4: "Mixed",
+          5: "Commitment",
+          6: "Repeated",
+          7: "Auctions I",
+          8: "Auctions II",
+          9: "Bargaining",
+          10: "Asym. Info",
+          11: "Synthesis",
+        };
+        const grouped = new Map<
+          number,
+          { weekId: number; shortLabel: string; answered: number; correct: number; total: number }
+        >();
+        for (const q of QUIZ_QUESTIONS) {
+          let entry = grouped.get(q.weekId);
+          if (!entry) {
+            entry = {
+              weekId: q.weekId,
+              shortLabel: shortLabels[q.weekId] ?? `Week ${q.weekId}`,
+              answered: 0,
+              correct: 0,
+              total: 0,
+            };
+            grouped.set(q.weekId, entry);
+          }
+          entry.total += 1;
+          const userAns = quizAnswers[q.id];
+          if (userAns !== undefined) {
+            entry.answered += 1;
+            if (userAns === q.correctIndex) {
+              entry.correct += 1;
+            }
+          }
+        }
+        return Array.from(grouped.values()).sort((a, b) => a.weekId - b.weekId);
       }, [quizAnswers]);
 
       const selectWeekFromRail = (weekId: number) => {
@@ -4032,70 +2465,96 @@ const MIXED_STRATEGY_PRESETS = [
         }
       };
 
-      const renderSidebarContent = () => (
+      const renderSidebarContent = (isDesktop = false) => (
         <div className="space-y-4">
-          {/* Global Search Trigger */}
-          <button
-            type="button"
-            onClick={() => {
-              setMobileRailOpen(false);
-              setSearchOpen(true);
-            }}
-            className="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-left text-xs text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 transition-colors"
-            aria-label="Search course concepts, weeks, and business cases (Ctrl+K)"
-          >
-            <span className="flex items-center gap-2 truncate">
-              <svg
-                className="w-3.5 h-3.5 text-slate-600 dark:text-slate-400 shrink-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-                aria-hidden="true"
+          {isDesktop && (
+            <div className="flex items-center justify-between gap-2 pb-1">
+              <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+                Course Syllabus
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setSidebarCollapsed(true);
+                  setProgressAnnouncement("Course syllabus sidebar hidden for focused reading.");
+                }}
+                aria-label="Hide syllabus sidebar"
+                title="Hide syllabus for focused reading"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-stone-200/60 dark:hover:bg-slate-800/70 transition-colors cursor-pointer whitespace-nowrap"
               >
-                <circle cx="11" cy="11" r="8" />
-                <path strokeLinecap="round" d="m21 21-4.3-4.3" />
-              </svg>
-              <span className="truncate font-medium">Search course...</span>
-            </span>
-            <kbd className="font-mono text-xs text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1.5 py-0.5 rounded shrink-0">
-              ⌘K
-            </kbd>
-          </button>
+                <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                  <path d="M9 3v18" />
+                  <path d="m15 15-3-3 3-3" />
+                </svg>
+                <span>Hide</span>
+              </button>
+            </div>
+          )}
 
-          {/* Workspace Utilities Strip: Theme Toggle + Copy Shareable Link */}
-          <div className="grid grid-cols-2 gap-1.5">
+          {/* Global Search Trigger + Compact Utilities */}
+          <div className="space-y-2">
             <button
               type="button"
-              onClick={toggleTheme}
-              aria-pressed={theme === "dark"}
-              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+              onClick={() => {
+                setMobileRailOpen(false);
+                setSearchOpen(true);
+              }}
+              className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:border-stone-300 dark:hover:border-slate-700 text-left text-xs text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+              aria-label="Search course concepts, weeks, and business cases (Ctrl+K)"
             >
-              {theme === "dark" ? (
-                <svg className="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                  <circle cx="12" cy="12" r="4" />
-                  <path strokeLinecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+              <span className="flex items-center gap-2 truncate">
+                <svg
+                  className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path strokeLinecap="round" d="m21 21-4.3-4.3" />
                 </svg>
-              ) : (
-                <svg className="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-              )}
-              <span>{theme === "dark" ? "Light" : "Dark"}</span>
+                <span className="truncate font-medium">Search course...</span>
+              </span>
+              <kbd className="font-mono text-[10.5px] text-slate-500 dark:text-slate-400 bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-1.5 py-0.5 rounded shrink-0">
+                ⌘K
+              </kbd>
             </button>
-            <button
-              type="button"
-              onClick={copyShareableLink}
-              aria-label="Copy shareable link to current view"
-              className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-            >
-              <span>{copiedLink ? "✓ Copied" : "Copy Link"}</span>
-            </button>
+
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-pressed={theme === "dark"}
+                aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+                className="px-2.5 py-1.5 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                {theme === "dark" ? (
+                  <svg className="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path strokeLinecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                  </svg>
+                ) : (
+                  <svg className="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                  </svg>
+                )}
+                <span>{theme === "dark" ? "Light" : "Dark"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={copyShareableLink}
+                aria-label="Copy shareable link to current view"
+                className="px-2.5 py-1.5 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+              >
+                <span>{copiedLink ? "✓ Copied" : "Copy Link"}</span>
+              </button>
+            </div>
           </div>
 
-          {/* Local Study Progress Summary */}
-          <div className="px-2.5 py-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+          {/* Hairline-Separated Local Study Progress & Competency Summary */}
+          <div className="pt-4 border-t border-stone-200/90 dark:border-slate-800 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-semibold text-slate-800 dark:text-slate-200">Study Progress</span>
               <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300 font-semibold">
@@ -4108,14 +2567,14 @@ const MIXED_STRATEGY_PRESETS = [
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label={`Course study progress: ${completedCount} of ${CURRICULUM_DATA.length} modules completed`}
-              className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden"
+              className="w-full h-1.5 bg-stone-200/90 dark:bg-slate-800 rounded-full overflow-hidden"
             >
               <div
-                className="h-full bg-blue-700 dark:bg-blue-500 transition-all duration-200"
+                className="h-full bg-blue-800 dark:bg-blue-400 transition-all duration-200"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <div className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
+            <div className="text-[11.5px] text-slate-600 dark:text-slate-400 tabular-nums">
               Quizzes: {totalQuizCorrect}/{totalQuizAnswered || 0} correct ({QUIZ_QUESTIONS.length} total)
             </div>
             <SidebarCompetencyPanel
@@ -4127,10 +2586,11 @@ const MIXED_STRATEGY_PRESETS = [
             />
           </div>
 
-          <nav aria-label="Course Weeks" className="space-y-5">
+          {/* Hairline-Separated Grouped Syllabus Navigation */}
+          <nav aria-label="Course Weeks" className="pt-4 border-t border-stone-200/90 dark:border-slate-800 space-y-5">
             {SIDEBAR_WEEK_GROUPS.map((group) => (
               <div key={group.label} className="space-y-1">
-                <div className="px-2.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <div className="px-2 text-[11px] font-semibold text-stone-500 dark:text-slate-400">
                   {group.label}
                 </div>
                 <div className="space-y-0.5">
@@ -4143,16 +2603,16 @@ const MIXED_STRATEGY_PRESETS = [
                         key={item.id}
                         aria-current={isActive ? "page" : undefined}
                         onClick={() => selectWeekFromRail(item.id)}
-                        className={`w-full min-h-[38px] px-2.5 py-2 rounded-lg text-left text-[13px] transition-colors flex items-center justify-between gap-2 whitespace-nowrap ${
+                        className={`w-full min-h-[38px] px-2.5 py-2 rounded-lg text-left text-[13px] transition-colors flex items-center justify-between gap-2 whitespace-nowrap cursor-pointer ${
                           isActive
-                            ? "bg-blue-50 dark:bg-blue-950/60 text-blue-950 dark:text-blue-200 font-semibold"
-                            : "text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-50 hover:bg-slate-100 dark:hover:bg-slate-800/70 font-medium"
+                            ? "bg-stone-200/70 dark:bg-slate-800/90 text-slate-950 dark:text-white font-semibold"
+                            : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-slate-50 hover:bg-stone-200/40 dark:hover:bg-slate-800/50 font-medium"
                         }`}
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <span
                             className={`font-mono tabular-nums text-xs w-6 shrink-0 ${
-                              isActive ? "text-blue-800 dark:text-blue-300 font-semibold" : "text-slate-600 dark:text-slate-400"
+                              isActive ? "text-blue-800 dark:text-blue-400 font-semibold" : "text-slate-500 dark:text-slate-400"
                             }`}
                           >
                             W{item.id}
@@ -4179,7 +2639,7 @@ const MIXED_STRATEGY_PRESETS = [
       );
 
       return (
-        <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B1120] text-slate-800 dark:text-slate-200 flex flex-col font-sans selection:bg-blue-500/20 selection:text-blue-900 dark:selection:text-blue-200 transition-colors">
+        <div className="min-h-screen bg-[#FBF9F5] dark:bg-[#0B1120] text-slate-800 dark:text-slate-200 flex flex-col font-sans selection:bg-blue-500/20 selection:text-blue-900 dark:selection:text-blue-200 transition-colors">
           <a href="#main-content" className="skip-link">
             Skip to main content
           </a>
@@ -4188,7 +2648,7 @@ const MIXED_STRATEGY_PRESETS = [
           </div>
 
           {/* Strict Three-Zone Executive Top Bar */}
-          <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 lg:px-8 h-14 flex items-center">
+          <header className="sticky top-0 z-40 bg-[#FBF9F5]/92 dark:bg-[#0B1120]/92 backdrop-blur-md border-b border-stone-200/90 dark:border-slate-800 px-4 sm:px-6 lg:px-8 h-14 flex items-center">
             <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-8">
               {/* Zone 1: Single-line Brand Title (+ mobile menu button) */}
               <div className="flex items-center gap-3 min-w-0">
@@ -4197,7 +2657,7 @@ const MIXED_STRATEGY_PRESETS = [
                   onClick={() => setMobileRailOpen(true)}
                   aria-expanded={mobileRailOpen}
                   aria-controls="mobile-weeks-drawer"
-                  className="lg:hidden p-2 -ml-1.5 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-md hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="lg:hidden p-2 -ml-1.5 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white rounded-md hover:bg-stone-200/60 dark:hover:bg-slate-800 cursor-pointer"
                   aria-label="Open course weeks menu"
                 >
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
@@ -4207,14 +2667,14 @@ const MIXED_STRATEGY_PRESETS = [
                 <button
                   type="button"
                   onClick={() => setActiveTab("overview")}
-                  className="font-serif text-sm sm:text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50 whitespace-nowrap shrink-0 rounded"
+                  className="font-serif text-[15px] sm:text-base font-semibold tracking-tight text-slate-950 dark:text-slate-50 whitespace-nowrap shrink-0 rounded cursor-pointer"
                 >
                   Strategic Thinking: Game Theory
                 </button>
               </div>
 
               {/* Zone 2: Clean Single-Line Nav Links */}
-              <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 text-[13px] font-medium">
+              <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7 text-[13px] font-medium h-full">
                 {(
                   [
                     { id: "overview", label: "Overview" },
@@ -4230,10 +2690,10 @@ const MIXED_STRATEGY_PRESETS = [
                       key={navItem.id}
                       aria-current={active ? "page" : undefined}
                       onClick={() => setActiveTab(navItem.id)}
-                      className={`py-1 whitespace-nowrap shrink-0 transition-colors border-b-2 ${
+                      className={`h-full inline-flex items-center whitespace-nowrap shrink-0 transition-colors border-b-2 cursor-pointer ${
                         active
-                          ? "border-blue-700 dark:border-blue-400 text-slate-900 dark:text-white font-semibold"
-                          : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                          ? "border-blue-800 dark:border-blue-400 text-slate-950 dark:text-white font-semibold"
+                          : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100"
                       }`}
                     >
                       {navItem.label}
@@ -4248,7 +2708,7 @@ const MIXED_STRATEGY_PRESETS = [
                   <button
                     type="button"
                     onClick={() => setPresentingWeekId(selectedWeekId)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     title={`Launch classroom Presenter Mode for Week ${selectedWeekId}`}
                   >
                     <Icon name="present" className="w-3.5 h-3.5" aria-hidden="true" />
@@ -4258,7 +2718,7 @@ const MIXED_STRATEGY_PRESETS = [
                   <button
                     type="button"
                     onClick={() => setActiveTab("modules")}
-                    className="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0"
+                    className="px-3.5 py-1.5 min-h-[34px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Open Week {selectedWeekId}
                   </button>
@@ -4268,8 +2728,8 @@ const MIXED_STRATEGY_PRESETS = [
           </header>
 
           {/* Mobile Secondary Nav Bar (clean single row when md:hidden) */}
-          <nav aria-label="Mobile navigation" className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 px-4 py-2 flex items-center justify-between gap-3 overflow-x-auto text-xs font-medium">
-            <div className="flex items-center gap-4">
+          <nav aria-label="Mobile navigation" className="md:hidden border-b border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5] dark:bg-[#0B1120] px-4 py-1.5 flex items-center justify-between gap-3 overflow-x-auto text-xs font-medium">
+            <div className="flex items-center gap-3.5">
               {(
                 [
                   { id: "overview", label: "Overview" },
@@ -4283,8 +2743,10 @@ const MIXED_STRATEGY_PRESETS = [
                   key={navItem.id}
                   aria-current={activeTab === navItem.id ? "page" : undefined}
                   onClick={() => setActiveTab(navItem.id)}
-                  className={`whitespace-nowrap shrink-0 py-1 ${
-                    activeTab === navItem.id ? "text-blue-800 dark:text-blue-400 font-semibold" : "text-slate-600 dark:text-slate-400"
+                  className={`whitespace-nowrap shrink-0 min-h-[34px] py-1 border-b-2 transition-colors cursor-pointer ${
+                    activeTab === navItem.id
+                      ? "border-blue-800 dark:border-blue-400 text-blue-800 dark:text-blue-400 font-semibold"
+                      : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100"
                   }`}
                 >
                   {navItem.label}
@@ -4296,7 +2758,7 @@ const MIXED_STRATEGY_PRESETS = [
                 type="button"
                 onClick={toggleTheme}
                 aria-pressed={theme === "dark"}
-                className="px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-md shrink-0 whitespace-nowrap"
+                className="min-h-[32px] px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-[#F7F5F0] dark:bg-slate-800 border border-stone-200/90 dark:border-slate-700 rounded-md shrink-0 whitespace-nowrap cursor-pointer"
                 aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
               >
                 {theme === "dark" ? "Light" : "Dark"}
@@ -4304,7 +2766,7 @@ const MIXED_STRATEGY_PRESETS = [
               <button
                 type="button"
                 onClick={copyShareableLink}
-                className="px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-md shrink-0 whitespace-nowrap"
+                className="min-h-[32px] px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-[#F7F5F0] dark:bg-slate-800 border border-stone-200/90 dark:border-slate-700 rounded-md shrink-0 whitespace-nowrap cursor-pointer"
                 aria-label="Copy shareable link to current view"
               >
                 {copiedLink ? "✓" : "Link"}
@@ -4312,7 +2774,7 @@ const MIXED_STRATEGY_PRESETS = [
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
-                className="px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 rounded-md shrink-0 whitespace-nowrap"
+                className="min-h-[32px] px-2.5 py-1 text-xs font-medium text-slate-700 dark:text-slate-200 bg-[#F7F5F0] dark:bg-slate-800 border border-stone-200/90 dark:border-slate-700 rounded-md shrink-0 whitespace-nowrap cursor-pointer"
                 aria-label="Search course"
               >
                 Search
@@ -4334,33 +2796,83 @@ const MIXED_STRATEGY_PRESETS = [
                 aria-hidden="true"
                 onClick={() => setMobileRailOpen(false)}
               />
-              <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-slate-950 h-full overflow-y-auto p-5 border-r border-slate-200 dark:border-slate-800 shadow-xl space-y-5">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-                  <span className="font-serif font-semibold text-sm text-slate-900 dark:text-slate-50">Course Modules</span>
+              <aside className="relative w-72 max-w-[85vw] bg-[#FBF9F5] dark:bg-[#0B1120] h-full overflow-y-auto p-5 border-r border-stone-200 dark:border-slate-800 shadow-xl space-y-5">
+                <div className="flex items-center justify-between pb-3 border-b border-stone-200 dark:border-slate-800">
+                  <span className="font-serif font-semibold text-sm text-slate-950 dark:text-slate-50">Course Modules</span>
                   <button
                     ref={mobileCloseBtnRef}
                     type="button"
                     onClick={() => setMobileRailOpen(false)}
-                    className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white rounded hover:bg-slate-100 dark:hover:bg-slate-800"
+                    className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white rounded hover:bg-stone-200/60 dark:hover:bg-slate-800 cursor-pointer"
                     aria-label="Close modules menu"
                   >
                     <Icon name="x" className="w-4 h-4" />
                   </button>
                 </div>
-                {renderSidebarContent()}
+                {renderSidebarContent(false)}
               </aside>
             </div>
           )}
 
-          {/* Main Workspace: Persistent Left Rail + Calm Editorial Canvas */}
-          <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col lg:flex-row gap-8 items-start">
+          {/* Main Workspace: Collapsible Left Syllabus Rail + Calm Archival Canvas */}
+          <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9 flex flex-col lg:flex-row gap-8 lg:gap-10 items-start">
             {/* Desktop Left Week Sidebar Rail */}
-            <aside aria-label="Course Modules Sidebar" className="hidden lg:block w-60 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-2">
-              {renderSidebarContent()}
-            </aside>
+            {!sidebarCollapsed && (
+              <aside
+                aria-label="Course Modules Sidebar"
+                className="hidden lg:block w-60 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-4 border-r border-stone-200/80 dark:border-slate-800/80"
+              >
+                {renderSidebarContent(true)}
+              </aside>
+            )}
 
             {/* Primary Content Canvas */}
-            <main id="main-content" tabIndex={-1} className="flex-1 min-w-0 w-full focus:outline-none">
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className={`flex-1 min-w-0 w-full focus:outline-none ${
+                sidebarCollapsed ? "max-w-5xl mx-auto" : ""
+              }`}
+            >
+              {/* Quiet Desktop Sidebar Restore Strip (when collapsed for focused reading) */}
+              {sidebarCollapsed && (
+                <div className="hidden lg:flex items-center justify-between gap-3 mb-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSidebarCollapsed(false);
+                      setProgressAnnouncement("Course syllabus sidebar restored.");
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-stone-300 dark:hover:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    <svg className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <rect width="18" height="18" x="3" y="3" rx="2" />
+                      <path d="M9 3v18" />
+                      <path d="m14 9 3 3-3 3" />
+                    </svg>
+                    <span>Show Syllabus</span>
+                  </button>
+
+                  <div className="flex items-center gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setSearchOpen(true)}
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-stone-300 dark:hover:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                    >
+                      <span>Search</span>
+                      <kbd className="font-mono text-[10px] text-slate-400">⌘K</kbd>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={toggleTheme}
+                      aria-pressed={theme === "dark"}
+                      className="px-2.5 py-1.5 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-stone-300 dark:hover:border-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                    >
+                      {theme === "dark" ? "Light" : "Dark"}
+                    </button>
+                  </div>
+                </div>
+              )}
 
               {/* VIEW 1: EXECUTIVE EDITORIAL OVERVIEW & VISUAL COURSE ROADMAP */}
               {activeTab === "overview" && (
@@ -4387,33 +2899,37 @@ const MIXED_STRATEGY_PRESETS = [
                     setActiveTab("tools");
                     setToolsSubTab(tool);
                   }}
-                  onOpenQuizMode={(mode) => {
+                  onOpenQuizMode={(mode, weekFilter) => {
                     setActiveTab("quizzes");
                     setQuizMode(mode);
+                    if (weekFilter !== undefined) {
+                      setQuizWeekFilter(weekFilter);
+                    }
                   }}
+                  quizModuleBreakdown={quizModuleBreakdown}
                   competencyBadges={competencyBadges}
                   onTriggerCompetencyAction={handleCompetencyAction}
                 />
               )}
 
-              {/* VIEW 2: WEEKLY STUDY WORKSPACE */}
+              {/* VIEW 2: WEEKLY STUDY WORKSPACE (Refined Archival Monograph Sheet) */}
               {activeTab === "modules" && (
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-8 lg:p-10 space-y-6 animate-fadeIn">
+                <div className="bg-white dark:bg-slate-900/95 border border-stone-200/90 dark:border-slate-800 rounded-2xl px-6 sm:px-10 lg:px-14 py-7 sm:py-10 space-y-7 animate-fadeIn">
                   {/* Quiet Editorial Module Header */}
-                  <div className="space-y-5 pb-5 border-b border-slate-200 dark:border-slate-800">
+                  <div className="space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="space-y-1.5 min-w-0">
-                        <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 font-medium">
+                        <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
                           <span className="font-mono tabular-nums text-blue-800 dark:text-blue-400 font-semibold">
                             Week {selectedWeek.id} of 11
                           </span>
-                          <span aria-hidden="true">·</span>
+                          <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">·</span>
                           <span>{selectedWeek.duration}</span>
                         </div>
-                        <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight text-balance">
+                        <h1 className="font-serif text-2xl sm:text-[2rem] font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-[1.18] text-balance">
                           {selectedWeek.title}
                         </h1>
-                        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
                           {selectedWeek.chineseTitle}
                         </p>
                       </div>
@@ -4424,10 +2940,10 @@ const MIXED_STRATEGY_PRESETS = [
                           type="button"
                           onClick={() => toggleWeekCompleted(selectedWeek.id)}
                           aria-pressed={completedWeeks.includes(selectedWeek.id)}
-                          className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
+                          className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
                             completedWeeks.includes(selectedWeek.id)
-                              ? "bg-emerald-50 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
-                              : "bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                              ? "bg-emerald-50/90 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
+                              : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-slate-800"
                           }`}
                         >
                           {completedWeeks.includes(selectedWeek.id) ? "✓ Studied" : "Mark Complete"}
@@ -4436,19 +2952,19 @@ const MIXED_STRATEGY_PRESETS = [
                         <button
                           type="button"
                           onClick={() => setPresentingWeekId(selectedWeek.id)}
-                          className="px-3.5 py-1.5 text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                          className="px-3.5 py-1.5 min-h-[34px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
                           title="Launch fullscreen classroom presentation deck for this week"
                         >
                           <Icon name="present" className="w-3.5 h-3.5" aria-hidden="true" />
                           Present
                         </button>
 
-                        <div className="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden text-xs">
+                        <div className="flex items-center border border-stone-200 dark:border-slate-700 rounded-lg overflow-hidden text-xs">
                           <button
                             type="button"
                             disabled={selectedWeekId <= 0}
                             onClick={() => setSelectedWeekId(selectedWeekId - 1)}
-                            className="px-2.5 py-1.5 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                            className="px-2.5 py-1.5 min-h-[34px] text-slate-700 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
                             aria-label="Previous week"
                           >
                             ←
@@ -4457,7 +2973,7 @@ const MIXED_STRATEGY_PRESETS = [
                             type="button"
                             disabled={selectedWeekId >= 11}
                             onClick={() => setSelectedWeekId(selectedWeekId + 1)}
-                            className="px-2.5 py-1.5 border-l border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                            className="px-2.5 py-1.5 min-h-[34px] border-l border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-slate-800 disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer"
                             aria-label="Next week"
                           >
                             →
@@ -4466,7 +2982,7 @@ const MIXED_STRATEGY_PRESETS = [
                       </div>
                     </div>
 
-                    {/* Single Primary Workspace Tab Strip */}
+                    {/* Editorial Underline Workspace Tabs */}
                     <div
                       role="tablist"
                       aria-label="Module study views"
@@ -4485,17 +3001,17 @@ const MIXED_STRATEGY_PRESETS = [
                           setWeekSubTab(availableTabs[(idx - 1 + availableTabs.length) % availableTabs.length]);
                         }
                       }}
-                      className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 rounded-lg w-fit max-w-full overflow-x-auto text-xs font-medium"
+                      className="flex items-center gap-6 border-b border-stone-200 dark:border-slate-800 overflow-x-auto text-[13px]"
                     >
                       <button
                         type="button"
                         role="tab"
                         aria-selected={weekSubTab === "notes"}
                         onClick={() => setWeekSubTab("notes")}
-                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                        className={`pb-3 pt-1 min-h-[40px] border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           weekSubTab === "notes"
-                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                            ? "border-blue-800 dark:border-blue-400 text-slate-950 dark:text-white font-semibold"
+                            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-medium"
                         }`}
                       >
                         {CURATED_WEEK_DECKS[selectedWeekId]
@@ -4507,10 +3023,10 @@ const MIXED_STRATEGY_PRESETS = [
                         role="tab"
                         aria-selected={weekSubTab === "simulator"}
                         onClick={() => setWeekSubTab("simulator")}
-                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                        className={`pb-3 pt-1 min-h-[40px] border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           weekSubTab === "simulator"
-                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                            ? "border-blue-800 dark:border-blue-400 text-slate-950 dark:text-white font-semibold"
+                            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-medium"
                         }`}
                       >
                         Interactive Lab
@@ -4520,10 +3036,10 @@ const MIXED_STRATEGY_PRESETS = [
                         role="tab"
                         aria-selected={weekSubTab === "exercise"}
                         onClick={() => setWeekSubTab("exercise")}
-                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                        className={`pb-3 pt-1 min-h-[40px] border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           weekSubTab === "exercise"
-                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                            ? "border-blue-800 dark:border-blue-400 text-slate-950 dark:text-white font-semibold"
+                            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-medium"
                         }`}
                       >
                         Case Challenge
@@ -4544,17 +3060,17 @@ const MIXED_STRATEGY_PRESETS = [
                     />
                   )}
 
-                  {/* SUBTAB 3: INTERACTIVE SIMULATOR */}
+                  {/* SUBTAB 2: INTERACTIVE SIMULATOR */}
                   {weekSubTab === "simulator" && (
                     <div className="space-y-6">
                       {selectedWeekId === 3 && (
-                        <div className="p-4 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/60 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="p-4 sm:p-5 bg-[#F7F5F0] dark:bg-slate-800/45 border border-stone-200/90 dark:border-slate-700/80 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="space-y-0.5 text-xs">
-                            <div className="font-bold text-slate-900 dark:text-slate-100">
+                            <div className="font-serif text-sm font-semibold text-slate-950 dark:text-slate-100">
                               Explore Week 3 Continuous Competition Models
                             </div>
-                            <p className="text-slate-700 dark:text-slate-300">
-                              Analyze Cournot reaction curves, Stackelberg leadership, and Bertrand price competition in the interactive Oligopoly Solver.
+                            <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                              Analyze Cournot reaction curves, Stackelberg leadership, and differentiated Bertrand price competition in the interactive Oligopoly Solver.
                             </p>
                           </div>
                           <button
@@ -4563,7 +3079,7 @@ const MIXED_STRATEGY_PRESETS = [
                               setActiveTab("tools");
                               setToolsSubTab("oligopoly");
                             }}
-                            className="px-3.5 py-2 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0"
+                            className="px-3.5 py-2 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             Open Oligopoly Solver →
                           </button>
@@ -4595,21 +3111,30 @@ const MIXED_STRATEGY_PRESETS = [
                       ) : selectedWeekId === 2 ? (
                         <GameTreeDiagram initialPresetId="entry_deterrence" />
                       ) : (
-                        <PayoffMatrixSimulator initialPresetId="coffee_chain" />
+                        <PayoffMatrixSolver
+                          initialPresetId="coffee_chain"
+                          onSendToTikz={(payload) => {
+                            setCustomTikzExport(payload);
+                            setActiveTab("tools");
+                            setToolsSubTab("tikz");
+                            setProgressAnnouncement(`Exported ${payload.title} to GameTikz Studio.`);
+                          }}
+                          onAnnouncement={setProgressAnnouncement}
+                        />
                       )}
                     </div>
                   )}
 
-                  {/* SUBTAB 4: CASE CHALLENGE */}
+                  {/* SUBTAB 3: CASE CHALLENGE (Executive Editorial Brief) */}
                   {weekSubTab === "exercise" && (
                     <div className="space-y-8">
                       {selectedWeek?.caseAnalysis ? (
-                        <div className="space-y-8 animate-fadeIn">
-                          <div className="space-y-2 max-w-3xl">
-                            <div className="text-xs font-medium text-blue-700 dark:text-blue-400">
-                              Decision Challenge · Week {selectedWeek.id}
+                        <div className="space-y-8 animate-fadeIn max-w-[820px]">
+                          <div className="space-y-2 pb-5 border-b border-stone-200 dark:border-slate-800">
+                            <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
+                              Executive Decision Brief · Week {selectedWeek.id}
                             </div>
-                            <h2 className="font-serif text-xl font-semibold text-slate-900 dark:text-slate-50 text-balance">
+                            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight text-balance">
                               {selectedWeek.caseAnalysis.title}
                             </h2>
                             {selectedWeek.caseAnalysis.subtitle && (
@@ -4620,11 +3145,11 @@ const MIXED_STRATEGY_PRESETS = [
                           </div>
 
                           {/* Executive Scenario */}
-                          <div className="space-y-2 max-w-3xl">
-                            <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                          <div className="space-y-2 max-w-[68ch]">
+                            <div className="text-xs font-semibold text-stone-600 dark:text-slate-400">
                               Scenario Context
                             </div>
-                            <p className="text-[15px] text-slate-800 dark:text-slate-200 leading-relaxed">
+                            <p className="text-[15.5px] text-slate-800 dark:text-slate-200 leading-[1.72]">
                               {selectedWeek.caseAnalysis.scenario}
                             </p>
                           </div>
@@ -4640,36 +3165,36 @@ const MIXED_STRATEGY_PRESETS = [
                           {selectedWeek.id === 9 && <BargainingSimulator />}
                           {selectedWeek.id === 10 && <AsymmetricInfoSimulator />}
 
-                          {/* Payoff Matrix if applicable */}
+                          {/* Academic Booktabs Payoff Matrix if applicable */}
                           {selectedWeek.caseAnalysis.matrix && (
                             <div className="space-y-3">
                               <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                                Payoff Matrix: {selectedWeek.caseAnalysis.matrix.player1} vs. {selectedWeek.caseAnalysis.matrix.player2}
+                                Payoff Matrix · {selectedWeek.caseAnalysis.matrix.player1} vs. {selectedWeek.caseAnalysis.matrix.player2}
                               </div>
                               <div className="overflow-x-auto">
-                                <table className="w-full max-w-2xl text-xs text-center border-collapse border border-slate-200 dark:border-slate-700">
+                                <table className="w-full max-w-2xl text-sm text-center border-collapse">
                                   <thead>
-                                    <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950">
-                                      <th className="p-3 text-left text-slate-600 dark:text-slate-400 font-semibold border-r border-slate-200 dark:border-slate-700">
+                                    <tr className="border-t-2 border-b border-slate-800 dark:border-slate-300">
+                                      <th className="py-3 px-3 text-left text-xs text-slate-500 dark:text-slate-400 font-semibold">
                                         {selectedWeek.caseAnalysis.matrix.player1} \ {selectedWeek.caseAnalysis.matrix.player2}
                                       </th>
                                       {selectedWeek.caseAnalysis.matrix.actions.map((act: string, aIdx: number) => (
-                                        <th key={aIdx} className="p-3 font-semibold text-slate-800 dark:text-slate-200 border-r last:border-r-0 border-slate-200 dark:border-slate-700">
+                                        <th key={aIdx} className="py-3 px-4 font-semibold text-rose-800 dark:text-rose-300">
                                           {act}
                                         </th>
                                       ))}
                                     </tr>
                                   </thead>
-                                  <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
+                                  <tbody className="divide-y divide-stone-200 dark:divide-slate-800 border-b-2 border-slate-800 dark:border-slate-300">
                                     {selectedWeek.caseAnalysis.matrix.actions.map((rowAct: string, rIdx: number) => (
                                       <tr key={rIdx}>
-                                        <td className="p-3 text-left font-semibold text-slate-800 dark:text-slate-200 bg-slate-50/60 dark:bg-slate-950/60 border-r border-slate-200 dark:border-slate-700">
+                                        <td className="py-3.5 px-3 text-left font-semibold text-blue-800 dark:text-blue-300 whitespace-nowrap">
                                           {rowAct}
                                         </td>
                                         {selectedWeek.caseAnalysis.matrix.payoffs[rIdx].map((payoff: [string, string], cIdx: number) => (
-                                          <td key={cIdx} className="p-3 bg-white dark:bg-slate-900 font-mono tabular-nums text-slate-900 dark:text-slate-100 border-r last:border-r-0 border-slate-200 dark:border-slate-700">
-                                            <span className="text-blue-700 dark:text-blue-400 font-semibold">{payoff[0]}</span>,{" "}
-                                            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{payoff[1]}</span>
+                                          <td key={cIdx} className="py-3.5 px-4 font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                                            <span className="text-blue-800 dark:text-blue-400 font-semibold">{payoff[0]}</span>,{" "}
+                                            <span className="text-rose-700 dark:text-rose-400 font-semibold">{payoff[1]}</span>
                                           </td>
                                         ))}
                                       </tr>
@@ -4682,7 +3207,7 @@ const MIXED_STRATEGY_PRESETS = [
 
                           {/* Extensive Tree description */}
                           {selectedWeek.caseAnalysis.treeDescription && selectedWeek.id !== 2 && (
-                            <div className="p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl space-y-1.5 max-w-3xl">
+                            <div className="px-5 py-4 bg-[#F7F5F0]/80 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl space-y-1.5 max-w-[68ch]">
                               <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                 Extensive-Form Sequence
                               </div>
@@ -4694,11 +3219,11 @@ const MIXED_STRATEGY_PRESETS = [
 
                           {/* Challenge Question */}
                           {selectedWeek.caseAnalysis.prompt && (
-                            <div className="p-5 bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl space-y-1.5 max-w-3xl">
+                            <div className="px-6 py-5 bg-amber-50/55 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/60 rounded-xl space-y-2 max-w-[68ch]">
                               <div className="text-xs font-semibold text-amber-900 dark:text-amber-300">
-                                Your Strategic Question
+                                Boardroom Question
                               </div>
-                              <p className="text-[15px] text-slate-900 dark:text-slate-100 leading-relaxed font-medium">
+                              <p className="text-[15.5px] text-slate-950 dark:text-slate-100 leading-[1.68] font-medium">
                                 {selectedWeek.caseAnalysis.prompt}
                               </p>
                             </div>
@@ -4706,23 +3231,23 @@ const MIXED_STRATEGY_PRESETS = [
 
                           {/* Model Solution Toggle */}
                           {selectedWeek.caseAnalysis.solution && (
-                            <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-4 max-w-3xl">
+                            <div className="pt-4 border-t border-stone-200 dark:border-slate-800 space-y-4 max-w-[68ch]">
                               <button
                                 type="button"
                                 onClick={() => setShowExerciseSolution(!showExerciseSolution)}
-                                className="px-4 py-2 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                                className="px-4 py-2.5 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                               >
                                 <Icon name={showExerciseSolution ? "eyeOff" : "eye"} className="w-4 h-4" />
                                 {showExerciseSolution ? "Hide Model Solution" : "Reveal Model Solution"}
                               </button>
 
                               {showExerciseSolution && (
-                                <div className="p-5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl space-y-4 animate-fadeIn text-sm">
+                                <div className="px-6 py-5 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl space-y-4 animate-fadeIn text-sm">
                                   <div>
-                                    <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">
+                                    <div className="text-xs font-semibold text-blue-800 dark:text-blue-400">
                                       Equilibrium Solution
                                     </div>
-                                    <p className="font-mono text-slate-900 dark:text-slate-100 mt-1 font-semibold">
+                                    <p className="font-mono text-slate-950 dark:text-slate-100 mt-1 font-semibold">
                                       {selectedWeek.caseAnalysis.solution.equilibrium}
                                     </p>
                                   </div>
@@ -4730,15 +3255,15 @@ const MIXED_STRATEGY_PRESETS = [
                                     <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                       Derivation &amp; Best Responses
                                     </div>
-                                    <p className="text-slate-700 dark:text-slate-300 leading-relaxed mt-1">
+                                    <p className="text-slate-700 dark:text-slate-300 leading-[1.7] mt-1">
                                       {selectedWeek.caseAnalysis.solution.breakdown}
                                     </p>
                                   </div>
-                                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+                                  <div className="pt-3.5 border-t border-stone-200 dark:border-slate-800">
                                     <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                       Executive Takeaway
                                     </div>
-                                    <p className="text-slate-900 dark:text-slate-100 leading-relaxed mt-1 font-medium">
+                                    <p className="text-slate-950 dark:text-slate-100 leading-[1.7] mt-1 font-medium">
                                       {selectedWeek.caseAnalysis.solution.managerialTakeaway}
                                     </p>
                                   </div>
@@ -4749,24 +3274,24 @@ const MIXED_STRATEGY_PRESETS = [
                         </div>
                       ) : (
                         <div className="py-12 text-center space-y-4">
-                          <h3 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+                          <h3 className="font-serif text-lg font-semibold text-slate-950 dark:text-slate-50">
                             Executive Case Analysis · Week {selectedWeek.id}
                           </h3>
-                          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+                          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
                             Explore the full lecture notes or jump directly to Week 1&apos;s pricing dilemma case.
                           </p>
                           <div className="flex items-center justify-center gap-3">
                             <button
                               type="button"
                               onClick={() => setWeekSubTab("notes")}
-                              className="px-3.5 py-1.5 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium rounded-lg transition-colors"
+                              className="px-3.5 py-2 border border-stone-200 dark:border-slate-700 hover:bg-stone-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium rounded-lg transition-colors cursor-pointer"
                             >
                               Read Lecture Notes
                             </button>
                             <button
                               type="button"
                               onClick={() => setSelectedWeekId(1)}
-                              className="px-3.5 py-1.5 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-semibold rounded-lg transition-colors"
+                              className="px-3.5 py-2 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                             >
                               Try Week 1 Case
                             </button>
@@ -4780,12 +3305,93 @@ const MIXED_STRATEGY_PRESETS = [
 
               {/* VIEW 3: TOOLS & SOLVERS */}
               {activeTab === "tools" && (
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-8 space-y-6 animate-fadeIn">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200 dark:border-slate-800">
-                    <div>
-                      <div className="text-xs font-medium text-slate-600 dark:text-slate-400">Interactive Strategic Calculators</div>
-                      <h1 className="font-serif text-2xl font-semibold text-slate-900 dark:text-slate-50 mt-0.5">Tools &amp; Solvers</h1>
+                <div className="bg-white dark:bg-slate-900/95 border border-stone-200/90 dark:border-slate-800 rounded-2xl px-6 sm:px-10 lg:px-12 py-7 sm:py-10 space-y-8 animate-fadeIn">
+                  <div className="space-y-6">
+                    <div className="space-y-2 max-w-2xl">
+                      <div className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+                        <span>Quantitative Strategy Workbench</span>
+                        <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
+                          ·
+                        </span>
+                        <span>3 Interactive Calculators &amp; LaTeX Export</span>
+                      </div>
+                      <h1 className="font-serif text-2xl sm:text-[2rem] font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-[1.16] text-balance">
+                        Tools &amp; Solvers
+                      </h1>
+                      <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-[64ch]">
+                        Model custom strategic interactions, explore oligopoly equilibrium curves,
+                        and export publication-ready LaTeX TikZ code directly from your solved games.
+                      </p>
                     </div>
+
+                    {/* 3-Column Tool Orientation Strip */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-0 md:divide-x md:divide-stone-200/90 dark:md:divide-slate-800 py-4 border-t border-b border-stone-200/90 dark:border-slate-800">
+                      {(
+                        [
+                          {
+                            id: "matrix" as const,
+                            num: "01",
+                            title: "2×2 Matrix Solver",
+                            desc: "Editable payoffs & labels, dominance check, and live (p*, q*) best-response plot.",
+                          },
+                          {
+                            id: "oligopoly" as const,
+                            num: "02",
+                            title: "Oligopoly Solver",
+                            desc: "Cournot, Stackelberg & Bertrand reaction curves, welfare ledger, and KaTeX FOC proofs.",
+                          },
+                          {
+                            id: "tikz" as const,
+                            num: "03",
+                            title: "GameTikz Studio",
+                            desc: customTikzExport
+                              ? `Custom export loaded (${customTikzExport.source === "matrix" ? "Matrix" : "Oligopoly"}) plus 4 LaTeX templates.`
+                              : "Instant SVG preview, copyable .tex templates, and expandable external canvas.",
+                          },
+                        ] as const
+                      ).map((tool, idx) => {
+                        const isActive = toolsSubTab === tool.id;
+                        return (
+                          <button
+                            key={tool.id}
+                            type="button"
+                            onClick={() => setToolsSubTab(tool.id)}
+                            className={`text-left transition-colors cursor-pointer group ${
+                              idx === 0
+                                ? "md:pr-6"
+                                : idx === 1
+                                  ? "md:px-6"
+                                  : "md:pl-6"
+                            }`}
+                          >
+                            <div className="flex items-baseline justify-between gap-2">
+                              <span className="font-mono text-[11px] font-semibold text-blue-800 dark:text-blue-400">
+                                {tool.num}
+                              </span>
+                              {isActive && (
+                                <span className="text-[11px] font-medium text-blue-800 dark:text-blue-400">
+                                  Active
+                                </span>
+                              )}
+                            </div>
+                            <div
+                              className={`font-serif text-[15px] font-semibold mt-1 transition-colors ${
+                                isActive
+                                  ? "text-slate-950 dark:text-white"
+                                  : "text-slate-700 dark:text-slate-300 group-hover:text-slate-950 dark:group-hover:text-white"
+                              }`}
+                            >
+                              {tool.title}
+                            </div>
+                            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">
+                              {tool.desc}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Editorial Underline Tablist */}
                     <div
                       role="tablist"
                       aria-label="Select strategic solver tool"
@@ -4800,17 +3406,17 @@ const MIXED_STRATEGY_PRESETS = [
                           setToolsSubTab(toolsOrder[(idx - 1 + toolsOrder.length) % toolsOrder.length]);
                         }
                       }}
-                      className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 rounded-lg w-fit max-w-full overflow-x-auto text-xs font-medium"
+                      className="flex items-center gap-6 border-b border-stone-200 dark:border-slate-800 overflow-x-auto text-[13px]"
                     >
                       <button
                         type="button"
                         role="tab"
                         aria-selected={toolsSubTab === "matrix"}
                         onClick={() => setToolsSubTab("matrix")}
-                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                        className={`pb-3 pt-1 min-h-[40px] border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           toolsSubTab === "matrix"
-                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                            ? "border-blue-800 dark:border-blue-400 text-slate-950 dark:text-white font-semibold"
+                            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-medium"
                         }`}
                       >
                         2×2 Matrix Solver
@@ -4820,10 +3426,10 @@ const MIXED_STRATEGY_PRESETS = [
                         role="tab"
                         aria-selected={toolsSubTab === "oligopoly"}
                         onClick={() => setToolsSubTab("oligopoly")}
-                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                        className={`pb-3 pt-1 min-h-[40px] border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           toolsSubTab === "oligopoly"
-                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                            ? "border-blue-800 dark:border-blue-400 text-slate-950 dark:text-white font-semibold"
+                            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-medium"
                         }`}
                       >
                         Oligopoly Solver
@@ -4833,20 +3439,51 @@ const MIXED_STRATEGY_PRESETS = [
                         role="tab"
                         aria-selected={toolsSubTab === "tikz"}
                         onClick={() => setToolsSubTab("tikz")}
-                        className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+                        className={`pb-3 pt-1 min-h-[40px] border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                           toolsSubTab === "tikz"
-                            ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                            ? "border-blue-800 dark:border-blue-400 text-slate-950 dark:text-white font-semibold"
+                            : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-medium"
                         }`}
                       >
                         GameTikz Studio
+                        {customTikzExport && (
+                          <span className="ml-1.5 font-mono text-[11px] text-blue-800 dark:text-blue-400">
+                            · Export Ready
+                          </span>
+                        )}
                       </button>
                     </div>
                   </div>
 
-                  {toolsSubTab === "matrix" && <PayoffMatrixSimulator initialPresetId="coffee_chain" />}
-                  {toolsSubTab === "oligopoly" && <OligopolySimulator />}
-                  {toolsSubTab === "tikz" && <GameTikzStudioView />}
+                  {toolsSubTab === "matrix" && (
+                    <PayoffMatrixSolver
+                      initialPresetId="coffee_chain"
+                      onSendToTikz={(payload) => {
+                        setCustomTikzExport(payload);
+                        setToolsSubTab("tikz");
+                        setProgressAnnouncement(`Exported ${payload.title} to GameTikz Studio.`);
+                      }}
+                      onAnnouncement={setProgressAnnouncement}
+                    />
+                  )}
+                  {toolsSubTab === "oligopoly" && (
+                    <OligopolySimulator
+                      onSendToTikz={(payload) => {
+                        setCustomTikzExport(payload);
+                        setToolsSubTab("tikz");
+                        setProgressAnnouncement(`Exported ${payload.title} to GameTikz Studio.`);
+                      }}
+                      onAnnouncement={setProgressAnnouncement}
+                    />
+                  )}
+                  {toolsSubTab === "tikz" && (
+                    <GameTikzStudio
+                      customExport={customTikzExport}
+                      onClearCustomExport={() => setCustomTikzExport(null)}
+                      onJumpToSolver={(solver) => setToolsSubTab(solver)}
+                      onAnnouncement={setProgressAnnouncement}
+                    />
+                  )}
                 </div>
               )}
 
@@ -4932,7 +3569,7 @@ const MIXED_STRATEGY_PRESETS = [
           />
 
           {/* Quiet Academic Footer */}
-          <footer className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-5 px-4 sm:px-6 lg:px-8 text-xs text-slate-600 dark:text-slate-400">
+          <footer className="mt-auto border-t border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5] dark:bg-[#0B1120] py-6 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 dark:text-slate-400">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
               <span className="font-serif font-semibold text-slate-800 dark:text-slate-200">
                 Strategic Thinking: Game Theory for Business Strategy

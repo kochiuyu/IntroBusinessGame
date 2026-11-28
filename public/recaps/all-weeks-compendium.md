@@ -758,7 +758,7 @@ Signing long-term exclusive content contracts establishes platform credibility, 
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
 **Lecture:** Week 6  
-**Instructor:** Prof. Chiu Yu Ko, CUHK Business School  
+**Instructor:** Prof. Chiu Yu Ko  
 **Academic Term:** Semester 2026–27 Term 1  
 **Core Maxim:** *"Future interaction can change what is rational today."*  
 **Chinese Maxim:** *未來的策略互動，能夠從根本上改變今天的理性選擇。*
@@ -986,7 +986,7 @@ In theoretical models, actions are observed with $100\%$ precision without delay
 **Course Level:** Executive Master & MBA  
 **Academic Term:** Semester 2026–27 Term 1  
 **Motto:** *"When values are private, auction rules shape what bidders reveal and how aggressively they compete."*  
-**Instructor:** Prof. Chiu Yu Ko, CUHK Business School  
+**Instructor:** Prof. Chiu Yu Ko  
 
 ---
 
@@ -1188,7 +1188,7 @@ When preparing to bid in or design an auction, execute this 6-step diagnostic ch
 **Course Level:** Executive Master & MBA  
 **Academic Term:** Semester 2026–27 Term 1  
 **Motto:** *"How Smart Auction Design Stops Companies from Overpaying or Cheating."*  
-**Instructor:** Prof. Chiu Yu Ko, CUHK Business School  
+**Instructor:** Prof. Chiu Yu Ko  
 
 ---
 
@@ -1440,7 +1440,7 @@ Before designing or participating in any corporate allocation mechanism, execute
 
 # Week 9: Bargaining and Negotiation — Surplus, Patience, and Deal Structure
 
-**Course:** Business Game Theory & Strategic Negotiation (CUHK Business School)  
+**Course:** Business Game Theory & Strategic Negotiation  
 **Instructor:** Prof. Chiu Yu Ko  
 **Deck Size:** 31 Slides (19 Core Concepts + 12 Supplementary Deep Dives)
 
@@ -1617,7 +1617,7 @@ If $RP_S > RP_B$, the ZOPA is empty ($\emptyset$), and no contract can be signed
 # Week 10: Asymmetric Information — Adverse Selection, Moral Hazard, Signalling, and Screening
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
-**Instructor:** Prof. Chiu Yu Ko, CUHK Business School  
+**Instructor:** Prof. Chiu Yu Ko  
 **Deck Size:** 28 Slides (20 Main Slides + 8 Supplementary Slides)
 
 ---

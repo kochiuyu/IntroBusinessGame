@@ -153,15 +153,15 @@ export const WeeklyConceptDiagram: React.FC<WeeklyConceptDiagramProps> = ({ week
   return (
     <figure
       id="concept-diagram"
-      className="py-5 border-t border-slate-200 dark:border-slate-800 space-y-4 scroll-mt-24"
+      className="py-5 border-t border-stone-200/90 dark:border-slate-800 space-y-4 scroll-mt-24"
     >
       {/* Header + Interactive Focus Toggles */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div className="space-y-1 max-w-2xl">
-          <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          <div className="text-xs font-medium text-stone-500 dark:text-slate-400">
             {meta.figureNumber} · Interactive Concept Diagram
           </div>
-          <h3 className="font-serif text-lg sm:text-xl font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+          <h3 className="font-serif text-lg sm:text-xl font-semibold text-slate-950 dark:text-slate-100 leading-snug">
             {meta.title}
           </h3>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -172,7 +172,7 @@ export const WeeklyConceptDiagram: React.FC<WeeklyConceptDiagramProps> = ({ week
         <div
           role="group"
           aria-label={`Highlight layers for ${meta.title}`}
-          className="flex items-center gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800 w-fit max-w-full overflow-x-auto"
+          className="flex items-center gap-1 p-1 rounded-lg bg-[#F7F5F0] dark:bg-slate-950/70 border border-stone-200/90 dark:border-slate-800 w-fit max-w-full overflow-x-auto"
         >
           {meta.modes.map((m) => (
             <button
@@ -180,10 +180,10 @@ export const WeeklyConceptDiagram: React.FC<WeeklyConceptDiagramProps> = ({ week
               type="button"
               aria-pressed={activeMode === m.id}
               onClick={() => setActiveMode(m.id)}
-              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-2.5 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeMode === m.id
-                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs font-semibold"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                  ? "bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-100 border border-stone-200/90 dark:border-slate-700 font-semibold"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent"
               }`}
             >
               {m.label}
@@ -193,7 +193,7 @@ export const WeeklyConceptDiagram: React.FC<WeeklyConceptDiagramProps> = ({ week
       </div>
 
       {/* Theme-Aware Pure SVG Canvas */}
-      <div className="rounded-xl bg-slate-50/70 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 overflow-x-auto">
+      <div className="rounded-xl bg-[#F7F5F0]/80 dark:bg-slate-950/55 border border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 overflow-x-auto">
         {renderDiagramSvg(weekId, activeMode, meta.title)}
       </div>
 
@@ -206,7 +206,7 @@ export const WeeklyConceptDiagram: React.FC<WeeklyConceptDiagramProps> = ({ week
           <span className="font-semibold text-blue-800 dark:text-blue-300">Focus insight: </span>
           {activeNote}
         </p>
-        <figcaption className="font-serif italic text-xs text-slate-500 dark:text-slate-400">
+        <figcaption className="font-serif italic text-xs text-stone-500 dark:text-slate-400">
           {meta.caption}
         </figcaption>
       </div>

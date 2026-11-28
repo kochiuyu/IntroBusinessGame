@@ -4,7 +4,7 @@
 **Course Level:** Executive Master & MBA  
 **Academic Term:** Semester 2026–27 Term 1  
 **Motto:** *"How Smart Auction Design Stops Companies from Overpaying or Cheating."*  
-**Instructor:** Prof. Chiu Yu Ko, CUHK Business School  
+**Instructor:** Prof. Chiu Yu Ko  
 
 ---
 

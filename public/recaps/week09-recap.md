@@ -1,6 +1,6 @@
 # Week 9: Bargaining and Negotiation — Surplus, Patience, and Deal Structure
 
-**Course:** Business Game Theory & Strategic Negotiation (CUHK Business School)  
+**Course:** Business Game Theory & Strategic Negotiation  
 **Instructor:** Prof. Chiu Yu Ko  
 **Deck Size:** 31 Slides (19 Core Concepts + 12 Supplementary Deep Dives)
 

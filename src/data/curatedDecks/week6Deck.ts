@@ -15,7 +15,6 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 6: Repeated Games",
           subtitle: "Cooperation, Punishment, and the Value of the Future",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "Future interaction can change what is rational today.",
         },

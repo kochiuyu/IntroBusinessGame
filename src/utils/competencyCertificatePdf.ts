@@ -217,7 +217,7 @@ export function downloadStrategicCompetencyCertificatePdf(
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.5);
   doc.setTextColor(29, 78, 216);
-  doc.text("CUHK BUSINESS SCHOOL  ·  GAME THEORY FOR BUSINESS STRATEGY", pageW / 2, 23.5, {
+  doc.text("GAME THEORY FOR BUSINESS STRATEGY", pageW / 2, 23.5, {
     align: "center",
   });
 
@@ -438,7 +438,7 @@ export function downloadStrategicCompetencyCertificatePdf(
   doc.setFont("helvetica", "normal");
   doc.setFontSize(6.6);
   doc.setTextColor(100, 116, 139);
-  doc.text("Course Instructor · CUHK Business School", 48, footerY + 12.2, { align: "center" });
+  doc.text("Course Instructor", 48, footerY + 12.2, { align: "center" });
 
   // Center: Official Vector Competency Seal
   drawExecutiveSeal(doc, pageW / 2, footerY + 3.2, rankLabel, earnedBadges.length, badges.length);
@@ -556,7 +556,7 @@ export function downloadStrategicCompetencyCertificatePdf(
       doc.setFontSize(7.2);
       doc.setTextColor(100, 116, 139);
       doc.text(
-        `CUHK Business School · Issued ${formatIssueDate(issuedDate)} · Verified Strategic Competency Transcript`,
+        `Game Theory for Business Strategy · Issued ${formatIssueDate(issuedDate)} · Verified Strategic Competency Transcript`,
         pageW / 2,
         pageH - 16.5,
         { align: "center" }

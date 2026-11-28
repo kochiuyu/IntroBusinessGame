@@ -15,7 +15,6 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 5: Commitment and Strategic Moves",
           subtitle: "Credibility, Irreversibility, and Changing Future Incentives",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "A commitment is powerful only when it changes what will be rational later.",
         },

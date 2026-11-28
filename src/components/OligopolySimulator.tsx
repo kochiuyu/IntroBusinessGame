@@ -1,7 +1,13 @@
 import React, { useMemo, useState } from "react";
 import { MathTex } from "./MathTex";
+import { buildOligopolyTikzPayload, type TikzExportPayload } from "../utils/tikzExport";
 
 type OligopolyModelTab = "compare" | "cournot" | "stackelberg" | "bertrand";
+
+interface OligopolySimulatorProps {
+  onSendToTikz?: (payload: TikzExportPayload) => void;
+  onAnnouncement?: (message: string) => void;
+}
 
 interface OligopolyPreset {
   id: string;
@@ -104,7 +110,10 @@ const fmt = (val: number, digits = 1): string => {
 const clamp = (val: number, min: number, max: number): number =>
   Math.min(max, Math.max(min, val));
 
-export const OligopolySimulator: React.FC = () => {
+export const OligopolySimulator: React.FC<OligopolySimulatorProps> = ({
+  onSendToTikz,
+  onAnnouncement,
+}) => {
   const [presetId, setPresetId] = useState<string>("symmetric_aviation");
   const [activeModel, setActiveModel] = useState<OligopolyModelTab>("compare");
   const [a, setA] = useState<number>(100);
@@ -113,6 +122,7 @@ export const OligopolySimulator: React.FC = () => {
   const [c2, setC2] = useState<number>(20);
   const [gamma, setGamma] = useState<number>(1.0);
   const [showProofs, setShowProofs] = useState<boolean>(false);
+  const [copiedTikz, setCopiedTikz] = useState<boolean>(false);
 
   const activePreset = useMemo(
     () => OLIGOPOLY_PRESETS.find((p) => p.id === presetId) ?? OLIGOPOLY_PRESETS[0],
@@ -397,100 +407,240 @@ export const OligopolySimulator: React.FC = () => {
   const showBertrandPricePlot = activeModel === "bertrand";
   const firstMoverGain = results.stackelberg.pi1 - results.cournot.pi1;
 
+  const focusOutcome =
+    activeModel === "stackelberg"
+      ? results.stackelberg
+      : activeModel === "bertrand"
+        ? results.bertrand
+        : results.cournot;
+
+  const currentTikzPayload = useMemo(
+    () =>
+      buildOligopolyTikzPayload({
+        presetName: activePreset.name,
+        firm1Name: activePreset.firm1Name,
+        firm2Name: activePreset.firm2Name,
+        a,
+        b,
+        c1: safeC1,
+        c2: safeC2,
+        gamma,
+        mode: showBertrandPricePlot ? "bertrand" : "quantity",
+        cournot: results.cournot,
+        stackelberg: results.stackelberg,
+        cartel: results.cartel,
+        bertrand: results.bertrand,
+        br1Q1Int: results.br1Q1Int,
+        br1Q2Int: results.br1Q2Int,
+        br2Q1Int: results.br2Q1Int,
+        br2Q2Int: results.br2Q2Int,
+        maxPlotQ: results.maxPlotQ,
+      }),
+    [activePreset, a, b, safeC1, safeC2, gamma, showBertrandPricePlot, results]
+  );
+
+  const handleCopyTikz = () => {
+    try {
+      navigator.clipboard.writeText(currentTikzPayload.code);
+      setCopiedTikz(true);
+      onAnnouncement?.("LaTeX TikZ oligopoly reaction curve copied to clipboard.");
+      window.setTimeout(() => setCopiedTikz(false), 2000);
+    } catch {
+      onAnnouncement?.("Clipboard copy failed. Use Export to GameTikz Studio to copy.");
+    }
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Header & Model Switcher */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="space-y-1 max-w-2xl">
-          <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
-            Week 3 Quantitative Extension · Simultaneous vs. Sequential Market Rivalry
+    <div className="space-y-7">
+      {/* Editorial Header & Model Switcher */}
+      <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 pb-5 border-b border-stone-200/90 dark:border-slate-800">
+        <div className="space-y-1.5 max-w-2xl min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <span>Week 3 Quantitative Extension</span>
+            <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
+              ·
+            </span>
+            <span>Simultaneous vs. Sequential Market Rivalry</span>
           </div>
-          <h2 className="font-serif text-lg sm:text-xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
+          <h2 className="font-serif text-xl sm:text-[1.45rem] font-semibold text-slate-950 dark:text-slate-50 tracking-tight text-balance">
             Cournot, Stackelberg &amp; Bertrand Oligopoly Solver
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
             Adjust inverse demand <MathTex math="P = a - b(q_1 + q_2)" />, asymmetric marginal costs{" "}
-            <MathTex math="c_1, c_2" />, and product differentiation <MathTex math="\gamma" /> to compare equilibria, reaction curves, and deadweight loss.
+            <MathTex math="c_1, c_2" />, and product differentiation <MathTex math="\gamma" /> to
+            compare equilibria, reaction curves, and deadweight loss.
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Oligopoly model view"
-          className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-950 border border-slate-200/70 dark:border-slate-800 rounded-lg w-fit max-w-full overflow-x-auto text-xs font-medium shrink-0"
-        >
-          {(
-            [
-              { id: "compare", label: "Compare All" },
-              { id: "cournot", label: "Cournot (Simultaneous)" },
-              { id: "stackelberg", label: "Stackelberg (Leader)" },
-              { id: "bertrand", label: "Bertrand (Price)" },
-            ] as const
-          ).map((tab) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyTikz}
+            className="px-3.5 py-2 min-h-[40px] rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-[#FAF8F4] dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap cursor-pointer"
+          >
+            {copiedTikz ? "Copied TikZ ✓" : "Copy TikZ"}
+          </button>
+          {onSendToTikz && (
             <button
-              key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={activeModel === tab.id}
-              onClick={() => setActiveModel(tab.id)}
-              className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                activeModel === tab.id
-                  ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
-              }`}
+              onClick={() => onSendToTikz(currentTikzPayload)}
+              className="px-4 py-2 min-h-[40px] rounded-lg bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer"
             >
-              {tab.label}
+              Export to GameTikz →
             </button>
-          ))}
+          )}
         </div>
       </div>
 
-      {/* Case Presets Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-        {OLIGOPOLY_PRESETS.map((preset) => {
-          const active = preset.id === presetId;
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => applyPreset(preset.id)}
-              className={`p-3 rounded-lg border text-left transition-colors ${
-                active
-                  ? "bg-blue-50/70 dark:bg-blue-950/50 border-blue-400 dark:border-blue-600 text-slate-900 dark:text-slate-50"
-                  : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300"
-              }`}
-            >
-              <div className="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">{preset.name}</div>
-              <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 truncate">{preset.subtitle}</div>
-            </button>
-          );
-        })}
+      {/* 4-Column Headline Equilibrium Telemetry Strip */}
+      <div
+        aria-live="polite"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-0 lg:divide-x lg:divide-stone-200/90 dark:lg:divide-slate-800 py-4 border-b border-stone-200/90 dark:border-slate-800"
+      >
+        <div className="space-y-1 lg:pr-6">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            {focusOutcome.label} Price
+          </div>
+          <div className="text-xl font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
+            {Math.abs(focusOutcome.p1 - focusOutcome.p2) < 0.05
+              ? `$${fmt(focusOutcome.p1)}`
+              : `$${fmt(focusOutcome.p1)} / $${fmt(focusOutcome.p2)}`}
+          </div>
+          <div className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+            Choke WTP: ${a}
+          </div>
+        </div>
+
+        <div className="space-y-1 lg:px-6">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Market Output (Q)
+          </div>
+          <div className="text-xl font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
+            {fmt(focusOutcome.totalQ)}
+          </div>
+          <div className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+            q₁ = {fmt(focusOutcome.q1)} · q₂ = {fmt(focusOutcome.q2)}
+          </div>
+        </div>
+
+        <div className="space-y-1 lg:px-6">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Industry Profit (Π)
+          </div>
+          <div className="text-xl font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50">
+            ${fmt(focusOutcome.totalPi)}
+          </div>
+          <div className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+            CS: ${fmt(focusOutcome.cs)} · DWL: ${fmt(focusOutcome.dwl)}
+          </div>
+        </div>
+
+        <div className="space-y-1 lg:pl-6">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+            Stackelberg Leader Gain
+          </div>
+          <div
+            className={`text-xl font-bold font-mono tabular-nums ${
+              firstMoverGain >= 0
+                ? "text-emerald-700 dark:text-emerald-400"
+                : "text-slate-950 dark:text-slate-50"
+            }`}
+          >
+            {firstMoverGain >= 0 ? "+" : ""}${fmt(firstMoverGain)}
+          </div>
+          <div className="text-xs text-slate-500 dark:text-slate-400">
+            Δπ₁ vs. simultaneous Cournot
+          </div>
+        </div>
       </div>
 
-      {/* Two-Zone Educational Sandbox: Left/Top Interactive Canvas (65%) + Right/Bottom Control Deck (35%) */}
+      {/* Model Tabs + Case Presets Strip */}
+      <div className="space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
+            Business Scenarios &amp; Competition Regime
+          </span>
+          <div
+            role="tablist"
+            aria-label="Oligopoly model view"
+            className="inline-flex items-center gap-1 p-1 bg-[#F7F5F0] dark:bg-slate-950/75 border border-stone-200/90 dark:border-slate-800 rounded-lg w-fit max-w-full overflow-x-auto text-xs font-medium"
+          >
+            {(
+              [
+                { id: "compare", label: "Compare All" },
+                { id: "cournot", label: "Cournot" },
+                { id: "stackelberg", label: "Stackelberg" },
+                { id: "bertrand", label: "Bertrand" },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeModel === tab.id}
+                onClick={() => setActiveModel(tab.id)}
+                className={`px-3 py-1.5 min-h-[32px] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeModel === tab.id
+                    ? "bg-white dark:bg-slate-800 text-slate-950 dark:text-white border border-stone-200/90 dark:border-slate-700 font-semibold"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 border border-transparent"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          {OLIGOPOLY_PRESETS.map((preset) => {
+            const active = preset.id === presetId;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => applyPreset(preset.id)}
+                className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700 ${
+                  active
+                    ? "bg-blue-50/80 dark:bg-blue-950/50 border-blue-700 dark:border-blue-500 text-slate-950 dark:text-slate-50"
+                    : "bg-[#F7F5F0]/80 dark:bg-slate-950/60 border-stone-200/90 dark:border-slate-800 hover:border-stone-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300"
+                }`}
+              >
+                <div className="text-xs font-semibold text-slate-950 dark:text-slate-100 truncate">
+                  {preset.name}
+                </div>
+                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mt-0.5 truncate">
+                  {preset.subtitle}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Two-Zone Educational Sandbox: Left Interactive Canvas (7 cols) + Right Control Deck (5 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Zone 1: Interactive Geometric Canvas */}
-        <div className="lg:col-span-7 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="lg:col-span-7 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+              <h3 className="font-serif text-[15px] font-semibold text-slate-950 dark:text-slate-100">
                 {showBertrandPricePlot
                   ? "Bertrand Price Reaction Functions — p₁(p₂) & p₂(p₁)"
                   : "Quantity Best-Response Plot — BR₁(q₂) & BR₂(q₁)"}
               </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 {showBertrandPricePlot
                   ? "Prices are strategic complements (upward-sloping): differentiation γ < 1 prevents collapse to marginal cost."
                   : "Quantities are strategic substitutes (downward-sloping): Stackelberg Leader commits along Firm 2's reaction curve."}
               </p>
             </div>
-            <span className="text-xs font-mono tabular-nums px-2 py-1 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-mono tabular-nums font-medium text-slate-600 dark:text-slate-400">
               {showBertrandPricePlot ? `γ = ${gamma.toFixed(2)}` : `P = ${a} − ${b}(q₁ + q₂)`}
             </span>
           </div>
 
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-2 overflow-hidden">
+          <div className="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg p-2 overflow-hidden">
             {!showBertrandPricePlot ? (
               <svg
                 viewBox={`0 0 ${svgW} ${svgH}`}
@@ -767,13 +917,15 @@ export const OligopolySimulator: React.FC = () => {
         </div>
 
         {/* Zone 2: Labeled Parameter Control Deck */}
-        <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-            <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">Market &amp; Cost Parameters</h3>
+        <div className="lg:col-span-5 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl p-5 space-y-5">
+          <div className="flex items-center justify-between border-b border-stone-200/90 dark:border-slate-800 pb-3">
+            <h3 className="font-serif text-[15px] font-semibold text-slate-950 dark:text-slate-100">
+              Market &amp; Cost Parameters
+            </h3>
             <button
               type="button"
               onClick={() => applyPreset(presetId)}
-              className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-300"
+              className="text-xs font-medium text-blue-800 dark:text-blue-400 hover:underline cursor-pointer"
             >
               Reset Preset
             </button>
@@ -887,14 +1039,20 @@ export const OligopolySimulator: React.FC = () => {
           </div>
 
           {/* Executive Key Insight Box */}
-          <div className="p-3.5 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5 text-xs">
-            <div className="font-semibold text-slate-900 dark:text-slate-100">
+          <div className="p-4 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-xl space-y-1.5 text-xs">
+            <div className="font-serif text-[13.5px] font-semibold text-slate-950 dark:text-slate-100">
               Strategic Takeaway · {activePreset.name}
             </div>
             <p className="text-slate-700 dark:text-slate-300 leading-relaxed">{activePreset.context}</p>
             <div className="pt-1 font-mono tabular-nums text-slate-800 dark:text-slate-200">
               Stackelberg First-Mover Gain:{" "}
-              <span className={firstMoverGain >= 0 ? "text-emerald-800 dark:text-emerald-400 font-semibold" : "text-slate-800 dark:text-slate-200"}>
+              <span
+                className={
+                  firstMoverGain >= 0
+                    ? "text-emerald-700 dark:text-emerald-400 font-semibold"
+                    : "text-slate-800 dark:text-slate-200"
+                }
+              >
                 {firstMoverGain >= 0 ? "+" : ""}${fmt(firstMoverGain, 1)}
               </span>{" "}
               vs. Cournot (<MathTex math="\Delta\pi_1" />)
@@ -904,21 +1062,22 @@ export const OligopolySimulator: React.FC = () => {
       </div>
 
       {/* Side-by-Side Welfare & Profit Comparison Ledger */}
-      <div className="space-y-2.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+      <div className="space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+          <h3 className="font-serif text-base font-semibold text-slate-950 dark:text-slate-100">
             Equilibrium &amp; Welfare Comparison Ledger
           </h3>
-          <span className="text-xs text-slate-600 dark:text-slate-400">
-            Quantity regimes use homogeneous <MathTex math="P = a - b(q_1 + q_2)" />; Bertrand uses <MathTex math="\gamma = " />
+          <span className="text-xs text-slate-500 dark:text-slate-400">
+            Quantity regimes use homogeneous <MathTex math="P = a - b(q_1 + q_2)" />; Bertrand uses{" "}
+            <MathTex math="\gamma = " />
             <span className="font-mono tabular-nums">{gamma.toFixed(2)}</span>.
           </span>
         </div>
 
-        <div className="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-xl">
+        <div className="overflow-x-auto border border-stone-200/90 dark:border-slate-800 rounded-xl">
           <table className="w-full text-xs text-right border-collapse">
             <thead>
-              <tr className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
+              <tr className="bg-[#F7F5F0]/85 dark:bg-slate-950 border-b border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
                 <th className="p-3 text-left">Competition Regime</th>
                 <th className="p-3 font-mono">q₁</th>
                 <th className="p-3 font-mono">q₂</th>
@@ -931,23 +1090,32 @@ export const OligopolySimulator: React.FC = () => {
                 <th className="p-3 font-mono">DWL</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 bg-white dark:bg-slate-900 font-mono tabular-nums">
+            <tbody className="divide-y divide-stone-200/80 dark:divide-slate-800 bg-white dark:bg-slate-900 font-mono tabular-nums">
               {rows.map((r) => (
-                <tr key={r.label} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
-                  <td className="p-3 text-left font-sans font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
+                <tr
+                  key={r.label}
+                  className="hover:bg-[#FAF8F4] dark:hover:bg-slate-800/50 transition-colors"
+                >
+                  <td className="p-3 text-left font-sans font-semibold text-slate-950 dark:text-slate-100 whitespace-nowrap">
                     {r.label}
                   </td>
-                  <td className="p-3 text-sky-800 dark:text-sky-300 font-semibold">{fmt(r.q1)}</td>
-                  <td className="p-3 text-emerald-800 dark:text-emerald-300 font-semibold">{fmt(r.q2)}</td>
+                  <td className="p-3 text-blue-800 dark:text-blue-400 font-semibold">{fmt(r.q1)}</td>
+                  <td className="p-3 text-emerald-700 dark:text-emerald-400 font-semibold">
+                    {fmt(r.q2)}
+                  </td>
                   <td className="p-3 text-slate-900 dark:text-slate-100">{fmt(r.totalQ)}</td>
                   <td className="p-3 text-slate-900 dark:text-slate-100">
-                    {Math.abs(r.p1 - r.p2) < 0.05 ? `$${fmt(r.p1)}` : `$${fmt(r.p1)} / $${fmt(r.p2)}`}
+                    {Math.abs(r.p1 - r.p2) < 0.05
+                      ? `$${fmt(r.p1)}`
+                      : `$${fmt(r.p1)} / $${fmt(r.p2)}`}
                   </td>
                   <td className="p-3 text-slate-900 dark:text-slate-100">${fmt(r.pi1)}</td>
                   <td className="p-3 text-slate-900 dark:text-slate-100">${fmt(r.pi2)}</td>
-                  <td className="p-3 font-semibold text-slate-900 dark:text-slate-50">${fmt(r.totalPi)}</td>
-                  <td className="p-3 text-blue-800 dark:text-blue-300">${fmt(r.cs)}</td>
-                  <td className="p-3 text-amber-800 dark:text-amber-300">${fmt(r.dwl)}</td>
+                  <td className="p-3 font-semibold text-slate-950 dark:text-slate-50">
+                    ${fmt(r.totalPi)}
+                  </td>
+                  <td className="p-3 text-blue-800 dark:text-blue-400">${fmt(r.cs)}</td>
+                  <td className="p-3 text-amber-700 dark:text-amber-400">${fmt(r.dwl)}</td>
                 </tr>
               ))}
             </tbody>
@@ -956,23 +1124,23 @@ export const OligopolySimulator: React.FC = () => {
       </div>
 
       {/* Expandable KaTeX Algebraic Derivations */}
-      <div className="border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden">
+      <div className="border border-stone-200/90 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900 overflow-hidden">
         <button
           type="button"
           aria-expanded={showProofs}
           onClick={() => setShowProofs((prev) => !prev)}
-          className="w-full px-5 py-3.5 flex items-center justify-between text-left bg-slate-50 dark:bg-slate-950 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition-colors"
+          className="w-full px-5 py-3.5 min-h-[44px] flex items-center justify-between text-left bg-[#F7F5F0]/85 dark:bg-slate-950/60 hover:bg-[#F2EFE8] dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
         >
-          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <span className="font-serif text-[14.5px] font-semibold text-slate-950 dark:text-slate-100">
             Step-by-Step Algebraic Derivations (KaTeX FOC Proofs)
           </span>
-          <span className="text-xs font-medium text-blue-700 dark:text-blue-400">
+          <span className="text-xs font-medium text-blue-800 dark:text-blue-400">
             {showProofs ? "Hide Proofs" : "Show Proofs"}
           </span>
         </button>
 
         {showProofs && (
-          <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-slate-200 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300">
+          <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-6 border-t border-stone-200/90 dark:border-slate-800 text-sm text-slate-700 dark:text-slate-300">
             <div className="space-y-2">
               <div className="text-xs font-bold text-slate-900 dark:text-slate-100">1. Cournot Best Response</div>
               <MathTex

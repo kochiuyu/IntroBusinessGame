@@ -131,14 +131,14 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
   const axisCount = plotPoints.length;
 
   return (
-    <div className="pt-2.5 mt-1 border-t border-slate-100 dark:border-slate-800 space-y-2">
+    <div className="pt-2.5 mt-1 border-t border-stone-200/85 dark:border-slate-800 space-y-2">
       {/* Header + 6 Domains / 12 Modules Toggle */}
       <div className="flex items-center justify-between gap-1.5 text-[11px]">
         <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
           Competency Dashboard
         </span>
         <div
-          className="inline-flex items-center rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-0.5 text-[9.5px] shrink-0"
+          className="inline-flex items-center rounded-md border border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0] dark:bg-slate-950/60 p-0.5 text-[9.5px] shrink-0"
           role="group"
           aria-label="Radar chart granularity"
         >
@@ -150,8 +150,8 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
             }}
             className={`px-1.5 py-0.5 rounded-xs font-medium transition-colors cursor-pointer ${
               mode === "domains"
-                ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xs"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-stone-200/80 dark:border-slate-700"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent"
             }`}
           >
             6 Areas
@@ -164,8 +164,8 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
             }}
             className={`px-1.5 py-0.5 rounded-xs font-medium transition-colors cursor-pointer ${
               mode === "modules"
-                ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xs"
-                : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
+                ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-stone-200/80 dark:border-slate-700"
+                : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent"
             }`}
           >
             12 Wks
@@ -174,7 +174,7 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
       </div>
 
       {/* Interactive SVG Radar Chart */}
-      <div className="rounded-lg bg-slate-50/75 dark:bg-slate-950/50 border border-slate-200/70 dark:border-slate-800/90 px-1 py-1.5">
+      <div className="rounded-lg bg-[#F7F5F0]/80 dark:bg-slate-950/55 border border-stone-200/80 dark:border-slate-800 px-1 py-1.5">
         <svg
           viewBox="0 0 260 208"
           className="w-full h-auto overflow-visible select-none"
@@ -191,7 +191,7 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
               stroke="currentColor"
               strokeWidth={lvl === 1 ? 1 : 0.75}
               strokeDasharray={lvl === 1 ? undefined : "2 2"}
-              className="text-slate-300 dark:text-slate-700"
+              className="text-stone-300 dark:text-slate-700"
             />
           ))}
 
@@ -208,7 +208,7 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
                 y2={edge.y}
                 stroke="currentColor"
                 strokeWidth={0.75}
-                className="text-slate-200 dark:text-slate-800"
+                className="text-stone-200 dark:text-slate-800"
               />
             );
           })}
@@ -281,7 +281,7 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
         </svg>
 
         {/* Active Axis Inspector or Concise Strength/Focus Readout */}
-        <div className="px-2 pt-1 pb-1 border-t border-slate-200/70 dark:border-slate-800/80 text-[10.5px]">
+        <div className="px-2 pt-1.5 pb-1 border-t border-stone-200/80 dark:border-slate-800 text-[10.5px]">
           {activePoint ? (
             <div className="space-y-1 animate-fadeIn">
               <div className="flex items-center justify-between gap-2">
@@ -383,8 +383,8 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
                     mod.scorePct >= 75
                       ? "bg-emerald-600 dark:bg-emerald-400"
                       : mod.scorePct > 0
-                      ? "bg-blue-700 dark:bg-blue-400"
-                      : "bg-slate-200 dark:bg-slate-800 group-hover:bg-slate-300 dark:group-hover:bg-slate-700"
+                      ? "bg-blue-800 dark:bg-blue-400"
+                      : "bg-stone-200 dark:bg-slate-800 group-hover:bg-stone-300 dark:group-hover:bg-slate-700"
                   } ${isHighlighted ? "ring-1 ring-slate-900 dark:ring-slate-100" : ""}`}
                 />
               </button>

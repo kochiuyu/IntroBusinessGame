@@ -210,7 +210,7 @@ export const PresenterSectionOutline: React.FC<PresenterSectionOutlineProps> = (
   return (
     <nav
       aria-label="Thematic slide section outline"
-      className="sticky top-0 z-20 shrink-0 border-b border-slate-200 dark:border-slate-800 bg-slate-50/95 dark:bg-slate-900/95 backdrop-blur-xs"
+      className="sticky top-0 z-20 shrink-0 border-b border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0]/95 dark:bg-slate-900/95 backdrop-blur-xs"
     >
       <div className="max-w-5xl mx-auto px-3 sm:px-6 flex items-stretch justify-between gap-3">
         <div className="flex items-stretch gap-1 overflow-x-auto min-w-0 py-0.5">
@@ -253,8 +253,8 @@ export const PresenterSectionOutline: React.FC<PresenterSectionOutlineProps> = (
                 <span
                   className={`font-mono tabular-nums text-[10.5px] ${
                     isActive
-                      ? "text-blue-700 dark:text-blue-400 font-bold"
-                      : "text-slate-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300"
+                      ? "text-blue-800 dark:text-blue-400 font-bold"
+                      : "text-stone-400 dark:text-slate-500 group-hover:text-slate-600 dark:group-hover:text-slate-300"
                   }`}
                 >
                   {section.keyHint}.
@@ -263,8 +263,8 @@ export const PresenterSectionOutline: React.FC<PresenterSectionOutlineProps> = (
                 <span
                   className={`font-mono tabular-nums text-[10px] ${
                     isActive
-                      ? "text-blue-700/90 dark:text-blue-400/90"
-                      : "text-slate-400 dark:text-slate-500"
+                      ? "text-blue-800/90 dark:text-blue-400/90"
+                      : "text-stone-400 dark:text-slate-500"
                   }`}
                 >
                   {isActive && section.slideCount > 1
@@ -280,9 +280,9 @@ export const PresenterSectionOutline: React.FC<PresenterSectionOutlineProps> = (
                   <span
                     className={`block h-full transition-all duration-200 ${
                       isActive
-                        ? "bg-blue-700 dark:bg-blue-400"
+                        ? "bg-blue-800 dark:bg-blue-400"
                         : isCompleted
-                          ? "bg-slate-300 dark:bg-slate-700"
+                          ? "bg-stone-300 dark:bg-slate-700"
                           : "bg-transparent"
                     }`}
                     style={{ width: `${withinPct}%` }}
@@ -294,12 +294,12 @@ export const PresenterSectionOutline: React.FC<PresenterSectionOutlineProps> = (
         </div>
 
         {hasAppendix && (
-          <div className="hidden sm:flex items-center pl-2.5 border-l border-slate-200 dark:border-slate-800 shrink-0">
+          <div className="hidden sm:flex items-center pl-2.5 border-l border-stone-200 dark:border-slate-800 shrink-0">
             {activeDeckSection === "main" ? (
               <button
                 type="button"
                 onClick={() => onSwitchDeckSection("appendix")}
-                className="text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-400 transition-colors cursor-pointer whitespace-nowrap"
+                className="text-[11px] font-medium text-slate-600 dark:text-slate-400 hover:text-blue-800 dark:hover:text-blue-400 transition-colors cursor-pointer whitespace-nowrap"
               >
                 Appendix ({appendixCount}) →
               </button>
@@ -307,7 +307,7 @@ export const PresenterSectionOutline: React.FC<PresenterSectionOutlineProps> = (
               <button
                 type="button"
                 onClick={() => onSwitchDeckSection("main")}
-                className="text-[11px] font-medium text-blue-700 dark:text-blue-400 hover:underline transition-colors cursor-pointer whitespace-nowrap"
+                className="text-[11px] font-medium text-blue-800 dark:text-blue-400 hover:underline transition-colors cursor-pointer whitespace-nowrap"
               >
                 ← Main Deck
               </button>

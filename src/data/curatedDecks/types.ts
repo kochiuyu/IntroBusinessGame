@@ -71,7 +71,7 @@ export type BeamerContentBlock =
       courseTitle: string;
       subtitle: string;
       author: string;
-      institute: string;
+      institute?: string;
       term: string;
       hook: string;
     }

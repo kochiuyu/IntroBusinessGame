@@ -91,22 +91,22 @@ function getCurrentRank(earnedCount: number): {
 
 function accentSurfaceClass(badge: EvaluatedCompetencyBadge): string {
   if (!badge.earned) {
-    return "border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-800/50";
+    return "border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0] dark:bg-slate-900/60";
   }
   switch (badge.accent) {
     case "emerald":
-      return "border-emerald-300 dark:border-emerald-700/80 bg-emerald-50 dark:bg-emerald-950/50";
+      return "border-emerald-300/90 dark:border-emerald-700/80 bg-emerald-50/85 dark:bg-emerald-950/50";
     case "amber":
-      return "border-amber-300 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/50";
+      return "border-amber-300/90 dark:border-amber-700/80 bg-amber-50/85 dark:bg-amber-950/50";
     case "indigo":
-      return "border-indigo-300 dark:border-indigo-700/80 bg-indigo-50 dark:bg-indigo-950/50";
+      return "border-indigo-300/90 dark:border-indigo-700/80 bg-indigo-50/85 dark:bg-indigo-950/50";
     default:
-      return "border-blue-300 dark:border-blue-700/80 bg-blue-50 dark:bg-blue-950/50";
+      return "border-blue-300/90 dark:border-blue-700/80 bg-blue-50/85 dark:bg-blue-950/50";
   }
 }
 
 function accentRingClass(badge: EvaluatedCompetencyBadge): string {
-  if (!badge.earned && badge.progressPct === 0) return "text-slate-200 dark:text-slate-800";
+  if (!badge.earned && badge.progressPct === 0) return "text-stone-200 dark:text-slate-800";
   switch (badge.accent) {
     case "emerald":
       return "text-emerald-600 dark:text-emerald-400";
@@ -201,12 +201,13 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
   });
   const [recipientRole, setRecipientRole] = useState<string>(() => {
     try {
+      window.localStorage.removeItem("gtbs_certificate_recipient_role");
       return (
-        window.localStorage.getItem("gtbs_certificate_recipient_role") ??
-        "Executive Participant · CUHK Business School"
+        window.localStorage.getItem("gtbs_certificate_recipient_role_v2") ??
+        "Executive Participant · Strategic Thinking Platform"
       );
     } catch {
-      return "Executive Participant · CUHK Business School";
+      return "Executive Participant · Strategic Thinking Platform";
     }
   });
   const [certStatusMsg, setCertStatusMsg] = useState<string | null>(null);
@@ -222,7 +223,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
 
   useEffect(() => {
     try {
-      window.localStorage.setItem("gtbs_certificate_recipient_role", recipientRole);
+      window.localStorage.setItem("gtbs_certificate_recipient_role_v2", recipientRole);
     } catch {
       // Ignore storage errors
     }
@@ -435,22 +436,22 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden"
+        className="w-full max-w-4xl max-h-[90vh] flex flex-col bg-[#FBF9F5] dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4 shrink-0">
-          <div className="space-y-1">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+        <div className="px-5 sm:px-6 py-4 sm:py-5 bg-white dark:bg-slate-900 border-b border-stone-200/90 dark:border-slate-800 flex flex-wrap items-start justify-between gap-4 shrink-0">
+          <div className="space-y-1 min-w-0 flex-1">
+            <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
               Complete {badges.length}-Badge Competency Dossier
             </div>
             <h2
               id="strategic-leaderboard-title"
-              className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight"
+              className="font-serif text-xl sm:text-2xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight"
             >
               Strategic Leaderboard
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
+            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               Explore all {badges.length} Strategic Competency badges, reveal hidden requirements, and inspect your timestamped Badge History to measure curriculum acceleration.
             </p>
           </div>
@@ -463,7 +464,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                 setShowCertModal(true);
               }}
               title="Download earned Strategic Competency badges as a high-resolution PDF certificate for LinkedIn"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap shrink-0"
             >
               <svg
                 className="w-3.5 h-3.5 shrink-0"
@@ -486,7 +487,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
               type="button"
               onClick={onClose}
               aria-label="Close Strategic Leaderboard"
-              className="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="w-9 h-9 rounded-lg border border-stone-200/90 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 flex items-center justify-center transition-colors cursor-pointer shrink-0"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
                 <path d="M18 6 6 18M6 6l12 12" />
@@ -496,14 +497,14 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
         </div>
 
         {/* Standing & Executive Rank Summary */}
-        <div className="px-5 sm:px-6 py-3.5 bg-slate-50/90 dark:bg-slate-950/50 border-b border-slate-200 dark:border-slate-800 space-y-3.5 shrink-0">
+        <div className="px-5 sm:px-6 py-3.5 bg-[#F7F5F0]/90 dark:bg-slate-950/55 border-b border-stone-200/90 dark:border-slate-800 space-y-3.5 shrink-0">
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <div className="sm:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
+            <div className="sm:col-span-2 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
               <div className="space-y-0.5 min-w-0">
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   Executive Standing
                 </div>
-                <div className="font-serif text-base font-semibold text-slate-900 dark:text-slate-50 truncate">
+                <div className="font-serif text-base font-semibold text-slate-950 dark:text-slate-50 truncate">
                   {stats.rank.current.label}
                 </div>
                 <div className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
@@ -515,7 +516,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <div className="font-mono tabular-nums text-lg font-bold text-blue-700 dark:text-blue-400">
+                <div className="font-mono tabular-nums text-lg font-bold text-blue-800 dark:text-blue-400">
                   {stats.totalPoints.toLocaleString()}
                 </div>
                 <div className="font-mono tabular-nums text-[10.5px] text-slate-500 dark:text-slate-400">
@@ -524,7 +525,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col justify-center">
+            <div className="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-xl p-3 flex flex-col justify-center">
               <div className="text-[11px] text-slate-500 dark:text-slate-400">Badges Unlocked</div>
               <div className="font-mono tabular-nums text-lg font-bold text-emerald-700 dark:text-emerald-400">
                 {stats.earnedCount} / {badges.length}
@@ -534,14 +535,14 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 flex flex-col justify-center">
+            <div className="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-xl p-3 flex flex-col justify-center">
               <div className="text-[11px] text-slate-500 dark:text-slate-400">Completion</div>
-              <div className="font-mono tabular-nums text-lg font-bold text-slate-900 dark:text-slate-100">
+              <div className="font-mono tabular-nums text-lg font-bold text-slate-950 dark:text-slate-100">
                 {stats.completionPct}%
               </div>
-              <div className="h-1.5 mt-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+              <div className="h-1.5 mt-1.5 w-full rounded-full bg-stone-200/80 dark:bg-slate-800 overflow-hidden">
                 <div
-                  className="h-full bg-blue-700 dark:bg-blue-400 transition-all duration-300"
+                  className="h-full bg-blue-800 dark:bg-blue-400 transition-all duration-300"
                   style={{ width: `${stats.completionPct}%` }}
                 />
               </div>
@@ -559,9 +560,9 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                     className={`h-1.5 rounded-full transition-colors ${
                       reached
                         ? isCurrent
-                          ? "bg-blue-700 dark:bg-blue-400"
+                          ? "bg-blue-800 dark:bg-blue-400"
                           : "bg-emerald-600 dark:bg-emerald-500"
-                        : "bg-slate-200 dark:bg-slate-800"
+                        : "bg-stone-200 dark:bg-slate-800"
                     }`}
                   />
                   <div
@@ -570,7 +571,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                         ? "font-semibold text-slate-900 dark:text-slate-100"
                         : reached
                         ? "font-medium text-slate-700 dark:text-slate-300"
-                        : "text-slate-400 dark:text-slate-500"
+                        : "text-stone-400 dark:text-slate-500"
                     }`}
                     title={`${tier.label} (${tier.minEarned}+ badges): ${tier.summary}`}
                   >
@@ -586,7 +587,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
         <div
           role="tablist"
           aria-label="Strategic Leaderboard views"
-          className="px-5 sm:px-6 border-b border-slate-200 dark:border-slate-800 flex items-center gap-6 bg-white dark:bg-slate-900 shrink-0"
+          className="px-5 sm:px-6 border-b border-stone-200/90 dark:border-slate-800 flex items-center gap-6 bg-white dark:bg-slate-900 shrink-0"
         >
           <button
             type="button"
@@ -595,7 +596,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
             onClick={() => setActiveTab("catalog")}
             className={`py-2.5 text-xs font-semibold border-b-2 transition-colors cursor-pointer flex items-center gap-2 ${
               activeTab === "catalog"
-                ? "border-blue-700 dark:border-blue-400 text-slate-900 dark:text-slate-50"
+                ? "border-blue-800 dark:border-blue-400 text-slate-950 dark:text-slate-50"
                 : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200"
             }`}
           >
@@ -640,7 +641,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
         {activeTab === "catalog" && (
           <>
             {/* Filter Bar: Categories, Status, Search & Reveal All */}
-            <div className="px-5 sm:px-6 py-3 border-b border-slate-200 dark:border-slate-800 space-y-2.5 shrink-0 bg-white dark:bg-slate-900">
+            <div className="px-5 sm:px-6 py-3 border-b border-stone-200/90 dark:border-slate-800 space-y-2.5 shrink-0 bg-white dark:bg-slate-900">
               {/* Category Tabs */}
               <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
                 {CATEGORIES.map((cat) => {
@@ -651,10 +652,10 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                       key={cat}
                       type="button"
                       onClick={() => setCategoryFilter(cat)}
-                      className={`px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer border tabular-nums ${
+                      className={`px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer border tabular-nums shrink-0 ${
                         active
                           ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border-slate-900 dark:border-slate-100"
-                          : "bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700/80 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          : "bg-[#F7F5F0]/80 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-stone-200/90 dark:border-slate-700/80 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
                       }`}
                     >
                       {cat}{" "}
@@ -669,7 +670,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
               {/* Second Row: Status Toggle + Search + Reveal All */}
               <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800/70 text-xs">
+                  <div className="inline-flex items-center rounded-lg border border-stone-200/90 dark:border-slate-700 p-0.5 bg-[#F7F5F0] dark:bg-slate-950/60 text-xs">
                     {(
                       [
                         { id: "all", label: `All (${badges.length})` },
@@ -681,10 +682,10 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                         key={tab.id}
                         type="button"
                         onClick={() => setStatusFilter(tab.id)}
-                        className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer tabular-nums ${
+                        className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer tabular-nums whitespace-nowrap ${
                           statusFilter === tab.id
-                            ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                            ? "bg-white dark:bg-slate-800 text-slate-950 dark:text-slate-100 border border-stone-200/80 dark:border-slate-700"
+                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent"
                         }`}
                       >
                         {tab.label}
@@ -699,7 +700,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search 40 badges..."
                       aria-label="Search competency badges"
-                      className="w-44 sm:w-56 pl-7 pr-2.5 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:focus:ring-blue-400"
+                      className="w-44 sm:w-56 pl-7 pr-2.5 py-1.5 text-xs rounded-lg border border-stone-200/90 dark:border-slate-700 bg-[#FBF9F5] dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-stone-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700 dark:focus:ring-blue-400"
                     />
                     <svg
                       className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -776,8 +777,8 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                       key={badge.id}
                       className={`rounded-xl border p-3.5 sm:p-4 transition-colors ${
                         badge.earned
-                          ? "border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/45"
-                          : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900"
+                          ? "border-stone-300/90 dark:border-slate-700 bg-[#F7F5F0]/80 dark:bg-slate-800/45"
+                          : "border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900"
                       }`}
                     >
                       <div className="flex flex-col sm:flex-row sm:items-start gap-3.5">
@@ -880,14 +881,14 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
 
                           {/* Progress Bar */}
                           <div className="flex items-center gap-2.5">
-                            <div className="flex-1 h-1.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div className="flex-1 h-1.5 rounded-full bg-stone-200/80 dark:bg-slate-800 overflow-hidden">
                               <div
                                 className={`h-full transition-all duration-300 ${
                                   badge.mastered && badge.category === "Core Pillars"
                                     ? "bg-amber-600 dark:bg-amber-400"
                                     : badge.earned
                                     ? "bg-emerald-600 dark:bg-emerald-400"
-                                    : "bg-blue-700 dark:bg-blue-400"
+                                    : "bg-blue-800 dark:bg-blue-400"
                                 }`}
                                 style={{ width: `${badge.progressPct}%` }}
                               />
@@ -899,11 +900,11 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
 
                           {/* Achievement Requirement Disclosure */}
                           {isRevealed ? (
-                            <div className="rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 p-3 space-y-2 animate-fadeIn">
+                            <div className="rounded-lg bg-[#F7F5F0]/85 dark:bg-slate-950/55 border border-stone-200/85 dark:border-slate-800 p-3 space-y-2 animate-fadeIn">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="space-y-0.5 min-w-0">
-                                  <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                                    Achievement Requirement
+                                  <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
+                                    Achievement requirement
                                   </div>
                                   <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                                     {badge.achievementRequirement}
@@ -920,7 +921,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                                 )}
                               </div>
 
-                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-200/70 dark:border-slate-700/70 text-[11px]">
+                              <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-stone-200/80 dark:border-slate-800 text-[11px]">
                                 <span className="font-mono tabular-nums text-slate-600 dark:text-slate-300">
                                   {badge.earned ? "✓ " : "○ "}
                                   {badge.liveProgressDetail}
@@ -934,23 +935,23 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                                     onTriggerAction(badge.nextStepAction);
                                     onClose();
                                   }}
-                                  className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
+                                  className="text-xs font-semibold text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
                                 >
                                   {badge.nextStepLabel}
                                 </button>
                               </div>
                             </div>
                           ) : (
-                            <div className="rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                            <div className="rounded-lg border border-dashed border-stone-300 dark:border-slate-700 bg-[#F7F5F0]/70 dark:bg-slate-950/40 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-                                <svg className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <svg className="w-3.5 h-3.5 text-stone-400 dark:text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                                   <rect x="5" y="11" width="14" height="10" rx="2" />
                                   <path d="M8 11V7a4 4 0 0 1 8 0v4" />
                                 </svg>
                                 <span>
                                   Locked achievement requirement{" "}
                                   {badge.progressPct > 0 ? (
-                                    <span className="font-mono tabular-nums text-blue-700 dark:text-blue-400 font-medium">
+                                    <span className="font-mono tabular-nums text-blue-800 dark:text-blue-400 font-medium">
                                       ({badge.progressPct}% complete)
                                     </span>
                                   ) : (
@@ -961,7 +962,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                               <button
                                 type="button"
                                 onClick={() => toggleRevealSingle(badge.id)}
-                                className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
+                                className="text-xs font-semibold text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
                               >
                                 Reveal Requirement →
                               </button>
@@ -981,8 +982,8 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
         {activeTab === "history" && (
           <div className="flex-1 overflow-y-auto px-5 sm:px-6 py-4 space-y-5">
             {historyAnalysis.entries.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/40 p-8 text-center space-y-3">
-                <div className="w-11 h-11 mx-auto rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 flex items-center justify-center text-slate-400 dark:text-slate-500">
+              <div className="rounded-xl border border-dashed border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-950/40 p-8 text-center space-y-3">
+                <div className="w-11 h-11 mx-auto rounded-full border border-stone-200 dark:border-slate-700 bg-[#F7F5F0] dark:bg-slate-900 flex items-center justify-center text-stone-400 dark:text-slate-500">
                   <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="10" />
                     <polyline points="12 6 12 12 16 14" />
@@ -1003,7 +1004,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                       onTriggerAction({ type: "week", weekId: 0 });
                       onClose();
                     }}
-                    className="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                    className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
                   >
                     Start Week 0 →
                   </button>
@@ -1013,7 +1014,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                       onTriggerAction({ type: "quiz" });
                       onClose();
                     }}
-                    className="px-3.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                    className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer"
                   >
                     Practice Quizzes →
                   </button>
@@ -1023,7 +1024,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
               <>
                 {/* Acceleration Metrics Row */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-0.5">
+                  <div className="rounded-xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-0.5">
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
                       Unlock Velocity
                     </div>
@@ -1035,7 +1036,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-0.5">
+                  <div className="rounded-xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-0.5">
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
                       Latest Competency Earned
                     </div>
@@ -1051,14 +1052,14 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-0.5">
+                  <div className="rounded-xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 space-y-0.5">
                     <div className="text-[11px] text-slate-500 dark:text-slate-400">
                       Fastest Momentum Area
                     </div>
                     <div className="font-serif text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
                       {historyAnalysis.topCategory ? historyAnalysis.topCategory[0] : "—"}
                     </div>
-                    <div className="font-mono tabular-nums text-[10.5px] text-blue-700 dark:text-blue-400">
+                    <div className="font-mono tabular-nums text-[10.5px] text-blue-800 dark:text-blue-400">
                       {historyAnalysis.topCategory
                         ? `${historyAnalysis.topCategory[1]} ${
                             historyAnalysis.topCategory[1] === 1 ? "badge" : "badges"
@@ -1070,7 +1071,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
 
                 {/* Cumulative Curriculum Acceleration Curve (Pure SVG) */}
                 {historyAnalysis.sparkPoints.length > 0 && (
-                  <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/40 p-4 space-y-2">
+                  <div className="rounded-xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-950/40 p-4 space-y-2">
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-semibold text-slate-800 dark:text-slate-200">
                         Cumulative Unlock Trajectory
@@ -1161,14 +1162,14 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                   <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     Chronological Unlock Log ({historyAnalysis.entries.length})
                   </div>
-                  <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800/70 text-[11px]">
+                  <div className="inline-flex items-center rounded-lg border border-stone-200/90 dark:border-slate-700 p-0.5 bg-[#F7F5F0] dark:bg-slate-950/60 text-[11px]">
                     <button
                       type="button"
                       onClick={() => setHistorySort("newest")}
                       className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                         historySort === "newest"
-                          ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                          ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-stone-200/80 dark:border-slate-700"
+                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent"
                       }`}
                     >
                       Newest First
@@ -1178,8 +1179,8 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                       onClick={() => setHistorySort("oldest")}
                       className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
                         historySort === "oldest"
-                          ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200"
+                          ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-stone-200/80 dark:border-slate-700"
+                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-transparent"
                       }`}
                     >
                       Oldest First
@@ -1188,7 +1189,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                 </div>
 
                 {/* Vertical Timestamped Timeline */}
-                <ol className="relative border-l border-slate-200 dark:border-slate-800 ml-3 space-y-4 pb-2">
+                <ol className="relative border-l border-stone-200 dark:border-slate-800 ml-3 space-y-4 pb-2">
                   {displayedHistory.map((entry) => {
                     const { badge } = entry;
                     return (
@@ -1196,14 +1197,14 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                         {/* Timeline Node Marker */}
                         <span
                           aria-hidden="true"
-                          className={`absolute -left-[7px] top-4 w-3.5 h-3.5 rounded-full ring-4 ring-white dark:ring-slate-900 ${
+                          className={`absolute -left-[7px] top-4 w-3.5 h-3.5 rounded-full ring-4 ring-[#FBF9F5] dark:ring-slate-900 ${
                             badge.mastered && badge.category === "Core Pillars"
                               ? "bg-amber-600 dark:bg-amber-400"
                               : "bg-emerald-600 dark:bg-emerald-400"
                           }`}
                         />
 
-                        <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2.5">
+                        <div className="rounded-xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 sm:p-4 space-y-2.5">
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="flex items-start gap-3 min-w-0">
                               <span
@@ -1305,8 +1306,8 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
           const handleCopyLinkedInPost = async () => {
             const caption =
               stats.earnedCount > 0
-                ? `Pleased to share my Certificate of Strategic Competency in Game Theory for Business Strategy (CUHK Business School) — achieving ${stats.rank.current.label} standing with ${stats.earnedCount}/${badges.length} Strategic Competency badges earned (${stats.totalPoints.toLocaleString()} pts · Credential ID: ${previewCredId}). #GameTheory #BusinessStrategy #CUHKBusinessSchool`
-                : `Exploring Strategic Diagnosis, Mechanism Design, Bargaining, and Asymmetric Information in Game Theory for Business Strategy (CUHK Business School · Credential ID: ${previewCredId}). #GameTheory #BusinessStrategy`;
+                ? `Pleased to share my Certificate of Strategic Competency in Game Theory for Business Strategy — achieving ${stats.rank.current.label} standing with ${stats.earnedCount}/${badges.length} Strategic Competency badges earned (${stats.totalPoints.toLocaleString()} pts · Credential ID: ${previewCredId}). #GameTheory #BusinessStrategy`
+                : `Exploring Strategic Diagnosis, Mechanism Design, Bargaining, and Asymmetric Information in Game Theory for Business Strategy (Credential ID: ${previewCredId}). #GameTheory #BusinessStrategy`;
             try {
               await navigator.clipboard.writeText(caption);
               setCopiedLinkedIn(true);
@@ -1325,15 +1326,15 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                 role="dialog"
                 aria-modal="true"
                 aria-label="Download Strategic Competency PDF Certificate"
-                className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-5 sm:p-6 space-y-4"
+                className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-xl p-5 sm:p-6 space-y-4"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+                    <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
                       LinkedIn-Ready Vector Credential
                     </div>
-                    <h3 className="font-serif text-lg sm:text-xl font-semibold text-slate-900 dark:text-slate-50 mt-0.5">
+                    <h3 className="font-serif text-lg sm:text-xl font-semibold text-slate-950 dark:text-slate-50 mt-0.5">
                       Download Strategic Competency Certificate
                     </h3>
                   </div>
@@ -1341,22 +1342,22 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                     type="button"
                     onClick={() => setShowCertModal(false)}
                     aria-label="Close certificate download dialog"
-                    className="w-7 h-7 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 flex items-center justify-center cursor-pointer"
+                    className="w-8 h-8 rounded-lg border border-stone-200/90 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer"
                   >
                     ×
                   </button>
                 </div>
 
                 {/* Live Mini Certificate Preview */}
-                <div className="rounded-xl border-2 border-slate-900/80 dark:border-slate-600 bg-[#fdfdfb] dark:bg-slate-950 p-4 space-y-2.5 text-center relative overflow-hidden">
+                <div className="rounded-xl border border-stone-300 dark:border-slate-700 bg-[#FBF9F5] dark:bg-slate-950 p-4 space-y-2.5 text-center relative overflow-hidden">
                   <div className="absolute inset-x-0 top-0 h-1.5 bg-slate-900 dark:bg-blue-700" />
-                  <div className="text-[9.5px] font-bold uppercase tracking-widest text-blue-700 dark:text-blue-400 pt-1">
-                    CUHK Business School · Game Theory for Business Strategy
+                  <div className="text-[10.5px] font-medium text-blue-800 dark:text-blue-400 pt-1">
+                    Game Theory for Business Strategy
                   </div>
-                  <div className="font-serif text-base font-bold text-slate-900 dark:text-slate-50">
+                  <div className="font-serif text-base font-bold text-slate-950 dark:text-slate-50">
                     Certificate of Strategic Competency
                   </div>
-                  <div className="font-serif text-lg font-semibold text-slate-900 dark:text-white border-b border-amber-600/50 pb-1.5 mx-6 truncate">
+                  <div className="font-serif text-lg font-semibold text-slate-950 dark:text-white border-b border-amber-600/50 pb-1.5 mx-6 truncate">
                     {previewName}
                   </div>
                   {recipientRole.trim() && (
@@ -1365,20 +1366,20 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                     </div>
                   )}
                   <div className="grid grid-cols-3 gap-2 pt-1 text-[10.5px]">
-                    <div className="rounded-lg bg-slate-100/90 dark:bg-slate-900 py-1.5 px-2">
-                      <div className="text-[9px] uppercase text-slate-500">Rank</div>
-                      <div className="font-semibold text-blue-700 dark:text-blue-400 truncate">
+                    <div className="rounded-lg bg-[#F7F5F0] dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 py-1.5 px-2">
+                      <div className="text-[10px] text-stone-500 dark:text-slate-400">Rank</div>
+                      <div className="font-semibold text-blue-800 dark:text-blue-400 truncate">
                         {stats.rank.current.label}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-100/90 dark:bg-slate-900 py-1.5 px-2">
-                      <div className="text-[9px] uppercase text-slate-500">Badges</div>
+                    <div className="rounded-lg bg-[#F7F5F0] dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 py-1.5 px-2">
+                      <div className="text-[10px] text-stone-500 dark:text-slate-400">Badges</div>
                       <div className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
                         {stats.earnedCount} / {badges.length}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-slate-100/90 dark:bg-slate-900 py-1.5 px-2">
-                      <div className="text-[9px] uppercase text-slate-500">ID</div>
+                    <div className="rounded-lg bg-[#F7F5F0] dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 py-1.5 px-2">
+                      <div className="text-[10px] text-stone-500 dark:text-slate-400">ID</div>
                       <div className="font-mono text-[9.5px] font-semibold text-slate-700 dark:text-slate-300 truncate">
                         {previewCredId}
                       </div>
@@ -1416,7 +1417,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                       type="text"
                       value={recipientRole}
                       onChange={(e) => setRecipientRole(e.target.value)}
-                      placeholder="e.g., MBA Candidate · CUHK"
+                      placeholder="e.g., Executive Participant · MBA"
                       className="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-blue-600"
                     />
                   </div>

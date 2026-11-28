@@ -1,7 +1,7 @@
 # Week 10: Asymmetric Information — Adverse Selection, Moral Hazard, Signalling, and Screening
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
-**Instructor:** Prof. Chiu Yu Ko, CUHK Business School  
+**Instructor:** Prof. Chiu Yu Ko  
 **Deck Size:** 28 Slides (20 Main Slides + 8 Supplementary Slides)
 
 ---

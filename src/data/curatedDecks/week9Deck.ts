@@ -15,7 +15,6 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 9: Bargaining and Negotiation",
           subtitle: "Surplus, Patience, and Deal Structure",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "Parties may agree that trade creates value but disagree about how to divide it.",
         },

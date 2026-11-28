@@ -15,7 +15,6 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 4: Mixed Strategies",
           subtitle: "Strategic Randomisation, Expected Payoffs, and Indifference",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "When predictability makes you exploitable, randomisation can be rational.",
         },

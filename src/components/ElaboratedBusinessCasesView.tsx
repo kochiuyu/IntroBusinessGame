@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   BUSINESS_CASES_DATA,
   getWeekBusinessCases,
@@ -6,6 +6,9 @@ import {
   CaseCitation,
 } from "../data/businessCasesData";
 import { EditorialSection } from "./EditorialSection";
+import { EditorialArtPlate, getEditorialArtForWeek } from "../data/editorialArtwork";
+import { BusinessCaseDiagram } from "./StrategicCaseDiagrams";
+import { BusinessCasePayoffLab } from "./BusinessCasePayoffLab";
 
 interface ElaboratedBusinessCasesViewProps {
   currentWeekId: number;
@@ -23,6 +26,11 @@ export const ElaboratedBusinessCasesView: React.FC<ElaboratedBusinessCasesViewPr
   const [showAllWeeksExplorer, setShowAllWeeksExplorer] = useState<boolean>(false);
   const [copiedStatus, setCopiedStatus] = useState<boolean>(false);
   const [expandSignal, setExpandSignal] = useState<{ mode: "expand" | "collapse"; seq: number } | null>(null);
+
+  useEffect(() => {
+    setSelectedCaseIndex(0);
+    setSourceFilter("all");
+  }, [currentWeekId]);
 
   const activeCase: CaseDossier | undefined = weekCases[selectedCaseIndex] || weekCases[0];
 
@@ -106,9 +114,9 @@ ${activeCase.sources
   return (
     <div className="space-y-6 text-slate-800 dark:text-slate-200 animate-fadeIn">
       {/* Quiet Editorial Header & Controls */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-stone-200/90 dark:border-slate-800">
         <div className="space-y-1">
-          <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          <div className="text-xs font-medium text-stone-500 dark:text-slate-400">
             Week {currentWeekId} · Applied Business Case Dossiers
           </div>
           <h3 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
@@ -128,17 +136,17 @@ ${activeCase.sources
                 seq: (prev?.seq || 0) + 1,
               }))
             }
-            className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+            className="px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
           >
             {expandSignal?.mode === "expand" ? "Collapse All" : "Expand All"}
           </button>
           <button
             type="button"
             onClick={() => setShowAllWeeksExplorer(!showAllWeeksExplorer)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
+            className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
               showAllWeeksExplorer
-                ? "bg-slate-900 text-white border-slate-900"
-                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
+                ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border-slate-900 dark:border-slate-100"
+                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-stone-200/90 dark:border-slate-800 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
             }`}
           >
             {showAllWeeksExplorer ? "Close Case Index" : "Browse All Cases"}
@@ -147,7 +155,7 @@ ${activeCase.sources
             type="button"
             onClick={handleCopyCaseBrief}
             disabled={!activeCase}
-            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition-colors whitespace-nowrap"
+            className="px-3.5 py-1.5 min-h-[34px] text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
           >
             <span aria-live="polite">{copiedStatus ? "Copied Brief" : "Copy Brief"}</span>
           </button>
@@ -156,7 +164,7 @@ ${activeCase.sources
 
       {/* Cross-Curriculum Case Explorer Drawer */}
       {showAllWeeksExplorer && (
-        <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4 animate-fadeIn">
+        <div className="bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl p-5 space-y-4 animate-fadeIn">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h4 className="font-semibold text-slate-900 dark:text-slate-100 text-sm">
@@ -173,13 +181,13 @@ ${activeCase.sources
                 placeholder="Search cases, companies..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full sm:w-64 px-3 py-2 text-xs border border-slate-300 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-700"
+                className="w-full sm:w-64 px-3 py-2 text-xs border border-stone-300/90 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-700"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-2 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-semibold"
+                  className="absolute right-2.5 top-2 text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-semibold cursor-pointer"
                   aria-label="Clear search"
                 >
                   ×
@@ -198,13 +206,13 @@ ${activeCase.sources
                   setSelectedCaseIndex(c.caseNumber - 1);
                   setShowAllWeeksExplorer(false);
                 }}
-                className={`p-3.5 rounded-lg border text-left transition-colors ${
+                className={`p-3.5 rounded-lg border text-left transition-colors cursor-pointer ${
                   c.weekId === currentWeekId && activeCase?.id === c.id
                     ? "bg-blue-50/70 dark:bg-blue-950/40 border-blue-300 dark:border-blue-800"
-                    : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-600 hover:bg-slate-50/70 dark:hover:bg-slate-800/70"
+                    : "bg-white dark:bg-slate-900 border-stone-200/90 dark:border-slate-800 hover:border-stone-300 dark:hover:border-slate-600 hover:bg-[#FBF9F5] dark:hover:bg-slate-800/70"
                 }`}
               >
-                <div className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                <div className="text-xs font-medium text-stone-500 dark:text-slate-400 mb-1">
                   Week {c.weekId} · Case {c.caseNumber} · {c.industry.split("/")[0].trim()}
                 </div>
                 <div className="font-semibold text-xs text-slate-900 dark:text-slate-100 line-clamp-1">{c.title}</div>
@@ -220,7 +228,7 @@ ${activeCase.sources
         <div
           role="tablist"
           aria-label="Select business case for this week"
-          className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg w-fit max-w-full overflow-x-auto"
+          className="flex items-center gap-1 p-1 bg-[#F7F5F0] dark:bg-slate-950/70 border border-stone-200/90 dark:border-slate-800 rounded-lg w-fit max-w-full overflow-x-auto"
         >
           {weekCases.map((c, idx) => (
             <button
@@ -229,10 +237,10 @@ ${activeCase.sources
               aria-selected={selectedCaseIndex === idx}
               key={c.id}
               onClick={() => setSelectedCaseIndex(idx)}
-              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 selectedCaseIndex === idx
-                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs font-semibold"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                  ? "bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-100 border border-stone-200/90 dark:border-slate-700 font-semibold"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent"
               }`}
             >
               Case {c.caseNumber}: {c.title.length > 36 ? `${c.title.slice(0, 36)}…` : c.title}
@@ -256,7 +264,7 @@ ${activeCase.sources
                 <span aria-hidden="true">·</span>
                 <span className="text-slate-700 dark:text-slate-300 font-medium">Stakes: {activeCase.stakes}</span>
               </div>
-              <h4 className="text-xl font-bold text-slate-900 dark:text-slate-100 leading-snug text-balance">
+              <h4 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 leading-snug text-balance">
                 {activeCase.title}
               </h4>
               <p className="text-sm text-slate-600 dark:text-slate-400">{activeCase.subtitle}</p>
@@ -266,10 +274,25 @@ ${activeCase.sources
               </div>
             </div>
 
+            {/* Visual Dossier Plate & Game-Theoretic Architecture Diagram */}
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch pt-1">
+              <div className="xl:col-span-4">
+                <EditorialArtPlate
+                  art={getEditorialArtForWeek(activeCase.weekId)}
+                  className="h-40 sm:h-44 xl:h-full min-h-[164px] w-full"
+                  showPlateCaption
+                  caption={`${activeCase.industry.split("/")[0].trim()} · Week ${activeCase.weekId}`}
+                />
+              </div>
+              <div className="xl:col-span-8">
+                <BusinessCaseDiagram dossier={activeCase} />
+              </div>
+            </div>
+
             {/* Key Takeaway & Strategic Dilemma Side by Side */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-4 border-t border-stone-200/90 dark:border-slate-800">
               <div className="space-y-1.5">
-                <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">
+                <div className="text-xs font-semibold text-blue-800 dark:text-blue-400">
                   Executive Takeaway
                 </div>
                 <p className="text-[15px] font-medium text-slate-900 dark:text-slate-100 leading-relaxed">
@@ -287,8 +310,11 @@ ${activeCase.sources
             </div>
           </div>
 
+          {/* Interactive Payoff Matrix & Equilibrium Sensitivity Lab */}
+          <BusinessCasePayoffLab dossier={activeCase} />
+
           {/* Collapsible Deep-Dive Sections */}
-          <div className="border-t border-slate-200 dark:border-slate-800">
+          <div className="border-t border-stone-200/90 dark:border-slate-800">
             <EditorialSection
               title="1. Market Context & Strategic Conditions"
               summary="Industry structure, asset positions, and timing before strategic interaction begins."
@@ -306,25 +332,25 @@ ${activeCase.sources
               defaultOpen={true}
               expandSignal={expandSignal}
             >
-              <dl className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/50 dark:bg-slate-800/40 text-sm">
+              <dl className="divide-y divide-stone-200/90 dark:divide-slate-800 border border-stone-200/90 dark:border-slate-800 rounded-xl bg-[#F7F5F0]/80 dark:bg-slate-950/55 text-sm">
                 <div className="p-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
-                  <dt className="text-xs font-semibold text-slate-600 dark:text-slate-400">Players & Objectives</dt>
+                  <dt className="text-xs font-semibold text-stone-600 dark:text-slate-400">Players & Objectives</dt>
                   <dd className="mt-1 sm:mt-0 sm:col-span-2 text-slate-800 dark:text-slate-200">{activeCase.gameModelMapping.players}</dd>
                 </div>
                 <div className="p-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
-                  <dt className="text-xs font-semibold text-slate-600 dark:text-slate-400">Action Spaces & Timing</dt>
+                  <dt className="text-xs font-semibold text-stone-600 dark:text-slate-400">Action Spaces & Timing</dt>
                   <dd className="mt-1 sm:mt-0 sm:col-span-2 text-slate-800 dark:text-slate-200">{activeCase.gameModelMapping.actionSpaces}</dd>
                 </div>
                 <div className="p-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
-                  <dt className="text-xs font-semibold text-slate-600 dark:text-slate-400">Information Structure</dt>
+                  <dt className="text-xs font-semibold text-stone-600 dark:text-slate-400">Information Structure</dt>
                   <dd className="mt-1 sm:mt-0 sm:col-span-2 text-slate-800 dark:text-slate-200">{activeCase.gameModelMapping.informationStructure}</dd>
                 </div>
                 <div className="p-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
-                  <dt className="text-xs font-semibold text-slate-600 dark:text-slate-400">Equilibrium Concept</dt>
+                  <dt className="text-xs font-semibold text-stone-600 dark:text-slate-400">Equilibrium Concept</dt>
                   <dd className="mt-1 sm:mt-0 sm:col-span-2 font-medium text-blue-900 dark:text-blue-200">{activeCase.gameModelMapping.equilibriumConcept}</dd>
                 </div>
                 <div className="p-3.5 sm:grid sm:grid-cols-3 sm:gap-4">
-                  <dt className="text-xs font-semibold text-slate-600 dark:text-slate-400">Strategic Mechanism</dt>
+                  <dt className="text-xs font-semibold text-stone-600 dark:text-slate-400">Strategic Mechanism</dt>
                   <dd className="mt-1 sm:mt-0 sm:col-span-2 text-slate-700 dark:text-slate-300 leading-relaxed">{activeCase.gameModelMapping.strategicLogic}</dd>
                 </div>
               </dl>
@@ -351,7 +377,7 @@ ${activeCase.sources
                 <div
                   role="tablist"
                   aria-label="Filter case sources"
-                  className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg w-fit text-xs"
+                  className="flex items-center gap-1 p-1 bg-[#F7F5F0] dark:bg-slate-950/70 border border-stone-200/90 dark:border-slate-800 rounded-lg w-fit text-xs"
                 >
                   {(
                     [
@@ -367,10 +393,10 @@ ${activeCase.sources
                       aria-selected={sourceFilter === tab.id}
                       key={tab.id}
                       onClick={() => setSourceFilter(tab.id)}
-                      className={`px-2.5 py-1.5 rounded-md font-medium transition-colors whitespace-nowrap ${
+                      className={`px-2.5 py-1.5 rounded-md font-medium transition-colors whitespace-nowrap cursor-pointer ${
                         sourceFilter === tab.id
-                          ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs font-semibold"
-                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                          ? "bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-100 border border-stone-200/90 dark:border-slate-700 font-semibold"
+                          : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent"
                       }`}
                     >
                       {tab.label}
@@ -378,10 +404,10 @@ ${activeCase.sources
                   ))}
                 </div>
 
-                <div className="divide-y divide-slate-200 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900">
+                <div className="divide-y divide-stone-200/90 dark:divide-slate-800 border border-stone-200/90 dark:border-slate-800 rounded-xl bg-white dark:bg-slate-900">
                   {filteredSources.map((source, sIdx) => (
                     <div key={sIdx} className="p-4 space-y-1.5">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500 dark:text-slate-400">
                         <span>
                           {getCitationLabel(source.type)} · {source.year}
                           {source.referenceId ? ` · ${source.referenceId}` : ""}
@@ -391,7 +417,7 @@ ${activeCase.sources
                             href={source.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-medium text-blue-700 dark:text-blue-400 hover:text-blue-900 dark:hover:text-blue-200"
+                            className="font-medium text-blue-800 dark:text-blue-400 hover:text-blue-950 dark:hover:text-blue-200"
                           >
                             Source Link ↗
                           </a>
@@ -418,10 +444,10 @@ ${activeCase.sources
                 expandSignal={expandSignal}
               >
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-xs sm:text-sm border border-slate-200 dark:border-slate-800">
+                  <table className="w-full border-collapse text-xs sm:text-sm border border-stone-200/90 dark:border-slate-800">
                     <thead>
-                      <tr className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
-                        <th className="p-3 border-r border-slate-200 dark:border-slate-800 text-left font-semibold w-1/2">
+                      <tr className="bg-[#F7F5F0]/90 dark:bg-slate-950/60 border-b border-stone-200/90 dark:border-slate-800 text-slate-800 dark:text-slate-200">
+                        <th className="p-3 border-r border-stone-200/90 dark:border-slate-800 text-left font-semibold w-1/2">
                           Commitment Is More Valuable When
                         </th>
                         <th className="p-3 text-left font-semibold w-1/2">
@@ -429,9 +455,9 @@ ${activeCase.sources
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                    <tbody className="divide-y divide-stone-200/90 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
                       <tr>
-                        <td className="p-3 border-r border-slate-200 dark:border-slate-800">
+                        <td className="p-3 border-r border-stone-200/90 dark:border-slate-800">
                           Rival response is highly sensitive to future incentives (strategic substitutes)
                         </td>
                         <td className="p-3">
@@ -439,7 +465,7 @@ ${activeCase.sources
                         </td>
                       </tr>
                       <tr>
-                        <td className="p-3 border-r border-slate-200 dark:border-slate-800">
+                        <td className="p-3 border-r border-stone-200/90 dark:border-slate-800">
                           Scarce resources or first-mover moats can be secured early (EUV lithography, spectrum)
                         </td>
                         <td className="p-3">
@@ -447,7 +473,7 @@ ${activeCase.sources
                         </td>
                       </tr>
                       <tr>
-                        <td className="p-3 border-r border-slate-200 dark:border-slate-800">
+                        <td className="p-3 border-r border-stone-200/90 dark:border-slate-800">
                           Reversal would destroy executive or institutional credibility
                         </td>
                         <td className="p-3">
@@ -455,7 +481,7 @@ ${activeCase.sources
                         </td>
                       </tr>
                       <tr>
-                        <td className="p-3 border-r border-slate-200 dark:border-slate-800">
+                        <td className="p-3 border-r border-stone-200/90 dark:border-slate-800">
                           Rivals cannot easily imitate or bypass the commitment
                         </td>
                         <td className="p-3">
@@ -492,7 +518,7 @@ ${activeCase.sources
           </div>
         </div>
       ) : (
-        <div className="p-8 text-center bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-sm">
+        <div className="p-8 text-center bg-[#F7F5F0]/85 dark:bg-slate-950/60 rounded-xl border border-stone-200/90 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-sm">
           No case studies found for this week.
         </div>
       )}

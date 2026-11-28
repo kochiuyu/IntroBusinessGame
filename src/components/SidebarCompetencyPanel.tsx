@@ -111,25 +111,25 @@ function badgeSurfaceClasses(badge: EvaluatedCompetencyBadge, isSelected: boolea
   if (badge.earned) {
     const accentSurface =
       badge.accent === "emerald"
-        ? "border-emerald-300 dark:border-emerald-600/80 bg-emerald-50 dark:bg-emerald-950/60 shadow-xs"
+        ? "border-emerald-300/90 dark:border-emerald-700/80 bg-emerald-50/85 dark:bg-emerald-950/55"
         : badge.accent === "amber"
-        ? "border-amber-300 dark:border-amber-600/80 bg-amber-50 dark:bg-amber-950/60 shadow-xs"
+        ? "border-amber-300/90 dark:border-amber-700/80 bg-amber-50/85 dark:bg-amber-950/55"
         : badge.accent === "indigo"
-        ? "border-indigo-300 dark:border-indigo-600/80 bg-indigo-50 dark:bg-indigo-950/60 shadow-xs"
-        : "border-blue-300 dark:border-blue-600/80 bg-blue-50 dark:bg-blue-950/60 shadow-xs";
+        ? "border-indigo-300/90 dark:border-indigo-700/80 bg-indigo-50/85 dark:bg-indigo-950/55"
+        : "border-blue-300/90 dark:border-blue-700/80 bg-blue-50/85 dark:bg-blue-950/55";
     return `${accentSurface} ${
       isSelected
         ? "ring-2 ring-slate-900 dark:ring-slate-100 ring-offset-1 dark:ring-offset-slate-900"
         : "hover:brightness-[0.98] dark:hover:brightness-110"
     }`;
   }
-  return `border-slate-200/90 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/35 opacity-80 hover:opacity-100 ${
-    isSelected ? "ring-2 ring-blue-700 dark:ring-blue-400 ring-offset-1 dark:ring-offset-slate-900 opacity-100" : ""
+  return `border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0]/90 dark:bg-slate-900/60 opacity-85 hover:opacity-100 ${
+    isSelected ? "ring-2 ring-blue-800 dark:ring-blue-400 ring-offset-1 dark:ring-offset-slate-900 opacity-100" : ""
   }`;
 }
 
 function ringStrokeClass(badge: EvaluatedCompetencyBadge): string {
-  if (!badge.earned && badge.progressPct === 0) return "text-slate-200 dark:text-slate-800";
+  if (!badge.earned && badge.progressPct === 0) return "text-stone-200 dark:text-slate-800";
   switch (badge.accent) {
     case "emerald":
       return "text-emerald-600 dark:text-emerald-400";
@@ -260,10 +260,10 @@ const BadgeInteractiveTooltip: React.FC<{
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       style={{ top: coords.top, left: coords.left }}
-      className="fixed z-50 w-72 p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl text-left text-xs text-slate-700 dark:text-slate-300 space-y-2.5 animate-fadeIn"
+      className="fixed z-50 w-72 p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-700 shadow-lg text-left text-xs text-slate-700 dark:text-slate-300 space-y-2.5 animate-fadeIn"
     >
       {/* Header: emblem + title + earned/locked state */}
-      <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+      <div className="flex items-start justify-between gap-2 pb-2 border-b border-stone-200/80 dark:border-slate-800">
         <div className="flex items-center gap-2 min-w-0">
           <span
             className={`w-7 h-7 rounded-full border flex items-center justify-center shrink-0 ${badgeSurfaceClasses(
@@ -302,11 +302,11 @@ const BadgeInteractiveTooltip: React.FC<{
 
       {/* Explicit Completion Requirements */}
       <div className="space-y-1.5">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-          Completion Requirements
+        <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
+          Completion requirements
         </div>
 
-        <div className="space-y-1.5 text-[11px] bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 rounded-lg p-2.5">
+        <div className="space-y-1.5 text-[11px] bg-[#F7F5F0]/90 dark:bg-slate-950/60 border border-stone-200/80 dark:border-slate-800 rounded-lg p-2.5">
           <div className="flex items-start gap-2">
             <span
               aria-hidden="true"
@@ -353,14 +353,14 @@ const BadgeInteractiveTooltip: React.FC<{
         </div>
 
         {/* Progress Bar */}
-        <div className="h-1 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+        <div className="h-1 w-full rounded-full bg-stone-200/80 dark:bg-slate-800 overflow-hidden">
           <div
             className={`h-full transition-all duration-200 ${
               badge.mastered
                 ? "bg-amber-600 dark:bg-amber-400"
                 : badge.earned
                 ? "bg-emerald-600 dark:bg-emerald-400"
-                : "bg-blue-700 dark:bg-blue-400"
+                : "bg-blue-800 dark:bg-blue-400"
             }`}
             style={{ width: `${badge.progressPct}%` }}
           />
@@ -378,18 +378,18 @@ const BadgeInteractiveTooltip: React.FC<{
       </div>
 
       {/* Interactive Action Footer */}
-      <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+      <div className="flex items-center justify-between gap-2 pt-2 border-t border-stone-200/80 dark:border-slate-800">
         <button
           type="button"
           onClick={() => {
             onTriggerAction(badge.nextStepAction);
             onClose();
           }}
-          className="text-[11px] font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+          className="text-[11px] font-semibold text-blue-800 dark:text-blue-400 hover:underline cursor-pointer"
         >
           {badge.nextStepLabel}
         </button>
-        <span className="text-[10px] text-slate-400 dark:text-slate-500">
+        <span className="text-[10px] text-stone-400 dark:text-slate-500">
           Click badge to pin
         </span>
       </div>
@@ -468,7 +468,7 @@ const BadgeIconMedallion: React.FC<{
           stroke="currentColor"
           strokeWidth={badge.earned ? 1.5 : 1.75}
           strokeDasharray={badge.earned ? undefined : "2.5 2.5"}
-          className="text-slate-200 dark:text-slate-800"
+          className="text-stone-200 dark:text-slate-800"
         />
         {badge.progressPct > 0 && (
           <circle
@@ -656,7 +656,7 @@ export const SidebarCompetencyPanel: React.FC<SidebarCompetencyPanelProps> = ({
   const hasRecentUnlock = recentlyUnlockedIds.length > 0;
 
   return (
-    <div className="pt-2.5 mt-1 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+    <div className="pt-2.5 mt-1 border-t border-stone-200/85 dark:border-slate-800 space-y-2.5">
       <div className="flex items-center justify-between gap-2 text-[11px]">
         <span className="font-semibold text-slate-800 dark:text-slate-200">
           Strategic Competencies
@@ -666,7 +666,7 @@ export const SidebarCompetencyPanel: React.FC<SidebarCompetencyPanelProps> = ({
             <button
               type="button"
               onClick={() => setShowEarnedOnly((prev) => !prev)}
-              className="text-[10.5px] font-medium text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+              className="text-[10.5px] font-medium text-blue-800 dark:text-blue-400 hover:underline cursor-pointer"
             >
               {showEarnedOnly ? "Show all" : "Earned"}
             </button>
@@ -724,7 +724,7 @@ export const SidebarCompetencyPanel: React.FC<SidebarCompetencyPanelProps> = ({
 
       {/* Inline Competency Inspector or Concise Earned Summary */}
       {activeBadge ? (
-        <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2 text-[11px] animate-fadeIn">
+        <div className="pt-2.5 border-t border-stone-200/80 dark:border-slate-800 space-y-2 text-[11px] animate-fadeIn">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <div className="font-serif font-semibold text-xs text-slate-900 dark:text-slate-100 leading-snug">
@@ -863,7 +863,7 @@ export const SidebarCompetencyPanel: React.FC<SidebarCompetencyPanelProps> = ({
                 closeTooltipImmediately();
                 setIsLeaderboardOpen(true);
               }}
-              className="w-full mt-1 py-1.5 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700/90 bg-slate-50/90 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+              className="w-full mt-1 py-2 px-2.5 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5] dark:bg-slate-900/70 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 text-[11px] font-semibold text-slate-800 dark:text-slate-200 flex items-center justify-between gap-2 transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-1.5 min-w-0">
                 <svg
@@ -919,16 +919,16 @@ export const OverviewCompetencyStrip: React.FC<OverviewCompetencyStripProps> = (
   return (
     <section
       aria-labelledby="strategic-competencies-heading"
-      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 space-y-5"
+      className="bg-white dark:bg-slate-900/95 border border-stone-200/90 dark:border-slate-800 rounded-2xl px-5 sm:px-8 lg:px-10 py-6 sm:py-8 space-y-6"
     >
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-stone-200/90 dark:border-slate-800">
         <div className="space-y-1">
-          <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
             Executive Mastery Credentials · Unlock via Modules or Quiz Milestones
           </div>
           <h2
             id="strategic-competencies-heading"
-            className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight"
+            className="font-serif text-xl sm:text-2xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight"
           >
             Strategic Competency Badges
           </h2>
@@ -939,14 +939,14 @@ export const OverviewCompetencyStrip: React.FC<OverviewCompetencyStripProps> = (
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {badges.map((badge) => (
           <div
             key={badge.id}
             className={`p-4 rounded-xl border flex flex-col justify-between gap-3 transition-colors ${
               badge.earned
-                ? "border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50"
-                : "border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900"
+                ? "border-stone-300/90 dark:border-slate-700 bg-[#F7F5F0]/80 dark:bg-slate-800/50"
+                : "border-stone-200/85 dark:border-slate-800 bg-white dark:bg-slate-900"
             }`}
           >
             <div className="space-y-2.5">
@@ -997,7 +997,7 @@ export const OverviewCompetencyStrip: React.FC<OverviewCompetencyStripProps> = (
                 <div className="text-[11px] text-slate-500 dark:text-slate-400">
                   {badge.domain}
                 </div>
-                <h3 className="font-serif text-[15px] font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+                <h3 className="font-serif text-[15px] font-semibold text-slate-950 dark:text-slate-100 leading-snug">
                   {badge.title}
                 </h3>
               </div>
@@ -1007,15 +1007,15 @@ export const OverviewCompetencyStrip: React.FC<OverviewCompetencyStripProps> = (
               </p>
             </div>
 
-            <div className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-800">
-              <div className="h-1 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div className="space-y-2 pt-2.5 border-t border-stone-200/75 dark:border-slate-800">
+              <div className="h-1 w-full rounded-full bg-stone-200/80 dark:bg-slate-800 overflow-hidden">
                 <div
                   className={`h-full transition-all duration-200 ${
                     badge.mastered
                       ? "bg-amber-600 dark:bg-amber-400"
                       : badge.earned
                       ? "bg-emerald-600 dark:bg-emerald-400"
-                      : "bg-blue-700 dark:bg-blue-400"
+                      : "bg-blue-800 dark:bg-blue-400"
                   }`}
                   style={{ width: `${badge.progressPct}%` }}
                 />
@@ -1026,7 +1026,7 @@ export const OverviewCompetencyStrip: React.FC<OverviewCompetencyStripProps> = (
               <button
                 type="button"
                 onClick={() => onTriggerAction(badge.nextStepAction)}
-                className="text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
+                className="text-xs font-medium text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
               >
                 {badge.nextStepLabel}
               </button>
@@ -1076,7 +1076,7 @@ export const BadgeUnlockToast: React.FC<BadgeUnlockToastProps> = ({ badge, onDis
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-5 right-5 z-50 max-w-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-xl rounded-xl p-4 flex items-start gap-3 animate-fadeIn"
+      className="fixed bottom-5 right-5 z-50 max-w-sm bg-white dark:bg-slate-900 border border-stone-300/90 dark:border-slate-700 shadow-lg rounded-xl p-4 flex items-start gap-3 animate-fadeIn"
     >
       <div
         style={unlockGlowStyle(badge)}

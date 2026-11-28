@@ -1,14 +1,14 @@
 # Strategic Thinking: Game Theory for Business Strategy
 ### 商業策略博弈論 · Executive Education & Strategic Simulator Platform
 
-[![Course](https://img.shields.io/badge/Course-CUHK%20Business%20School-blue.svg)](https://kochiuyu.github.io/)
+[![Course](https://img.shields.io/badge/Course-Game%20Theory%20for%20Business%20Strategy-blue.svg)](https://kochiuyu.github.io/)
 [![Term](https://img.shields.io/badge/Term-Semester%202026--27%20Term%201-indigo.svg)](#)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19.0-61dafb.svg)](https://react.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4-38bdf8.svg)](https://tailwindcss.com/)
 
 > **Core Maxim:** *"Make better decisions when other decision-makers are thinking too."*  
-> **Instructor:** Prof. Chiu Yu Ko, CUHK Business School  
+> **Instructor:** Prof. Chiu Yu Ko  
 
 ---
 
@@ -166,5 +166,5 @@ Deep-dive case studies spanning multiple industries:
 
 ## 📄 License & Academic Attribution
 
-Developed for **CUHK Business School** Executive Master & MBA programs.  
+Developed for Executive Master & MBA strategy study.  
 Course materials, slide content, and strategic curricula copyright © Prof. Chiu Yu Ko. All rights reserved.

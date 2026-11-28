@@ -1,5 +1,9 @@
 import React, { useState, useMemo } from "react";
 import { MathTex } from "./MathTex";
+import {
+  MyersonReserveCurveChart,
+  GspSlotCascadeChart,
+} from "./InteractiveLabCharts";
 
 interface MechanismDesignSimulatorProps {
   initialTab?: "cartels" | "reserves" | "gsp" | "winnersCurse";
@@ -154,18 +158,17 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
   const rationalPayoff = commonAssetTrueVal - Math.max(0, rationalBid);
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-7 shadow-xs space-y-6">
+    <div className="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-xl p-5 sm:p-7 space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800/70 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200/90 dark:border-slate-800 pb-5">
         <div>
-          <div className="text-xs font-bold text-blue-700 dark:text-blue-400 tracking-wide uppercase flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-blue-600" aria-hidden="true"></span>
-            Executive Mechanism Design Lab · Week 8
+          <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
+            Week 8 Interactive Lab · Mechanism Design
           </div>
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 mt-1">
+          <h2 className="font-serif text-xl sm:text-2xl font-bold text-slate-950 dark:text-slate-50 mt-1 tracking-tight">
             Smart Auction Design: Collusion, Reserve Prices &amp; Ad Auctions
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+          <p className="text-xs sm:text-sm text-stone-600 dark:text-slate-400 mt-1">
             Explore how smart mechanism rules prevent buyer cartels, cure the Winner&apos;s Curse, and optimize monetization.
           </p>
         </div>
@@ -174,59 +177,59 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
         <div
           role="tablist"
           aria-label="Mechanism design topics"
-          className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg text-xs font-semibold self-start sm:self-auto"
+          className="flex flex-wrap items-center gap-1 bg-[#F7F5F0] dark:bg-slate-950/70 border border-stone-200/90 dark:border-slate-800 p-1 rounded-lg text-xs font-medium self-start sm:self-auto"
         >
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "cartels"}
             onClick={() => setActiveTab("cartels")}
-            className={`px-3 py-1.5 rounded-md transition-all ${
+            className={`px-3 py-1.5 min-h-[34px] rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
               activeTab === "cartels"
-                ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs"
-                : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
+                ? "bg-white dark:bg-slate-800 text-slate-950 dark:text-slate-50 border-stone-200/90 dark:border-slate-700 font-semibold"
+                : "border-transparent text-stone-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100"
             }`}
           >
-            <span aria-hidden="true">🛡️</span> Cartels &amp; Collusion
+            Cartels &amp; Collusion
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "reserves"}
             onClick={() => setActiveTab("reserves")}
-            className={`px-3 py-1.5 rounded-md transition-all ${
+            className={`px-3 py-1.5 min-h-[34px] rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
               activeTab === "reserves"
-                ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs"
-                : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
+                ? "bg-white dark:bg-slate-800 text-slate-950 dark:text-slate-50 border-stone-200/90 dark:border-slate-700 font-semibold"
+                : "border-transparent text-stone-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100"
             }`}
           >
-            <span aria-hidden="true">🎯</span> Optimal Reserve (<MathTex math="r^*" />)
+            Optimal Reserve (<MathTex math="r^*" />)
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "gsp"}
             onClick={() => setActiveTab("gsp")}
-            className={`px-3 py-1.5 rounded-md transition-all ${
+            className={`px-3 py-1.5 min-h-[34px] rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
               activeTab === "gsp"
-                ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs"
-                : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
+                ? "bg-white dark:bg-slate-800 text-slate-950 dark:text-slate-50 border-stone-200/90 dark:border-slate-700 font-semibold"
+                : "border-transparent text-stone-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100"
             }`}
           >
-            <span aria-hidden="true">📊</span> GSP Search Ads
+            GSP Search Ads
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === "winnersCurse"}
             onClick={() => setActiveTab("winnersCurse")}
-            className={`px-3 py-1.5 rounded-md transition-all ${
+            className={`px-3 py-1.5 min-h-[34px] rounded-md transition-colors cursor-pointer whitespace-nowrap shrink-0 border ${
               activeTab === "winnersCurse"
-                ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs"
-                : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white"
+                ? "bg-white dark:bg-slate-800 text-slate-950 dark:text-slate-50 border-stone-200/90 dark:border-slate-700 font-semibold"
+                : "border-transparent text-stone-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100"
             }`}
           >
-            <span aria-hidden="true">⚖️</span> Winner&apos;s Curse Remedy
+            Winner&apos;s Curse Remedy
           </button>
         </div>
       </div>
@@ -236,9 +239,9 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
       {/* ========================================================= */}
       {activeTab === "cartels" && (
         <div className="space-y-6 animate-fadeIn">
-          <div className="bg-amber-50/60 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-900/60 rounded-xl p-4 sm:p-5 text-xs sm:text-sm text-amber-950 dark:text-amber-100 space-y-2">
-            <div className="font-bold text-sm text-amber-950 dark:text-amber-100 flex items-center gap-1.5">
-              <span aria-hidden="true">🏛️</span> The Cartel Dilemma: Why Sealed Bids Destroy Bidding Rings While Open Bids Protect Them
+          <div className="bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-xl p-4 sm:p-5 text-xs sm:text-sm text-amber-950 dark:text-amber-100 space-y-1.5">
+            <div className="font-serif font-bold text-sm text-amber-950 dark:text-amber-100">
+              The Cartel Dilemma: Why Sealed Bids Destroy Bidding Rings While Open Bids Protect Them
             </div>
             <p className="leading-relaxed">
               When competitors secretly coordinate to suppress auction prices (e.g., government tenders or art auctions),
@@ -250,15 +253,15 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left Controls */}
-            <div className="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4 text-xs">
-              <div className="font-bold text-slate-900 dark:text-slate-100 text-sm border-b border-slate-200 dark:border-slate-800 pb-2">
+            <div className="lg:col-span-5 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl p-5 space-y-4 text-xs">
+              <div className="font-serif font-bold text-slate-950 dark:text-slate-50 text-sm border-b border-stone-200/90 dark:border-slate-800 pb-2">
                 Cartel Coordination Parameters
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <div className="flex justify-between font-medium text-stone-700 dark:text-slate-300 mb-1">
                   <label htmlFor="md-asset-val">Asset / Contract True Value:</label>
-                  <span className="font-bold text-blue-700 dark:text-blue-400">${cartelAssetValue}M</span>
+                  <span className="font-mono font-bold tabular-nums text-blue-800 dark:text-blue-400">${cartelAssetValue}M</span>
                 </div>
                 <input
                   id="md-asset-val"
@@ -268,14 +271,14 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                   step="5"
                   value={cartelAssetValue}
                   onChange={(e) => setCartelAssetValue(Number(e.target.value))}
-                  className="w-full accent-blue-600 cursor-pointer"
+                  className="w-full accent-blue-700 dark:accent-blue-500 cursor-pointer"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <div className="flex justify-between font-medium text-stone-700 dark:text-slate-300 mb-1">
                   <label htmlFor="md-agreed-bid">Cartel Agreed Winning Bid:</label>
-                  <span className="font-bold text-emerald-800 dark:text-emerald-300">${cartelAgreedBid}M</span>
+                  <span className="font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">${cartelAgreedBid}M</span>
                 </div>
                 <input
                   id="md-agreed-bid"
@@ -285,15 +288,15 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                   step="1"
                   value={cartelAgreedBid}
                   onChange={(e) => setCartelAgreedBid(Number(e.target.value))}
-                  className="w-full accent-emerald-600 cursor-pointer"
+                  className="w-full accent-emerald-700 dark:accent-emerald-500 cursor-pointer"
                 />
-                <span className="text-xs text-slate-600 dark:text-slate-400">Target price designated cartel winner will bid.</span>
+                <span className="text-xs text-stone-600 dark:text-slate-400">Target price designated cartel winner will bid.</span>
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <div className="flex justify-between font-medium text-stone-700 dark:text-slate-300 mb-1">
                   <label htmlFor="md-cartel-members">Number of Cartel Members:</label>
-                  <span className="font-bold text-purple-700 dark:text-purple-400">{cartelMembersCount} Firms</span>
+                  <span className="font-mono font-bold tabular-nums text-slate-900 dark:text-slate-100">{cartelMembersCount} Firms</span>
                 </div>
                 <input
                   id="md-cartel-members"
@@ -303,14 +306,14 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                   step="1"
                   value={cartelMembersCount}
                   onChange={(e) => setCartelMembersCount(Number(e.target.value))}
-                  className="w-full accent-purple-600 cursor-pointer"
+                  className="w-full accent-slate-700 dark:accent-slate-400 cursor-pointer"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <div className="flex justify-between font-medium text-stone-700 dark:text-slate-300 mb-1">
                   <label htmlFor="md-defector-offset">Secret Defection Overbid:</label>
-                  <span className="font-bold text-red-700 dark:text-red-400">+${defectorBidOffset}M (Total: ${defectorBid}M)</span>
+                  <span className="font-mono font-bold tabular-nums text-rose-700 dark:text-rose-400">+${defectorBidOffset}M (Total: ${defectorBid}M)</span>
                 </div>
                 <input
                   id="md-defector-offset"
@@ -320,24 +323,24 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                   step="0.1"
                   value={defectorBidOffset}
                   onChange={(e) => setDefectorBidOffset(Number(e.target.value))}
-                  className="w-full accent-red-600 cursor-pointer"
+                  className="w-full accent-rose-700 dark:accent-rose-500 cursor-pointer"
                 />
-                <span className="text-xs text-slate-600 dark:text-slate-400">How much a rogue cartel member secretly adds to steal the win.</span>
+                <span className="text-xs text-stone-600 dark:text-slate-400">How much a rogue cartel member secretly adds to steal the win.</span>
               </div>
 
-              <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5" aria-live="polite">
-                <div className="font-semibold text-slate-800 dark:text-slate-200">Internal Cartel Accounting:</div>
-                <div className="flex justify-between text-slate-700 dark:text-slate-300">
+              <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5" aria-live="polite">
+                <div className="font-semibold text-slate-900 dark:text-slate-100">Internal Cartel Accounting</div>
+                <div className="flex justify-between text-stone-700 dark:text-slate-300">
                   <span>Total Illicit Cartel Surplus:</span>
-                  <span className="font-bold text-slate-900 dark:text-slate-100">${(cartelAssetValue - cartelAgreedBid).toFixed(1)}M</span>
+                  <span className="font-mono font-bold tabular-nums text-slate-950 dark:text-slate-50">${(cartelAssetValue - cartelAgreedBid).toFixed(1)}M</span>
                 </div>
-                <div className="flex justify-between text-slate-700 dark:text-slate-300">
+                <div className="flex justify-between text-stone-700 dark:text-slate-300">
                   <span>Each Member&apos;s Share:</span>
-                  <span className="font-bold text-emerald-800 dark:text-emerald-300">${cartelProfitPerMember.toFixed(2)}M</span>
+                  <span className="font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">${cartelProfitPerMember.toFixed(2)}M</span>
                 </div>
-                <div className="flex justify-between text-slate-700 dark:text-slate-300 border-t border-slate-100 dark:border-slate-800/70 pt-1">
-                  <span className="text-red-700 dark:text-red-400 font-medium">Defector&apos;s Solo Loot:</span>
-                  <span className="font-bold text-red-700 dark:text-red-400">${defectorStealProfit.toFixed(2)}M</span>
+                <div className="flex justify-between text-stone-700 dark:text-slate-300 border-t border-stone-200/80 dark:border-slate-800 pt-1.5">
+                  <span className="text-rose-700 dark:text-rose-400 font-medium">Defector&apos;s Solo Loot:</span>
+                  <span className="font-mono font-bold tabular-nums text-rose-700 dark:text-rose-400">${defectorStealProfit.toFixed(2)}M</span>
                 </div>
               </div>
             </div>
@@ -345,69 +348,67 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
             {/* Right Comparison: Open vs Sealed */}
             <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4" aria-live="polite">
               {/* Format A: Open English Auction */}
-              <div className="border border-red-200 dark:border-red-900/60 bg-red-50/40 dark:bg-red-950/30 rounded-xl p-5 flex flex-col justify-between space-y-4">
+              <div className="border border-rose-200 dark:border-rose-900/60 bg-rose-50/45 dark:bg-rose-950/25 rounded-xl p-5 flex flex-col justify-between space-y-4">
                 <div>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-red-800 dark:text-red-300 uppercase tracking-wide">
-                    <span className="w-2 h-2 rounded-full bg-red-600" aria-hidden="true"></span>
-                    Format A: Open English Auction
+                  <div className="text-xs font-semibold text-rose-800 dark:text-rose-300">
+                    Format A · Open English Auction
                   </div>
-                  <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base mt-1">
-                    Cartel Is Highly STABLE <span aria-hidden="true">🛡️</span>
+                  <h3 className="font-serif font-bold text-slate-950 dark:text-slate-50 text-base mt-1">
+                    Cartel Is Highly Stable
                   </h3>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 mt-2 leading-relaxed">
+                  <p className="text-xs text-stone-700 dark:text-slate-300 mt-2 leading-relaxed">
                     All bids and bidder identities are observed continuously in real time.
                   </p>
 
-                  <div className="mt-4 p-3 bg-white/90 dark:bg-slate-900/90 border border-red-200 dark:border-red-900/60 rounded-lg text-xs space-y-2">
+                  <div className="mt-4 p-3 bg-white dark:bg-slate-900 border border-rose-200/80 dark:border-rose-900/60 rounded-lg text-xs space-y-2">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">What happens if Firm B cheats?</div>
-                    <p className="text-slate-700 dark:text-slate-300">
-                      Firm B raises the bid to <strong>${defectorBid}M</strong>. Designated winner Firm A sees this immediately on the board!
+                    <p className="text-stone-700 dark:text-slate-300">
+                      Firm B raises the bid to <strong className="font-mono tabular-nums">${defectorBid}M</strong>. Designated winner Firm A sees this immediately on the board!
                     </p>
-                    <div className="p-2 bg-red-100 dark:bg-red-900/40 text-red-950 dark:text-red-100 rounded font-medium text-xs">
-                      <span aria-hidden="true">⚡</span> Instant Retaliation: Firm A counter-bids up to ${cartelAssetValue}M, completely wiping out Firm B&apos;s profit ($0).
+                    <div className="p-2.5 bg-rose-50 dark:bg-rose-950/45 border border-rose-200/80 dark:border-rose-900/50 text-rose-950 dark:text-rose-100 rounded font-medium text-xs">
+                      Instant Retaliation: Firm A counter-bids up to ${cartelAssetValue}M, completely wiping out Firm B&apos;s profit ($0).
                     </div>
                   </div>
                 </div>
 
-                <div className="p-3 bg-white dark:bg-slate-900 border border-red-300 dark:border-red-800 rounded-lg text-center">
-                  <div className="text-xs text-slate-600 dark:text-slate-400 font-medium uppercase">Defector Net Payoff</div>
-                  <div className="text-2xl font-black text-red-700 dark:text-red-400">$0.00M</div>
-                  <div className="text-xs text-red-800 dark:text-red-300 font-semibold mt-0.5">
-                    Cheating does not pay <MathTex math="\implies" /> Cartel survives!
+                <div className="p-3 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800/80 rounded-lg text-center">
+                  <div className="text-xs text-stone-600 dark:text-slate-400 font-medium">Defector Net Payoff</div>
+                  <div className="text-2xl font-mono font-bold tabular-nums text-rose-700 dark:text-rose-400 mt-0.5">$0.00M</div>
+                  <div className="text-xs text-rose-800 dark:text-rose-300 font-medium mt-0.5">
+                    Cheating does not pay <MathTex math="\implies" /> Cartel survives
                   </div>
                 </div>
               </div>
 
               {/* Format B: Sealed-Bid (FPSB) */}
-              <div className="border border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/30 rounded-xl p-5 flex flex-col justify-between space-y-4">
+              <div className="border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/45 dark:bg-emerald-950/25 rounded-xl p-5 flex flex-col justify-between space-y-4">
                 <div>
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wide">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden="true"></span>
-                    Format B: Sealed-Bid First-Price (FPSB)
+                  <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                    Format B · Sealed-Bid First-Price (FPSB)
                   </div>
-                  <h3 className="font-bold text-slate-900 dark:text-slate-100 text-base mt-1">
-                    Cartel COLLAPSES <span aria-hidden="true">💥</span>
+                  <h3 className="font-serif font-bold text-slate-950 dark:text-slate-50 text-base mt-1">
+                    Cartel Collapses
                   </h3>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 mt-2 leading-relaxed">
+                  <p className="text-xs text-stone-700 dark:text-slate-300 mt-2 leading-relaxed">
                     All bids are submitted in confidential sealed envelopes and opened simultaneously.
                   </p>
 
-                  <div className="mt-4 p-3 bg-white/90 dark:bg-slate-900/90 border border-emerald-200 dark:border-emerald-900/60 rounded-lg text-xs space-y-2">
+                  <div className="mt-4 p-3 bg-white dark:bg-slate-900 border border-emerald-200/80 dark:border-emerald-900/60 rounded-lg text-xs space-y-2">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">What happens if Firm B cheats?</div>
-                    <p className="text-slate-700 dark:text-slate-300">
-                      Firm B secretly slips in <strong>${defectorBid}M</strong>. Firm A submits the agreed ${cartelAgreedBid}M.
+                    <p className="text-stone-700 dark:text-slate-300">
+                      Firm B secretly slips in <strong className="font-mono tabular-nums">${defectorBid}M</strong>. Firm A submits the agreed ${cartelAgreedBid}M.
                     </p>
-                    <div className="p-2 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-950 dark:text-emerald-100 rounded font-medium text-xs">
-                      <span aria-hidden="true">🎯</span> Irreversible Win: Envelopes open—Firm B wins the contract! Firm A cannot change its bid retroactively.
+                    <div className="p-2.5 bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200/80 dark:border-emerald-900/50 text-emerald-950 dark:text-emerald-100 rounded font-medium text-xs">
+                      Irreversible Win: Envelopes open—Firm B wins the contract! Firm A cannot change its bid retroactively.
                     </div>
                   </div>
                 </div>
 
-                <div className="p-3 bg-white dark:bg-slate-900 border border-emerald-400 dark:border-emerald-700 rounded-lg text-center">
-                  <div className="text-xs text-slate-600 dark:text-slate-400 font-medium uppercase">Defector Net Payoff</div>
-                  <div className="text-2xl font-black text-emerald-800 dark:text-emerald-300">${defectorStealProfit.toFixed(2)}M</div>
-                  <div className="text-xs text-emerald-800 dark:text-emerald-300 font-semibold mt-0.5">
-                    Steals ${(defectorStealProfit - cartelProfitPerMember).toFixed(2)}M extra <MathTex math="\implies" /> Ring implodes!
+                <div className="p-3 bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/80 rounded-lg text-center">
+                  <div className="text-xs text-stone-600 dark:text-slate-400 font-medium">Defector Net Payoff</div>
+                  <div className="text-2xl font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400 mt-0.5">${defectorStealProfit.toFixed(2)}M</div>
+                  <div className="text-xs text-emerald-800 dark:text-emerald-300 font-medium mt-0.5">
+                    Steals ${(defectorStealProfit - cartelProfitPerMember).toFixed(2)}M extra <MathTex math="\implies" /> Ring implodes
                   </div>
                 </div>
               </div>
@@ -415,13 +416,13 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
           </div>
 
           {/* Bottom Policy Recommendation */}
-          <div className="p-4 bg-slate-900 text-white rounded-xl text-xs space-y-1.5">
-            <div className="font-bold text-emerald-300 uppercase tracking-wider text-xs">
+          <div className="p-4 sm:p-5 bg-[#F7F5F0] dark:bg-slate-950/70 border border-stone-200/90 dark:border-slate-800 rounded-xl text-xs space-y-1.5">
+            <div className="font-serif font-bold text-sm text-emerald-800 dark:text-emerald-400">
               Executive Procurement Rule of Thumb
             </div>
-            <p className="text-slate-200 leading-relaxed">
-              If you suspect that contractors or suppliers are meeting in back rooms to rig bids, <strong>never use an open ascending auction</strong>.
-              Switch immediately to a <strong>confidential sealed-bid format</strong> with strict anti-communication rules. The fear that partners will secretly betray the cartel destroys the collusive equilibrium from within.
+            <p className="text-stone-700 dark:text-slate-300 leading-relaxed">
+              If you suspect that contractors or suppliers are meeting in back rooms to rig bids, <strong className="text-slate-950 dark:text-slate-50">never use an open ascending auction</strong>.
+              Switch immediately to a <strong className="text-slate-950 dark:text-slate-50">confidential sealed-bid format</strong> with strict anti-communication rules. The fear that partners will secretly betray the cartel destroys the collusive equilibrium from within.
             </p>
           </div>
         </div>
@@ -432,9 +433,9 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
       {/* ========================================================= */}
       {activeTab === "reserves" && (
         <div className="space-y-6 animate-fadeIn">
-          <div className="bg-blue-50/60 dark:bg-blue-950/35 border border-blue-200 dark:border-blue-900/60 rounded-xl p-4 sm:p-5 text-xs sm:text-sm text-blue-950 dark:text-blue-100 space-y-2">
-            <div className="font-bold text-sm text-blue-900 dark:text-blue-200 flex items-center gap-1.5">
-              <span aria-hidden="true">🎯</span> The Reserve Price Balancing Act: Probability of Sale vs. Price Extraction
+          <div className="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 rounded-xl p-4 sm:p-5 text-xs sm:text-sm text-blue-950 dark:text-blue-100 space-y-1.5">
+            <div className="font-serif font-bold text-sm text-blue-950 dark:text-blue-100">
+              The Reserve Price Balancing Act: Probability of Sale vs. Price Extraction
             </div>
             <p className="leading-relaxed">
               A seller does not have to accept whatever pittance bidders offer. By setting a minimum reserve price (<MathTex math="r" />),
@@ -446,17 +447,17 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left Parameters */}
-            <div className="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4 text-xs">
-              <div className="font-bold text-slate-900 dark:text-slate-100 text-sm border-b border-slate-200 dark:border-slate-800 pb-2">
+            <div className="lg:col-span-5 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl p-5 space-y-4 text-xs">
+              <div className="font-serif font-bold text-slate-950 dark:text-slate-50 text-sm border-b border-stone-200/90 dark:border-slate-800 pb-2">
                 Market &amp; Seller Parameters
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <div className="flex justify-between font-medium text-stone-700 dark:text-slate-300 mb-1">
                   <label htmlFor="md-seller-cost">
                     Seller Valuation / Cost (<MathTex math="v_0" />):
                   </label>
-                  <span className="font-bold text-slate-900 dark:text-slate-100">${sellerCost}k</span>
+                  <span className="font-mono font-bold tabular-nums text-slate-950 dark:text-slate-50">${sellerCost}k</span>
                 </div>
                 <input
                   id="md-seller-cost"
@@ -466,17 +467,17 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                   step="5"
                   value={sellerCost}
                   onChange={(e) => setSellerCost(Number(e.target.value))}
-                  className="w-full accent-slate-700 cursor-pointer"
+                  className="w-full accent-slate-700 dark:accent-slate-400 cursor-pointer"
                 />
-                <span className="text-xs text-slate-600 dark:text-slate-400">Value of keeping the asset if unsold.</span>
+                <span className="text-xs text-stone-600 dark:text-slate-400">Value of keeping the asset if unsold.</span>
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <div className="flex justify-between font-medium text-stone-700 dark:text-slate-300 mb-1">
                   <label htmlFor="md-buyer-max">
                     Maximum Buyer Valuation (<MathTex math="V_{\max}" />):
                   </label>
-                  <span className="font-bold text-blue-700 dark:text-blue-400">${buyerMaxVal}k</span>
+                  <span className="font-mono font-bold tabular-nums text-blue-800 dark:text-blue-400">${buyerMaxVal}k</span>
                 </div>
                 <input
                   id="md-buyer-max"
@@ -486,16 +487,16 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                   step="10"
                   value={buyerMaxVal}
                   onChange={(e) => setBuyerMaxVal(Number(e.target.value))}
-                  className="w-full accent-blue-600 cursor-pointer"
+                  className="w-full accent-blue-700 dark:accent-blue-500 cursor-pointer"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <div className="flex justify-between font-medium text-stone-700 dark:text-slate-300 mb-1">
                   <label htmlFor="md-reserve-bidders">
                     Number of Independent Bidders (<MathTex math="n" />):
                   </label>
-                  <span className="font-bold text-purple-700 dark:text-purple-400">{reserveNumBidders} Bidders</span>
+                  <span className="font-mono font-bold tabular-nums text-slate-900 dark:text-slate-100">{reserveNumBidders} Bidders</span>
                 </div>
                 <input
                   id="md-reserve-bidders"
@@ -505,16 +506,16 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                   step="1"
                   value={reserveNumBidders}
                   onChange={(e) => setReserveNumBidders(Number(e.target.value))}
-                  className="w-full accent-purple-600 cursor-pointer"
+                  className="w-full accent-slate-700 dark:accent-slate-400 cursor-pointer"
                 />
               </div>
 
-              <div className="pt-2 border-t border-slate-200 dark:border-slate-800">
-                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <div className="pt-2 border-t border-stone-200/90 dark:border-slate-800">
+                <div className="flex justify-between font-medium text-stone-700 dark:text-slate-300 mb-1">
                   <label htmlFor="md-selected-reserve">
                     Tested Reserve Price (<MathTex math="r" />):
                   </label>
-                  <span className="font-bold text-emerald-800 dark:text-emerald-300">${selectedReservePrice}k</span>
+                  <span className="font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">${selectedReservePrice}k</span>
                 </div>
                 <input
                   id="md-selected-reserve"
@@ -524,17 +525,17 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                   step="1"
                   value={selectedReservePrice}
                   onChange={(e) => setSelectedReservePrice(Number(e.target.value))}
-                  className="w-full accent-emerald-600 cursor-pointer"
+                  className="w-full accent-emerald-700 dark:accent-emerald-500 cursor-pointer"
                 />
               </div>
 
               {/* Myerson Optimal Result Card */}
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 rounded-lg space-y-1">
-                <div className="text-xs font-bold text-emerald-950 dark:text-emerald-100 uppercase">
+              <div className="p-3.5 bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-900/60 rounded-lg space-y-1">
+                <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-200">
                   Myerson Optimal Reserve Price (<MathTex math="r^*" />)
                 </div>
-                <div className="text-xl font-black text-emerald-800 dark:text-emerald-300">${theoreticalOptimalReserve}k</div>
-                <p className="text-xs text-emerald-900 dark:text-emerald-200">
+                <div className="text-xl font-mono font-bold tabular-nums text-emerald-800 dark:text-emerald-300">${theoreticalOptimalReserve}k</div>
+                <p className="text-xs text-emerald-900 dark:text-emerald-200 leading-relaxed">
                   Notice that <MathTex math="r^*" /> depends <em>only</em> on <MathTex math="V_{\max}" /> and <MathTex math="v_0" />; it is completely independent of the number of bidders <MathTex math="n" />!
                 </p>
               </div>
@@ -543,18 +544,18 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
             {/* Right Visualization & Trade-off */}
             <div className="lg:col-span-7 space-y-4">
               <div className="grid grid-cols-2 gap-3 text-xs" aria-live="polite">
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl space-y-1">
-                  <div className="text-slate-700 dark:text-slate-300 font-medium">Probability of Successful Sale:</div>
-                  <div className="text-2xl font-bold text-blue-700 dark:text-blue-400">{currentReserveStats.probSale}%</div>
-                  <div className="text-xs text-slate-600 dark:text-slate-400">Risk of leaving item unsold: {100 - currentReserveStats.probSale}%</div>
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl space-y-1">
+                  <div className="text-stone-600 dark:text-slate-400 font-medium">Probability of Successful Sale</div>
+                  <div className="text-2xl font-mono font-bold tabular-nums text-blue-800 dark:text-blue-400">{currentReserveStats.probSale}%</div>
+                  <div className="text-xs text-stone-600 dark:text-slate-400 tabular-nums">Risk of leaving item unsold: {100 - currentReserveStats.probSale}%</div>
                 </div>
 
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl space-y-1">
-                  <div className="text-slate-700 dark:text-slate-300 font-medium">Expected Seller Revenue:</div>
-                  <div className="text-2xl font-bold text-emerald-800 dark:text-emerald-300">${currentReserveStats.expectedRevenue}k</div>
-                  <div className="text-xs text-slate-600 dark:text-slate-400">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl space-y-1">
+                  <div className="text-stone-600 dark:text-slate-400 font-medium">Expected Seller Revenue</div>
+                  <div className="text-2xl font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">${currentReserveStats.expectedRevenue}k</div>
+                  <div className="text-xs text-stone-600 dark:text-slate-400">
                     {selectedReservePrice === theoreticalOptimalReserve
-                      ? "At theoretical optimum!"
+                      ? "At theoretical optimum"
                       : Math.abs(selectedReservePrice - theoreticalOptimalReserve) <= 5
                       ? "Near optimum"
                       : selectedReservePrice < theoreticalOptimalReserve
@@ -564,19 +565,31 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                 </div>
               </div>
 
+              {/* Smooth Myerson Expected Seller Revenue Curve */}
+              <MyersonReserveCurveChart
+                curveData={reserveCurveData.map((d) => ({
+                  r: d.r,
+                  expectedRevenue: d.expectedRevenue,
+                  saleProbability: d.probSale,
+                }))}
+                selectedReservePrice={selectedReservePrice}
+                optimalReserve={theoreticalOptimalReserve}
+                buyerMaxVal={buyerMaxVal}
+              />
+
               {/* Revenue vs Reserve Curve Mini-Bar Graph */}
-              <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3">
-                <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex flex-wrap justify-between items-center gap-2">
-                  <span>
+              <div className="bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl p-5 space-y-3">
+                <div className="text-xs font-semibold text-slate-900 dark:text-slate-100 flex flex-wrap justify-between items-center gap-2">
+                  <span className="font-serif text-sm font-bold">
                     Seller Expected Revenue Curve vs. Reserve Price (<MathTex math="r" />)
                   </span>
-                  <span className="text-xs font-normal text-slate-600 dark:text-slate-400">
+                  <span className="text-xs font-normal text-stone-600 dark:text-slate-400">
                     Green peak = <MathTex math="r^*" /> (${theoreticalOptimalReserve}k)
                   </span>
                 </div>
 
                 <div
-                  className="flex items-end gap-1 h-36 pt-4 px-1 border-b border-slate-300 dark:border-slate-700"
+                  className="flex items-end gap-1 h-36 pt-4 px-1 border-b border-stone-300 dark:border-slate-700"
                   role="group"
                   aria-label="Interactive expected seller revenue curve across reserve prices"
                 >
@@ -593,32 +606,32 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                         onClick={() => setSelectedReservePrice(pt.r)}
                         aria-label={`Set reserve price to $${pt.r}k (expected revenue $${pt.expectedRevenue}k, sale probability ${pt.probSale}%)`}
                         aria-pressed={isSelected}
-                        className="flex-1 h-full flex flex-col justify-end items-center group relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-t"
+                        className="flex-1 h-full flex flex-col justify-end items-center group relative cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded-t"
                       >
                         <div
                           style={{ height: `${heightPct}%` }}
                           className={`w-full rounded-t transition-all ${
                             isSelected
-                              ? "bg-blue-600 ring-2 ring-blue-400"
+                              ? "bg-blue-700 dark:bg-blue-500 ring-2 ring-blue-400"
                               : isOptimal
-                              ? "bg-emerald-600"
-                              : "bg-slate-300 dark:bg-slate-600 group-hover:bg-slate-400"
+                              ? "bg-emerald-600 dark:bg-emerald-500"
+                              : "bg-stone-300 dark:bg-slate-700 group-hover:bg-stone-400 dark:group-hover:bg-slate-600"
                           }`}
                         ></div>
                         {/* Tooltip on hover/focus */}
-                        <div className="hidden group-hover:block group-focus-visible:block absolute bottom-full mb-1 z-10 bg-slate-900 text-white text-xs p-1.5 rounded whitespace-nowrap shadow-lg pointer-events-none">
-                          r = ${pt.r}k | Exp Rev = ${pt.expectedRevenue}k | Sale = {pt.probSale}%
+                        <div className="hidden group-hover:block group-focus-visible:block absolute bottom-full mb-1 z-10 bg-slate-900 dark:bg-slate-800 text-white text-xs font-mono tabular-nums px-2 py-1 rounded border border-slate-700 whitespace-nowrap pointer-events-none">
+                          r = ${pt.r}k · Rev = ${pt.expectedRevenue}k · Sale = {pt.probSale}%
                         </div>
                       </button>
                     );
                   })}
                 </div>
 
-                <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 font-medium pt-1">
+                <div className="flex justify-between text-xs text-stone-600 dark:text-slate-400 font-medium pt-1">
                   <span>
                     <MathTex math="r = \$0\text{k}" /> (No Reserve)
                   </span>
-                  <span className="text-emerald-800 dark:text-emerald-300 font-bold">
+                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                     <MathTex math={`r^* = \\$${theoreticalOptimalReserve}\\text{k}`} />
                   </span>
                   <span>
@@ -636,27 +649,27 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
       {/* ========================================================= */}
       {activeTab === "gsp" && (
         <div className="space-y-6 animate-fadeIn">
-          <div className="bg-purple-50/60 dark:bg-purple-950/35 border border-purple-200 dark:border-purple-900/60 rounded-xl p-4 sm:p-5 text-xs sm:text-sm text-purple-950 dark:text-purple-100 space-y-2">
-            <div className="font-bold text-sm text-purple-950 dark:text-purple-100 flex items-center gap-1.5">
-              <span aria-hidden="true">📊</span> Google Search Ads: Why Truthful Bidding (<MathTex math="b = v" />) Breaks Down in GSP Position Auctions
+          <div className="bg-[#F7F5F0] dark:bg-slate-950/70 border border-stone-200/90 dark:border-slate-800 rounded-xl p-4 sm:p-5 text-xs sm:text-sm text-stone-700 dark:text-slate-300 space-y-1.5">
+            <div className="font-serif font-bold text-sm text-slate-950 dark:text-slate-50">
+              Google Search Ads: Why Truthful Bidding (<MathTex math="b = v" />) Breaks Down in GSP Position Auctions
             </div>
             <p className="leading-relaxed">
               In a single-item second-price auction, bidding your valuation (<MathTex math="b = v" />) is a weakly dominant strategy.
-              However, in <strong>Generalized Second Price (GSP)</strong> multi-slot auctions, advertisers bid for tiered click volume.
-              If the price gap between Slot 1 and Slot 2 is large, an advertiser can earn <strong>higher total profit by intentionally shading their bid to fall into Slot 2</strong>!
+              However, in <strong className="text-slate-950 dark:text-slate-50">Generalized Second Price (GSP)</strong> multi-slot auctions, advertisers bid for tiered click volume.
+              If the price gap between Slot 1 and Slot 2 is large, an advertiser can earn <strong className="text-slate-950 dark:text-slate-50">higher total profit by intentionally shading their bid to fall into Slot 2</strong>!
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Slot & Val Controls */}
-            <div className="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4 text-xs">
-              <div className="font-bold text-slate-900 dark:text-slate-100 text-sm border-b border-slate-200 dark:border-slate-800 pb-2">
+            <div className="lg:col-span-5 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl p-5 space-y-4 text-xs">
+              <div className="font-serif font-bold text-slate-950 dark:text-slate-50 text-sm border-b border-stone-200/90 dark:border-slate-800 pb-2">
                 Click Traffic &amp; Advertisers
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="gsp-slot1-clicks" className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
+                  <label htmlFor="gsp-slot1-clicks" className="font-medium text-stone-700 dark:text-slate-300 block mb-1">
                     Slot 1 Clicks/Hr:
                   </label>
                   <input
@@ -667,11 +680,11 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                     step="20"
                     value={clickSlot1}
                     onChange={(e) => setClickSlot1(Number(e.target.value))}
-                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-slate-900 dark:text-slate-100 font-semibold"
+                    className="w-full bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-950 dark:text-slate-50 font-mono font-semibold tabular-nums"
                   />
                 </div>
                 <div>
-                  <label htmlFor="gsp-slot2-clicks" className="font-medium text-slate-700 dark:text-slate-300 block mb-1">
+                  <label htmlFor="gsp-slot2-clicks" className="font-medium text-stone-700 dark:text-slate-300 block mb-1">
                     Slot 2 Clicks/Hr:
                   </label>
                   <input
@@ -682,28 +695,28 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                     step="10"
                     value={clickSlot2}
                     onChange={(e) => setClickSlot2(Number(e.target.value))}
-                    className="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded px-2.5 py-1.5 text-slate-900 dark:text-slate-100 font-semibold"
+                    className="w-full bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-950 dark:text-slate-50 font-mono font-semibold tabular-nums"
                   />
                 </div>
               </div>
 
               {/* Bids configuration */}
-              <div className="space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
-                <div className="font-semibold text-slate-800 dark:text-slate-200">Advertiser Valuations &amp; Submitted Bids:</div>
+              <div className="space-y-3 pt-2 border-t border-stone-200/90 dark:border-slate-800">
+                <div className="font-semibold text-slate-900 dark:text-slate-100">Advertiser Valuations &amp; Submitted Bids</div>
 
-                <div className="p-3 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 rounded-lg space-y-2">
+                <div className="p-3 bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 rounded-lg space-y-2.5">
                   <div className="flex flex-wrap justify-between items-center gap-2">
-                    <span className="font-bold text-blue-950 dark:text-blue-100">Advertiser A (Valuation: ${valFirmA}/click)</span>
+                    <span className="font-semibold text-blue-950 dark:text-blue-100">Advertiser A (Val: ${valFirmA}/click)</span>
                     <button
                       type="button"
                       onClick={() => setBidFirmA(bidFirmA === 10 ? 7 : 10)}
-                      className="px-2.5 py-1 text-xs font-semibold bg-blue-700 text-white rounded hover:bg-blue-800 transition-colors"
+                      className="px-2.5 py-1.5 min-h-[34px] text-xs font-semibold bg-blue-800 text-white rounded-lg hover:bg-blue-900 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
                       {bidFirmA === 10 ? "Shade Bid to $7 (Target Slot 2)" : "Reset to Truthful ($10)"}
                     </button>
                   </div>
                   <div className="flex items-center gap-2">
-                    <label htmlFor="gsp-bid-a" className="text-slate-700 dark:text-slate-300 font-medium">
+                    <label htmlFor="gsp-bid-a" className="text-stone-700 dark:text-slate-300 font-medium">
                       Submitted Bid:
                     </label>
                     <input
@@ -714,49 +727,71 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                       step="0.5"
                       value={bidFirmA}
                       onChange={(e) => setBidFirmA(Number(e.target.value))}
-                      className="flex-1 accent-blue-600 cursor-pointer"
+                      className="flex-1 accent-blue-700 dark:accent-blue-500 cursor-pointer"
                     />
-                    <span className="font-bold text-blue-700 dark:text-blue-400 w-14 text-right">${bidFirmA}/clk</span>
+                    <span className="font-mono font-bold tabular-nums text-blue-800 dark:text-blue-400 w-14 text-right">${bidFirmA}/clk</span>
                   </div>
                 </div>
 
-                <div className="p-2.5 bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-lg flex items-center justify-between">
-                  <span className="font-bold text-emerald-950 dark:text-emerald-100">Advertiser B (Val: ${valFirmB}/clk):</span>
-                  <span className="text-slate-700 dark:text-slate-300 font-medium">Bids: <strong>${bidFirmB}/click</strong></span>
+                <div className="p-2.5 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 rounded-lg flex items-center justify-between">
+                  <span className="font-semibold text-emerald-950 dark:text-emerald-100">Advertiser B (Val: ${valFirmB}/clk)</span>
+                  <span className="text-stone-700 dark:text-slate-300 font-medium">Bids: <strong className="font-mono tabular-nums">${bidFirmB}/click</strong></span>
                 </div>
 
-                <div className="p-2.5 bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 rounded-lg flex items-center justify-between">
-                  <span className="font-bold text-amber-950 dark:text-amber-100">Advertiser C (Val: ${valFirmC}/clk):</span>
-                  <span className="text-slate-700 dark:text-slate-300 font-medium">Bids: <strong>${bidFirmC}/click</strong></span>
+                <div className="p-2.5 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-lg flex items-center justify-between">
+                  <span className="font-semibold text-amber-950 dark:text-amber-100">Advertiser C (Val: ${valFirmC}/clk)</span>
+                  <span className="text-stone-700 dark:text-slate-300 font-medium">Bids: <strong className="font-mono tabular-nums">${bidFirmC}/click</strong></span>
                 </div>
               </div>
             </div>
 
             {/* Allocation Results */}
             <div className="lg:col-span-7 space-y-4 text-xs" aria-live="polite">
-              <div className="font-bold text-slate-900 dark:text-slate-100 text-sm">
-                Current GSP Slot Allocation &amp; Payoff Breakdown:
+              <div className="font-serif font-bold text-slate-950 dark:text-slate-50 text-sm">
+                Current GSP Slot Allocation &amp; Payoff Breakdown
               </div>
 
+              <GspSlotCascadeChart
+                slots={[
+                  {
+                    name: gspAllocation.slot1.winner.name,
+                    bid: gspAllocation.slot1.winner.bid,
+                    val: gspAllocation.slot1.winner.val,
+                    clicks: gspAllocation.slot1.clicks,
+                    cpc: gspAllocation.slot1.price,
+                    profit: gspAllocation.slot1.surplus,
+                  },
+                  {
+                    name: gspAllocation.slot2.winner.name,
+                    bid: gspAllocation.slot2.winner.bid,
+                    val: gspAllocation.slot2.winner.val,
+                    clicks: gspAllocation.slot2.clicks,
+                    cpc: gspAllocation.slot2.price,
+                    profit: gspAllocation.slot2.surplus,
+                  },
+                ]}
+                maxClicks={Math.max(clickSlot1, clickSlot2, 1)}
+              />
+
               {/* Slot 1 Result Card */}
-              <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs space-y-2">
+              <div className="p-4 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-xl space-y-2.5">
                 <div className="flex flex-wrap justify-between items-center gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 bg-blue-100 dark:bg-blue-900/40 text-blue-900 dark:text-blue-200 font-bold rounded">Slot 1</span>
-                    <span className="font-bold text-slate-900 dark:text-slate-100">{gspAllocation.slot1.clicks} clicks/hr</span>
+                    <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-900/60 text-blue-800 dark:text-blue-300 font-semibold rounded">Slot 1</span>
+                    <span className="font-mono font-bold tabular-nums text-slate-950 dark:text-slate-50">{gspAllocation.slot1.clicks} clicks/hr</span>
                   </div>
-                  <span className={`px-2 py-0.5 font-bold rounded border ${gspAllocation.slot1.winner.color}`}>
+                  <span className={`px-2 py-0.5 font-semibold rounded border ${gspAllocation.slot1.winner.color}`}>
                     Won by {gspAllocation.slot1.winner.name} (Bid: ${gspAllocation.slot1.winner.bid})
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-lg">
+                <div className="grid grid-cols-2 gap-2 text-stone-700 dark:text-slate-300 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/70 dark:border-slate-800 p-2.5 rounded-lg">
                   <div>
                     Price Paid (GSP rule):{" "}
-                    <strong className="text-slate-900 dark:text-slate-100">${gspAllocation.slot1.price}/click</strong>
+                    <strong className="font-mono tabular-nums text-slate-950 dark:text-slate-50">${gspAllocation.slot1.price}/click</strong>
                   </div>
                   <div>
                     Hourly Net Surplus:{" "}
-                    <strong className="text-emerald-800 dark:text-emerald-300 font-bold">
+                    <strong className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-bold">
                       ${gspAllocation.slot1.surplus}/hr
                     </strong>
                   </div>
@@ -764,24 +799,24 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
               </div>
 
               {/* Slot 2 Result Card */}
-              <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xs space-y-2">
+              <div className="p-4 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-xl space-y-2.5">
                 <div className="flex flex-wrap justify-between items-center gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 bg-emerald-100 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-200 font-bold rounded">Slot 2</span>
-                    <span className="font-bold text-slate-900 dark:text-slate-100">{gspAllocation.slot2.clicks} clicks/hr</span>
+                    <span className="px-2 py-0.5 bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-semibold rounded">Slot 2</span>
+                    <span className="font-mono font-bold tabular-nums text-slate-950 dark:text-slate-50">{gspAllocation.slot2.clicks} clicks/hr</span>
                   </div>
-                  <span className={`px-2 py-0.5 font-bold rounded border ${gspAllocation.slot2.winner.color}`}>
+                  <span className={`px-2 py-0.5 font-semibold rounded border ${gspAllocation.slot2.winner.color}`}>
                     Won by {gspAllocation.slot2.winner.name} (Bid: ${gspAllocation.slot2.winner.bid})
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-2 text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-lg">
+                <div className="grid grid-cols-2 gap-2 text-stone-700 dark:text-slate-300 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/70 dark:border-slate-800 p-2.5 rounded-lg">
                   <div>
                     Price Paid (GSP rule):{" "}
-                    <strong className="text-slate-900 dark:text-slate-100">${gspAllocation.slot2.price}/click</strong>
+                    <strong className="font-mono tabular-nums text-slate-950 dark:text-slate-50">${gspAllocation.slot2.price}/click</strong>
                   </div>
                   <div>
                     Hourly Net Surplus:{" "}
-                    <strong className="text-emerald-800 dark:text-emerald-300 font-bold">
+                    <strong className="font-mono tabular-nums text-emerald-700 dark:text-emerald-400 font-bold">
                       ${gspAllocation.slot2.surplus}/hr
                     </strong>
                   </div>
@@ -789,27 +824,27 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
               </div>
 
               {/* Firm A Profit Comparison Banner */}
-              <div className="p-4 bg-slate-900 text-white rounded-xl space-y-2">
+              <div className="p-4 bg-[#F7F5F0] dark:bg-slate-950/70 border border-stone-200/90 dark:border-slate-800 rounded-xl space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-amber-300 uppercase tracking-wide">
+                  <span className="font-serif font-bold text-sm text-slate-950 dark:text-slate-50">
                     Firm A Strategic Surplus Analysis
                   </span>
-                  <span className="font-mono text-slate-200">Valuation: $10/click</span>
+                  <span className="font-mono tabular-nums text-stone-600 dark:text-slate-400">Valuation: $10/click</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-1">
-                  <div className="p-2.5 bg-slate-800 rounded-lg">
-                    <div className="text-slate-300">If Bidding Truthfully ($10):</div>
-                    <div className="text-sm font-bold text-white mt-0.5">Wins Slot 1: $400/hr</div>
-                    <div className="text-xs text-slate-300">200 clicks · ($10 − $8)</div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg">
+                    <div className="text-stone-600 dark:text-slate-400">If Bidding Truthfully ($10):</div>
+                    <div className="text-sm font-mono font-bold tabular-nums text-slate-950 dark:text-slate-50 mt-0.5">Wins Slot 1: $400/hr</div>
+                    <div className="text-xs text-stone-600 dark:text-slate-400 tabular-nums mt-0.5">200 clicks · ($10 − $8)</div>
                   </div>
-                  <div className="p-2.5 bg-emerald-900/60 border border-emerald-500/50 rounded-lg">
-                    <div className="text-emerald-200">If Shading Below B ($7):</div>
-                    <div className="text-sm font-bold text-emerald-100 mt-0.5">Wins Slot 2: $720/hr!</div>
-                    <div className="text-xs text-emerald-200">120 clicks · ($10 − $4)</div>
+                  <div className="p-3 bg-emerald-50/70 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-900/60 rounded-lg">
+                    <div className="text-emerald-800 dark:text-emerald-300">If Shading Below B ($7):</div>
+                    <div className="text-sm font-mono font-bold tabular-nums text-emerald-950 dark:text-emerald-100 mt-0.5">Wins Slot 2: $720/hr</div>
+                    <div className="text-xs text-emerald-800 dark:text-emerald-300 tabular-nums mt-0.5">120 clicks · ($10 − $4)</div>
                   </div>
                 </div>
-                <div className="text-xs text-emerald-300 font-medium pt-1">
-                  <span aria-hidden="true">⚡</span> Takeaway: By intentionally underbidding to concede Slot 1, Firm A nearly DOUBLES its profit ($720 vs $400)! Truthful bidding is not dominant.
+                <div className="text-xs text-emerald-800 dark:text-emerald-300 font-medium leading-relaxed">
+                  Takeaway: By intentionally underbidding to concede Slot 1, Firm A nearly doubles its profit ($720 vs. $400). Truthful bidding is not dominant.
                 </div>
               </div>
             </div>
@@ -822,9 +857,9 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
       {/* ========================================================= */}
       {activeTab === "winnersCurse" && (
         <div className="space-y-6 animate-fadeIn">
-          <div className="bg-red-50/60 dark:bg-red-950/35 border border-red-200 dark:border-red-900/60 rounded-xl p-4 sm:p-5 text-xs sm:text-sm text-red-950 dark:text-red-100 space-y-2">
-            <div className="font-bold text-sm text-red-950 dark:text-red-100 flex items-center gap-1.5">
-              <span aria-hidden="true">⚖️</span> The Winner&apos;s Curse: Why Open Ascending Auctions Protect Bidders Better Than Sealed Bids
+          <div className="bg-rose-50/60 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 rounded-xl p-4 sm:p-5 text-xs sm:text-sm text-rose-950 dark:text-rose-100 space-y-1.5">
+            <div className="font-serif font-bold text-sm text-rose-950 dark:text-rose-100">
+              The Winner&apos;s Curse: Why Open Ascending Auctions Protect Bidders Better Than Sealed Bids
             </div>
             <p className="leading-relaxed">
               In common-value auctions (oil fields, spectrum licenses, corporate takeovers), winning is bad news if you don&apos;t correct for adverse selection.
@@ -836,24 +871,24 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left Parameters */}
-            <div className="lg:col-span-5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4 text-xs">
-              <div className="flex justify-between items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
-                <span className="font-bold text-slate-900 dark:text-slate-100 text-sm">Common Asset Value &amp; Estimation</span>
+            <div className="lg:col-span-5 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl p-5 space-y-4 text-xs">
+              <div className="flex justify-between items-center gap-2 border-b border-stone-200/90 dark:border-slate-800 pb-2">
+                <span className="font-serif font-bold text-slate-950 dark:text-slate-50 text-sm">Common Asset Value &amp; Estimation</span>
                 <button
                   type="button"
                   onClick={() => setWcRound(r => r + 1)}
-                  className="px-2.5 py-1 text-xs bg-slate-900 text-white rounded font-medium hover:bg-slate-800 shadow-2xs shrink-0"
+                  className="px-2.5 py-1.5 min-h-[34px] text-xs bg-blue-800 text-white rounded-lg font-semibold hover:bg-blue-900 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  <span aria-hidden="true">🎲</span> Resimulate Signals
+                  Resimulate Signals
                 </button>
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <div className="flex justify-between font-medium text-stone-700 dark:text-slate-300 mb-1">
                   <label htmlFor="md-wc-val">
                     True Underlying Asset Value (<MathTex math="V^*" />):
                   </label>
-                  <span className="font-bold text-blue-700 dark:text-blue-400">${commonAssetTrueVal}M</span>
+                  <span className="font-mono font-bold tabular-nums text-blue-800 dark:text-blue-400">${commonAssetTrueVal}M</span>
                 </div>
                 <input
                   id="md-wc-val"
@@ -863,16 +898,16 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                   step="10"
                   value={commonAssetTrueVal}
                   onChange={(e) => setCommonAssetTrueVal(Number(e.target.value))}
-                  className="w-full accent-blue-600 cursor-pointer"
+                  className="w-full accent-blue-700 dark:accent-blue-500 cursor-pointer"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <div className="flex justify-between font-medium text-stone-700 dark:text-slate-300 mb-1">
                   <label htmlFor="md-wc-noise">
                     Estimation Error Noise (<MathTex math="\pm\varepsilon" />):
                   </label>
-                  <span className="font-bold text-amber-800 dark:text-amber-300">±${estimationNoise}M</span>
+                  <span className="font-mono font-bold tabular-nums text-amber-800 dark:text-amber-300">±${estimationNoise}M</span>
                 </div>
                 <input
                   id="md-wc-noise"
@@ -882,14 +917,14 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                   step="5"
                   value={estimationNoise}
                   onChange={(e) => setEstimationNoise(Number(e.target.value))}
-                  className="w-full accent-amber-600 cursor-pointer"
+                  className="w-full accent-amber-700 dark:accent-amber-500 cursor-pointer"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between font-medium text-slate-700 dark:text-slate-300 mb-1">
+                <div className="flex justify-between font-medium text-stone-700 dark:text-slate-300 mb-1">
                   <label htmlFor="md-wc-bidders">Number of Competing Bidders:</label>
-                  <span className="font-bold text-purple-700 dark:text-purple-400">{commonNumBidders} Bidders</span>
+                  <span className="font-mono font-bold tabular-nums text-slate-900 dark:text-slate-100">{commonNumBidders} Bidders</span>
                 </div>
                 <input
                   id="md-wc-bidders"
@@ -899,28 +934,28 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
                   step="1"
                   value={commonNumBidders}
                   onChange={(e) => setCommonNumBidders(Number(e.target.value))}
-                  className="w-full accent-purple-600 cursor-pointer"
+                  className="w-full accent-slate-700 dark:accent-slate-400 cursor-pointer"
                 />
               </div>
 
               {/* Signals list */}
-              <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-800" aria-live="polite">
-                <div className="font-semibold text-slate-800 dark:text-slate-200 text-xs uppercase">
-                  Simulated Private Signals Received:
+              <div className="space-y-1.5 pt-2 border-t border-stone-200/90 dark:border-slate-800" aria-live="polite">
+                <div className="font-semibold text-slate-900 dark:text-slate-100 text-xs">
+                  Simulated Private Signals Received
                 </div>
                 {sortedSignals.map((s, idx) => (
                   <div
                     key={s.id}
-                    className={`p-2 rounded flex justify-between items-center text-xs ${
+                    className={`p-2 rounded-lg flex justify-between items-center text-xs ${
                       idx === 0
-                        ? "bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 font-bold text-red-950 dark:text-red-100"
-                        : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                        ? "bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 font-semibold text-rose-950 dark:text-rose-100"
+                        : "bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 text-stone-700 dark:text-slate-300"
                     }`}
                   >
                     <span>
-                      {s.name} {idx === 0 && <span aria-hidden="true">🏆</span>} {idx === 0 && "(Highest Signal)"}
+                      {s.name} {idx === 0 && "· Highest Signal"}
                     </span>
-                    <span>
+                    <span className="font-mono tabular-nums">
                       ${s.signal}M ({s.error >= 0 ? `+${s.error}` : s.error}M)
                     </span>
                   </div>
@@ -932,57 +967,55 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
             <div className="lg:col-span-7 space-y-4 text-xs" aria-live="polite">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Naive Bidder */}
-                <div className="p-5 bg-red-50/50 dark:bg-red-950/35 border border-red-200 dark:border-red-900/60 rounded-xl space-y-3">
-                  <div className="flex items-center gap-1.5 font-bold text-red-800 dark:text-red-300 uppercase text-xs">
-                    <span className="w-2 h-2 rounded-full bg-red-600" aria-hidden="true"></span>
-                    Naive Sealed Bid (Unconditioned)
+                <div className="p-5 bg-rose-50/45 dark:bg-rose-950/25 border border-rose-200 dark:border-rose-900/60 rounded-xl space-y-3">
+                  <div className="font-semibold text-rose-800 dark:text-rose-300 text-xs">
+                    Naive Sealed Bid · Unconditioned
                   </div>
-                  <p className="text-slate-700 dark:text-slate-300 text-xs">
-                    Bidder trusts their own signal: bids <strong>${highestBidder.signal}M</strong>.
+                  <p className="text-stone-700 dark:text-slate-300 text-xs">
+                    Bidder trusts their own signal: bids <strong className="font-mono tabular-nums">${highestBidder.signal}M</strong>.
                   </p>
-                  <div className="p-3 bg-white dark:bg-slate-900 border border-red-300 dark:border-red-800 rounded-lg space-y-1">
-                    <div className="text-slate-600 dark:text-slate-400 text-xs">Winning Price Paid:</div>
-                    <div className="text-xl font-black text-red-700 dark:text-red-400">${highestBidder.signal}M</div>
-                    <div className="text-slate-600 dark:text-slate-400 text-xs pt-1">Actual True Asset Value:</div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-slate-100">${commonAssetTrueVal}M</div>
-                    <div className="border-t border-slate-100 dark:border-slate-800/70 pt-1 flex justify-between font-bold text-xs text-red-700 dark:text-red-400">
-                      <span>Net P&amp;L (Curse!):</span>
-                      <span>-${Math.abs(naiveSealedPayoff)}M</span>
+                  <div className="p-3 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800/80 rounded-lg space-y-1">
+                    <div className="text-stone-600 dark:text-slate-400 text-xs">Winning Price Paid</div>
+                    <div className="text-xl font-mono font-bold tabular-nums text-rose-700 dark:text-rose-400">${highestBidder.signal}M</div>
+                    <div className="text-stone-600 dark:text-slate-400 text-xs pt-1">Actual True Asset Value</div>
+                    <div className="text-sm font-mono font-bold tabular-nums text-slate-950 dark:text-slate-50">${commonAssetTrueVal}M</div>
+                    <div className="border-t border-stone-200/80 dark:border-slate-800 pt-1.5 flex justify-between font-bold text-xs text-rose-700 dark:text-rose-400">
+                      <span>Net P&amp;L (Curse):</span>
+                      <span className="font-mono tabular-nums">-${Math.abs(naiveSealedPayoff)}M</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Rational Bidder */}
-                <div className="p-5 bg-emerald-50/50 dark:bg-emerald-950/35 border border-emerald-200 dark:border-emerald-900/60 rounded-xl space-y-3">
-                  <div className="flex items-center gap-1.5 font-bold text-emerald-800 dark:text-emerald-300 uppercase text-xs">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600" aria-hidden="true"></span>
-                    Rational Bid (Curse-Corrected)
+                <div className="p-5 bg-emerald-50/45 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-900/60 rounded-xl space-y-3">
+                  <div className="font-semibold text-emerald-800 dark:text-emerald-300 text-xs">
+                    Rational Bid · Curse-Corrected
                   </div>
-                  <p className="text-slate-700 dark:text-slate-300 text-xs">
-                    Conditions on winning: shades bid to <strong>${Math.round(rationalBid)}M</strong>.
+                  <p className="text-stone-700 dark:text-slate-300 text-xs">
+                    Conditions on winning: shades bid to <strong className="font-mono tabular-nums">${Math.round(rationalBid)}M</strong>.
                   </p>
-                  <div className="p-3 bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-800 rounded-lg space-y-1">
-                    <div className="text-slate-600 dark:text-slate-400 text-xs">Winning Price Paid:</div>
-                    <div className="text-xl font-black text-emerald-800 dark:text-emerald-300">${Math.round(rationalBid)}M</div>
-                    <div className="text-slate-600 dark:text-slate-400 text-xs pt-1">Actual True Asset Value:</div>
-                    <div className="text-sm font-bold text-slate-900 dark:text-slate-100">${commonAssetTrueVal}M</div>
-                    <div className="border-t border-slate-100 dark:border-slate-800/70 pt-1 flex justify-between font-bold text-xs text-emerald-800 dark:text-emerald-300">
+                  <div className="p-3 bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800/80 rounded-lg space-y-1">
+                    <div className="text-stone-600 dark:text-slate-400 text-xs">Winning Price Paid</div>
+                    <div className="text-xl font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">${Math.round(rationalBid)}M</div>
+                    <div className="text-stone-600 dark:text-slate-400 text-xs pt-1">Actual True Asset Value</div>
+                    <div className="text-sm font-mono font-bold tabular-nums text-slate-950 dark:text-slate-50">${commonAssetTrueVal}M</div>
+                    <div className="border-t border-stone-200/80 dark:border-slate-800 pt-1.5 flex justify-between font-bold text-xs text-emerald-700 dark:text-emerald-400">
                       <span>Net P&amp;L (Safe Profit):</span>
-                      <span>+${Math.round(rationalPayoff)}M</span>
+                      <span className="font-mono tabular-nums">+${Math.round(rationalPayoff)}M</span>
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* English Auction Advantage Box */}
-              <div className="p-4 bg-slate-900 text-white rounded-xl space-y-2">
-                <div className="text-xs font-bold text-emerald-300 uppercase tracking-wide">
+              <div className="p-4 sm:p-5 bg-[#F7F5F0] dark:bg-slate-950/70 border border-stone-200/90 dark:border-slate-800 rounded-xl space-y-1.5">
+                <div className="font-serif text-sm font-bold text-emerald-800 dark:text-emerald-400">
                   The Milgrom Linkage Principle: Why Open Formats Win
                 </div>
-                <p className="text-slate-200 text-xs leading-relaxed">
-                  In an <strong>English ascending auction</strong>, as low-signal bidders drop out at ${sortedSignals[sortedSignals.length - 1].signal}M,
+                <p className="text-stone-700 dark:text-slate-300 text-xs leading-relaxed">
+                  In an <strong className="text-slate-950 dark:text-slate-50">English ascending auction</strong>, as low-signal bidders drop out at ${sortedSignals[sortedSignals.length - 1].signal}M,
                   the remaining bidders update their posterior belief of <MathTex math="V^*" /> downward. Because the risk of catastrophic overpayment is removed in real time,
-                  bidders are willing to stay active longer, <strong>yielding higher expected revenue for the seller</strong> than sealed bids!
+                  bidders are willing to stay active longer, <strong className="text-slate-950 dark:text-slate-50">yielding higher expected revenue for the seller</strong> than sealed bids!
                 </p>
               </div>
             </div>

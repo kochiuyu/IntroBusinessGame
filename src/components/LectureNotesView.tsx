@@ -95,13 +95,13 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
     <div ref={notesContainerRef} className="space-y-6">
       {/* CORE TAKEAWAY LEAD (Unboxed Editorial Framing with Inline Glossary Tooltips) */}
       {selectedWeek.recap && (
-        <div className="pb-5 border-b border-slate-200 dark:border-slate-800 space-y-2 max-w-3xl">
-          <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
-            <span className="font-semibold text-blue-700 dark:text-blue-400">Core Takeaway</span>
+        <div className="pb-5 border-b border-stone-200/90 dark:border-slate-800 space-y-2 max-w-3xl">
+          <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-slate-400">
+            <span className="font-semibold text-blue-800 dark:text-blue-400">Core Takeaway</span>
             <span aria-hidden="true">·</span>
             <span>Hover or click dotted terms for definitions &amp; formulas</span>
           </div>
-          <blockquote className="font-serif italic font-semibold text-slate-900 dark:text-slate-100 text-lg sm:text-xl leading-snug text-balance">
+          <blockquote className="font-serif italic font-semibold text-slate-950 dark:text-slate-100 text-lg sm:text-xl leading-snug text-balance">
             “<AnnotatedProse text={selectedWeek.recap.academicTakeaway} onNavigateToWeek={onSelectWeek} />”
           </blockquote>
           <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -133,7 +133,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
               setLearningMode(modes[(idx - 1 + modes.length) % modes.length]);
             }
           }}
-          className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg w-fit max-w-full overflow-x-auto text-xs font-medium"
+          className="flex items-center gap-1 p-1 bg-[#F7F5F0] dark:bg-slate-950/70 border border-stone-200/90 dark:border-slate-800 rounded-lg w-fit max-w-full overflow-x-auto text-xs font-medium"
         >
           {(
             [
@@ -150,10 +150,10 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
               role="tab"
               aria-selected={learningMode === tab.id}
               onClick={() => setLearningMode(tab.id)}
-              className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 ${
+              className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 learningMode === tab.id
-                  ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs font-semibold"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                  ? "bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-100 border border-stone-200/90 dark:border-slate-700 font-semibold"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent"
               }`}
             >
               {tab.label}
@@ -167,7 +167,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             <button
               type="button"
               onClick={toggleExpandAll}
-              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
+              className="px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
             >
               {expandSignal?.mode === "expand" ? "Collapse All" : "Expand All"}
             </button>
@@ -176,10 +176,10 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             type="button"
             aria-expanded={showJargonBuster}
             onClick={() => setShowJargonBuster(!showJargonBuster)}
-            className={`px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors whitespace-nowrap ${
+            className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
               showJargonBuster
                 ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border-slate-900 dark:border-slate-100"
-                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800"
+                : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-stone-200/90 dark:border-slate-800 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
             }`}
             title="View plain-English definitions of core game theory terms"
           >
@@ -189,7 +189,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             <button
               type="button"
               onClick={() => onPresentWeek(selectedWeek.id)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap cursor-pointer"
               title="Launch fullscreen Presenter Mode for this week"
             >
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -207,11 +207,11 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
       {showJargonBuster && (
         <section
           aria-label="Key Terms and Formula Glossary"
-          className="border-t border-b border-slate-200 dark:border-slate-800 py-5 text-xs text-slate-700 dark:text-slate-300 space-y-4 animate-fadeIn"
+          className="border-t border-b border-stone-200/90 dark:border-slate-800 py-5 text-xs text-slate-700 dark:text-slate-300 space-y-4 animate-fadeIn"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <h3 className="font-serif font-semibold text-lg text-slate-900 dark:text-slate-100">
+              <h3 className="font-serif font-semibold text-lg text-slate-950 dark:text-slate-100">
                 Course Glossary &amp; Canonical Formulas
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -228,12 +228,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 value={glossaryQuery}
                 onChange={(e) => setGlossaryQuery(e.target.value)}
                 placeholder="Filter terms (e.g. Nash, VCG, δ)..."
-                className="px-3 py-1.5 text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 w-52"
+                className="px-3 py-1.5 text-xs rounded-lg border border-stone-300/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-stone-400 w-52"
               />
               <button
                 type="button"
                 onClick={() => setShowJargonBuster(false)}
-                className="text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 font-medium px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap"
+                className="text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 font-medium px-2.5 py-1.5 rounded-lg hover:bg-[#F7F5F0] dark:hover:bg-slate-800 whitespace-nowrap cursor-pointer"
               >
                 Close ×
               </button>
@@ -252,22 +252,22 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             }).map((entry) => (
               <div
                 key={entry.id}
-                className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5"
+                className="pt-3 border-t border-stone-200/90 dark:border-slate-800 space-y-1.5"
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-serif font-semibold text-sm text-slate-900 dark:text-slate-100">
+                  <span className="font-serif font-semibold text-sm text-slate-950 dark:text-slate-100">
                     {entry.term}
                   </span>
                   {onSelectWeek ? (
                     <button
                       type="button"
                       onClick={() => onSelectWeek(entry.relatedWeekId)}
-                      className="text-[11px] font-medium text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0"
+                      className="text-[11px] font-medium text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       Week {entry.relatedWeekId}
                     </button>
                   ) : (
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <span className="text-[11px] text-stone-500 dark:text-slate-400">
                       Week {entry.relatedWeekId}
                     </span>
                   )}
@@ -276,7 +276,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                   {entry.shortDefinition}
                 </p>
                 {entry.formulaLatex && (
-                  <div className="py-1.5 px-2.5 rounded-md bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 overflow-x-auto text-slate-900 dark:text-slate-100">
+                  <div className="py-1.5 px-2.5 rounded-md bg-[#F7F5F0]/85 dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 overflow-x-auto text-slate-900 dark:text-slate-100">
                     <MathTex math={entry.formulaLatex} />
                   </div>
                 )}
@@ -310,7 +310,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     In competitive strategy, keeping an easy escape route can weaken you: if rivals know you prefer to back down, they will push forward. Irreversible commitments change your future payoffs so standing firm becomes your best move.
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-stone-200/90 dark:border-slate-800 text-xs">
                   <div className="space-y-1">
                     <strong className="text-slate-900 dark:text-slate-100 block">1. Empty Threat Trap</strong>
                     <span className="text-slate-600 dark:text-slate-400 leading-relaxed block">
@@ -332,7 +332,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-slate-800">
+              <div className="border-t border-stone-200/90 dark:border-slate-800">
                 <EditorialSection
                   title="Story & Interactive Model: The Coffee Monopolist vs. New Entrant"
                   summary="Compare verbal bluffing against pre-committing capital (K = 1) using the interactive 3-stage game tree."
@@ -396,22 +396,22 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                   expandSignal={expandSignal}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-                    <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1">
+                    <div className="p-3.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1">
                       <div className="font-semibold text-blue-700 dark:text-blue-400">1. Prior</div>
                       <div className="font-semibold text-slate-900 dark:text-slate-100">Executed First</div>
                       <p className="text-slate-600 dark:text-slate-400 leading-relaxed">Must occur before the competitor makes their move.</p>
                     </div>
-                    <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1">
+                    <div className="p-3.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1">
                       <div className="font-semibold text-blue-700 dark:text-blue-400">2. Observable</div>
                       <div className="font-semibold text-slate-900 dark:text-slate-100">Publicly Verifiable</div>
                       <p className="text-slate-600 dark:text-slate-400 leading-relaxed">A secret contract carries zero deterrence power.</p>
                     </div>
-                    <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1">
+                    <div className="p-3.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1">
                       <div className="font-semibold text-blue-700 dark:text-blue-400">3. Irreversible</div>
                       <div className="font-semibold text-slate-900 dark:text-slate-100">Costly to Undo</div>
                       <p className="text-slate-600 dark:text-slate-400 leading-relaxed">Easy cancellation renders any commitment hollow.</p>
                     </div>
-                    <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1">
+                    <div className="p-3.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1">
                       <div className="font-semibold text-blue-700 dark:text-blue-400">4. Payoff-Relevant</div>
                       <div className="font-semibold text-slate-900 dark:text-slate-100">Flips Incentives</div>
                       <p className="text-slate-600 dark:text-slate-400 leading-relaxed">Must make carrying out the threat strictly rational later.</p>
@@ -435,7 +435,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     In many competitive situations, there is no single &ldquo;best move.&rdquo; Like Rock-Paper-Scissors or a soccer penalty kick, any predictable habit gets targeted immediately by a smart rival.
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-stone-200/90 dark:border-slate-800 text-xs">
                   <div className="space-y-1">
                     <strong className="text-slate-900 dark:text-slate-100 block">1. The Cycling Trap</strong>
                     <span className="text-slate-600 dark:text-slate-400 leading-relaxed block">
@@ -457,7 +457,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-slate-800">
+              <div className="border-t border-stone-200/90 dark:border-slate-800">
                 <EditorialSection
                   title="Story &amp; Interactive Model: The Coffee Chain Promotion Mystery"
                   summary="Why optimal promotions favor Wednesday (75%) over higher-traffic Monday (25%)."
@@ -476,7 +476,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-2 text-xs text-slate-700 dark:text-slate-300 max-w-3xl">
+                  <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 space-y-2 text-xs text-slate-700 dark:text-slate-300 max-w-3xl">
                     <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">Why this happens:</div>
                     <p>
                       Because Monday is the bigger prize, your rival defends Monday <strong>60%</strong> of the time. Knowing their guard is concentrated there, you harvest the unguarded Wednesday flank <strong>75%</strong> of the time.
@@ -523,7 +523,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     When you compete against the same rival repeatedly without a fixed ending date, the shadow of future retaliation convinces rational executives to protect margins today rather than trigger an endless price war.
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-stone-200/90 dark:border-slate-800 text-xs">
                   <div className="space-y-1">
                     <strong className="text-slate-900 dark:text-slate-100 block">1. The Known-End Trap</strong>
                     <span className="text-slate-600 dark:text-slate-400 leading-relaxed block">
@@ -545,7 +545,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-slate-800">
+              <div className="border-t border-stone-200/90 dark:border-slate-800">
                 <EditorialSection
                   title="Story &amp; Interactive Model: The Duopoly Price Competition Dilemma"
                   summary="Simulate discount factors, trigger rules, and multi-round retaliation across repeated periods."
@@ -598,7 +598,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     Auctions map bids into allocations and payments. Whether you should bid your exact true valuation or shade downward depends entirely on the payment rule and whether asset values are private or shared.
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-stone-200/90 dark:border-slate-800 text-xs">
                   <div className="space-y-1">
                     <strong className="text-slate-900 dark:text-slate-100 block">1. Second-Price Dominance</strong>
                     <span className="text-slate-600 dark:text-slate-400 leading-relaxed block">
@@ -620,7 +620,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-slate-800">
+              <div className="border-t border-stone-200/90 dark:border-slate-800">
                 <EditorialSection
                   title="Dilemma &amp; Interactive Lab: A License Worth HK$100,000"
                   summary="Compare First-Price vs. Second-Price bidding strategies and run the 4-format auction simulator."
@@ -681,7 +681,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     Stepping into the seller or auctioneer role shifts the focus to designing rules that break bid-rigging rings, balance reserve prices against no-sale risk, and price multi-slot digital ad positions.
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-stone-200/90 dark:border-slate-800 text-xs">
                   <div className="space-y-1">
                     <strong className="text-slate-900 dark:text-slate-100 block">1. Cartel Busting</strong>
                     <span className="text-slate-600 dark:text-slate-400 leading-relaxed block">
@@ -703,7 +703,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-slate-800">
+              <div className="border-t border-stone-200/90 dark:border-slate-800">
                 <EditorialSection
                   title="Interactive Lab: Cartels, Optimal Reserves &amp; Google GSP Ads"
                   summary="Test collusion incentives, reserve-price revenue curves, and multi-slot ad bidding."
@@ -750,7 +750,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     In bilateral negotiations that create cooperative surplus F, an equal 50&ndash;50 split is rarely the whole story. Disagreement floors (BATNAs), relative patience (&delta;), and multi-issue bundling govern both who captures value and how big the pie grows.
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-stone-200/90 dark:border-slate-800 text-xs">
                   <div className="space-y-1">
                     <strong className="text-slate-900 dark:text-slate-100 block">1. Disagreement Points (BATNA)</strong>
                     <span className="text-slate-600 dark:text-slate-400 leading-relaxed block">
@@ -772,7 +772,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-slate-800">
+              <div className="border-t border-stone-200/90 dark:border-slate-800">
                 <EditorialSection
                   title="Interactive Bargaining Lab: Nash Solutions, Rubinstein &amp; Package Deals"
                   summary="Explore BATNA shifts, finite alternating-offer backward induction, discount factors, and multi-issue deal design."
@@ -819,7 +819,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     When one side knows hidden quality before signing or hidden effort after signing, naive pricing collapses markets and incentives misfire. Diagnose timing first, then deploy costly signals, screening menus, or balanced monitoring.
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-stone-200/90 dark:border-slate-800 text-xs">
                   <div className="space-y-1">
                     <strong className="text-slate-900 dark:text-slate-100 block">1. The Lemons Spiral</strong>
                     <span className="text-slate-600 dark:text-slate-400 leading-relaxed block">
@@ -841,7 +841,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-slate-800">
+              <div className="border-t border-stone-200/90 dark:border-slate-800">
                 <EditorialSection
                   title="Interactive Asymmetric Information Lab: Lemons, Signalling &amp; Moral Hazard"
                   summary="Test lemons unraveling thresholds, replacement warranty separation, collateral screening, and principal-agent pay."
@@ -888,7 +888,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     Executive problems combine simultaneous pricing, sequential commitments, auctions, bargaining, and hidden information at once. Classify the game structure across these three phases before choosing your mathematical tool.
                   </p>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-stone-200/90 dark:border-slate-800 text-xs">
                   <div className="space-y-1">
                     <strong className="text-slate-900 dark:text-slate-100 block">Phase I (W1–W3): Map the Game</strong>
                     <span className="text-slate-600 dark:text-slate-400 leading-relaxed block">
@@ -910,7 +910,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-slate-800">
+              <div className="border-t border-stone-200/90 dark:border-slate-800">
                 <EditorialSection
                   title="Interactive Course Synthesis Workbench: Flowchart, Formula Ledger &amp; Capstone"
                   summary="Step through the diagnostic decision tree, inspect all 10 weeks of formulas, and drill cross-topic questions."
@@ -958,7 +958,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-stone-200/90 dark:border-slate-800 text-xs">
                   {selectedWeek.id === 0 && (
                     <>
                       <div className="space-y-1">
@@ -1026,7 +1026,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
               </div>
 
-              <div className="border-t border-slate-200 dark:border-slate-800">
+              <div className="border-t border-stone-200/90 dark:border-slate-800">
                 {selectedWeek.id === 0 && (
                   <EditorialSection
                     title="Story: The Price Cut That Broke the Market"
@@ -1076,7 +1076,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                               <th className="py-2.5 px-4 text-center font-sans font-semibold text-rose-800 dark:text-rose-300">Rival: Cut</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-200 dark:divide-slate-800 border-b-2 border-slate-800 dark:border-slate-300">
+                          <tbody className="divide-y divide-stone-200/90 dark:divide-slate-800 border-b-2 border-slate-800 dark:border-slate-300">
                             <tr>
                               <th scope="row" className="py-3 px-3 text-left font-sans font-semibold text-blue-800 dark:text-blue-300">You: Maintain</th>
                               <td className="py-3 px-4 text-center">
@@ -1104,7 +1104,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                        <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-1.5">
+                        <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 space-y-1.5">
                           <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">Individual Incentives (Strictly Dominant Cut)</div>
                           <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                             If Rival maintains, Cut gives <strong className="text-blue-700 dark:text-blue-400">12 &gt; 8</strong>. If Rival cuts, Cut gives <strong className="text-blue-700 dark:text-blue-400">4 &gt; 2</strong>. Cut is strictly dominant for both firms, so both cut and land at <strong>(4, 4)</strong> without needing to guess the rival&apos;s move.
@@ -1127,19 +1127,19 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                       expandSignal={expandSignal}
                     >
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                        <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-1.5">
+                        <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 space-y-1.5">
                           <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">1. Food-Delivery Vouchers</div>
                           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                             Two platforms decide whether to offer costly weekend vouchers. A unilateral voucher attracts orders, while matching vouchers shrink margins for both.
                           </p>
                         </div>
-                        <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-1.5">
+                        <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 space-y-1.5">
                           <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">2. AI-Hardware Investment</div>
                           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                             Two firms decide whether to invest heavily in AI hardware. Test which assumption makes this similar to—or different from—weekend vouchers.
                           </p>
                         </div>
-                        <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-1.5">
+                        <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 space-y-1.5">
                           <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">3. Airline Baggage Policy</div>
                           <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                             Symmetric low-cost carriers may face a Prisoner&apos;s Dilemma, while a premium airline that differentiates via included bags can face asymmetric best responses.
@@ -1160,15 +1160,15 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     >
                       <div className="space-y-4 text-xs text-slate-700 dark:text-slate-300">
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                          <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 space-y-1">
+                          <div className="p-3.5 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0]/85 dark:bg-slate-800/50 space-y-1">
                             <div className="font-semibold text-slate-900 dark:text-slate-100">Strict Dominance</div>
                             <p>A beats B against <em>every</em> rival choice.</p>
                           </div>
-                          <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 space-y-1">
+                          <div className="p-3.5 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0]/85 dark:bg-slate-800/50 space-y-1">
                             <div className="font-semibold text-slate-900 dark:text-slate-100">Weak Dominance</div>
                             <p>A is never worse than B and strictly better against at least one rival choice.</p>
                           </div>
-                          <div className="p-3.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/50 space-y-1">
+                          <div className="p-3.5 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0]/85 dark:bg-slate-800/50 space-y-1">
                             <div className="font-semibold text-slate-900 dark:text-slate-100">No Dominance</div>
                             <p>A wins against one rival choice while B wins against another.</p>
                           </div>
@@ -1223,7 +1223,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                       Alpha and Beta must pick September or October for their annual launch event simultaneously. Avoiding date collisions yields $80M vs. splitting $40M.
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                      <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-1.5">
+                      <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 space-y-1.5">
                         <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">Best-Response Underline</div>
                         <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                           Both (September, October) and (October, September) align best responses so neither firm wishes to switch alone.
@@ -1250,7 +1250,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                     {selectedWeek.coreConcepts.map((concept, idx) => (
-                      <div key={idx} className="p-3.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1">
+                      <div key={idx} className="p-3.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1">
                         <div className="font-semibold text-slate-900 dark:text-slate-100">{concept}</div>
                         <p className="text-slate-600 dark:text-slate-400">
                           A foundational concept in strategic decision-making and business game theory.
@@ -1264,7 +1264,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
           )}
 
           {/* BEGINNER SELF-CHECK MINI QUIZ */}
-          <div className="border-t border-slate-200 dark:border-slate-800">
+          <div className="border-t border-stone-200/90 dark:border-slate-800">
             <EditorialSection
               title="Beginner Quick Check: Test Your Intuition"
               summary="Instant self-check questions with step-by-step explanations."
@@ -1294,7 +1294,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1328,7 +1328,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1362,7 +1362,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1396,7 +1396,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1430,7 +1430,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1468,7 +1468,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1502,7 +1502,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1536,7 +1536,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1570,7 +1570,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1604,7 +1604,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1642,7 +1642,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1676,7 +1676,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1710,7 +1710,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1744,7 +1744,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1778,7 +1778,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1816,7 +1816,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1850,7 +1850,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1884,7 +1884,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1918,7 +1918,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1952,7 +1952,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -1990,7 +1990,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2024,7 +2024,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2058,7 +2058,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2092,7 +2092,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2126,7 +2126,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2164,7 +2164,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 1
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2198,7 +2198,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 1
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2232,7 +2232,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 1
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2266,7 +2266,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 2
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2300,7 +2300,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2338,7 +2338,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 1
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2372,7 +2372,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 1
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2409,7 +2409,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 1
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2446,7 +2446,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 1
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2483,7 +2483,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2520,7 +2520,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 1
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2557,7 +2557,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                             ? oIdx === 0
                               ? "bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 dark:border-emerald-700 text-emerald-900 dark:text-emerald-200 font-semibold"
                               : "bg-red-50 dark:bg-red-950/40 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
-                            : "bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                            : "bg-[#F7F5F0]/85 dark:bg-slate-800/60 hover:bg-stone-200/70 dark:hover:bg-slate-800 border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300"
                         }`}
                       >
                         {String.fromCharCode(65 + oIdx)}. {opt}
@@ -2588,7 +2588,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
           <WeeklyConceptDiagram weekId={selectedWeek.id} />
           {/* WEEK 11 FORMAL DERIVATIONS & COURSE-WIDE MATHEMATICAL MAP */}
           {selectedWeek.id === 11 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. Phase I Synthesis (W1–W3): Simultaneous Nash vs. Sequential Subgame Perfection"
                 summary="Unifying best-response fixed points, IESDS survival invariance, and backward induction across market matrices and trees."
@@ -2596,7 +2596,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-3">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-3">
                   <div className="font-semibold text-blue-900 dark:text-blue-200">Equilibrium Criteria Comparison</div>
                   <div className="space-y-2.5 text-slate-800 dark:text-slate-200 leading-relaxed">
                     <div className="flex flex-wrap items-center gap-2">
@@ -2622,7 +2622,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-2.5 text-slate-800 dark:text-slate-200 leading-relaxed">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-2.5 text-slate-800 dark:text-slate-200 leading-relaxed">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">1. Mixed Equilibrium (W4):</span>
                     <MathTex tex="\mathbb{E}[u_{\text{rival}}(A \mid p^*)] = \mathbb{E}[u_{\text{rival}}(B \mid p^*)]" />
@@ -2645,7 +2645,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-2.5 text-slate-800 dark:text-slate-200 leading-relaxed">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-2.5 text-slate-800 dark:text-slate-200 leading-relaxed">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">1. IPV Auctions (W7):</span>
                     <MathTex tex="b^*_{\text{SPA}}(v) = v, \quad b^*_{\text{FPA}}(v) = \frac{n-1}{n}v, \quad \mathbb{E}[\text{Rev}] = \frac{n-1}{n+1}V_{\max}" />
@@ -2671,7 +2671,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
 
           {/* WEEK 10 FORMAL DERIVATIONS */}
           {selectedWeek.id === 10 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. Formal Derivation: Adverse Selection &amp; Market Unraveling (Discrete &amp; Continuous)"
                 summary="Proves why endogenous seller exit destroys pooling equilibria in both two-type and continuous Uniform[0, 100] markets."
@@ -2680,23 +2680,23 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 expandSignal={expandSignal}
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
+                  <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-2">
                     <div className="font-semibold text-blue-900 dark:text-blue-200">A. Discrete Two-Type Smartphone Market</div>
                     <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                       Let fraction <MathTex tex="\lambda = 0.5" /> be High Quality (<MathTex tex="V_H = 10{,}000,\; c_H = 7{,}500" />) and <MathTex tex="1 - \lambda = 0.5" /> be Low Quality (<MathTex tex="V_L = 2{,}000,\; c_L = 1{,}500" />).
                     </p>
-                    <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-slate-900 dark:text-slate-100 space-y-1.5">
+                    <div className="p-3 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded text-slate-900 dark:text-slate-100 space-y-1.5">
                       <MathTex display tex="\mathbb{E}[V] = 0.5(10{,}000) + 0.5(2{,}000) = \text{HK\$}6{,}000" />
                       <MathTex display tex="p = 6{,}000 < c_H = 7{,}500 \implies H \text{ exits} \implies p^* = V_L = \text{HK\$}2{,}000" />
                     </div>
                   </div>
 
-                  <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
+                  <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-2">
                     <div className="font-semibold text-blue-900 dark:text-blue-200">B. Continuous Quality <MathTex tex="q \sim U[0, 100]" /></div>
                     <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                       Buyers value quality at <MathTex tex="V(q) = q" /> while sellers value retaining their unit at <MathTex tex="c(q) = \alpha q" /> (e.g., <MathTex tex="\alpha = 0.8 < 1" />).
                     </p>
-                    <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-slate-900 dark:text-slate-100 space-y-1.5">
+                    <div className="p-3 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded text-slate-900 dark:text-slate-100 space-y-1.5">
                       <MathTex display tex="\alpha q \le p \iff q \le \frac{p}{\alpha}, \quad \mathbb{E}[q \mid q \le \bar{q}] = \frac{\bar{q}}{2}" />
                       <MathTex display tex="p = \frac{p}{2\alpha} \;\; (\alpha > 0.5) \implies p^* = 0" />
                     </div>
@@ -2711,21 +2711,21 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-2.5">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-2.5">
                   <div className="font-semibold text-blue-900 dark:text-blue-200">Separating Incentive Compatibility (IC) System</div>
                   <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                     Let <MathTex tex="p_H" /> be the market price for signalled high-quality units, <MathTex tex="p_L" /> for unsignalled units, and <MathTex tex="c_H, c_L" /> the unit signal costs:
                   </p>
-                  <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-slate-900 dark:text-slate-100 space-y-2">
+                  <div className="p-3 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded text-slate-900 dark:text-slate-100 space-y-2">
                     <MathTex display tex="\text{High Type: } U_H(s) = p_H - c_H \ge p_L \iff p_H - p_L \ge c_H" />
                     <MathTex display tex="\text{Low Type: } U_L(n) = p_L \ge p_H - c_L \iff p_H - p_L \le c_L" />
-                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 text-emerald-900 dark:text-emerald-200 font-semibold">
+                    <div className="pt-2 border-t border-stone-200/90 dark:border-slate-800 text-emerald-900 dark:text-emerald-200 font-semibold">
                       <MathTex display tex="c_H \le p_H - p_L \le c_L" />
                     </div>
                   </div>
                 </div>
 
-                <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2 text-xs">
+                <div className="p-4 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-2 text-xs">
                   <div className="font-semibold text-slate-900 dark:text-slate-100">Application: HK Phone 2-Year Free Replacement Warranty (<MathTex tex="W = \text{HK\$}4{,}000" />)</div>
                   <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                     Suppose HK Phone reduces failure rate to <strong><MathTex tex="f_H = 5\%" /></strong> while imitators remain at <strong><MathTex tex="f_L = 40\%" /></strong>:
@@ -2746,18 +2746,18 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2.5 text-xs">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-2.5 text-xs">
                   <div className="font-semibold text-slate-900 dark:text-slate-100">Loan Menu <MathTex tex="(r, K)" /> = (Interest Rate, Collateral Requirement)</div>
                   <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                     Let success probabilities satisfy <MathTex tex="p_S > p_R" /> (safe borrowers repay more often than risky borrowers). Expected cost for a unit loan is:
                   </p>
-                  <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-blue-950 dark:text-blue-100">
+                  <div className="p-3 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded text-blue-950 dark:text-blue-100">
                     <MathTex display tex="\mathbb{E}[\text{Cost}_i(r, K)] = p_i(1 + r) + (1 - p_i)K" />
                   </div>
                   <p className="text-slate-700 dark:text-slate-300">
                     Menu pairs Contract A (low <MathTex tex="r_A" />, high <MathTex tex="K_A" />) with Contract B (high <MathTex tex="r_B" />, low <MathTex tex="K_B" />):
                   </p>
-                  <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded text-slate-900 dark:text-slate-100 space-y-1.5">
+                  <div className="p-3 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded text-slate-900 dark:text-slate-100 space-y-1.5">
                     <MathTex display tex="\text{Safe IC: } p_S(1 + r_A) + (1 - p_S)K_A \le p_S(1 + r_B) + (1 - p_S)K_B" />
                     <MathTex display tex="\text{Risky IC: } p_R(1 + r_B) + (1 - p_R)K_B \le p_R(1 + r_A) + (1 - p_R)K_A" />
                     <MathTex display tex="\text{Wealth Feasibility Bound: } K_A \le W_i" />
@@ -2776,7 +2776,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 expandSignal={expandSignal}
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
+                  <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-2">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Monitoring Inputs vs. Rewarding Outputs</div>
                     <ul className="list-disc pl-4 space-y-1.5 text-slate-700 dark:text-slate-300 leading-relaxed">
                       <li><strong>Monitor Inputs:</strong> Incurs supervision cost <MathTex tex="M" />, keeps agent risk premium low, and excels when output variance <MathTex tex="\sigma^2" /> is large across multi-dimensional tasks.</li>
@@ -2801,7 +2801,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
 
           {/* WEEK 9 FORMAL DERIVATIONS */}
           {selectedWeek.id === 9 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. Formal Derivation: Nash Bargaining Solution Maximization"
                 summary="Proves why maximizing the Nash Product uniquely divides net surplus proportionally to bargaining power α."
@@ -2809,7 +2809,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-2">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-2">
                   <div className="font-semibold text-blue-900 dark:text-blue-200">Optimization Problem</div>
                   <MathTex display tex="\max_{x_1, x_2}\; (x_1 - d_1)^\alpha (x_2 - d_2)^{1-\alpha} \quad \text{s.t.}\; x_1 + x_2 = F,\; x_1 \ge d_1,\; x_2 \ge d_2" />
                   <p className="text-slate-700 dark:text-slate-300">
@@ -2818,24 +2818,24 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
 
                 <div className="space-y-3 text-xs">
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Step 1: Logarithmic Transformation &amp; Substitution</div>
                     <p className="text-slate-700 dark:text-slate-300">
                       Substitute <MathTex tex="x_2 = F - x_1" /> and take the monotonic logarithm <MathTex tex="\Omega(x_1) = \ln \Pi(x_1)" />:
                     </p>
-                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100">
+                    <div className="p-2.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100">
                       <MathTex display tex="\Omega(x_1) = \alpha \ln(x_1 - d_1) + (1 - \alpha)\ln(F - x_1 - d_2)" />
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Step 2: First-Order Condition (FOC)</div>
-                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100">
+                    <div className="p-2.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100">
                       <MathTex display tex="\frac{d\Omega}{dx_1} = \frac{\alpha}{x_1 - d_1} - \frac{1 - \alpha}{F - x_1 - d_2} = 0" />
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Step 3: Algebraic Solution &amp; Net Surplus Division</div>
                     <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded text-emerald-950 dark:text-emerald-100 space-y-1">
                       <MathTex display tex="\alpha(F - x_1 - d_2) = (1 - \alpha)(x_1 - d_1)" />
@@ -2856,24 +2856,24 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 expandSignal={expandSignal}
               >
                 <div className="space-y-3 text-xs">
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Case <MathTex tex="T = 1" /> (Ultimatum Game)</div>
                     <p className="text-slate-700 dark:text-slate-300">
                       Player 1 offers <MathTex tex="x_2 \ge 0" />. Because rejection yields 0, subgame perfection yields <MathTex tex="x_1^* = F,\; x_2^* = 0" />.
                     </p>
                   </div>
 
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Case <MathTex tex="T = 2" /> Rounds (P1 proposes R1, P2 proposes R2)</div>
                     <p className="text-slate-700 dark:text-slate-300">
                       In Round 2, Player 2 captures <MathTex tex="F" />, worth <MathTex tex="\delta_2 F" /> in Round 1. Player 1 offers <MathTex tex="x_2 = \delta_2 F" /> for immediate acceptance:
                     </p>
-                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100">
+                    <div className="p-2.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100">
                       <MathTex display tex="x_1^* = F(1 - \delta_2), \qquad x_2^* = \delta_2 F" />
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Case <MathTex tex="T = 3" /> Rounds</div>
                     <p className="text-slate-700 dark:text-slate-300">
                       Round 3 yields <MathTex tex="F" /> to P1; in R2, P2 offers <MathTex tex="\delta_1 F" /> and keeps <MathTex tex="F(1 - \delta_1)" />; in R1, P1 offers <MathTex tex="\delta_2 F(1 - \delta_1)" />:
@@ -2894,24 +2894,24 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 expandSignal={expandSignal}
               >
                 <div className="space-y-3 text-xs">
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Step 1: Stationarity &amp; Indifference Equations</div>
                     <p className="text-slate-700 dark:text-slate-300">
                       Let <MathTex tex="x_1^*" /> be Player 1&apos;s share when P1 proposes, and <MathTex tex="y_2^*" /> be Player 2&apos;s share when P2 proposes:
                     </p>
-                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100 space-y-1">
+                    <div className="p-2.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100 space-y-1">
                       <MathTex display tex="x_1^* = 1 - \delta_2 y_2^*, \qquad y_2^* = 1 - \delta_1 x_1^*" />
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Step 2: Solving the Simultaneous System</div>
-                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100 space-y-1">
+                    <div className="p-2.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100 space-y-1">
                       <MathTex display tex="x_1^* = 1 - \delta_2(1 - \delta_1 x_1^*) \implies x_1^*(1 - \delta_1\delta_2) = 1 - \delta_2" />
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Step 3: Unique Equilibrium Shares</div>
                     <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded text-emerald-950 dark:text-emerald-100 space-y-1">
                       <MathTex display tex="x_1^* = \frac{1 - \delta_2}{1 - \delta_1\delta_2}, \qquad x_2^* = 1 - x_1^* = \frac{\delta_2(1 - \delta_1)}{1 - \delta_1\delta_2}" />
@@ -2930,12 +2930,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2 text-xs">
+                <div className="p-4 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-2 text-xs">
                   <div className="font-semibold text-slate-900 dark:text-slate-100">Continuous Time Formulation</div>
                   <p className="text-slate-700 dark:text-slate-300">
                     Let the interval between offers be <MathTex tex="\Delta t" />, with discount factor <MathTex tex="\delta_i = e^{-r_i \Delta t} \approx 1 - r_i \Delta t" /> as <MathTex tex="\Delta t \to 0" />:
                   </p>
-                  <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100">
+                  <div className="p-2.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100">
                     <MathTex display tex="x_1^* = \frac{1 - (1 - r_2\Delta t)}{1 - (1 - r_1\Delta t)(1 - r_2\Delta t)} \xrightarrow{\Delta t \to 0} \frac{r_2}{r_1 + r_2}" />
                   </div>
                   <p className="text-xs text-slate-700 dark:text-slate-300 pt-1">
@@ -2948,7 +2948,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
 
           {/* WEEK 8 FORMAL DERIVATIONS */}
           {selectedWeek.id === 8 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. Formal Derivation: Myerson&apos;s Revenue-Maximizing Reserve Price"
                 summary="Proves why sellers must set a reserve price strictly above cost, balancing sale probability against surplus extraction."
@@ -2956,7 +2956,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-1.5">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-1.5">
                   <div className="font-semibold text-blue-900 dark:text-blue-200">Model Setup</div>
                   <p className="text-slate-700 dark:text-slate-300">
                     Buyer private valuations follow <MathTex tex="v \sim U[0, V_{\max}]" /> (<MathTex tex="F(v) = v / V_{\max}" />), and seller retention value is <MathTex tex="v_0 \ge 0" />.
@@ -2964,15 +2964,15 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
 
                 <div className="space-y-3 text-xs">
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Step 1: Sale Probability &amp; Expected Revenue</div>
-                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100 space-y-1">
+                    <div className="p-2.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 rounded text-blue-950 dark:text-blue-100 space-y-1">
                       <MathTex display tex="\Pr(\text{Sale}) = 1 - F(r) = \frac{V_{\max} - r}{V_{\max}}" />
                       <MathTex display tex="\mathbb{E}[R(r)] = r\left(1 - \frac{r}{V_{\max}}\right) + v_0\left(\frac{r}{V_{\max}}\right)" />
                     </div>
                   </div>
 
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Step 2: First-Order Condition &amp; Optimal Reserve</div>
                     <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded text-emerald-950 dark:text-emerald-100">
                       <MathTex display tex="\frac{d\mathbb{E}[R]}{dr} = 1 - \frac{2r}{V_{\max}} + \frac{v_0}{V_{\max}} = 0 \implies r^* = \frac{V_{\max} + v_0}{2}" />
@@ -3033,7 +3033,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-2">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-2">
                   <div className="font-semibold text-blue-900 dark:text-blue-200">GSP Mechanism Mechanics</div>
                   <p className="text-slate-700 dark:text-slate-300">
                     With decaying slot click-through rates <MathTex tex="\alpha_1 > \alpha_2 > \dots > \alpha_K" /> and ordered bids <MathTex tex="b_1 > b_2 > \dots > b_K" />, Slot <MathTex tex="k" /> pays the bid below it: <MathTex tex="p_k = b_{k+1}" />.
@@ -3041,7 +3041,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
 
                 <div className="space-y-3 text-xs">
-                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1.5">
+                  <div className="p-3.5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1.5">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Proof by Counterexample: Truthful Bidding Is Not Dominant</div>
                     <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                       Let <MathTex tex="\alpha_1 = 200,\; \alpha_2 = 120" />, <MathTex tex="v_A = \$10,\; b_B = \$8,\; b_C = \$4" />. Bidding <MathTex tex="b_A = 10" /> earns <MathTex tex="200(10-8) = \$400/\text{hr}" />; shading to <MathTex tex="b_A' = 7" /> wins Slot 2 and earns <MathTex tex="120(10-4) = \$720/\text{hr}" />.
@@ -3061,7 +3061,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
 
           {/* WEEK 7 FORMAL DERIVATIONS */}
           {selectedWeek.id === 7 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. Formal Algebraic Proof: Weak Dominance of Truthful Bidding in Vickrey (Second-Price) Auctions"
                 summary="Rigorous proof showing that bidding b = v dominates underbidding and overbidding for any rival bid profile."
@@ -3069,7 +3069,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-1.5">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-1.5">
                   <div className="font-semibold text-blue-900 dark:text-blue-200">Payoff Function under Second-Price Sealed Bid</div>
                   <p className="text-slate-700 dark:text-slate-300">
                     Let <MathTex tex="r = \max_{j \ne i} b_j" /> be the highest competing bid. Bidder <MathTex tex="i" /> earns <MathTex tex="\pi_i(b_i, r) = v_i - r" /> if <MathTex tex="b_i > r" />, and <MathTex tex="0" /> if <MathTex tex="b_i < r" />.
@@ -3120,9 +3120,9 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-2.5 text-xs">
+                <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 space-y-2.5 text-xs">
                   <div className="font-semibold text-slate-900 dark:text-slate-100">Step-by-Step Optimization Derivation</div>
-                  <div className="bg-white dark:bg-slate-900 p-3.5 rounded border border-slate-200 dark:border-slate-800 space-y-2 text-slate-900 dark:text-slate-100">
+                  <div className="bg-white dark:bg-slate-900 p-3.5 rounded border border-stone-200/90 dark:border-slate-800 space-y-2 text-slate-900 dark:text-slate-100">
                     <p className="text-slate-700 dark:text-slate-300">
                       Assume <MathTex tex="v_i \stackrel{\text{i.i.d.}}{\sim} U[0, V_{\max}]" /> with <MathTex tex="n" /> risk-neutral bidders and strictly increasing symmetric bid function <MathTex tex="b(v)" />:
                     </p>
@@ -3140,12 +3140,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 expandSignal={expandSignal}
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-2">
+                  <div className="border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-2">
                     <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">Revenue Equivalence Theorem</div>
                     <p className="text-slate-600 dark:text-slate-400 text-xs">
                       For <MathTex tex="n" /> symmetric bidders with <MathTex tex="v_i \sim U[0, V_{\max}]" />:
                     </p>
-                    <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded border border-slate-200 dark:border-slate-800 text-indigo-950 dark:text-indigo-100 space-y-1">
+                    <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 p-3 rounded border border-stone-200/90 dark:border-slate-800 text-indigo-950 dark:text-indigo-100 space-y-1">
                       <MathTex display tex="\mathbb{E}[\text{Rev}_{\text{SPSB}}] = \mathbb{E}[\text{Rev}_{\text{FPSB}}] = \frac{n - 1}{n + 1}\,V_{\max}" />
                     </div>
                     <p className="text-slate-600 dark:text-slate-400 text-xs">
@@ -3153,12 +3153,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     </p>
                   </div>
 
-                  <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-2">
+                  <div className="border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-2">
                     <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">Winner&apos;s Curse Conditioning</div>
                     <p className="text-slate-600 dark:text-slate-400 text-xs">
                       With common asset value <MathTex tex="V" /> and noisy private signals <MathTex tex="s_i = V + \varepsilon_i" />:
                     </p>
-                    <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded border border-slate-200 dark:border-slate-800 text-rose-950 dark:text-rose-100 space-y-1">
+                    <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 p-3 rounded border border-stone-200/90 dark:border-slate-800 text-rose-950 dark:text-rose-100 space-y-1">
                       <MathTex display tex="b^*(s_i) = \mathbb{E}[V \mid s_i = \max_j s_j] < \mathbb{E}[V \mid s_i]" />
                     </div>
                     <p className="text-slate-600 dark:text-slate-400 text-xs">
@@ -3181,7 +3181,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
 
           {/* WEEK 6 FORMAL DERIVATIONS */}
           {selectedWeek.id === 6 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. Infinitely Repeated Game &amp; Geometric-Series Continuation Values"
                 summary="Rigorous algebraic solution of infinite discounted payoffs and the critical threshold δ*."
@@ -3217,9 +3217,9 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                   </div>
                 </div>
 
-                <div className="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-2 text-xs">
+                <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 space-y-2 text-xs">
                   <div className="font-semibold text-slate-900 dark:text-slate-100">Step-by-Step Inequality Solution for δ* (Slide 24)</div>
-                  <div className="bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800 space-y-1.5 text-slate-900 dark:text-slate-100">
+                  <div className="bg-white dark:bg-slate-900 p-3 rounded border border-stone-200/90 dark:border-slate-800 space-y-1.5 text-slate-900 dark:text-slate-100">
                     <MathTex display tex="V_C \ge V_D \iff \frac{4}{1 - \delta} \ge 5 + \frac{2\delta}{1 - \delta} \iff 4 \ge 5(1-\delta) + 2\delta \iff 3\delta \ge 1 \iff \delta \ge \frac{1}{3}" />
                   </div>
                   <p className="text-slate-700 dark:text-slate-300 text-xs leading-relaxed">
@@ -3236,12 +3236,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 expandSignal={expandSignal}
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-2">
+                  <div className="border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-2">
                     <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">General Grim-Trigger Formula (Slide 25)</div>
                     <p className="text-slate-700 dark:text-slate-300 text-xs">
                       For any symmetric stage game with Reward <MathTex tex="R" />, Temptation <MathTex tex="T" />, and Punishment <MathTex tex="P" />:
                     </p>
-                    <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded border border-slate-200 dark:border-slate-800 text-indigo-950 dark:text-indigo-100">
+                    <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 p-3 rounded border border-stone-200/90 dark:border-slate-800 text-indigo-950 dark:text-indigo-100">
                       <MathTex display tex="\delta^* = \frac{T - R}{T - P}" />
                     </div>
                     <ul className="text-slate-700 dark:text-slate-300 text-xs space-y-1 list-disc list-inside pt-1">
@@ -3251,12 +3251,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     </ul>
                   </div>
 
-                  <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-2">
+                  <div className="border border-stone-200/90 dark:border-slate-800 rounded-lg p-4 bg-white dark:bg-slate-900 space-y-2">
                     <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm">Tit-for-Tat Exact Alternating Check (Slide 28)</div>
                     <p className="text-slate-700 dark:text-slate-300 text-xs">
                       Alternating payoff stream <MathTex tex="5, 1, 5, 1, \dots" /> yields:
                     </p>
-                    <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded border border-slate-200 dark:border-slate-800 text-blue-950 dark:text-blue-100">
+                    <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 p-3 rounded border border-stone-200/90 dark:border-slate-800 text-blue-950 dark:text-blue-100">
                       <MathTex display tex="V_{\text{TFT}} = \frac{5 + \delta}{1 - \delta^2}, \qquad V_C \ge V_{\text{TFT}} \iff \delta \ge \frac{1}{3}" />
                     </div>
                   </div>
@@ -3276,7 +3276,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
 
           {/* WEEK 5 FORMAL DERIVATIONS */}
           {selectedWeek.id === 5 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. The Strategic Move Game Tree: Commitment (K) vs. No Commitment"
                 summary="Payoffs (Entrant u_E, Incumbent u_I) with the Incumbent moving first at Stage 0."
@@ -3293,9 +3293,9 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
+                  <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-2">
                     <strong className="text-blue-950 dark:text-blue-100 block font-semibold">Step 1: Solve Incumbent Subgame</strong>
-                    <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-slate-200 dark:border-slate-800 space-y-1 text-slate-900 dark:text-slate-100">
+                    <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-stone-200/90 dark:border-slate-800 space-y-1 text-slate-900 dark:text-slate-100">
                       <MathTex display tex="u_I(\text{Accommodate}) = 2 > -1 = u_I(\text{Fight})" />
                     </div>
                     <p className="text-slate-700 dark:text-slate-300 text-xs">
@@ -3303,9 +3303,9 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     </p>
                   </div>
 
-                  <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
+                  <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-2">
                     <strong className="text-emerald-950 dark:text-emerald-100 block font-semibold">Step 2: Entrant Backward Induces</strong>
-                    <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-slate-200 dark:border-slate-800 space-y-1 text-slate-900 dark:text-slate-100">
+                    <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-stone-200/90 dark:border-slate-800 space-y-1 text-slate-900 dark:text-slate-100">
                       <MathTex display tex="u_E(\text{Enter}) = 2 > 0 = u_E(\text{Stay Out})" />
                     </div>
                     <p className="text-slate-700 dark:text-slate-300 text-xs">
@@ -3322,7 +3322,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-stone-200/90 dark:border-slate-800 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <label htmlFor="w5-capacity-k" className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                       Adjust Dedicated Capacity Investment Cost (K):
@@ -3334,7 +3334,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setCapacityK(1)}
-                        className="text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 px-2.5 py-1 bg-slate-100 dark:bg-slate-800 rounded border border-slate-200 dark:border-slate-800"
+                        className="text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 px-2.5 py-1 bg-[#F7F5F0] dark:bg-slate-800 rounded border border-stone-200/90 dark:border-slate-800"
                       >
                         Reset (K = 1.0)
                       </button>
@@ -3354,15 +3354,15 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                   />
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-xs font-mono text-center tabular-nums">
-                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded">
+                    <div className="p-2.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded">
                       <div className="text-xs font-sans text-slate-600 dark:text-slate-400">Monopoly Net Payoff</div>
                       <div className="font-bold text-slate-900 dark:text-slate-100 mt-0.5">{5 - capacityK >= 0 ? `5 - ${capacityK} = ${(5 - capacityK).toFixed(1)}` : "0"}</div>
                     </div>
-                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded">
+                    <div className="p-2.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded">
                       <div className="text-xs font-sans text-slate-600 dark:text-slate-400">Post-Entry Fight</div>
                       <div className="font-bold text-emerald-800 dark:text-emerald-300 mt-0.5">{(1 - capacityK).toFixed(1)}</div>
                     </div>
-                    <div className="p-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded">
+                    <div className="p-2.5 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded">
                       <div className="text-xs font-sans text-slate-600 dark:text-slate-400">Post-Entry Accommodate</div>
                       <div className="font-bold text-rose-800 dark:text-rose-300 mt-0.5">{(0 - capacityK).toFixed(1)}</div>
                     </div>
@@ -3374,7 +3374,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-lg border text-xs leading-relaxed bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-800" aria-live="polite">
+                  <div className="p-3 rounded-lg border text-xs leading-relaxed bg-[#F7F5F0]/85 dark:bg-slate-800/60 border-stone-200/90 dark:border-slate-800" aria-live="polite">
                     {capacityK > 0 && capacityK <= 3.0 ? (
                       <div className="text-emerald-950 dark:text-emerald-100 space-y-1">
                         <div className="font-semibold">Strategic Commitment Succeeds (Slides 12–13)</div>
@@ -3405,7 +3405,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-800 text-xs space-y-2 text-slate-900 dark:text-slate-100">
+                <div className="bg-[#F7F5F0]/85 dark:bg-slate-800/60 p-4 rounded-lg border border-stone-200/90 dark:border-slate-800 text-xs space-y-2 text-slate-900 dark:text-slate-100">
                   <p className="text-slate-700 dark:text-slate-300">Let <MathTex tex="K" /> be past unrecoverable expenditure incurred before node <MathTex tex="t" />:</p>
                   <MathTex display tex="(u_{\text{Fight}} - K) > (u_{\text{Accommodate}} - K) \iff u_{\text{Fight}} > u_{\text{Accommodate}}" />
                   <p className="text-emerald-900 dark:text-emerald-200 pt-1">
@@ -3418,7 +3418,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
 
           {/* WEEK 4 FORMAL DERIVATIONS */}
           {selectedWeek.id === 4 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. The Normal-Form Payoff Matrix &amp; Best-Response Cycling"
                 summary="Verify why the Coffee Chain promotion duel has zero pure-strategy Nash equilibria."
@@ -3429,22 +3429,22 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 <div className="overflow-x-auto">
                   <table className="w-full max-w-lg border-collapse text-center text-xs tabular-nums">
                     <thead>
-                      <tr className="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800 font-semibold text-slate-700 dark:text-slate-300">
-                        <th className="p-2 border border-slate-200 dark:border-slate-800">Coffee Chain \ Rival</th>
-                        <th className="p-2 border border-slate-200 dark:border-slate-800">Rival: Defend Mon (q)</th>
-                        <th className="p-2 border border-slate-200 dark:border-slate-800">Rival: Defend Wed (1-q)</th>
+                      <tr className="bg-[#F7F5F0] dark:bg-slate-800 border border-stone-200/90 dark:border-slate-800 font-semibold text-slate-700 dark:text-slate-300">
+                        <th className="p-2 border border-stone-200/90 dark:border-slate-800">Coffee Chain \ Rival</th>
+                        <th className="p-2 border border-stone-200/90 dark:border-slate-800">Rival: Defend Mon (q)</th>
+                        <th className="p-2 border border-stone-200/90 dark:border-slate-800">Rival: Defend Wed (1-q)</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr>
-                        <td className="p-2 border border-slate-200 dark:border-slate-800 font-semibold bg-slate-50 dark:bg-slate-800/60">Promote Monday (p)</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono font-bold text-slate-800 dark:text-slate-200">(3, 3)</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono font-bold text-slate-800 dark:text-slate-200">(6, 0)</td>
+                        <td className="p-2 border border-stone-200/90 dark:border-slate-800 font-semibold bg-[#F7F5F0]/85 dark:bg-slate-800/60">Promote Monday (p)</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono font-bold text-slate-800 dark:text-slate-200">(3, 3)</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono font-bold text-slate-800 dark:text-slate-200">(6, 0)</td>
                       </tr>
                       <tr>
-                        <td className="p-2 border border-slate-200 dark:border-slate-800 font-semibold bg-slate-50 dark:bg-slate-800/60">Promote Wednesday (1-p)</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono font-bold text-slate-800 dark:text-slate-200">(5, 1)</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono font-bold text-slate-800 dark:text-slate-200">(3, 2)</td>
+                        <td className="p-2 border border-stone-200/90 dark:border-slate-800 font-semibold bg-[#F7F5F0]/85 dark:bg-slate-800/60">Promote Wednesday (1-p)</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono font-bold text-slate-800 dark:text-slate-200">(5, 1)</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 font-mono font-bold text-slate-800 dark:text-slate-200">(3, 2)</td>
                       </tr>
                     </tbody>
                   </table>
@@ -3486,7 +3486,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                       aria-selected={activeStepW4 === item.step}
                       onClick={() => setActiveStepW4(item.step)}
                       className={`px-3 py-1.5 text-xs rounded-md font-medium transition-colors ${
-                        activeStepW4 === item.step ? "bg-slate-900 text-white" : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        activeStepW4 === item.step ? "bg-slate-900 text-white" : "bg-[#F7F5F0] dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                       }`}
                     >
                       {item.label}
@@ -3495,12 +3495,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
 
                 {activeStepW4 === 1 && (
-                  <div className="space-y-3 text-xs bg-slate-50 dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-800">
+                  <div className="space-y-3 text-xs bg-[#F7F5F0]/85 dark:bg-slate-800/60 p-4 rounded-lg border border-stone-200/90 dark:border-slate-800">
                     <div className="font-semibold text-blue-900 dark:text-blue-200 text-sm">Step 1: Solve Chain&apos;s Probability Mix (<MathTex tex="p^*" />)</div>
                     <p className="text-slate-700 dark:text-slate-300">
                       Set Rival&apos;s expected payoff from Defending Monday equal to Defending Wednesday:
                     </p>
-                    <div className="bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800 space-y-1">
+                    <div className="bg-white dark:bg-slate-900 p-3 rounded border border-stone-200/90 dark:border-slate-800 space-y-1">
                       <MathTex display tex="1 + 2p = 2 - 2p \implies 4p = 1 \implies p^* = 0.25" />
                     </div>
                     <div className="font-semibold text-slate-900 dark:text-slate-100">
@@ -3510,12 +3510,12 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 )}
 
                 {activeStepW4 === 2 && (
-                  <div className="space-y-3 text-xs bg-slate-50 dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-800">
+                  <div className="space-y-3 text-xs bg-[#F7F5F0]/85 dark:bg-slate-800/60 p-4 rounded-lg border border-stone-200/90 dark:border-slate-800">
                     <div className="font-semibold text-emerald-900 dark:text-emerald-200 text-sm">Step 2: Solve Rival&apos;s Probability Mix (<MathTex tex="q^*" />)</div>
                     <p className="text-slate-700 dark:text-slate-300">
                       Set Chain&apos;s expected payoff from Promoting Monday equal to Promoting Wednesday:
                     </p>
-                    <div className="bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800 space-y-1">
+                    <div className="bg-white dark:bg-slate-900 p-3 rounded border border-stone-200/90 dark:border-slate-800 space-y-1">
                       <MathTex display tex="6 - 3q = 3 + 2q \implies 5q = 3 \implies q^* = 0.60" />
                     </div>
                     <div className="font-semibold text-slate-900 dark:text-slate-100">
@@ -3525,9 +3525,9 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 )}
 
                 {activeStepW4 === 3 && (
-                  <div className="space-y-3 text-xs bg-slate-50 dark:bg-slate-800/60 p-4 rounded-lg border border-slate-200 dark:border-slate-800">
+                  <div className="space-y-3 text-xs bg-[#F7F5F0]/85 dark:bg-slate-800/60 p-4 rounded-lg border border-stone-200/90 dark:border-slate-800">
                     <div className="font-semibold text-purple-900 dark:text-purple-200 text-sm">Step 3: Calculate Equilibrium Expected Payoffs</div>
-                    <div className="bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800 space-y-1">
+                    <div className="bg-white dark:bg-slate-900 p-3 rounded border border-stone-200/90 dark:border-slate-800 space-y-1">
                       <MathTex display tex="\mathbb{E}[\text{Chain}] = 6 - 3(0.60) = 4.2, \qquad \mathbb{E}[\text{Rival}] = 1 + 2(0.25) = 1.5" />
                     </div>
                     <div className="callout callout-note text-xs">
@@ -3541,7 +3541,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
 
           {/* WEEKS 0-3 FORMAL DERIVATIONS */}
           {selectedWeek.id === 0 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. Formal Definition of a Strategic Game &amp; Single-Agent Contrast"
                 summary="Mathematical distinction between single-agent optimization and interactive strategic games."
@@ -3549,7 +3549,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-2.5">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-2.5">
                   <div className="text-blue-950 dark:text-blue-100 font-semibold">Normal-Form Tuple</div>
                   <MathTex display tex="\Gamma = \langle N,\; (S_i)_{i \in N},\; (u_i)_{i \in N} \rangle" />
                   <div className="text-slate-700 dark:text-slate-300 text-xs space-y-1">
@@ -3560,9 +3560,9 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
+                  <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-2">
                     <div className="font-semibold text-slate-900 dark:text-slate-100">Single-Agent Decision Problem</div>
-                    <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-slate-200 dark:border-slate-800">
+                    <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-stone-200/90 dark:border-slate-800">
                       <MathTex display tex="\max_x\; \pi(x) \implies \frac{d\pi}{dx} = 0" />
                     </div>
                     <p className="text-slate-700 dark:text-slate-300 text-xs">
@@ -3603,7 +3603,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
           )}
 
           {selectedWeek.id === 1 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. Dominance &amp; Prisoner&apos;s-Dilemma Verification (Pricing Game)"
                 summary="Verify 12 > 8, 4 > 2, 8 > 4, and the complete ordering T = 12 > R = 8 > P = 4 > S = 2."
@@ -3612,40 +3612,40 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 expandSignal={expandSignal}
               >
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-xs border border-slate-200 dark:border-slate-800 tabular-nums">
+                  <table className="w-full border-collapse text-xs border border-stone-200/90 dark:border-slate-800 tabular-nums">
                     <thead>
-                      <tr className="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold">
-                        <th className="p-2.5 border border-slate-200 dark:border-slate-800 text-left">Outcome for one firm</th>
-                        <th className="p-2.5 border border-slate-200 dark:border-slate-800 text-left">Illustrative business interpretation</th>
-                        <th className="p-2.5 border border-slate-200 dark:border-slate-800 text-right">Payoff</th>
+                      <tr className="bg-[#F7F5F0] dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold">
+                        <th className="p-2.5 border border-stone-200/90 dark:border-slate-800 text-left">Outcome for one firm</th>
+                        <th className="p-2.5 border border-stone-200/90 dark:border-slate-800 text-left">Illustrative business interpretation</th>
+                        <th className="p-2.5 border border-stone-200/90 dark:border-slate-800 text-right">Payoff</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 font-semibold">Cut while rival maintains</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800">Mutual-maintenance benchmark 8 plus a customer-capture gain of 4.</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 text-right font-mono font-bold text-blue-700 dark:text-blue-400">12</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 font-semibold">Cut while rival maintains</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800">Mutual-maintenance benchmark 8 plus a customer-capture gain of 4.</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 text-right font-mono font-bold text-blue-700 dark:text-blue-400">12</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 font-semibold">Both maintain</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800">Both preserve price and margin; benchmark outcome.</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 text-right font-mono font-bold text-blue-700 dark:text-blue-400">8</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 font-semibold">Both maintain</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800">Both preserve price and margin; benchmark outcome.</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 text-right font-mono font-bold text-blue-700 dark:text-blue-400">8</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 font-semibold">Both cut</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800">Competitive discounting reduces the benchmark by 4 through lower margins.</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 text-right font-mono font-bold text-blue-700 dark:text-blue-400">4</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 font-semibold">Both cut</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800">Competitive discounting reduces the benchmark by 4 through lower margins.</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 text-right font-mono font-bold text-blue-700 dark:text-blue-400">4</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 font-semibold">Maintain while rival cuts</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800">Margin preserved partly, but lost demand reduces the benchmark by 6.</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 text-right font-mono font-bold text-blue-700 dark:text-blue-400">2</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 font-semibold">Maintain while rival cuts</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800">Margin preserved partly, but lost demand reduces the benchmark by 6.</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 text-right font-mono font-bold text-blue-700 dark:text-blue-400">2</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
 
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-2 text-slate-900 dark:text-slate-100">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-2 text-slate-900 dark:text-slate-100">
                   <div className="text-blue-900 dark:text-blue-200 font-semibold">Best-Response &amp; Dilemma Verification</div>
                   <MathTex display tex="\text{Rival maintains: } 12 > 8, \qquad \text{Rival cuts: } 4 > 2 \implies \text{Cut is strictly dominant}" />
                   <MathTex display tex="T = 12 > R = 8 > P = 4 > S = 2 \quad (\text{Mutual maintain } 8 > \text{Mutual cut } 4)" />
@@ -3660,29 +3660,29 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 expandSignal={expandSignal}
               >
                 <div className="overflow-x-auto">
-                  <table className="w-full border-collapse text-xs border border-slate-200 dark:border-slate-800">
+                  <table className="w-full border-collapse text-xs border border-stone-200/90 dark:border-slate-800">
                     <thead>
-                      <tr className="bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold">
-                        <th className="p-2.5 border border-slate-200 dark:border-slate-800 text-left">Changed assumption</th>
-                        <th className="p-2.5 border border-slate-200 dark:border-slate-800 text-left">Possible effect on the payoff ranking</th>
+                      <tr className="bg-[#F7F5F0] dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold">
+                        <th className="p-2.5 border border-stone-200/90 dark:border-slate-800 text-left">Changed assumption</th>
+                        <th className="p-2.5 border border-stone-200/90 dark:border-slate-800 text-left">Possible effect on the payoff ranking</th>
                       </tr>
                     </thead>
                     <tbody>
                       <tr>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 font-semibold">Weak customer response to a unilateral price cut</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800">Payoff 12 may fall, so cutting may no longer beat maintaining when the rival maintains.</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 font-semibold">Weak customer response to a unilateral price cut</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800">Payoff 12 may fall, so cutting may no longer beat maintaining when the rival maintains.</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 font-semibold">Capacity limits prevent serving captured demand</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800">The gain from unilateral cutting becomes smaller.</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 font-semibold">Capacity limits prevent serving captured demand</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800">The gain from unilateral cutting becomes smaller.</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 font-semibold">Discounting causes severe margin or brand damage</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800">Mutual cutting becomes still less attractive, and unilateral cutting also loses appeal.</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 font-semibold">Discounting causes severe margin or brand damage</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800">Mutual cutting becomes still less attractive, and unilateral cutting also loses appeal.</td>
                       </tr>
                       <tr>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800 font-semibold">Strong differentiation or customer loyalty</td>
-                        <td className="p-2.5 border border-slate-200 dark:border-slate-800">Maintaining against a cutting rival is less damaging than payoff 2.</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800 font-semibold">Strong differentiation or customer loyalty</td>
+                        <td className="p-2.5 border border-stone-200/90 dark:border-slate-800">Maintaining against a cutting rival is less damaging than payoff 2.</td>
                       </tr>
                     </tbody>
                   </table>
@@ -3692,7 +3692,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
           )}
 
           {selectedWeek.id === 2 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. Extensive Form, Backward Induction &amp; Subgame Perfect Nash Equilibrium"
                 summary="Kuhn's Theorem, step-by-step subgame pruning, and the interactive entry deterrence tree."
@@ -3704,7 +3704,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                   <GameTreeDiagram initialPresetId="entry_deterrence" />
                 </div>
 
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-2 text-slate-800 dark:text-slate-200">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-2 text-slate-800 dark:text-slate-200">
                   <div className="text-blue-900 dark:text-blue-200 font-semibold">Backward Induction Derivation</div>
                   <div><strong>Step 1 (Subgame at Node 2):</strong> <MathTex tex="u_I(\text{Accommodate}) = 2 > -1 = u_I(\text{Fight}) \implies a_I^*(\text{Enter}) = \text{Accommodate}" />.</div>
                   <div><strong>Step 2 (Pruning Node 2):</strong> Replace Node 2 with continuation payoff vector <MathTex tex="(2, 2)" />.</div>
@@ -3715,7 +3715,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
           )}
 
           {selectedWeek.id === 3 && (
-            <div className="border-t border-slate-200 dark:border-slate-800">
+            <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
                 title="1. Nash Equilibrium Formal Definition &amp; Interactive IESDS Matrix"
                 summary="Best-response fixed-point definition and step-by-step iterated elimination of dominated strategies."
@@ -3723,7 +3723,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
-                <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg text-xs space-y-2 text-slate-900 dark:text-slate-100">
+                <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-2 text-slate-900 dark:text-slate-100">
                   <div className="text-blue-900 dark:text-blue-200 font-semibold">Nash Equilibrium Definition (Nash, 1950)</div>
                   <MathTex display tex="s_i^* \in BR_i(s_{-i}^*) \iff u_i(s_i^*, s_{-i}^*) \ge u_i(s_i, s_{-i}^*) \quad \forall s_i \in S_i,\; \forall i \in N" />
                 </div>
@@ -3741,22 +3741,22 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 expandSignal={expandSignal}
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
+                  <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-2">
                     <div className="font-semibold text-slate-900 dark:text-slate-100 flex items-center justify-between">
                       <span>Cournot Duopoly (Quantity)</span>
                       <span className="text-xs text-blue-800 dark:text-blue-300 font-medium">Strategic Substitutes</span>
                     </div>
-                    <div className="text-slate-900 dark:text-slate-100 space-y-1 bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800">
+                    <div className="text-slate-900 dark:text-slate-100 space-y-1 bg-white dark:bg-slate-900 p-3 rounded border border-stone-200/90 dark:border-slate-800">
                       <MathTex display tex="q_1^* = q_2^* = \frac{a - c}{3b}, \qquad P^* = \frac{a + 2c}{3} > MC" />
                     </div>
                   </div>
 
-                  <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2">
+                  <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-2">
                     <div className="font-semibold text-slate-900 dark:text-slate-100 flex items-center justify-between">
                       <span>Bertrand Duopoly (Price)</span>
                       <span className="text-xs text-rose-800 dark:text-rose-300 font-medium">The Bertrand Trap</span>
                     </div>
-                    <div className="text-slate-900 dark:text-slate-100 space-y-1 bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800">
+                    <div className="text-slate-900 dark:text-slate-100 space-y-1 bg-white dark:bg-slate-900 p-3 rounded border border-stone-200/90 dark:border-slate-800">
                       <MathTex display tex="p_1^* = p_2^* = c = MC, \qquad \Pi_1^* = \Pi_2^* = 0" />
                     </div>
                   </div>
@@ -3824,7 +3824,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
       )}
 
       {/* FOOTER CORE CONCEPTS & CASES */}
-      <div className="pt-6 border-t border-slate-200 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+      <div className="pt-6 border-t border-stone-200/90 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
         <div className="space-y-2">
           <h4 className="font-serif text-sm font-semibold text-slate-900 dark:text-slate-100">
             Curriculum Core Concepts

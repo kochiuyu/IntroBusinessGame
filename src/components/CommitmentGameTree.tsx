@@ -137,24 +137,22 @@ export const CommitmentGameTree: React.FC<{
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs space-y-0">
+    <div className="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-xl overflow-hidden space-y-0">
       {/* Header Bar */}
-      <div className="bg-slate-900 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[#F7F5F0]/90 dark:bg-slate-950/65 border-b border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-              Week 5 Strategic Move Game Tree: Commitment vs. No Commitment
+          <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-stone-600 dark:text-slate-400">
+            <span className="text-blue-800 dark:text-blue-400 font-semibold">
+              Week 5 Strategic Move Game Tree
             </span>
-            <span className="px-2 py-0.5 bg-blue-950 text-blue-200 border border-blue-700 text-xs font-semibold rounded">
-              3-Stage Dixit-Schelling Tree
-            </span>
+            <span aria-hidden="true">·</span>
+            <span>3-Stage Dixit–Schelling Tree</span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-white mt-1">
+          <h3 className="font-serif text-lg sm:text-xl font-bold text-slate-950 dark:text-slate-50 mt-1 tracking-tight">
             Incumbent First Move: Commit Capacity (<MathTex math="K" />) vs. No Commitment (Cheap Talk)
           </h3>
-          <p className="text-xs text-slate-200 mt-0.5 max-w-2xl leading-relaxed">
-            The game tree starts at <strong>Stage 0</strong> with the established Incumbent deciding whether to make an observable, irreversible strategic commitment (<MathTex math="K" />) before the prospective Entrant chooses to Enter or Stay Out.
+          <p className="text-xs text-stone-600 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
+            The game tree starts at <strong className="text-slate-900 dark:text-slate-200">Stage 0</strong> with the established Incumbent deciding whether to make an observable, irreversible strategic commitment (<MathTex math="K" />) before the prospective Entrant chooses to Enter or Stay Out.
           </p>
         </div>
 
@@ -163,25 +161,27 @@ export const CommitmentGameTree: React.FC<{
           <button
             type="button"
             onClick={() => setShowTikzModal(true)}
-            className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors"
+            className="text-xs bg-white dark:bg-slate-900 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 text-slate-900 dark:text-slate-100 border border-stone-300 dark:border-slate-700 px-3 py-1.5 min-h-[34px] rounded-lg font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             title="View LaTeX TikZ code"
           >
-            <span aria-hidden="true">📐</span> LaTeX TikZ
+            LaTeX TikZ
           </button>
         </div>
       </div>
 
       {/* Interactive Controls & Capacity Slider */}
-      <div className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[#F7F5F0]/60 dark:bg-slate-900/80 border-b border-stone-200/90 dark:border-slate-800 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
         {/* Step-by-Step Solver Navigation */}
-        <div className="flex items-center gap-1.5 text-xs font-semibold overflow-x-auto pb-1 sm:pb-0">
-          <span className="text-slate-600 dark:text-slate-400 mr-1 text-xs uppercase tracking-wider">Solve Step:</span>
+        <div className="flex items-center gap-1.5 text-xs font-medium overflow-x-auto pb-1 sm:pb-0">
+          <span className="text-stone-600 dark:text-slate-400 mr-1 text-xs font-semibold shrink-0">Solve step:</span>
           <button
             type="button"
             aria-pressed={step === 0}
             onClick={() => setStep(0)}
-            className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
-              step === 0 ? "bg-slate-900 text-white" : "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className={`px-2.5 py-1.5 min-h-[34px] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              step === 0
+                ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 font-semibold"
+                : "bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-700 text-stone-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
             }`}
           >
             0. Full Tree
@@ -190,8 +190,10 @@ export const CommitmentGameTree: React.FC<{
             type="button"
             aria-pressed={step === 1}
             onClick={() => setStep(1)}
-            className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
-              step === 1 ? "bg-indigo-700 text-white" : "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className={`px-2.5 py-1.5 min-h-[34px] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              step === 1
+                ? "bg-blue-800 text-white font-semibold"
+                : "bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-700 text-stone-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
             }`}
           >
             1. Stage 2 (Fight vs. Acc)
@@ -200,8 +202,10 @@ export const CommitmentGameTree: React.FC<{
             type="button"
             aria-pressed={step === 2}
             onClick={() => setStep(2)}
-            className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
-              step === 2 ? "bg-blue-700 text-white" : "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className={`px-2.5 py-1.5 min-h-[34px] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              step === 2
+                ? "bg-blue-800 text-white font-semibold"
+                : "bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-700 text-stone-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
             }`}
           >
             2. Stage 1 (Entrant Decision)
@@ -210,8 +214,10 @@ export const CommitmentGameTree: React.FC<{
             type="button"
             aria-pressed={step === 3}
             onClick={() => setStep(3)}
-            className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
-              step === 3 ? "bg-purple-700 text-white" : "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className={`px-2.5 py-1.5 min-h-[34px] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              step === 3
+                ? "bg-blue-800 text-white font-semibold"
+                : "bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-700 text-stone-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
             }`}
           >
             3. Stage 0 (Root Incumbent Move)
@@ -220,17 +226,19 @@ export const CommitmentGameTree: React.FC<{
             type="button"
             aria-pressed={step === 4}
             onClick={() => setStep(4)}
-            className={`px-2.5 py-1 rounded transition-colors whitespace-nowrap ${
-              step === 4 ? "bg-emerald-700 text-white shadow-2xs" : "bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className={`px-2.5 py-1.5 min-h-[34px] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              step === 4
+                ? "bg-emerald-700 text-white font-semibold"
+                : "bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-700 text-stone-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
             }`}
           >
-            ★ 4. Full SPNE
+            4. Full SPNE
           </button>
         </div>
 
         {/* Capacity Slider Tool */}
-        <div className="flex items-center gap-2 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-xs ml-auto">
-          <label htmlFor="commit-k-slider" className="font-semibold text-slate-700 dark:text-slate-300">
+        <div className="flex items-center gap-2 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-lg border border-stone-200/90 dark:border-slate-800 text-xs ml-auto">
+          <label htmlFor="commit-k-slider" className="font-semibold text-stone-700 dark:text-slate-300 whitespace-nowrap">
             Capacity Cost (<MathTex math="K" />):
           </label>
           <input
@@ -241,15 +249,15 @@ export const CommitmentGameTree: React.FC<{
             step="0.5"
             value={capacityK}
             onChange={(e) => setCapacityK(parseFloat(e.target.value))}
-            className="w-24 accent-blue-600"
+            className="w-24 accent-blue-800 cursor-pointer"
           />
-          <span className="font-mono font-bold text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 px-1.5 py-0.5 rounded border border-blue-200 dark:border-blue-900/60 tabular-nums">
+          <span className="font-mono font-bold text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 px-1.5 py-0.5 rounded border border-blue-200/90 dark:border-blue-900/60 tabular-nums">
             K={capacityK.toFixed(1)}
           </span>
           <button
             type="button"
             onClick={() => setCapacityK(1.0)}
-            className="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 underline ml-1 font-medium"
+            className="text-xs text-stone-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 underline ml-1 font-medium cursor-pointer"
           >
             Reset
           </button>
@@ -668,18 +676,18 @@ export const CommitmentGameTree: React.FC<{
       </div>
 
       {/* Step Explanation Card */}
-      <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 space-y-3" aria-live="polite">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 pb-2.5">
-          <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300 flex items-center justify-center text-xs font-mono">
-              {step}
+      <div className="p-4 sm:p-5 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border-t border-stone-200/90 dark:border-slate-800 space-y-3" aria-live="polite">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200/90 dark:border-slate-800 pb-2.5">
+          <div className="text-xs font-bold text-slate-950 dark:text-slate-100 flex items-center gap-2">
+            <span className="font-mono text-xs text-blue-800 dark:text-blue-400 tabular-nums">
+              0{step} ·
             </span>
             <span>
               {step === 0 && "Step 0: The 3-Stage Strategic Move Game Tree"}
               {step === 1 && "Step 1: Solve Stage 2 Post-Entry Subgames (Fight vs. Accommodate)"}
               {step === 2 && "Step 2: Solve Stage 1 Entrant Responses (Enter vs. Stay Out)"}
               {step === 3 && "Step 3: Solve Stage 0 Incumbent Root Decision (Commit vs. No Commit)"}
-              {step === 4 && "★ Step 4: Unique Subgame Perfect Nash Equilibrium (SPNE)"}
+              {step === 4 && "Step 4: Unique Subgame Perfect Nash Equilibrium (SPNE)"}
             </span>
           </div>
 
@@ -688,17 +696,17 @@ export const CommitmentGameTree: React.FC<{
               type="button"
               onClick={() => setStep(Math.max(0, step - 1))}
               disabled={step === 0}
-              className="px-2.5 py-1 text-xs font-semibold rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-2.5 py-1.5 min-h-[34px] text-xs font-semibold rounded-md bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 text-stone-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              ◀ Prev
+              Prev
             </button>
             <button
               type="button"
               onClick={() => setStep(Math.min(4, step + 1))}
               disabled={step === 4}
-              className="px-2.5 py-1 text-xs font-semibold rounded bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
+              className="px-2.5 py-1.5 min-h-[34px] text-xs font-semibold rounded-md bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
-              Next ▶
+              Next
             </button>
           </div>
         </div>
@@ -717,14 +725,14 @@ export const CommitmentGameTree: React.FC<{
                 <strong>Stage 2 (Post-Entry Response):</strong> Work backward from the final branches!
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/60 rounded-lg space-y-1">
-                  <strong className="text-red-950 dark:text-red-100 block font-bold">
+                <div className="p-3 bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 rounded-lg space-y-1">
+                  <strong className="text-rose-950 dark:text-rose-100 block font-bold">
                     Without Commitment (<MathTex math="K=0" />):
                   </strong>
                   <div>
                     <MathTex math="u_I(\text{Accommodate}) = 2" /> vs. <MathTex math="u_I(\text{Fight}) = -1" />
                   </div>
-                  <div className="text-red-800 dark:text-red-300 font-bold">2 &gt; -1 ⇒ Threat to fight is cheap talk. Rational Incumbent accommodates!</div>
+                  <div className="text-rose-800 dark:text-rose-300 font-bold">2 &gt; -1 ⇒ Threat to fight is cheap talk. Rational Incumbent accommodates!</div>
                 </div>
                 <div className="p-3 bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 rounded-lg space-y-1">
                   <strong className="text-emerald-950 dark:text-emerald-100 block font-bold">
@@ -736,7 +744,7 @@ export const CommitmentGameTree: React.FC<{
                   <div>
                     <MathTex math={`u_I(\\text{Accommodate}) = 0 - ${capacityK.toFixed(1)} = ${(0 - capacityK).toFixed(1)}`} />
                   </div>
-                  <div className="text-emerald-800 dark:text-emerald-300 font-bold">
+                  <div className="text-emerald-800 dark:text-emerald-300 font-bold tabular-nums">
                     {(1 - capacityK).toFixed(1)} &gt; {(0 - capacityK).toFixed(1)} ⇒ Fighting is now credible!
                   </div>
                 </div>
@@ -750,19 +758,19 @@ export const CommitmentGameTree: React.FC<{
                 <strong>Stage 1 (Entrant Response):</strong> Entrant anticipates what Incumbent will do in Stage 2!
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg space-y-1">
-                  <strong className="text-slate-900 dark:text-slate-100 block font-bold">If Incumbent Chose &ldquo;No Commitment&rdquo;:</strong>
-                  <p className="text-slate-700 dark:text-slate-300">
+                <div className="p-3 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg space-y-1">
+                  <strong className="text-slate-950 dark:text-slate-100 block font-bold">If Incumbent Chose &ldquo;No Commitment&rdquo;:</strong>
+                  <p className="text-stone-700 dark:text-slate-300">
                     Entrant knows Incumbent will Accommodate (payoff 2). Entrant compares Enter (<MathTex math="u_E = 2" />) vs. Stay Out (<MathTex math="u_E = 0" />).
                   </p>
                   <div className="text-blue-900 dark:text-blue-200 font-bold">2 &gt; 0 ⇒ Entrant chooses Enter! Incumbent gets only $2M.</div>
                 </div>
                 <div className="p-3 bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/60 rounded-lg space-y-1">
                   <strong className="text-emerald-950 dark:text-emerald-100 block font-bold">If Incumbent Chose &ldquo;Commitment&rdquo;:</strong>
-                  <p className="text-slate-700 dark:text-slate-300">
+                  <p className="text-stone-700 dark:text-slate-300">
                     Entrant knows Incumbent will Fight (<MathTex math="u_E = -1" />). Entrant compares Enter (<MathTex math="u_E = -1" />) vs. Stay Out (<MathTex math="u_E = 0" />).
                   </p>
-                  <div className="text-emerald-900 dark:text-emerald-200 font-bold">0 &gt; -1 ⇒ Entrant chooses Stay Out! Incumbent gets ${commitMonopolyPayoff.toFixed(1)}M.</div>
+                  <div className="text-emerald-900 dark:text-emerald-200 font-bold tabular-nums">0 &gt; -1 ⇒ Entrant chooses Stay Out! Incumbent gets ${commitMonopolyPayoff.toFixed(1)}M.</div>
                 </div>
               </div>
             </div>
@@ -773,14 +781,14 @@ export const CommitmentGameTree: React.FC<{
               <p>
                 <strong>Stage 0 (Incumbent&apos;s Root Strategic Move):</strong> Now the Incumbent compares the two subgame outcomes:
               </p>
-              <div className="p-3 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-900/60 rounded-lg font-mono text-xs space-y-1">
+              <div className="p-3 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-900/60 rounded-lg font-mono text-xs space-y-1 tabular-nums">
                 <div>
                   • If Incumbent chooses <strong>Commitment (<MathTex math={`K=${capacityK.toFixed(1)}`} />)</strong>: Entrant stays out ⇒ Net Profit = <strong>{commitMonopolyPayoff.toFixed(1)}</strong>
                 </div>
                 <div>
                   • If Incumbent chooses <strong>No Commitment (<MathTex math="K=0" />)</strong>: Entrant enters ⇒ Net Profit = <strong>{noCommitAccommodatedPayoff.toFixed(1)}</strong>
                 </div>
-                <div className="font-bold text-blue-950 dark:text-blue-100 pt-1 border-t border-slate-200 dark:border-slate-800">
+                <div className="font-bold text-blue-950 dark:text-blue-100 pt-1 border-t border-stone-200/90 dark:border-slate-800">
                   {incumbentPrefersCommit ? (
                     `Since ${commitMonopolyPayoff.toFixed(1)} > 2.0, rational Incumbent COMMITS! Strategic deterrence succeeds.`
                   ) : (
@@ -793,7 +801,7 @@ export const CommitmentGameTree: React.FC<{
 
           {step === 4 && (
             <div className="space-y-2">
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-lg text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm">
+              <div className="p-3 bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-lg text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm">
                 <strong>Subgame Perfect Nash Equilibrium (SPNE): </strong>
                 <span className="font-mono font-bold">
                   {incumbentPrefersCommit ? (
@@ -804,12 +812,12 @@ export const CommitmentGameTree: React.FC<{
                     "[Incumbent: No Commit, Accommodate if Enter; Entrant: Enter]"
                   )}
                 </span>
-                <div className="mt-1 font-mono text-emerald-900 dark:text-emerald-200">
+                <div className="mt-1 font-mono text-emerald-900 dark:text-emerald-200 tabular-nums">
                   Equilibrium Path: <strong>{incumbentPrefersCommit ? "Incumbent Commits ➔ Entrant Stays Out" : "Incumbent Does Not Commit ➔ Entrant Enters"}</strong>, yielding Payoffs ({incumbentPrefersCommit ? `0, ${(5 - capacityK).toFixed(1)}` : "2, 2"}) $M
                 </div>
               </div>
-              <p className="text-xs text-slate-700 dark:text-slate-300 font-medium bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800">
-                <strong>Strategic Insight: </strong>By starting the game with an irreversible investment, the Incumbent fundamentally alters the subsequent tree. Burning bridges or sinking capital shifts the continuation game such that an aggressive response becomes credible, forcing the rival into a voluntary retreat!
+              <p className="text-xs text-stone-700 dark:text-slate-300 font-medium bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200/90 dark:border-slate-800">
+                <strong className="text-slate-950 dark:text-slate-100">Strategic Insight: </strong>By starting the game with an irreversible investment, the Incumbent fundamentally alters the subsequent tree. Burning bridges or sinking capital shifts the continuation game such that an aggressive response becomes credible, forcing the rival into a voluntary retreat!
               </p>
             </div>
           )}
@@ -819,24 +827,24 @@ export const CommitmentGameTree: React.FC<{
       {/* TikZ Modal */}
       {showTikzModal && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="commit-tikz-modal-title"
         >
-          <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl max-w-2xl w-full border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
+          <div className="bg-white dark:bg-slate-900 rounded-xl max-w-2xl w-full border border-stone-200/90 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="p-4 bg-[#F7F5F0] dark:bg-slate-950/80 border-b border-stone-200/90 dark:border-slate-800 flex items-center justify-between gap-3">
               <div>
-                <h4 id="commit-tikz-modal-title" className="font-bold text-sm">
+                <h4 id="commit-tikz-modal-title" className="font-serif font-bold text-base text-slate-950 dark:text-slate-50">
                   LaTeX TikZ 3-Stage Commitment Tree
                 </h4>
-                <p className="text-xs text-slate-300">Copy &amp; compile directly in Overleaf or LaTeX Beamer</p>
+                <p className="text-xs text-stone-600 dark:text-slate-400">Copy &amp; compile directly in Overleaf or LaTeX Beamer</p>
               </div>
               <button
                 type="button"
                 aria-label="Close LaTeX modal"
                 onClick={() => setShowTikzModal(false)}
-                className="text-slate-300 hover:text-white text-lg font-bold px-2 py-1"
+                className="text-stone-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white text-base font-semibold px-2.5 py-1 rounded-md hover:bg-stone-200/70 dark:hover:bg-slate-800 cursor-pointer"
               >
                 ✕
               </button>
@@ -846,22 +854,22 @@ export const CommitmentGameTree: React.FC<{
               <pre className="whitespace-pre-wrap">{tikzCode}</pre>
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="text-xs text-slate-600 dark:text-slate-400 font-sans" aria-live="polite">
-                {copiedTikz ? "✓ Copied to clipboard!" : "Ready to paste into LaTeX document"}
+            <div className="p-3 bg-[#F7F5F0] dark:bg-slate-950/70 border-t border-stone-200/90 dark:border-slate-800 flex items-center justify-between gap-3">
+              <span className="text-xs text-stone-600 dark:text-slate-400 font-sans" aria-live="polite">
+                {copiedTikz ? "Copied to clipboard!" : "Ready to paste into LaTeX document"}
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={copyTikz}
-                  className="px-4 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold transition-colors"
+                  className="px-4 py-1.5 min-h-[34px] bg-blue-800 hover:bg-blue-900 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
-                  {copiedTikz ? "✓ Copied!" : "Copy TikZ Code"}
+                  {copiedTikz ? "Copied!" : "Copy TikZ Code"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowTikzModal(false)}
-                  className="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold"
+                  className="px-3 py-1.5 min-h-[34px] bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Close
                 </button>

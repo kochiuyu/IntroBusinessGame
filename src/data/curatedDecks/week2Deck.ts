@@ -15,7 +15,6 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 2: Games with Sequential Moves",
           subtitle: "Backward Induction, Credibility, and Timing Advantage",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "When later players can observe and respond, timing changes the game.",
         },

@@ -17,6 +17,8 @@ interface BeamerSlideRendererProps {
   isPrintMode?: boolean;
   /** Hide bottom step-reveal toolbar (used in default full-state web reading mode until user enters Step-by-Step) */
   hideRevealBar?: boolean;
+  /** Calm editorial textbook typography & flattened tonal blocks for normal web reading view (disabled in Presenter Mode & Print/PPTX) */
+  editorialWebMode?: boolean;
   /** Optional CTA shown cleanly at the end of a main deck when an appendix exists */
   appendixCta?: {
     count: number;
@@ -763,35 +765,56 @@ const BeamerListItemView: React.FC<{ item: string | BeamerListItem }> = ({ item 
 const BeamerBlockView: React.FC<{
   block: BeamerContentBlock;
   effectiveStep: number;
-}> = ({ block, effectiveStep }) => {
+  editorialWebMode?: boolean;
+}> = ({ block, effectiveStep, editorialWebMode = false }) => {
   switch (block.kind) {
     case "beamer-title":
       return (
-        <div className="flex flex-col justify-center items-center text-center h-full py-8 sm:py-12 space-y-6 max-w-3xl mx-auto">
-          <div className="text-xs font-medium text-blue-700 dark:text-blue-400 tracking-wide">
-            <span>{block.institute}</span>
-            <span className="mx-2 text-slate-300 dark:text-slate-700" aria-hidden="true">
-              ·
-            </span>
+        <div
+          className={`flex flex-col justify-center items-center text-center max-w-3xl mx-auto ${
+            editorialWebMode ? "py-4 sm:py-6 space-y-5" : "h-full py-8 sm:py-12 space-y-6"
+          }`}
+        >
+          <div className="text-xs font-medium text-blue-800 dark:text-blue-400 tracking-wide">
+            {block.institute && (
+              <>
+                <span>{block.institute}</span>
+                <span className="mx-2 text-stone-300 dark:text-slate-700" aria-hidden="true">
+                  ·
+                </span>
+              </>
+            )}
             <span>{block.term}</span>
           </div>
 
           <div className="space-y-3">
-            <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight leading-[1.14] text-balance">
+            <h1
+              className={`font-serif font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-[1.14] text-balance ${
+                editorialWebMode ? "text-2xl sm:text-4xl" : "text-3xl sm:text-5xl"
+              }`}
+            >
               {block.courseTitle}
             </h1>
-            <p className="text-base sm:text-xl text-slate-600 dark:text-slate-300 font-medium text-balance">
+            <p
+              className={`text-slate-600 dark:text-slate-300 font-medium text-balance ${
+                editorialWebMode ? "text-base sm:text-lg" : "text-base sm:text-xl"
+              }`}
+            >
               {block.subtitle}
             </p>
           </div>
 
-          <div className="w-16 h-px bg-slate-300 dark:bg-slate-700" aria-hidden="true" />
+          <div className="w-16 h-px bg-stone-300 dark:bg-slate-700" aria-hidden="true" />
 
-          <p className="font-serif italic text-lg sm:text-2xl text-slate-800 dark:text-slate-200 leading-snug text-balance max-w-2xl">
+          <p
+            className={`font-serif italic text-slate-800 dark:text-slate-200 leading-snug text-balance max-w-2xl ${
+              editorialWebMode ? "text-base sm:text-xl" : "text-lg sm:text-2xl"
+            }`}
+          >
             {block.hook}
           </p>
 
-          <div className="pt-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+          <div className="pt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
             {block.author}
           </div>
         </div>
@@ -799,17 +822,29 @@ const BeamerBlockView: React.FC<{
 
     case "separator":
       return (
-        <div className="flex flex-col justify-center items-center text-center h-full py-12 space-y-5 max-w-2xl mx-auto">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
+        <div
+          className={`flex flex-col justify-center items-center text-center max-w-2xl mx-auto ${
+            editorialWebMode ? "py-4 sm:py-6 space-y-4" : "h-full py-12 space-y-5"
+          }`}
+        >
+          <div className="text-xs font-medium text-amber-800 dark:text-amber-300">
             Appendix · Independent Revision Material
           </div>
-          <h2 className="font-serif text-3xl sm:text-5xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight text-balance">
+          <h2
+            className={`font-serif font-semibold text-slate-950 dark:text-slate-50 tracking-tight text-balance ${
+              editorialWebMode ? "text-2xl sm:text-3xl" : "text-3xl sm:text-5xl"
+            }`}
+          >
             {block.title}
           </h2>
-          <p className="text-base sm:text-xl text-slate-700 dark:text-slate-300 leading-relaxed text-balance">
+          <p
+            className={`text-slate-700 dark:text-slate-300 leading-relaxed text-balance ${
+              editorialWebMode ? "text-sm sm:text-base" : "text-base sm:text-xl"
+            }`}
+          >
             {block.subtitle}
           </p>
-          <div className="w-14 h-px bg-slate-300 dark:bg-slate-700" aria-hidden="true" />
+          <div className="w-14 h-px bg-stone-300 dark:bg-slate-700" aria-hidden="true" />
           <p className="text-sm text-slate-500 dark:text-slate-400">{block.note}</p>
         </div>
       );
@@ -819,12 +854,19 @@ const BeamerBlockView: React.FC<{
         block.revealAtStep !== undefined && effectiveStep < block.revealAtStep;
       const isAlert = block.tone === "alert";
 
-      const containerTone = isAlert
-        ? "border-amber-200/90 dark:border-amber-800/70 bg-amber-50/75 dark:bg-amber-950/30"
-        : "border-slate-200 dark:border-slate-800 bg-slate-50/75 dark:bg-slate-800/45";
+      const containerTone = editorialWebMode
+        ? isAlert
+          ? "border-amber-200/80 dark:border-amber-800/60 bg-amber-50/55 dark:bg-amber-950/25"
+          : "border-stone-200/80 dark:border-slate-800/80 bg-[#F7F5F0]/80 dark:bg-slate-800/35"
+        : isAlert
+          ? "border-amber-200/90 dark:border-amber-800/70 bg-amber-50/75 dark:bg-amber-950/30"
+          : "border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0]/85 dark:bg-slate-800/45";
       const headerTone = isAlert
         ? "text-amber-900 dark:text-amber-200 border-amber-200/70 dark:border-amber-800/60"
-        : "text-blue-900 dark:text-blue-300 border-slate-200/80 dark:border-slate-700/70";
+        : "text-blue-950 dark:text-blue-300 border-stone-200/80 dark:border-slate-700/60";
+      const proseMeasure = editorialWebMode
+        ? "text-[15px] sm:text-[15.5px] text-slate-800 dark:text-slate-200 leading-[1.72]"
+        : "text-[15px] sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed";
 
       const paragraphs = block.paragraphs ?? [];
       const mathLines = block.mathLines ?? [];
@@ -834,7 +876,9 @@ const BeamerBlockView: React.FC<{
       return (
         <div
           aria-hidden={hidden || undefined}
-          className={`rounded-xl border p-4 sm:p-5 space-y-2.5 h-full transition-all duration-200 ${containerTone} ${
+          className={`rounded-xl border ${
+            editorialWebMode ? "px-5 py-4 sm:px-6 sm:py-5 space-y-3" : "p-4 sm:p-5 space-y-2.5"
+          } h-full transition-all duration-200 ${containerTone} ${
             hidden
               ? "opacity-0 translate-y-1 pointer-events-none select-none"
               : "opacity-100 translate-y-0"
@@ -842,19 +886,19 @@ const BeamerBlockView: React.FC<{
         >
           {block.title && (
             <div
-              className={`font-serif text-base sm:text-lg font-semibold pb-1.5 border-b ${headerTone}`}
+              className={`font-serif text-base sm:text-[17px] font-semibold pb-2 border-b ${headerTone}`}
             >
               {block.title}
             </div>
           )}
 
           {interleave ? (
-            <div className="space-y-2 text-[15px] sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed">
+            <div className={`space-y-2.5 ${proseMeasure}`}>
               {paragraphs.map((p, idx) => (
                 <React.Fragment key={idx}>
                   <p>{p}</p>
                   {mathLines[idx] && (
-                    <div className="py-1 text-center text-slate-900 dark:text-slate-50 font-medium">
+                    <div className="py-1.5 text-center text-slate-950 dark:text-slate-50 font-medium">
                       <MathTex tex={mathLines[idx]} display />
                     </div>
                   )}
@@ -864,14 +908,14 @@ const BeamerBlockView: React.FC<{
           ) : block.mathPosition === "after" ? (
             <>
               {paragraphs.length > 0 && (
-                <div className="space-y-2 text-[15px] sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed">
+                <div className={`space-y-2.5 ${proseMeasure}`}>
                   {paragraphs.map((p, idx) => (
                     <p key={idx}>{p}</p>
                   ))}
                 </div>
               )}
               {mathLines.length > 0 && (
-                <div className="py-1 text-center text-slate-900 dark:text-slate-50 font-medium space-y-1">
+                <div className="py-1.5 text-center text-slate-950 dark:text-slate-50 font-medium space-y-1">
                   {mathLines.map((m, idx) => (
                     <MathTex key={idx} tex={m} display />
                   ))}
@@ -881,14 +925,14 @@ const BeamerBlockView: React.FC<{
           ) : (
             <>
               {mathLines.length > 0 && (
-                <div className="py-1 text-center text-slate-900 dark:text-slate-50 font-medium space-y-1">
+                <div className="py-1.5 text-center text-slate-950 dark:text-slate-50 font-medium space-y-1">
                   {mathLines.map((m, idx) => (
                     <MathTex key={idx} tex={m} display />
                   ))}
                 </div>
               )}
               {paragraphs.length > 0 && (
-                <div className="space-y-2 text-[15px] sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed">
+                <div className={`space-y-2.5 ${proseMeasure}`}>
                   {paragraphs.map((p, idx) => (
                     <p key={idx}>{p}</p>
                   ))}
@@ -905,7 +949,7 @@ const BeamerBlockView: React.FC<{
 
           {block.list && (
             block.list.ordered ? (
-              <ol className="space-y-2 text-[15px] sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed list-decimal pl-5 marker:font-mono marker:font-semibold marker:text-blue-700 dark:marker:text-blue-400">
+              <ol className={`space-y-2 ${proseMeasure} list-decimal pl-5 marker:font-mono marker:font-semibold marker:text-blue-800 dark:marker:text-blue-400`}>
                 {block.list.items.map((item, idx) => (
                   <li key={idx}>
                     <BeamerListItemView item={item} />
@@ -913,7 +957,7 @@ const BeamerBlockView: React.FC<{
                 ))}
               </ol>
             ) : (
-              <ul className="space-y-1.5 text-[15px] sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed list-disc pl-5 marker:text-slate-400 dark:marker:text-slate-500">
+              <ul className={`space-y-1.5 ${proseMeasure} list-disc pl-5 marker:text-stone-400 dark:marker:text-slate-500`}>
                 {block.list.items.map((item, idx) => (
                   <li key={idx}>
                     <BeamerListItemView item={item} />
@@ -924,7 +968,7 @@ const BeamerBlockView: React.FC<{
           )}
 
           {block.callout && (
-            <div className="pt-2 text-center font-serif font-semibold text-lg sm:text-xl text-slate-900 dark:text-slate-50 text-balance">
+            <div className="pt-2 text-center font-serif font-semibold text-lg sm:text-xl text-slate-950 dark:text-slate-50 text-balance">
               {block.callout}
             </div>
           )}
@@ -935,25 +979,40 @@ const BeamerBlockView: React.FC<{
     case "columns":
       return (
         <div
-          className={`grid grid-cols-1 gap-5 items-stretch ${
+          className={`grid grid-cols-1 ${editorialWebMode ? "gap-5 sm:gap-6" : "gap-5"} items-stretch ${
             block.middle ? "md:grid-cols-3" : "md:grid-cols-2"
           }`}
         >
           <div className="space-y-4">
             {block.left.map((child, idx) => (
-              <BeamerBlockView key={idx} block={child} effectiveStep={effectiveStep} />
+              <BeamerBlockView
+                key={idx}
+                block={child}
+                effectiveStep={effectiveStep}
+                editorialWebMode={editorialWebMode}
+              />
             ))}
           </div>
           {block.middle && (
             <div className="space-y-4">
               {block.middle.map((child, idx) => (
-                <BeamerBlockView key={idx} block={child} effectiveStep={effectiveStep} />
+                <BeamerBlockView
+                  key={idx}
+                  block={child}
+                  effectiveStep={effectiveStep}
+                  editorialWebMode={editorialWebMode}
+                />
               ))}
             </div>
           )}
           <div className="space-y-4">
             {block.right.map((child, idx) => (
-              <BeamerBlockView key={idx} block={child} effectiveStep={effectiveStep} />
+              <BeamerBlockView
+                key={idx}
+                block={child}
+                effectiveStep={effectiveStep}
+                editorialWebMode={editorialWebMode}
+              />
             ))}
           </div>
         </div>
@@ -1259,6 +1318,7 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
   onChangeRevealStep,
   isPrintMode = false,
   hideRevealBar = false,
+  editorialWebMode = false,
   appendixCta,
   returnToMainCta,
 }) => {
@@ -1270,29 +1330,46 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
 
   if (isStandaloneTitle) {
     return (
-      <div className="flex flex-col justify-center h-full">
-        <BeamerBlockView block={slide.blocks[0]} effectiveStep={effectiveStep} />
+      <div className={editorialWebMode ? "flex flex-col justify-center" : "flex flex-col justify-center h-full"}>
+        <BeamerBlockView
+          block={slide.blocks[0]}
+          effectiveStep={effectiveStep}
+          editorialWebMode={editorialWebMode}
+        />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col h-full justify-between gap-5">
-      <div className="space-y-5">
+    <div className={`flex flex-col justify-between ${editorialWebMode ? "gap-6" : "h-full gap-5"}`}>
+      <div className={editorialWebMode ? "space-y-6" : "space-y-5"}>
         {/* Clean Editorial Slide Header (Zero-Pill) */}
-        <div className="pb-3 border-b border-slate-200 dark:border-slate-800 space-y-1">
-          <div className="text-xs font-medium text-blue-700 dark:text-blue-400">
-            {slide.sectionTag}
+        {editorialWebMode ? (
+          <div className="space-y-1">
+            <h3 className="font-serif text-[1.4rem] sm:text-[1.68rem] font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-[1.24] text-balance">
+              {slide.title}
+            </h3>
           </div>
-          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight leading-snug text-balance">
-            {slide.title}
-          </h2>
-        </div>
+        ) : (
+          <div className="pb-3 border-b border-stone-200/90 dark:border-slate-800 space-y-1">
+            <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
+              {slide.sectionTag}
+            </div>
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-snug text-balance">
+              {slide.title}
+            </h2>
+          </div>
+        )}
 
         {/* Faithful Beamer Content Flow */}
-        <div className="space-y-5">
+        <div className={editorialWebMode ? "space-y-6" : "space-y-5"}>
           {slide.blocks.map((block, idx) => (
-            <BeamerBlockView key={idx} block={block} effectiveStep={effectiveStep} />
+            <BeamerBlockView
+              key={idx}
+              block={block}
+              effectiveStep={effectiveStep}
+              editorialWebMode={editorialWebMode}
+            />
           ))}
         </div>
       </div>
@@ -1303,7 +1380,7 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
         slide.revealStages &&
         slide.revealStages.length > 1 &&
         onChangeRevealStep && (
-        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="pt-3 border-t border-stone-200/85 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-1.5 flex-wrap">
             {slide.revealStages.map((stage, idx) => {
               const active = idx === revealStep;
@@ -1319,7 +1396,7 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
                       ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border-slate-900 dark:border-slate-100"
                       : completed
                         ? "bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800"
-                        : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700 hover:text-slate-900 dark:hover:text-slate-100"
+                        : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-stone-200/90 dark:border-slate-700 hover:text-slate-900 dark:hover:text-slate-100"
                   }`}
                 >
                   <span className="font-mono tabular-nums mr-1">{idx + 1}.</span>
@@ -1335,14 +1412,14 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
                 <button
                   type="button"
                   onClick={() => onChangeRevealStep(Math.min(maxStep, revealStep + 1))}
-                  className="px-3 py-1 rounded-md bg-blue-700 dark:bg-blue-500 text-white font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
+                  className="px-3 py-1 rounded-md bg-blue-800 dark:bg-blue-500 text-white font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
                 >
                   Reveal Next →
                 </button>
                 <button
                   type="button"
                   onClick={() => onChangeRevealStep(maxStep)}
-                  className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                  className="px-2.5 py-1 rounded-md border border-stone-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Show All
                 </button>
@@ -1351,7 +1428,7 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
               <button
                 type="button"
                 onClick={() => onChangeRevealStep(0)}
-                className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                className="px-2.5 py-1 rounded-md border border-stone-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
               >
                 ↺ Reset Reveal
               </button>
@@ -1362,7 +1439,7 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
 
       {/* Optional Clean Deck-End Transition to/from Appendix */}
       {!isPrintMode && appendixCta && (
-        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
+        <div className="pt-3 border-t border-stone-200/85 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
           <span className="text-slate-500 dark:text-slate-400">
             End of main lesson · {appendixCta.count} optional supplementary slides available
           </span>
@@ -1377,14 +1454,14 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
       )}
 
       {!isPrintMode && returnToMainCta && (
-        <div className="pt-3 border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
+        <div className="pt-3 border-t border-stone-200/85 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
           <span className="text-slate-500 dark:text-slate-400">
             End of optional supplementary slides
           </span>
           <button
             type="button"
             onClick={returnToMainCta.onReturnToMain}
-            className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+            className="px-3 py-1.5 rounded-md border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
           >
             ← Return to Main Deck
           </button>

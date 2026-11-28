@@ -15,7 +15,6 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 0: Course Overview & Strategic Diagnosis",
           subtitle: "Methodological Foundations and the Whole-Course Roadmap",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "Make better decisions when other decision-makers are thinking too.",
         },

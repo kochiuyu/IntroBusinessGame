@@ -169,29 +169,25 @@ export const GameTreeDiagram: React.FC<{
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-xs space-y-0">
-      {/* Header Bar */}
-      <div className="bg-slate-900 text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
-            <span className="text-xs font-bold uppercase tracking-wider text-emerald-300">
-              Interactive Extensive-Form Game Tree
-            </span>
-            <span className="px-2 py-0.5 bg-blue-950 text-blue-200 border border-blue-800 text-xs font-semibold rounded">
-              {preset.badge}
-            </span>
+    <div className="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-2xl overflow-hidden space-y-0">
+      {/* Archival Header Bar */}
+      <div className="bg-[#F7F5F0]/90 dark:bg-slate-950/65 border-b border-stone-200/90 dark:border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-stone-500 dark:text-slate-400">
+            <span className="text-emerald-700 dark:text-emerald-400 font-semibold">Extensive-Form Game Tree</span>
+            <span aria-hidden="true">·</span>
+            <span>{preset.badge}</span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-white mt-1">
+          <h3 className="font-serif text-lg sm:text-xl font-semibold text-slate-950 dark:text-slate-50 leading-snug">
             {preset.name}
           </h3>
-          <p className="text-xs text-slate-300 mt-0.5 max-w-xl">
+          <p className="text-xs text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
             {preset.description}
           </p>
         </div>
 
         {/* Action Controls & Presets */}
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0 flex-wrap">
           <select
             aria-label="Select extensive-form game tree scenario"
             value={selectedPresetId}
@@ -199,7 +195,7 @@ export const GameTreeDiagram: React.FC<{
               setSelectedPresetId(e.target.value);
               setStep(3);
             }}
-            className="text-xs bg-slate-800 text-slate-100 border border-slate-700 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-400 font-medium"
+            className="text-xs bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-stone-300/90 dark:border-slate-700 rounded-lg px-2.5 py-1.5 min-h-[34px] focus:outline-none focus:ring-2 focus:ring-blue-700 font-medium cursor-pointer"
           >
             {PRESETS.map((p) => (
               <option key={p.id} value={p.id}>
@@ -212,28 +208,28 @@ export const GameTreeDiagram: React.FC<{
             <button
               type="button"
               onClick={() => setShowTikzModal(true)}
-              className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition-colors"
+              className="text-xs bg-white dark:bg-slate-900 hover:bg-[#FBF9F5] dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-stone-200/90 dark:border-slate-700 px-3 py-1.5 min-h-[34px] rounded-lg font-medium flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               title="View LaTeX TikZ code for this game tree"
             >
-              <span aria-hidden="true">📐</span> TikZ Code
+              TikZ Code
             </button>
           )}
         </div>
       </div>
 
       {/* Stepper Toolbar */}
-      <div className="bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 border-b border-stone-200/90 dark:border-slate-800 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3">
         {/* Step Buttons */}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
-          <span className="text-slate-600 dark:text-slate-400 mr-1 text-xs uppercase tracking-wider">Solve Step:</span>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+          <span className="text-stone-500 dark:text-slate-400 mr-1 text-xs font-medium">Solve step:</span>
           <button
             type="button"
             aria-pressed={step === 0}
             onClick={() => setStep(0)}
-            className={`px-2.5 py-1 rounded-md transition-colors ${
+            className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
               step === 0
-                ? "bg-slate-800 text-white"
-                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 font-semibold"
+                : "bg-[#F7F5F0]/80 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
             }`}
           >
             0. Unsolved Tree
@@ -242,10 +238,10 @@ export const GameTreeDiagram: React.FC<{
             type="button"
             aria-pressed={step === 1}
             onClick={() => setStep(1)}
-            className={`px-2.5 py-1 rounded-md transition-colors ${
+            className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
               step === 1
-                ? "bg-blue-700 text-white"
-                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                ? "bg-blue-800 dark:bg-blue-600 text-white font-semibold"
+                : "bg-[#F7F5F0]/80 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
             }`}
           >
             1. Prune Node 2 ({preset.player2.split(" ")[0]})
@@ -254,10 +250,10 @@ export const GameTreeDiagram: React.FC<{
             type="button"
             aria-pressed={step === 2}
             onClick={() => setStep(2)}
-            className={`px-2.5 py-1 rounded-md transition-colors ${
+            className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
               step === 2
-                ? "bg-indigo-700 text-white"
-                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                ? "bg-blue-800 dark:bg-blue-600 text-white font-semibold"
+                : "bg-[#F7F5F0]/80 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
             }`}
           >
             2. Fold Back to Node 1 ({preset.player1.split(" ")[0]})
@@ -266,24 +262,24 @@ export const GameTreeDiagram: React.FC<{
             type="button"
             aria-pressed={step === 3}
             onClick={() => setStep(3)}
-            className={`px-2.5 py-1 rounded-md transition-colors ${
+            className={`px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
               step === 3
-                ? "bg-emerald-700 text-white shadow-2xs"
-                : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                ? "bg-emerald-700 dark:bg-emerald-600 text-white font-semibold"
+                : "bg-[#F7F5F0]/80 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
             }`}
           >
-            ★ 3. Full SPNE Outcome
+            3. Full SPNE Outcome
           </button>
         </div>
 
         {/* Legend */}
-        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700 dark:text-slate-300 ml-auto">
+        <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-700 dark:text-slate-300 ml-auto">
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-600" aria-hidden="true"></span>
+            <span className="w-2.5 h-2.5 rounded-sm bg-blue-600" aria-hidden="true"></span>
             <span>{preset.player1} (<MathTex math="u_1" />)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
+            <span className="w-2.5 h-2.5 rounded-sm bg-emerald-600" aria-hidden="true"></span>
             <span>{preset.player2} (<MathTex math="u_2" />)</span>
           </div>
         </div>
@@ -798,17 +794,18 @@ export const GameTreeDiagram: React.FC<{
       </div>
 
       {/* Step Explanation & Backward Induction Breakdown Card */}
-      <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 space-y-3" aria-live="polite">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800/80 pb-2.5">
-          <div className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <span className="w-5 h-5 rounded-full bg-blue-100 dark:bg-blue-900/40 text-blue-800 dark:text-blue-300 flex items-center justify-center text-xs font-mono">
-              {step}
+      <div className="p-4 sm:p-5 bg-[#F7F5F0]/85 dark:bg-slate-950/55 border-t border-stone-200/90 dark:border-slate-800 space-y-3" aria-live="polite">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200/90 dark:border-slate-800 pb-2.5">
+          <div className="text-xs font-semibold text-slate-950 dark:text-slate-100 flex items-center gap-2">
+            <span className="font-mono tabular-nums text-blue-800 dark:text-blue-400">
+              0{step}
             </span>
+            <span aria-hidden="true" className="text-stone-300 dark:text-slate-700">·</span>
             <span>
-              {step === 0 && "Step 0: Initial Extensive-Form Game Tree (Forward Direction)"}
-              {step === 1 && "Step 1: Solve Incumbent's Subgame at Node 2 (Backward Reasoning)"}
-              {step === 2 && "Step 2: Fold Continuation Value to Entrant at Node 1"}
-              {step === 3 && "Step 3: Unique Subgame Perfect Nash Equilibrium (SPNE)"}
+              {step === 0 && "Initial Extensive-Form Game Tree (Forward Direction)"}
+              {step === 1 && "Solve Incumbent's Subgame at Node 2 (Backward Reasoning)"}
+              {step === 2 && "Fold Continuation Value to Entrant at Node 1"}
+              {step === 3 && "Unique Subgame Perfect Nash Equilibrium (SPNE)"}
             </span>
           </div>
 
@@ -817,17 +814,17 @@ export const GameTreeDiagram: React.FC<{
               type="button"
               onClick={() => setStep(Math.max(0, step - 1))}
               disabled={step === 0}
-              className="px-2.5 py-1 text-xs font-semibold rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg bg-white dark:bg-slate-900 border border-stone-300/90 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-[#FBF9F5] dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              ◀ Prev
+              ← Prev
             </button>
             <button
               type="button"
               onClick={() => setStep(Math.min(3, step + 1))}
               disabled={step === 3}
-              className="px-2.5 py-1 text-xs font-semibold rounded bg-slate-900 hover:bg-slate-800 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs"
+              className="px-3 py-1.5 min-h-[34px] text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              Next ▶
+              Next →
             </button>
           </div>
         </div>
@@ -841,18 +838,18 @@ export const GameTreeDiagram: React.FC<{
           )}
 
           {step === 1 && (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <p>
-                <strong>Backward Induction Rule 1:</strong> Always solve the terminal decision node first! At Node 2, {preset.player2} compares their own payoffs:
+                <strong>Backward Induction Rule 1:</strong> Always solve the terminal decision node first. At Node 2, {preset.player2} compares their own payoffs:
               </p>
-              <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-slate-200 dark:border-slate-800 font-mono text-xs text-indigo-950 dark:text-indigo-100 space-y-1">
+              <div className="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200/90 dark:border-slate-800 font-mono text-xs text-slate-900 dark:text-slate-100 space-y-1 tabular-nums">
                 <div>• u₂({preset.node2ActionA}) = <strong>{preset.payoffNode2A[1]}</strong></div>
                 <div>• u₂({preset.node2ActionB}) = <strong>{preset.payoffNode2B[1]}</strong></div>
-                <div className="text-emerald-800 dark:text-emerald-300 font-bold">
+                <div className="text-emerald-800 dark:text-emerald-300 font-semibold pt-1">
                   {preset.payoffNode2A[1] > preset.payoffNode2B[1] ? (
-                    `⇒ ${preset.payoffNode2A[1]} > ${preset.payoffNode2B[1]}: Rational choice is ${preset.node2ActionA}. We prune ${preset.node2ActionB}!`
+                    `⇒ ${preset.payoffNode2A[1]} > ${preset.payoffNode2B[1]}: Rational choice is ${preset.node2ActionA}. Prune ${preset.node2ActionB}.`
                   ) : (
-                    `⇒ ${preset.payoffNode2B[1]} > ${preset.payoffNode2A[1]}: Rational choice is ${preset.node2ActionB}. We prune ${preset.node2ActionA}!`
+                    `⇒ ${preset.payoffNode2B[1]} > ${preset.payoffNode2A[1]}: Rational choice is ${preset.node2ActionB}. Prune ${preset.node2ActionA}.`
                   )}
                 </div>
               </div>
@@ -863,18 +860,18 @@ export const GameTreeDiagram: React.FC<{
           )}
 
           {step === 2 && (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <p>
                 <strong>Backward Induction Rule 2:</strong> Fold back the continuation payoff. {preset.player1} looks forward and knows that choosing <em>{preset.node1ActionA}</em> will trigger <em>{incumbentOptimalAction === "A" ? preset.node2ActionA : preset.node2ActionB}</em>, resulting in continuation payoff <strong>{entrantPayoffIfActionA}</strong>.
               </p>
-              <div className="bg-white dark:bg-slate-900 p-2.5 rounded border border-slate-200 dark:border-slate-800 font-mono text-xs text-blue-950 dark:text-blue-100 space-y-1">
+              <div className="bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200/90 dark:border-slate-800 font-mono text-xs text-slate-900 dark:text-slate-100 space-y-1 tabular-nums">
                 <div>• If {preset.node1ActionA}: u₁ = <strong>{entrantPayoffIfActionA}</strong> (anticipating Node 2 subgame reaction)</div>
                 <div>• If {preset.node1ActionB}: u₁ = <strong>{entrantPayoffIfActionB}</strong></div>
-                <div className="text-blue-800 dark:text-blue-300 font-bold">
+                <div className="text-blue-800 dark:text-blue-300 font-semibold pt-1">
                   {entrantPayoffIfActionA >= entrantPayoffIfActionB ? (
-                    `⇒ ${entrantPayoffIfActionA} > ${entrantPayoffIfActionB}: Rational choice is ${preset.node1ActionA}. Pruning ${preset.node1ActionB}!`
+                    `⇒ ${entrantPayoffIfActionA} > ${entrantPayoffIfActionB}: Rational choice is ${preset.node1ActionA}. Prune ${preset.node1ActionB}.`
                   ) : (
-                    `⇒ ${entrantPayoffIfActionB} > ${entrantPayoffIfActionA}: Rational choice is ${preset.node1ActionB}. Pruning ${preset.node1ActionA}!`
+                    `⇒ ${entrantPayoffIfActionB} > ${entrantPayoffIfActionA}: Rational choice is ${preset.node1ActionB}. Prune ${preset.node1ActionA}.`
                   )}
                 </div>
               </div>
@@ -882,17 +879,17 @@ export const GameTreeDiagram: React.FC<{
           )}
 
           {step === 3 && (
-            <div className="space-y-2">
-              <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-lg text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm">
+            <div className="space-y-2.5">
+              <div className="p-3.5 bg-emerald-50/75 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-900/60 rounded-lg text-emerald-950 dark:text-emerald-100 text-xs sm:text-sm">
                 <strong>Subgame Perfect Nash Equilibrium (SPNE): </strong>
                 <span className="font-mono font-bold">
                   ({entrantOptimalAction === "A" ? preset.node1ActionA : preset.node1ActionB}, {incumbentOptimalAction === "A" ? preset.node2ActionA : preset.node2ActionB})
                 </span>
-                <span className="ml-2 font-mono text-emerald-900 dark:text-emerald-200">
+                <span className="ml-2 font-mono tabular-nums text-emerald-900 dark:text-emerald-200">
                   yielding Payoffs ({entrantOptimalAction === "A" ? (incumbentOptimalAction === "A" ? preset.payoffNode2A[0] : preset.payoffNode2B[0]) : preset.payoffNode1B[0]}, {entrantOptimalAction === "A" ? (incumbentOptimalAction === "A" ? preset.payoffNode2A[1] : preset.payoffNode2B[1]) : preset.payoffNode1B[1]}) {preset.unit}
                 </span>
               </div>
-              <p className="text-xs text-slate-700 dark:text-slate-300 font-medium bg-white dark:bg-slate-900 p-3 rounded border border-slate-200 dark:border-slate-800">
+              <p className="text-xs text-slate-700 dark:text-slate-300 font-medium bg-white dark:bg-slate-900 p-3 rounded-lg border border-stone-200/90 dark:border-slate-800">
                 <strong>Executive Takeaway: </strong>{preset.executiveTakeaway}
               </p>
             </div>
@@ -903,24 +900,24 @@ export const GameTreeDiagram: React.FC<{
       {/* TikZ Code Modal */}
       {showTikzModal && (
         <div
-          className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="gametree-tikz-modal-title"
         >
-          <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl max-w-2xl w-full border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="p-4 bg-slate-900 text-white flex items-center justify-between">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full border border-stone-200/90 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="px-5 py-4 bg-[#FBF9F5] dark:bg-slate-900 border-b border-stone-200/90 dark:border-slate-800 flex items-center justify-between">
               <div>
-                <h4 id="gametree-tikz-modal-title" className="font-bold text-sm">
+                <h4 id="gametree-tikz-modal-title" className="font-serif font-semibold text-base text-slate-950 dark:text-slate-50">
                   LaTeX TikZ Game Tree Generator
                 </h4>
-                <p className="text-xs text-slate-300">Copy &amp; compile directly in Overleaf or LaTeX Beamer</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">Copy &amp; compile directly in Overleaf or LaTeX Beamer</p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowTikzModal(false)}
                 aria-label="Close LaTeX modal"
-                className="text-slate-300 hover:text-white text-lg font-bold px-2 py-1"
+                className="text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white text-sm font-semibold px-2.5 py-1.5 rounded-lg hover:bg-stone-200/60 dark:hover:bg-slate-800 cursor-pointer"
               >
                 ✕
               </button>
@@ -930,22 +927,22 @@ export const GameTreeDiagram: React.FC<{
               <pre className="whitespace-pre-wrap">{tikzCode}</pre>
             </div>
 
-            <div className="p-3 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <span className="text-xs text-slate-600 dark:text-slate-400 font-sans">
-                {copiedTikz ? "✓ Copied to clipboard!" : "Ready to paste into LaTeX document"}
+            <div className="px-5 py-3.5 bg-[#F7F5F0]/90 dark:bg-slate-900 border-t border-stone-200/90 dark:border-slate-800 flex items-center justify-between gap-2">
+              <span className="text-xs text-stone-600 dark:text-slate-400 font-sans">
+                {copiedTikz ? "Copied to clipboard" : "Ready to paste into LaTeX document"}
               </span>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={copyTikz}
-                  className="px-4 py-1.5 bg-blue-700 hover:bg-blue-800 text-white rounded-lg text-xs font-semibold transition-colors"
+                  className="px-4 py-1.5 min-h-[36px] bg-blue-800 hover:bg-blue-900 dark:bg-blue-600 dark:hover:bg-blue-500 text-white rounded-lg text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  {copiedTikz ? "✓ Copied!" : "Copy TikZ Code"}
+                  {copiedTikz ? "Copied" : "Copy TikZ Code"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowTikzModal(false)}
-                  className="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-semibold"
+                  className="px-3.5 py-1.5 min-h-[36px] bg-white dark:bg-slate-800 hover:bg-stone-100 dark:hover:bg-slate-700 border border-stone-200/90 dark:border-slate-700 text-slate-800 dark:text-slate-200 rounded-lg text-xs font-medium cursor-pointer"
                 >
                   Close
                 </button>

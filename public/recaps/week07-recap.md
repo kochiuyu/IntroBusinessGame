@@ -4,7 +4,7 @@
 **Course Level:** Executive Master & MBA  
 **Academic Term:** Semester 2026–27 Term 1  
 **Motto:** *"When values are private, auction rules shape what bidders reveal and how aggressively they compete."*  
-**Instructor:** Prof. Chiu Yu Ko, CUHK Business School  
+**Instructor:** Prof. Chiu Yu Ko  
 
 ---
 

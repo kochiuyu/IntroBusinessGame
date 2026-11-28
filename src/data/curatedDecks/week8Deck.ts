@@ -15,7 +15,6 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 8: Auctions Part 2",
           subtitle: "Smart Auction Design for Sellers, Buyers, and Platforms",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "The designer chooses rules that shape entry, information, allocation, payment, and trust.",
         },

@@ -2,7 +2,7 @@
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
 **Lecture:** Week 6  
-**Instructor:** Prof. Chiu Yu Ko, CUHK Business School  
+**Instructor:** Prof. Chiu Yu Ko  
 **Academic Term:** Semester 2026–27 Term 1  
 **Core Maxim:** *"Future interaction can change what is rational today."*  
 **Chinese Maxim:** *未來的策略互動，能夠從根本上改變今天的理性選擇。*

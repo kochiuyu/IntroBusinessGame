@@ -13,6 +13,7 @@ import {
   PresenterSectionOutline,
   buildDeckOutlineSections,
 } from "./PresenterSectionOutline";
+import { ExportPptxModal } from "./ExportPptxModal";
 
 interface PresenterModeModalProps {
   week: WeekPresentationSource | null;
@@ -80,10 +81,10 @@ const SlideCanvasContent: React.FC<{
       return (
         <div className="flex flex-col justify-center h-full space-y-6 py-4">
           <div className="space-y-3">
-            <div className="text-xs sm:text-sm font-semibold uppercase tracking-widest text-blue-700 dark:text-blue-400">
+            <div className="text-xs sm:text-sm font-medium text-blue-800 dark:text-blue-400">
               {slide.sectionTag}
             </div>
-            <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight leading-[1.12] text-balance max-w-4xl">
+            <h1 className="font-serif text-3xl sm:text-5xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-[1.12] text-balance max-w-4xl">
               {slide.title}
             </h1>
             <p className="text-lg sm:text-xl text-slate-600 dark:text-slate-400 font-medium">
@@ -94,8 +95,8 @@ const SlideCanvasContent: React.FC<{
             </div>
           </div>
 
-          <div className="pt-5 border-t border-slate-200 dark:border-slate-800 space-y-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div className="pt-5 border-t border-stone-200/90 dark:border-slate-800 space-y-3">
+            <div className="text-xs font-medium text-stone-500 dark:text-slate-400">
               Session Roadmap · Core Analytical Concepts
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-2">
@@ -104,7 +105,7 @@ const SlideCanvasContent: React.FC<{
                   key={idx}
                   className="flex items-baseline gap-2.5 text-sm sm:text-[15px] text-slate-800 dark:text-slate-200"
                 >
-                  <span className="font-mono tabular-nums text-xs font-semibold text-blue-700 dark:text-blue-400 shrink-0">
+                  <span className="font-mono tabular-nums text-xs font-semibold text-blue-800 dark:text-blue-400 shrink-0">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                   <span>{concept}</span>
@@ -119,10 +120,10 @@ const SlideCanvasContent: React.FC<{
       return (
         <div className="flex flex-col justify-center h-full space-y-7 py-2">
           <div className="space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-widest text-blue-700 dark:text-blue-400">
+            <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
               {slide.sectionTag}
             </div>
-            <blockquote className="font-serif italic text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-50 leading-snug text-balance">
+            <blockquote className="font-serif italic text-2xl sm:text-3xl font-semibold text-slate-950 dark:text-slate-50 leading-snug text-balance">
               “{slide.academicTakeaway}”
             </blockquote>
             {slide.chineseTakeaway && (
@@ -133,7 +134,7 @@ const SlideCanvasContent: React.FC<{
           </div>
 
           {slide.executiveSummary.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-stone-200/90 dark:border-slate-800">
               {slide.executiveSummary.map((point, idx) => {
                 const colonIdx = point.indexOf(":");
                 const lead = colonIdx > 0 && colonIdx < 48 ? point.slice(0, colonIdx) : `Pillar ${idx + 1}`;
@@ -141,13 +142,13 @@ const SlideCanvasContent: React.FC<{
                 return (
                   <div
                     key={idx}
-                    className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 space-y-1.5"
+                    className="rounded-xl border border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0]/85 dark:bg-slate-800/40 p-4 space-y-1.5"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="font-mono tabular-nums text-xs font-bold text-blue-700 dark:text-blue-400">
+                      <span className="font-mono tabular-nums text-xs font-bold text-blue-800 dark:text-blue-400">
                         0{idx + 1}
                       </span>
-                      <h3 className="font-serif text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 leading-snug">
+                      <h3 className="font-serif text-sm sm:text-base font-semibold text-slate-950 dark:text-slate-100 leading-snug">
                         {lead}
                       </h3>
                     </div>
@@ -166,10 +167,10 @@ const SlideCanvasContent: React.FC<{
       return (
         <div className="flex flex-col h-full space-y-4">
           <div className="space-y-1">
-            <div className="text-xs font-semibold uppercase tracking-widest text-blue-700 dark:text-blue-400">
+            <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
               {slide.sectionTag}
             </div>
-            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight">
               {slide.title}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
@@ -187,12 +188,12 @@ const SlideCanvasContent: React.FC<{
     case "markdown-section":
       return (
         <div className="flex flex-col h-full space-y-4">
-          <div className="pb-3 border-b border-slate-200 dark:border-slate-800 flex items-baseline justify-between gap-4">
+          <div className="pb-3 border-b border-stone-200/90 dark:border-slate-800 flex items-baseline justify-between gap-4">
             <div className="space-y-1 min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-widest text-blue-700 dark:text-blue-400">
+              <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
                 {slide.sectionTag}
               </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight leading-snug">
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-snug">
                 {slide.title}
               </h2>
             </div>
@@ -212,11 +213,11 @@ const SlideCanvasContent: React.FC<{
     case "intuition-math":
       return (
         <div className="flex flex-col h-full space-y-5">
-          <div className="pb-3 border-b border-slate-200 dark:border-slate-800 space-y-1">
-            <div className="text-xs font-semibold uppercase tracking-widest text-blue-700 dark:text-blue-400">
+          <div className="pb-3 border-b border-stone-200/90 dark:border-slate-800 space-y-1">
+            <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
               {slide.sectionTag}
             </div>
-            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight">
               {slide.title}
             </h2>
           </div>
@@ -225,22 +226,22 @@ const SlideCanvasContent: React.FC<{
             {slide.pairs.map((pair) => (
               <div
                 key={pair.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-4 sm:p-5 space-y-3"
+                className="rounded-xl border border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0]/85 dark:bg-slate-800/40 p-4 sm:p-5 space-y-3"
               >
-                <h3 className="font-serif text-lg font-semibold text-slate-900 dark:text-slate-100">
+                <h3 className="font-serif text-lg font-semibold text-slate-950 dark:text-slate-100">
                   {pair.conceptTitle}
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                   <div className="space-y-2">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    <div className="text-xs font-medium text-stone-500 dark:text-slate-400">
                       Managerial Intuition
                     </div>
                     <p className="text-sm sm:text-[15px] text-slate-800 dark:text-slate-200 leading-relaxed">
                       {pair.managerialIntuition}
                     </p>
                   </div>
-                  <div className="space-y-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 p-3.5">
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+                  <div className="space-y-2 rounded-lg bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-700/80 p-3.5">
+                    <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
                       Formal Representation
                     </div>
                     <div className="overflow-x-auto py-1 text-slate-900 dark:text-slate-100">
@@ -251,7 +252,7 @@ const SlideCanvasContent: React.FC<{
                     </p>
                   </div>
                 </div>
-                <div className="pt-2 border-t border-slate-200/80 dark:border-slate-700/70 text-xs text-amber-800 dark:text-amber-300">
+                <div className="pt-2 border-t border-stone-200/80 dark:border-slate-700/70 text-xs text-amber-800 dark:text-amber-300">
                   <span className="font-semibold">Common Executive Trap: </span>
                   {pair.commonTrap}
                 </div>
@@ -265,10 +266,10 @@ const SlideCanvasContent: React.FC<{
       return (
         <div className="flex flex-col h-full space-y-4">
           <div className="space-y-1">
-            <div className="text-xs font-semibold uppercase tracking-widest text-blue-700 dark:text-blue-400">
+            <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
               {slide.sectionTag}
             </div>
-            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight">
               {slide.title}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
@@ -286,11 +287,11 @@ const SlideCanvasContent: React.FC<{
       const showAnswer = isPrintMode || caseSolutionRevealed;
       return (
         <div className="flex flex-col h-full space-y-4">
-          <div className="pb-3 border-b border-slate-200 dark:border-slate-800 space-y-1">
-            <div className="text-xs font-semibold uppercase tracking-widest text-blue-700 dark:text-blue-400">
+          <div className="pb-3 border-b border-stone-200/90 dark:border-slate-800 space-y-1">
+            <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
               {slide.sectionTag}
             </div>
-            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
+            <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight">
               {ca.title}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
@@ -303,8 +304,8 @@ const SlideCanvasContent: React.FC<{
               <p className="text-sm sm:text-[15px] text-slate-800 dark:text-slate-200 leading-relaxed">
                 {ca.scenario}
               </p>
-              <div className="rounded-xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/60 dark:bg-blue-950/40 p-3.5 space-y-1">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+              <div className="rounded-xl border border-blue-200/90 dark:border-blue-800/80 bg-blue-50/55 dark:bg-blue-950/35 p-3.5 space-y-1">
+                <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
                   Boardroom Discussion Prompt
                 </div>
                 <p className="text-sm font-medium text-slate-900 dark:text-slate-100 leading-snug">
@@ -314,21 +315,21 @@ const SlideCanvasContent: React.FC<{
             </div>
 
             {ca.matrix && (
-              <div className="lg:col-span-5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 p-3.5 space-y-2">
-                <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+              <div className="lg:col-span-5 rounded-xl border border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0]/85 dark:bg-slate-800/40 p-3.5 space-y-2">
+                <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
                   Payoff Matrix ({ca.matrix.player1} vs. {ca.matrix.player2})
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-xs border-collapse font-mono tabular-nums">
                     <thead>
                       <tr>
-                        <th className="p-2 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-left text-slate-600 dark:text-slate-300">
+                        <th className="p-2 border border-stone-200/90 dark:border-slate-700 bg-[#FBF9F5] dark:bg-slate-800 text-left text-slate-600 dark:text-slate-300">
                           {ca.matrix.player1} \ {ca.matrix.player2}
                         </th>
                         {ca.matrix.actions.map((act, j) => (
                           <th
                             key={j}
-                            className="p-2 border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-center text-slate-800 dark:text-slate-100"
+                            className="p-2 border border-stone-200/90 dark:border-slate-700 bg-[#FBF9F5] dark:bg-slate-800 text-center text-slate-800 dark:text-slate-100"
                           >
                             {act}
                           </th>
@@ -338,13 +339,13 @@ const SlideCanvasContent: React.FC<{
                     <tbody>
                       {ca.matrix.actions.map((rowAct, i) => (
                         <tr key={i}>
-                          <td className="p-2 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 font-semibold text-slate-800 dark:text-slate-100">
+                          <td className="p-2 border border-stone-200/90 dark:border-slate-700 bg-[#FBF9F5]/80 dark:bg-slate-900 font-semibold text-slate-800 dark:text-slate-100">
                             {rowAct}
                           </td>
                           {ca.matrix!.payoffs[i].map((cell, j) => (
                             <td
                               key={j}
-                              className="p-2 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-center text-slate-900 dark:text-slate-100"
+                              className="p-2 border border-stone-200/90 dark:border-slate-700 bg-white dark:bg-slate-950 text-center text-slate-900 dark:text-slate-100"
                             >
                               ({cell[0]}, {cell[1]})
                             </td>
@@ -364,9 +365,9 @@ const SlideCanvasContent: React.FC<{
               <button
                 type="button"
                 onClick={onToggleCaseSolution}
-                className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                className={`min-h-[38px] px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   showAnswer
-                    ? "border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                    ? "border border-stone-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
                     : "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:opacity-90"
                 }`}
               >
@@ -397,10 +398,10 @@ const SlideCanvasContent: React.FC<{
       return (
         <div className="flex flex-col justify-center h-full space-y-6 py-4">
           <div className="space-y-2">
-            <div className="text-xs font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">
+            <div className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
               {slide.sectionTag}
             </div>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-slate-900 dark:text-slate-50 tracking-tight">
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight">
               {slide.title}
             </h2>
             {slide.academicTakeaway && (
@@ -411,14 +412,14 @@ const SlideCanvasContent: React.FC<{
           </div>
 
           {slide.businessCases.length > 0 && (
-            <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <div className="pt-4 border-t border-stone-200/90 dark:border-slate-800 space-y-2.5">
+              <div className="text-xs font-medium text-stone-500 dark:text-slate-400">
                 Real-World Applications Covered
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm text-slate-700 dark:text-slate-300">
                 {slide.businessCases.map((bc, idx) => (
                   <div key={idx} className="flex items-baseline gap-2">
-                    <span className="text-blue-700 dark:text-blue-400 font-bold">·</span>
+                    <span className="text-blue-800 dark:text-blue-400 font-bold">·</span>
                     <span>{bc}</span>
                   </div>
                 ))}
@@ -432,7 +433,7 @@ const SlideCanvasContent: React.FC<{
                 <button
                   type="button"
                   onClick={onJumpToLab}
-                  className="px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+                  className="min-h-[38px] px-4 py-2 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
                 >
                   Open Interactive Lab →
                 </button>
@@ -441,7 +442,7 @@ const SlideCanvasContent: React.FC<{
                 <button
                   type="button"
                   onClick={onJumpToQuiz}
-                  className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="min-h-[38px] px-4 py-2 rounded-lg border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer"
                 >
                   Practice Quizzes →
                 </button>
@@ -450,7 +451,7 @@ const SlideCanvasContent: React.FC<{
                 <button
                   type="button"
                   onClick={onPresentNextWeek}
-                  className="px-4 py-2 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 text-xs font-semibold hover:bg-blue-100/70 dark:hover:bg-blue-900/50 transition-colors cursor-pointer"
+                  className="min-h-[38px] px-4 py-2 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 text-xs font-semibold hover:bg-blue-100/70 dark:hover:bg-blue-900/50 transition-colors cursor-pointer"
                 >
                   Present Week {slide.weekId + 1} →
                 </button>
@@ -580,6 +581,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
   const [showGrid, setShowGrid] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showExportPdfModal, setShowExportPdfModal] = useState(false);
+  const [showExportPptxModal, setShowExportPptxModal] = useState(false);
   const [pdfExportScope, setPdfExportScope] = useState<"complete" | "main" | "appendix">("complete");
   const [pdfIncludeNotes, setPdfIncludeNotes] = useState(false);
   const [isPreparingPdf, setIsPreparingPdf] = useState(false);
@@ -640,6 +642,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
     setRevealStep(0);
     setShowGrid(false);
     setShowExportPdfModal(false);
+    setShowExportPptxModal(false);
     setPdfExportScope(deck.appendixSlides.length > 0 ? "complete" : "main");
     setCaseSolutionRevealed(false);
     setElapsedSeconds(0);
@@ -839,7 +842,15 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
   const openExportPdfDialog = useCallback(() => {
     setShowShortcuts(false);
     setShowGrid(false);
+    setShowExportPptxModal(false);
     setShowExportPdfModal(true);
+  }, []);
+
+  const openExportPptxDialog = useCallback(() => {
+    setShowShortcuts(false);
+    setShowGrid(false);
+    setShowExportPdfModal(false);
+    setShowExportPptxModal(true);
   }, []);
 
   const executeExportPdf = useCallback(async () => {
@@ -887,7 +898,9 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
 
       if (e.key === "Escape") {
         e.preventDefault();
-        if (showExportPdfModal) {
+        if (showExportPptxModal) {
+          setShowExportPptxModal(false);
+        } else if (showExportPdfModal) {
           setShowExportPdfModal(false);
         } else if (showShortcuts) {
           setShowShortcuts(false);
@@ -899,6 +912,10 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
           }
           onClose();
         }
+        return;
+      }
+
+      if (showExportPptxModal) {
         return;
       }
 
@@ -951,6 +968,9 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
       } else if (e.key.toLowerCase() === "p") {
         e.preventDefault();
         openExportPdfDialog();
+      } else if (e.key.toLowerCase() === "x") {
+        e.preventDefault();
+        openExportPptxDialog();
       } else if (
         !e.ctrlKey &&
         !e.metaKey &&
@@ -977,6 +997,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
     showGrid,
     showShortcuts,
     showExportPdfModal,
+    showExportPptxModal,
     slides.length,
     maxRevealStep,
     outlineSections,
@@ -986,6 +1007,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
     goPrevSlideDirect,
     toggleFullscreen,
     openExportPdfDialog,
+    openExportPptxDialog,
     executeExportPdf,
     onClose,
   ]);
@@ -1013,10 +1035,10 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-label={`Presenter Mode: Week ${week.id} — ${week.title}`}
-        className="presenter-screen-only fixed inset-0 z-50 flex flex-col bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 animate-fadeIn"
+        className="presenter-screen-only fixed inset-0 z-50 flex flex-col bg-[#F3EFE8] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 animate-fadeIn"
       >
         {/* TOP PRESENTER HUD */}
-        <header className="h-12 px-3 sm:px-5 border-b border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs flex items-center justify-between gap-3 shrink-0">
+        <header className="h-12 px-3 sm:px-5 border-b border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5]/95 dark:bg-slate-900/95 backdrop-blur-xs flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -1026,15 +1048,15 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 }
                 onClose();
               }}
-              className="px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="px-2.5 py-1 rounded-md border border-stone-200/90 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               ← Exit
             </button>
             <div className="hidden sm:flex items-center gap-2 text-xs min-w-0">
-              <span className="font-mono font-semibold text-blue-700 dark:text-blue-400 shrink-0">
+              <span className="font-mono font-semibold text-blue-800 dark:text-blue-400 shrink-0">
                 W{week.id}
               </span>
-              <span className="text-slate-300 dark:text-slate-700">/</span>
+              <span className="text-stone-300 dark:text-slate-700">/</span>
               <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
                 {week.title}
               </span>
@@ -1044,7 +1066,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               <div
                 role="tablist"
                 aria-label="Presentation deck sections"
-                className="flex items-center gap-0.5 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-medium shrink-0"
+                className="flex items-center gap-0.5 p-0.5 rounded-lg bg-[#F7F5F0] dark:bg-slate-800 border border-stone-200/90 dark:border-slate-700 text-[11px] font-medium shrink-0"
               >
                 <button
                   type="button"
@@ -1056,8 +1078,8 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                   }}
                   className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     activeDeckSection === "main"
-                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                      ? "bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 border border-stone-200/80 dark:border-slate-700 font-semibold"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent"
                   }`}
                 >
                   Main ({deck.mainSlides.length})
@@ -1072,8 +1094,8 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                   }}
                   className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     activeDeckSection === "appendix"
-                      ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-50 shadow-xs font-semibold"
-                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                      ? "bg-white dark:bg-slate-900 text-slate-950 dark:text-slate-50 border border-stone-200/80 dark:border-slate-700 font-semibold"
+                      : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent"
                   }`}
                 >
                   Appendix ({deck.appendixSlides.length})
@@ -1085,12 +1107,12 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
           {/* Right Presenter Controls */}
           <div className="flex items-center gap-1.5 shrink-0">
             {/* Lecture Timer */}
-            <div className="hidden md:flex items-center rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-[11px] font-mono tabular-nums overflow-hidden">
+            <div className="hidden md:flex items-center rounded-md border border-stone-200/90 dark:border-slate-700 bg-[#F7F5F0] dark:bg-slate-800/70 text-[11px] font-mono tabular-nums overflow-hidden">
               <button
                 type="button"
                 onClick={() => setTimerRunning((prev) => !prev)}
                 title="Toggle Lecture Timer (T)"
-                className="px-2 py-1 flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="px-2 py-1 flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:bg-stone-200/60 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <span aria-hidden="true" className="text-[10px] text-slate-500 dark:text-slate-400">
                   {timerRunning ? "⏸" : "▶"}
@@ -1102,7 +1124,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 onClick={() => setElapsedSeconds(0)}
                 title="Reset Timer"
                 aria-label="Reset lecture timer"
-                className="px-1.5 py-1 border-l border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
+                className="px-1.5 py-1 border-l border-stone-200/90 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
               >
                 ↺
               </button>
@@ -1117,7 +1139,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                 laserActive
                   ? "bg-rose-600 text-white border-rose-600"
-                  : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  : "border-stone-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
               }`}
             >
               <svg
@@ -1145,7 +1167,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
                 showSpeakerNotes
                   ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border-slate-900 dark:border-slate-100"
-                  : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  : "border-stone-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
               }`}
             >
               Notes
@@ -1160,7 +1182,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer ${
                 showGrid
                   ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border-slate-900 dark:border-slate-100"
-                  : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  : "border-stone-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
               }`}
             >
               Grid
@@ -1172,7 +1194,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               onClick={onToggleTheme}
               title={`Switch to ${theme === "dark" ? "light" : "dark"} stage`}
               aria-label="Toggle light or dark stage theme"
-              className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-2 py-1 rounded-md border border-stone-200/90 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 cursor-pointer"
             >
               {theme === "dark" ? "☀" : "☾"}
             </button>
@@ -1187,8 +1209,8 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               title={`Export Week ${week.id} to PDF (P)`}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 showExportPdfModal
-                  ? "bg-blue-700 text-white border-blue-700"
-                  : "border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  ? "bg-blue-800 text-white border-blue-800"
+                  : "border-stone-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
               }`}
             >
               <svg
@@ -1206,8 +1228,40 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 <path d="M12 18v-6" />
                 <path d="m9 15 3 3 3-3" />
               </svg>
-              <span className="xl:hidden">Export PDF</span>
-              <span className="hidden xl:inline">Export Week to PDF</span>
+              <span>PDF</span>
+            </button>
+
+            {/* Export Week to PowerPoint (.pptx) */}
+            <button
+              type="button"
+              onClick={openExportPptxDialog}
+              aria-haspopup="dialog"
+              aria-expanded={showExportPptxModal}
+              aria-label={`Export Week ${week.id} to PowerPoint (.pptx)`}
+              title={`Export Week ${week.id} to PowerPoint .pptx (X)`}
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                showExportPptxModal
+                  ? "bg-amber-700 text-white border-amber-700"
+                  : "border-amber-200/90 dark:border-amber-800/70 bg-amber-50/70 dark:bg-amber-950/35 text-amber-900 dark:text-amber-300 hover:bg-amber-100/80 dark:hover:bg-amber-950/60"
+              }`}
+            >
+              <svg
+                className="w-3.5 h-3.5 shrink-0"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M8 21h8" />
+                <path d="M12 17v4" />
+                <path d="M9.5 13V7h2.7a2 2 0 1 1 0 4H9.5" />
+              </svg>
+              <span className="xl:hidden">PPTX</span>
+              <span className="hidden xl:inline">Export PPTX</span>
             </button>
 
             {/* Browser Fullscreen */}
@@ -1216,7 +1270,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               onClick={() => void toggleFullscreen()}
               title="Toggle Browser Fullscreen (F)"
               aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
-              className="hidden sm:inline-flex px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="hidden sm:inline-flex px-2 py-1 rounded-md border border-stone-200/90 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 cursor-pointer"
             >
               {isFullscreen ? "⤢" : "⛶"}
             </button>
@@ -1227,7 +1281,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               onClick={() => setShowShortcuts((prev) => !prev)}
               title="Keyboard Shortcuts (?)"
               aria-label="Show keyboard shortcuts"
-              className="px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              className="px-2 py-1 rounded-md border border-stone-200/90 dark:border-slate-700 text-xs font-mono font-semibold text-slate-600 dark:text-slate-400 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 cursor-pointer"
             >
               ?
             </button>
@@ -1258,7 +1312,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               ref={stageRef}
               onPointerMove={handleStagePointerMove}
               onPointerLeave={() => setLaserPos((prev) => ({ ...prev, visible: false }))}
-              className={`relative w-full max-w-5xl h-full max-h-[760px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-lg flex flex-col overflow-hidden ${
+              className={`relative w-full max-w-5xl h-full max-h-[760px] bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col overflow-hidden ${
                 laserActive ? "cursor-none" : ""
               }`}
             >
@@ -1312,7 +1366,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               </div>
 
               {/* Subtle Slide Footer Branding */}
-              <div className="px-6 sm:px-10 py-2.5 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
+              <div className="px-6 sm:px-10 py-2.5 border-t border-stone-200/80 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-stone-400 dark:text-slate-500 shrink-0">
                 <span className="truncate">
                   Strategic Game Theory · Week {week.id}: {week.title}
                 </span>
@@ -1343,11 +1397,11 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
           {showSpeakerNotes && (
             <aside
               aria-label="Instructor Speaker Notes"
-              className="w-full lg:w-80 xl:w-96 max-h-[38vh] lg:max-h-none border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col shrink-0 overflow-hidden animate-fadeIn"
+              className="w-full lg:w-80 xl:w-96 max-h-[38vh] lg:max-h-none border-t lg:border-t-0 lg:border-l border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5] dark:bg-slate-900 flex flex-col shrink-0 overflow-hidden animate-fadeIn"
             >
-              <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <div className="px-4 py-3 border-b border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-2">
                 <div>
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+                  <div className="text-xs font-semibold text-blue-800 dark:text-blue-400">
                     Instructor Speaker Notes
                   </div>
                   <div className="text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
@@ -1366,8 +1420,8 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
 
               <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
                 <div className="space-y-2">
-                  <div className="text-[10.5px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Talking Points
+                  <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
+                    Talking points
                   </div>
                   <ul className="space-y-2 text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-4">
                     {currentSlide.speakerNotes.talkingPoints.map((tp, i) => (
@@ -1377,9 +1431,9 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 </div>
 
                 {currentSlide.speakerNotes.bilingualCue && (
-                  <div className="rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-3 space-y-1">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Bilingual Anchor
+                  <div className="rounded-lg bg-white dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-700/80 p-3 space-y-1">
+                    <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
+                      Bilingual anchor
                     </div>
                     <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
                       {currentSlide.speakerNotes.bilingualCue}
@@ -1389,8 +1443,8 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
 
                 {currentSlide.speakerNotes.pitfallAlert && (
                   <div className="rounded-lg bg-amber-50/80 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70 p-3 space-y-1">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                      Classroom Alert
+                    <div className="text-[11px] font-medium text-amber-800 dark:text-amber-300">
+                      Classroom alert
                     </div>
                     <p className="text-amber-950 dark:text-amber-200 leading-relaxed">
                       {currentSlide.speakerNotes.pitfallAlert}
@@ -1399,16 +1453,16 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 )}
 
                 {nextSlide && (
-                  <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Up Next · Slide {currentIndex + 2}
+                  <div className="pt-3 border-t border-stone-200/90 dark:border-slate-800 space-y-1.5">
+                    <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
+                      Up next · Slide {currentIndex + 2}
                     </div>
                     <button
                       type="button"
                       onClick={goNextSlideDirect}
-                      className="w-full text-left rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 p-2.5 transition-colors cursor-pointer"
+                      className="w-full text-left rounded-lg border border-stone-200/90 dark:border-slate-700 bg-white dark:bg-slate-800/50 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 p-2.5 transition-colors cursor-pointer"
                     >
-                      <div className="text-[10px] font-mono text-blue-700 dark:text-blue-400">
+                      <div className="text-[10.5px] font-mono text-blue-800 dark:text-blue-400">
                         {nextSlide.sectionTag}
                       </div>
                       <div className="font-serif text-xs font-semibold text-slate-900 dark:text-slate-100 leading-snug mt-0.5">
@@ -1424,14 +1478,14 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
           {/* SLIDE OVERVIEW GRID OVERLAY (G) */}
           {showGrid && (
             <div
-              className="absolute inset-0 z-40 bg-slate-100/95 dark:bg-slate-950/95 backdrop-blur-xs overflow-y-auto p-5 sm:p-8 animate-fadeIn"
+              className="absolute inset-0 z-40 bg-[#FBF9F5]/96 dark:bg-[#0B1120]/96 backdrop-blur-xs overflow-y-auto p-5 sm:p-8 animate-fadeIn"
               role="region"
               aria-label="Slide overview grid"
             >
               <div className="max-w-5xl mx-auto space-y-6">
                 <div className="flex items-center justify-between gap-4">
                   <div>
-                    <h3 className="font-serif text-xl font-semibold text-slate-900 dark:text-slate-50">
+                    <h3 className="font-serif text-xl font-semibold text-slate-950 dark:text-slate-50">
                       Slide Overview · Week {week.id}
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -1444,7 +1498,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowGrid(false)}
-                    className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 cursor-pointer"
                   >
                     Close Grid (Esc)
                   </button>
@@ -1464,12 +1518,12 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                         }}
                         className={`text-left rounded-xl border p-4 transition-all cursor-pointer flex flex-col justify-between min-h-[116px] ${
                           isCurrent
-                            ? "border-blue-700 dark:border-blue-400 bg-blue-50/70 dark:bg-blue-950/45 ring-2 ring-blue-700/20"
-                            : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-400 dark:hover:border-slate-600"
+                            ? "border-blue-800 dark:border-blue-400 bg-blue-50/70 dark:bg-blue-950/45 ring-2 ring-blue-800/20"
+                            : "border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-stone-400 dark:hover:border-slate-600"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-medium text-blue-700 dark:text-blue-400 truncate">
+                          <span className="text-[11px] font-medium text-blue-800 dark:text-blue-400 truncate">
                             {s.sectionTag}
                           </span>
                           <span className="font-mono tabular-nums text-[11px] font-semibold text-slate-500 dark:text-slate-400 shrink-0">
@@ -1546,7 +1600,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               onClick={() => setShowShortcuts(false)}
             >
               <div
-                className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4"
+                className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 p-5 space-y-4"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-center justify-between">
@@ -1577,6 +1631,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                     ["T", "Start / pause timer"],
                     ["F", "Browser fullscreen"],
                     ["P", "Export Week to PDF"],
+                    ["X", "Export PowerPoint (.pptx)"],
                     ["Esc", "Close overlay / Exit"],
                   ].map(([keyLabel, desc]) => (
                     <React.Fragment key={keyLabel}>
@@ -1601,15 +1656,15 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 role="dialog"
                 aria-modal="true"
                 aria-label={`Export Week ${week.id} to PDF`}
-                className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl p-5 space-y-4"
+                className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-xl p-5 space-y-4"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400">
+                    <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
                       Week {week.id} · Landscape PDF Export
                     </div>
-                    <h3 className="font-serif text-lg font-semibold text-slate-900 dark:text-slate-50 leading-snug mt-0.5">
+                    <h3 className="font-serif text-lg font-semibold text-slate-950 dark:text-slate-50 leading-snug mt-0.5">
                       Export Week to PDF
                     </h3>
                   </div>
@@ -1617,22 +1672,22 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                     type="button"
                     onClick={() => setShowExportPdfModal(false)}
                     aria-label="Close export dialog"
-                    className="text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 text-sm px-2 py-0.5 cursor-pointer"
+                    className="w-8 h-8 rounded-lg border border-stone-200/90 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 flex items-center justify-center cursor-pointer"
                   >
                     ×
                   </button>
                 </div>
 
                 {/* Landscape PDF Output Summary Strip */}
-                <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/50 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[11px]">
+                <div className="rounded-xl border border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0]/85 dark:bg-slate-950/55 px-3.5 py-2.5 flex items-center justify-between gap-3 text-[11px]">
                   <div className="text-slate-600 dark:text-slate-300">
                     <span className="font-semibold text-slate-900 dark:text-slate-100">
                       Landscape · 1 Slide / Page
                     </span>
-                    <span className="mx-1.5 text-slate-300 dark:text-slate-600">·</span>
+                    <span className="mx-1.5 text-stone-300 dark:text-slate-600">·</span>
                     <span>Auto-fit scaling · Light ink</span>
                   </div>
-                  <span className="font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400 shrink-0">
+                  <span className="font-mono tabular-nums font-semibold text-blue-800 dark:text-blue-400 shrink-0">
                     {pdfExportScope === "complete"
                       ? deck.mainSlides.length + deck.appendixSlides.length
                       : pdfExportScope === "appendix"
@@ -1652,8 +1707,8 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                       <label
                         className={`flex items-start justify-between gap-3 p-3 rounded-xl border text-xs cursor-pointer transition-colors ${
                           pdfExportScope === "complete"
-                            ? "border-blue-600 dark:border-blue-400 bg-blue-50/70 dark:bg-blue-950/40"
-                            : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                            ? "border-blue-700 dark:border-blue-400 bg-blue-50/55 dark:bg-blue-950/40"
+                            : "border-stone-200/90 dark:border-slate-800 hover:bg-[#F7F5F0]/75 dark:hover:bg-slate-800/50"
                         }`}
                       >
                         <div className="flex items-start gap-2.5">
@@ -1662,7 +1717,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                             name="pdf-export-scope"
                             checked={pdfExportScope === "complete"}
                             onChange={() => setPdfExportScope("complete")}
-                            className="mt-0.5 accent-blue-700"
+                            className="mt-0.5 accent-blue-800"
                           />
                           <div>
                             <div className="font-semibold text-slate-900 dark:text-slate-100">
@@ -1673,7 +1728,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                             </div>
                           </div>
                         </div>
-                        <span className="font-mono tabular-nums font-semibold text-blue-700 dark:text-blue-400 shrink-0">
+                        <span className="font-mono tabular-nums font-semibold text-blue-800 dark:text-blue-400 shrink-0">
                           {deck.mainSlides.length + deck.appendixSlides.length}p
                         </span>
                       </label>
@@ -1682,8 +1737,8 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                     <label
                       className={`flex items-start justify-between gap-3 p-3 rounded-xl border text-xs cursor-pointer transition-colors ${
                         pdfExportScope === "main"
-                          ? "border-blue-600 dark:border-blue-400 bg-blue-50/70 dark:bg-blue-950/40"
-                          : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                          ? "border-blue-700 dark:border-blue-400 bg-blue-50/55 dark:bg-blue-950/40"
+                          : "border-stone-200/90 dark:border-slate-800 hover:bg-[#F7F5F0]/75 dark:hover:bg-slate-800/50"
                       }`}
                     >
                       <div className="flex items-start gap-2.5">
@@ -1692,7 +1747,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                           name="pdf-export-scope"
                           checked={pdfExportScope === "main"}
                           onChange={() => setPdfExportScope("main")}
-                          className="mt-0.5 accent-blue-700"
+                          className="mt-0.5 accent-blue-800"
                         />
                         <div>
                           <div className="font-semibold text-slate-900 dark:text-slate-100">
@@ -1712,8 +1767,8 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                       <label
                         className={`flex items-start justify-between gap-3 p-3 rounded-xl border text-xs cursor-pointer transition-colors ${
                           pdfExportScope === "appendix"
-                            ? "border-blue-600 dark:border-blue-400 bg-blue-50/70 dark:bg-blue-950/40"
-                            : "border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                            ? "border-blue-700 dark:border-blue-400 bg-blue-50/55 dark:bg-blue-950/40"
+                            : "border-stone-200/90 dark:border-slate-800 hover:bg-[#F7F5F0]/75 dark:hover:bg-slate-800/50"
                         }`}
                       >
                         <div className="flex items-start gap-2.5">
@@ -1722,7 +1777,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                             name="pdf-export-scope"
                             checked={pdfExportScope === "appendix"}
                             onChange={() => setPdfExportScope("appendix")}
-                            className="mt-0.5 accent-blue-700"
+                            className="mt-0.5 accent-blue-800"
                           />
                           <div>
                             <div className="font-semibold text-slate-900 dark:text-slate-100">
@@ -1742,12 +1797,12 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 </div>
 
                 {/* Optional Instructor Speaker Notes Toggle */}
-                <label className="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-xs cursor-pointer">
+                <label className="flex items-start gap-2.5 p-3 rounded-xl border border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0]/75 dark:bg-slate-950/45 text-xs cursor-pointer">
                   <input
                     type="checkbox"
                     checked={pdfIncludeNotes}
                     onChange={(e) => setPdfIncludeNotes(e.target.checked)}
-                    className="mt-0.5 accent-blue-700"
+                    className="mt-0.5 accent-blue-800"
                   />
                   <div>
                     <div className="font-semibold text-slate-900 dark:text-slate-100">
@@ -1767,7 +1822,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowExportPdfModal(false)}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="min-h-[38px] px-3.5 py-1.5 rounded-lg border border-stone-200/90 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 cursor-pointer"
                   >
                     Cancel
                   </button>
@@ -1775,7 +1830,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                     type="button"
                     disabled={isPreparingPdf}
                     onClick={() => void executeExportPdf()}
-                    className="px-4 py-1.5 rounded-lg bg-blue-700 dark:bg-blue-500 text-white text-xs font-semibold hover:opacity-90 disabled:opacity-60 transition-opacity cursor-pointer"
+                    className="min-h-[38px] px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-semibold disabled:opacity-60 transition-colors cursor-pointer"
                   >
                     {isPreparingPdf
                       ? "Preparing Landscape PDF..."
@@ -1788,10 +1843,10 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
         </div>
 
         {/* BOTTOM NAVIGATION & HAIRLINE PROGRESS TRACK */}
-        <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 shrink-0">
-          <div className="h-1 w-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+        <footer className="bg-[#FBF9F5] dark:bg-slate-900 border-t border-stone-200/90 dark:border-slate-800 shrink-0">
+          <div className="h-1 w-full bg-stone-200 dark:bg-slate-800 overflow-hidden">
             <div
-              className="h-full bg-blue-700 dark:bg-blue-400 transition-all duration-200"
+              className="h-full bg-blue-800 dark:bg-blue-400 transition-all duration-200"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -1802,7 +1857,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 type="button"
                 onClick={goPrev}
                 disabled={currentIndex === 0 && revealStep === 0}
-                className="px-3 py-1.5 rounded-md border border-slate-200 dark:border-slate-700 font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer whitespace-nowrap"
+                className="px-3 py-1.5 rounded-md border border-stone-200/90 dark:border-slate-700 bg-white dark:bg-slate-900 font-medium text-slate-700 dark:text-slate-200 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none transition-colors cursor-pointer whitespace-nowrap"
               >
                 {revealStep > 0 ? "← Prev Step" : "← Prev"}
               </button>
@@ -1812,7 +1867,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 disabled={currentIndex >= slides.length - 1 && revealStep >= maxRevealStep}
                 className={`px-3 py-1.5 rounded-md font-semibold hover:opacity-90 disabled:opacity-40 disabled:pointer-events-none transition-opacity cursor-pointer whitespace-nowrap ${
                   revealStep < maxRevealStep
-                    ? "bg-blue-700 dark:bg-blue-500 text-white"
+                    ? "bg-blue-800 dark:bg-blue-500 text-white"
                     : "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950"
                 }`}
               >
@@ -1823,7 +1878,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
             </div>
 
             <div className="hidden md:block text-[11px] text-slate-500 dark:text-slate-400">
-              ← → Step / Slide · Shift+→ Skip · G Grid · S Notes · L Laser · F Fullscreen · P PDF
+              ← → Step / Slide · Shift+→ Skip · G Grid · S Notes · L Laser · F Fullscreen · P PDF · X PPTX
             </div>
 
             <div className="flex items-center gap-2 font-mono tabular-nums text-xs text-slate-700 dark:text-slate-300">
@@ -1834,7 +1889,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 id="presenter-slide-jump"
                 value={currentIndex}
                 onChange={(e) => setCurrentIndex(Number(e.target.value))}
-                className="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md px-2 py-1 text-xs font-mono text-slate-800 dark:text-slate-200 cursor-pointer"
+                className="bg-white dark:bg-slate-800 border border-stone-200/90 dark:border-slate-700 rounded-md px-2 py-1 text-xs font-mono text-slate-800 dark:text-slate-200 cursor-pointer"
               >
                 {slides.map((s, idx) => (
                   <option key={s.id} value={idx}>
@@ -1858,6 +1913,15 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
         appendixSlides={deck.appendixSlides}
         scope={pdfExportScope}
         includeNotes={pdfIncludeNotes}
+      />
+
+      {/* POWERPOINT (.PPTX) EXPORT DIALOG (X) */}
+      <ExportPptxModal
+        open={showExportPptxModal}
+        week={week}
+        mainSlides={deck.mainSlides}
+        appendixSlides={deck.appendixSlides}
+        onClose={() => setShowExportPptxModal(false)}
       />
     </>,
     document.body

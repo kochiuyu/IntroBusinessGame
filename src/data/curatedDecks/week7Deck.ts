@@ -15,7 +15,6 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 7: Auctions I",
           subtitle: "Bidding, Information, and Auction Rules",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "When values are private, auction rules shape what bidders reveal and how aggressively they compete.",
         },

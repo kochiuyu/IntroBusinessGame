@@ -15,7 +15,6 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 11: Course Conclusion and Executive Synthesis",
           subtitle: "Unifying Strategic Diagnosis, Mechanism Design, and Incentive Audits",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "Diagnose the strategic architecture before selecting the model—and audit how every remedy shifts secondary incentives.",
         },

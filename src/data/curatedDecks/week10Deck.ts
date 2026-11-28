@@ -15,7 +15,6 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 10: Asymmetric Information",
           subtitle: "Adverse Selection, Moral Hazard, Signalling, and Screening",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "When one side knows something the other side cannot observe, markets and contracts can change dramatically.",
         },

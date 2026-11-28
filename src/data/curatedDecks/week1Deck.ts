@@ -21,7 +21,6 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 1: The Nature of Strategic Interaction",
           subtitle: "Strategic Games, Dominant Strategies, and the Prisoner's Dilemma",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "When your best decision depends on what someone else decides.",
         },

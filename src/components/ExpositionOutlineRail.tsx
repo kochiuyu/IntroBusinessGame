@@ -153,9 +153,9 @@ export const ExpositionOutlineRail: React.FC<ExpositionOutlineRailProps> = ({
       {items.length > 0 && (
         <nav
           aria-label="Jump to section in notes"
-          className="order-1 xl:hidden w-full flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-slate-200 dark:border-slate-800 text-xs"
+          className="order-1 xl:hidden w-full flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-stone-200/90 dark:border-slate-800 text-xs"
         >
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0 mr-1">
+          <span className="text-[11px] font-medium text-stone-500 dark:text-slate-400 whitespace-nowrap shrink-0 mr-1">
             Jump to:
           </span>
           {items.map((item) => (
@@ -163,10 +163,10 @@ export const ExpositionOutlineRail: React.FC<ExpositionOutlineRailProps> = ({
               key={item.id}
               type="button"
               onClick={() => jumpToSection(item.id)}
-              className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 transition-colors ${
+              className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                 activeId === item.id
-                  ? "bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-semibold"
-                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  ? "bg-blue-50/90 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-semibold"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
               }`}
             >
               {item.title.length > 32 ? `${item.title.slice(0, 32)}…` : item.title}
@@ -180,14 +180,14 @@ export const ExpositionOutlineRail: React.FC<ExpositionOutlineRailProps> = ({
         aria-label="On this page"
         className="order-2 hidden xl:block w-56 shrink-0"
       >
-        <div className="sticky top-24 space-y-5 pl-5 border-l border-slate-200 dark:border-slate-800">
+        <div className="sticky top-24 space-y-5 pl-5 border-l border-stone-200/90 dark:border-slate-800">
           {/* Reading Depth Header */}
           <div className="space-y-2">
             <div className="flex items-center justify-between text-[11px]">
               <span className="font-semibold text-slate-900 dark:text-slate-100">
                 On This Page
               </span>
-              <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
+              <span className="font-mono tabular-nums text-stone-500 dark:text-slate-400">
                 {progressPct}%
               </span>
             </div>
@@ -197,10 +197,10 @@ export const ExpositionOutlineRail: React.FC<ExpositionOutlineRailProps> = ({
               aria-valuenow={progressPct}
               aria-valuemin={0}
               aria-valuemax={100}
-              className="h-1 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"
+              className="h-1 w-full rounded-full bg-stone-200/80 dark:bg-slate-800 overflow-hidden"
             >
               <div
-                className="h-full bg-blue-700 dark:bg-blue-400 origin-left transition-transform duration-150"
+                className="h-full bg-blue-800 dark:bg-blue-400 origin-left transition-transform duration-150"
                 style={{ transform: `scaleX(${progressPct / 100})` }}
               />
             </div>
@@ -218,10 +218,10 @@ export const ExpositionOutlineRail: React.FC<ExpositionOutlineRailProps> = ({
                         type="button"
                         onClick={() => jumpToSection(item.id)}
                         aria-current={isActive ? "location" : undefined}
-                        className={`w-full text-left py-1.5 px-2 -mx-2 rounded-md leading-snug transition-colors ${
+                        className={`w-full text-left py-1.5 px-2 -mx-2 rounded-md leading-snug transition-colors cursor-pointer ${
                           isActive
-                            ? "text-blue-800 dark:text-blue-300 font-semibold bg-blue-50/70 dark:bg-blue-950/40"
-                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
+                            ? "text-blue-800 dark:text-blue-300 font-semibold bg-blue-50/75 dark:bg-blue-950/40"
+                            : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-[#F7F5F0]/80 dark:hover:bg-slate-800/60"
                         }`}
                       >
                         <span className="line-clamp-2">{item.title}</span>
@@ -234,12 +234,12 @@ export const ExpositionOutlineRail: React.FC<ExpositionOutlineRailProps> = ({
           )}
 
           {/* Margin Quick Controls */}
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-1.5 text-xs">
+          <div className="pt-4 border-t border-stone-200/90 dark:border-slate-800 space-y-1.5 text-xs">
             {showExpandControl && (
               <button
                 type="button"
                 onClick={onToggleExpandAll}
-                className="w-full text-left py-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+                className="w-full text-left py-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
               >
                 {isAllExpanded ? "Collapse all sections" : "Expand all sections"}
               </button>
@@ -247,7 +247,7 @@ export const ExpositionOutlineRail: React.FC<ExpositionOutlineRailProps> = ({
             <button
               type="button"
               onClick={onToggleGlossary}
-              className="w-full text-left py-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              className="w-full text-left py-1 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors cursor-pointer"
             >
               {showGlossary ? "Hide quick glossary" : "Open quick glossary"}
             </button>
@@ -255,7 +255,7 @@ export const ExpositionOutlineRail: React.FC<ExpositionOutlineRailProps> = ({
               <button
                 type="button"
                 onClick={onJumpToLab}
-                className="w-full text-left py-1 font-medium text-blue-700 dark:text-blue-400 hover:underline transition-colors"
+                className="w-full text-left py-1 font-medium text-blue-800 dark:text-blue-400 hover:underline transition-colors cursor-pointer"
               >
                 Open Interactive Lab →
               </button>

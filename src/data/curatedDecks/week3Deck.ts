@@ -15,7 +15,6 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
           courseTitle: "Week 3: Simultaneous Competition",
           subtitle: "Best Responses, Nash Equilibrium, and Iterated Elimination",
           author: "Chiu Yu Ko",
-          institute: "CUHK Business School",
           term: "Semester 2026–27 Term 1",
           hook: "Choose without observing the rival, but reason about the rival's incentives.",
         },
