@@ -382,6 +382,7 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
               art={EDITORIAL_ARTWORK.masthead}
               className="h-52 sm:h-60 lg:h-full min-h-[240px] w-full"
               showPlateCaption
+              priority
               caption="Strategic Thinking · Architectural Blueprint"
             />
           </div>

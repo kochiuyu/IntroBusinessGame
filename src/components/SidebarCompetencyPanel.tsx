@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import React, { lazy, useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type {
   BadgeEmblemKey,
@@ -6,13 +6,17 @@ import type {
   EvaluatedCompetencyBadge,
   StrategicRadarProfile,
 } from "../data/competencyBadges";
-import { StrategicLeaderboardModal } from "./StrategicLeaderboardModal";
+import { LazyChunkBoundary } from "./LazyChunkBoundary";
 import { StrategicCompetencyDashboard } from "./StrategicCompetencyDashboard";
 import {
   isBadgeChimeMuted,
   playBadgeUnlockChime,
   setBadgeChimeMuted,
 } from "../utils/badgeChime";
+
+const StrategicLeaderboardModal = lazy(() =>
+  import("./StrategicLeaderboardModal").then((m) => ({ default: m.StrategicLeaderboardModal }))
+);
 
 interface CompetencyEmblemProps {
   emblem: BadgeEmblemKey;
@@ -890,13 +894,17 @@ export const SidebarCompetencyPanel: React.FC<SidebarCompetencyPanelProps> = ({
               </span>
             </button>
 
-            <StrategicLeaderboardModal
-              isOpen={isLeaderboardOpen}
-              onClose={() => setIsLeaderboardOpen(false)}
-              badges={allBadges}
-              badgeHistory={badgeHistory}
-              onTriggerAction={onTriggerAction}
-            />
+            {isLeaderboardOpen && (
+              <LazyChunkBoundary variant="modal" label="Loading Strategic Leaderboard...">
+                <StrategicLeaderboardModal
+                  isOpen={isLeaderboardOpen}
+                  onClose={() => setIsLeaderboardOpen(false)}
+                  badges={allBadges}
+                  badgeHistory={badgeHistory}
+                  onTriggerAction={onTriggerAction}
+                />
+              </LazyChunkBoundary>
+            )}
           </>
         );
       })()}

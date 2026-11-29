@@ -19,6 +19,7 @@ import {
   CurriculumProgressPieChart,
   type CurriculumProgressFilter,
 } from "./CurriculumProgressPieChart";
+import { PROGRESS_BACKUP_SYNC_EVENT } from "../utils/progressBackup";
 
 interface CaseStudyOption {
   id: string;
@@ -553,6 +554,32 @@ export const StrategicMilestonesBar: React.FC<StrategicMilestonesBarProps> = ({
       // Ignore storage write errors
     }
   }, [selectedChoices]);
+
+  useEffect(() => {
+    const handleSync = () => {
+      try {
+        const raw = window.localStorage.getItem(SOLVED_CASES_STORAGE_KEY);
+        if (!raw) {
+          setSelectedChoices({});
+          return;
+        }
+        const parsed: unknown = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          setSelectedChoices({});
+          return;
+        }
+        const valid: Record<string, string> = {};
+        for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+          if (typeof v === "string") valid[k] = v;
+        }
+        setSelectedChoices(valid);
+      } catch {
+        // Ignore storage read errors
+      }
+    };
+    window.addEventListener(PROGRESS_BACKUP_SYNC_EVENT, handleSync);
+    return () => window.removeEventListener(PROGRESS_BACKUP_SYNC_EVENT, handleSync);
+  }, []);
 
   const activeState =
     milestoneStates.find((s) => s.milestone.id === selectedMilestoneId) ?? milestoneStates[0];

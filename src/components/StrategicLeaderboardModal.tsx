@@ -10,6 +10,11 @@ import {
   buildCredentialId,
   downloadStrategicCompetencyCertificatePdf,
 } from "../utils/competencyCertificatePdf";
+import {
+  CERT_RECIPIENT_NAME_KEY,
+  CERT_RECIPIENT_ROLE_KEY,
+  PROGRESS_BACKUP_SYNC_EVENT,
+} from "../utils/progressBackup";
 
 interface StrategicLeaderboardModalProps {
   isOpen: boolean;
@@ -223,11 +228,27 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
 
   useEffect(() => {
     try {
-      window.localStorage.setItem("gtbs_certificate_recipient_role_v2", recipientRole);
+      window.localStorage.setItem(CERT_RECIPIENT_ROLE_KEY, recipientRole);
     } catch {
       // Ignore storage errors
     }
   }, [recipientRole]);
+
+  useEffect(() => {
+    const handleSync = () => {
+      try {
+        setRecipientName(window.localStorage.getItem(CERT_RECIPIENT_NAME_KEY) ?? "");
+        setRecipientRole(
+          window.localStorage.getItem(CERT_RECIPIENT_ROLE_KEY) ??
+            "Executive Participant · Strategic Thinking Platform"
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    };
+    window.addEventListener(PROGRESS_BACKUP_SYNC_EVENT, handleSync);
+    return () => window.removeEventListener(PROGRESS_BACKUP_SYNC_EVENT, handleSync);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -1286,21 +1307,26 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
           const earnedIds = badges.filter((b) => b.earned).map((b) => b.id);
           const previewName = recipientName.trim() || "Executive Participant";
           const previewCredId = buildCredentialId(previewName, earnedIds, new Date());
-          const handleDownloadPdf = () => {
-            const result = downloadStrategicCompetencyCertificatePdf({
-              recipientName: previewName,
-              recipientSubtitle: recipientRole.trim() || undefined,
-              rankLabel: stats.rank.current.label,
-              rankSummary: stats.rank.current.summary,
-              totalPoints: stats.totalPoints,
-              maxPoints: stats.maxPoints,
-              completionPct: stats.completionPct,
-              badges,
-              badgeHistory,
-            });
-            setCertStatusMsg(
-              `Saved ${result.filename} (${result.pageCount} ${result.pageCount === 1 ? "page" : "pages"} · Vector PDF)`
-            );
+          const handleDownloadPdf = async () => {
+            setCertStatusMsg("Generating vector PDF certificate...");
+            try {
+              const result = await downloadStrategicCompetencyCertificatePdf({
+                recipientName: previewName,
+                recipientSubtitle: recipientRole.trim() || undefined,
+                rankLabel: stats.rank.current.label,
+                rankSummary: stats.rank.current.summary,
+                totalPoints: stats.totalPoints,
+                maxPoints: stats.maxPoints,
+                completionPct: stats.completionPct,
+                badges,
+                badgeHistory,
+              });
+              setCertStatusMsg(
+                `Saved ${result.filename} (${result.pageCount} ${result.pageCount === 1 ? "page" : "pages"} · Vector PDF)`
+              );
+            } catch {
+              setCertStatusMsg("Unable to generate PDF right now. Please try again.");
+            }
           };
 
           const handleCopyLinkedInPost = async () => {

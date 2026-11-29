@@ -1,19 +1,6 @@
-import React, { useState, useEffect, useMemo, useRef } from "react";
-import { LectureNotesView } from "./components/LectureNotesView";
-import { GameTreeDiagram } from "./components/GameTreeDiagram";
-import { DominanceSolvableMatrix } from "./components/DominanceSolvableMatrix";
-import { CommitmentGameTree } from "./components/CommitmentGameTree";
-import { MixedStrategyVisualizer } from "./components/MixedStrategyVisualizer";
-import { RepeatedGameSimulator } from "./components/RepeatedGameSimulator";
-import { AuctionSimulator } from "./components/AuctionSimulator";
-import { MechanismDesignSimulator } from "./components/MechanismDesignSimulator";
-import { BargainingSimulator } from "./components/BargainingSimulator";
-import { AsymmetricInfoSimulator } from "./components/AsymmetricInfoSimulator";
-import { CourseSynthesisWorkbench } from "./components/CourseSynthesisWorkbench";
-import { GlobalSearchModal, SearchDestination } from "./components/GlobalSearchModal";
-import { OligopolySimulator } from "./components/OligopolySimulator";
-import {
-  ExamAndMistakeWorkbench,
+import React, { lazy, useState, useEffect, useMemo, useRef } from "react";
+import type { SearchDestination } from "./components/GlobalSearchModal";
+import type {
   QuizMode,
   MistakeEntry,
   ExamAttemptRecord,
@@ -30,17 +17,81 @@ import {
   SidebarCompetencyPanel,
   BadgeUnlockToast,
 } from "./components/SidebarCompetencyPanel";
-import { PresenterModeModal } from "./components/PresenterModeModal";
-import { CURATED_WEEK_DECKS } from "./data/curatedDecks";
 import { QUIZ_QUESTIONS } from "./data/quizQuestions";
-import { PayoffMatrixSolver } from "./components/PayoffMatrixSolver";
-import { GameTikzStudio } from "./components/GameTikzStudio";
 import type { TikzExportPayload } from "./utils/tikzExport";
 import {
   SidebarThemeToggle,
   type ResolvedTheme,
   type ThemePreference,
 } from "./components/SidebarThemeToggle";
+import { LazyChunkBoundary } from "./components/LazyChunkBoundary";
+import {
+  buildProgressBackupEnvelope,
+  downloadProgressBackup,
+  mergeProgressSnapshots,
+  readAuxiliaryLocalProgress,
+  summarizeProgressSnapshot,
+  writeAuxiliaryLocalProgress,
+  type ProgressBackupEnvelope,
+  type ProgressSnapshotData,
+} from "./utils/progressBackup";
+import type { ProgressRestoreMode } from "./components/ProgressBackupModal";
+
+// Deferred view, simulator, and modal chunks — keeps initial GitHub Pages Overview fast
+const LectureNotesView = lazy(() =>
+  import("./components/LectureNotesView").then((m) => ({ default: m.LectureNotesView }))
+);
+const GameTreeDiagram = lazy(() =>
+  import("./components/GameTreeDiagram").then((m) => ({ default: m.GameTreeDiagram }))
+);
+const DominanceSolvableMatrix = lazy(() =>
+  import("./components/DominanceSolvableMatrix").then((m) => ({ default: m.DominanceSolvableMatrix }))
+);
+const CommitmentGameTree = lazy(() =>
+  import("./components/CommitmentGameTree").then((m) => ({ default: m.CommitmentGameTree }))
+);
+const MixedStrategyVisualizer = lazy(() =>
+  import("./components/MixedStrategyVisualizer").then((m) => ({ default: m.MixedStrategyVisualizer }))
+);
+const RepeatedGameSimulator = lazy(() =>
+  import("./components/RepeatedGameSimulator").then((m) => ({ default: m.RepeatedGameSimulator }))
+);
+const AuctionSimulator = lazy(() =>
+  import("./components/AuctionSimulator").then((m) => ({ default: m.AuctionSimulator }))
+);
+const MechanismDesignSimulator = lazy(() =>
+  import("./components/MechanismDesignSimulator").then((m) => ({ default: m.MechanismDesignSimulator }))
+);
+const BargainingSimulator = lazy(() =>
+  import("./components/BargainingSimulator").then((m) => ({ default: m.BargainingSimulator }))
+);
+const AsymmetricInfoSimulator = lazy(() =>
+  import("./components/AsymmetricInfoSimulator").then((m) => ({ default: m.AsymmetricInfoSimulator }))
+);
+const CourseSynthesisWorkbench = lazy(() =>
+  import("./components/CourseSynthesisWorkbench").then((m) => ({ default: m.CourseSynthesisWorkbench }))
+);
+const OligopolySimulator = lazy(() =>
+  import("./components/OligopolySimulator").then((m) => ({ default: m.OligopolySimulator }))
+);
+const PayoffMatrixSolver = lazy(() =>
+  import("./components/PayoffMatrixSolver").then((m) => ({ default: m.PayoffMatrixSolver }))
+);
+const GameTikzStudio = lazy(() =>
+  import("./components/GameTikzStudio").then((m) => ({ default: m.GameTikzStudio }))
+);
+const ExamAndMistakeWorkbench = lazy(() =>
+  import("./components/ExamAndMistakeWorkbench").then((m) => ({ default: m.ExamAndMistakeWorkbench }))
+);
+const GlobalSearchModal = lazy(() =>
+  import("./components/GlobalSearchModal").then((m) => ({ default: m.GlobalSearchModal }))
+);
+const PresenterModeModal = lazy(() =>
+  import("./components/PresenterModeModal").then((m) => ({ default: m.PresenterModeModal }))
+);
+const ProgressBackupModal = lazy(() =>
+  import("./components/ProgressBackupModal").then((m) => ({ default: m.ProgressBackupModal }))
+);
 
 // --- Clean Inline Lucide Icons ---
     const Icon = ({ name, className = "w-5 h-5", ...props }) => {
@@ -2025,6 +2076,7 @@ import {
         }
       });
       const [searchOpen, setSearchOpen] = useState<boolean>(false);
+      const [backupModalOpen, setBackupModalOpen] = useState<boolean>(false);
       const [progressAnnouncement, setProgressAnnouncement] = useState<string>("");
       const [copiedLink, setCopiedLink] = useState<boolean>(false);
 
@@ -2100,6 +2152,53 @@ import {
       const toggleTheme = () => {
         const next: ResolvedTheme = theme === "dark" ? "light" : "dark";
         selectThemePreference(next);
+      };
+
+      const buildCurrentProgressSnapshot = (): ProgressSnapshotData => {
+        const aux = readAuxiliaryLocalProgress();
+        return {
+          completedWeeks,
+          quizAnswers,
+          mistakeBank,
+          examHistory,
+          badgeHistory,
+          solvedMilestoneCases: aux.solvedMilestoneCases,
+          certificateProfile: aux.certificateProfile,
+          themePreference,
+        };
+      };
+
+      const handleExportProgressBackup = () => {
+        const envelope = buildProgressBackupEnvelope(buildCurrentProgressSnapshot());
+        const filename = downloadProgressBackup(envelope);
+        setProgressAnnouncement(`Progress backup downloaded (${filename}).`);
+      };
+
+      const handleRestoreProgressBackup = (
+        envelope: ProgressBackupEnvelope,
+        mode: ProgressRestoreMode
+      ) => {
+        const nextSnapshot =
+          mode === "merge"
+            ? mergeProgressSnapshots(buildCurrentProgressSnapshot(), envelope.data)
+            : envelope.data;
+
+        setCompletedWeeks(nextSnapshot.completedWeeks);
+        setQuizAnswers(nextSnapshot.quizAnswers);
+        setMistakeBank(nextSnapshot.mistakeBank);
+        setExamHistory(nextSnapshot.examHistory);
+        setBadgeHistory(nextSnapshot.badgeHistory);
+        setThemePreference(nextSnapshot.themePreference);
+        writeAuxiliaryLocalProgress(
+          nextSnapshot.solvedMilestoneCases,
+          nextSnapshot.certificateProfile
+        );
+
+        setProgressAnnouncement(
+          mode === "merge"
+            ? `Merged progress backup (${nextSnapshot.completedWeeks.length}/12 modules completed).`
+            : `Restored progress backup (${nextSnapshot.completedWeeks.length}/12 modules completed).`
+        );
       };
 
       useEffect(() => {
@@ -2620,6 +2719,29 @@ import {
               radarProfile={strategicRadarProfile}
               onTriggerAction={handleCompetencyAction}
             />
+            <div className="grid grid-cols-2 gap-1.5 pt-1">
+              <button
+                type="button"
+                onClick={handleExportProgressBackup}
+                aria-label="Export study progress as JSON backup"
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-800 text-[11.5px] font-medium text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
+              >
+                <Icon name="download" className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                <span>Export</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileRailOpen(false);
+                  setBackupModalOpen(true);
+                }}
+                aria-label="Import or manage study progress JSON backup"
+                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 min-h-[34px] rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-800 text-[11.5px] font-medium text-slate-700 dark:text-slate-200 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700"
+              >
+                <Icon name="upload" className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                <span>Import</span>
+              </button>
+            </div>
           </div>
 
           {/* Hairline-Separated Grouped Syllabus Navigation */}
@@ -3063,7 +3185,7 @@ import {
                             : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-medium"
                         }`}
                       >
-                        {CURATED_WEEK_DECKS[selectedWeekId]
+                        {selectedWeekId >= 0 && selectedWeekId <= 11
                           ? "Lecture Material"
                           : "Notes & Proofs"}
                       </button>
@@ -3098,15 +3220,17 @@ import {
 
                   {/* SUBTAB 1: LECTURE NOTES & RECAP */}
                   {weekSubTab === "notes" && (
-                    <LectureNotesView
-                      selectedWeek={selectedWeek}
-                      onSelectWeek={(id) => setSelectedWeekId(id)}
-                      onNavigateToWeek={(wId, tab) => {
-                        setSelectedWeekId(wId);
-                        if (tab) setWeekSubTab(tab);
-                      }}
-                      onPresentWeek={openPresenterAt}
-                    />
+                    <LazyChunkBoundary variant="workspace" label="Loading Lecture Material...">
+                      <LectureNotesView
+                        selectedWeek={selectedWeek}
+                        onSelectWeek={(id) => setSelectedWeekId(id)}
+                        onNavigateToWeek={(wId, tab) => {
+                          setSelectedWeekId(wId);
+                          if (tab) setWeekSubTab(tab);
+                        }}
+                        onPresentWeek={openPresenterAt}
+                      />
+                    </LazyChunkBoundary>
                   )}
 
                   {/* SUBTAB 2: INTERACTIVE SIMULATOR */}
@@ -3134,43 +3258,45 @@ import {
                           </button>
                         </div>
                       )}
-                      {selectedWeekId === 11 ? (
-                        <CourseSynthesisWorkbench
-                          onNavigateToWeek={(wId, tab) => {
-                            setSelectedWeekId(wId);
-                            if (tab) setWeekSubTab(tab);
-                          }}
-                        />
-                      ) : selectedWeekId === 10 ? (
-                        <AsymmetricInfoSimulator />
-                      ) : selectedWeekId === 9 ? (
-                        <BargainingSimulator />
-                      ) : selectedWeekId === 8 ? (
-                        <MechanismDesignSimulator />
-                      ) : selectedWeekId === 7 ? (
-                        <AuctionSimulator />
-                      ) : selectedWeekId === 6 ? (
-                        <RepeatedGameSimulator />
-                      ) : selectedWeekId === 5 ? (
-                        <CommitmentGameTree initialK={1.0} />
-                      ) : selectedWeekId === 4 ? (
-                        <MixedStrategyVisualizer initialPresetId="coffee_chain" />
-                      ) : selectedWeekId === 3 ? (
-                        <DominanceSolvableMatrix initialPresetId="classic_3x3" />
-                      ) : selectedWeekId === 2 ? (
-                        <GameTreeDiagram initialPresetId="entry_deterrence" />
-                      ) : (
-                        <PayoffMatrixSolver
-                          initialPresetId="coffee_chain"
-                          onSendToTikz={(payload) => {
-                            setCustomTikzExport(payload);
-                            setActiveTab("tools");
-                            setToolsSubTab("tikz");
-                            setProgressAnnouncement(`Exported ${payload.title} to GameTikz Studio.`);
-                          }}
-                          onAnnouncement={setProgressAnnouncement}
-                        />
-                      )}
+                      <LazyChunkBoundary variant="simulator" label="Loading Interactive Lab...">
+                        {selectedWeekId === 11 ? (
+                          <CourseSynthesisWorkbench
+                            onNavigateToWeek={(wId, tab) => {
+                              setSelectedWeekId(wId);
+                              if (tab) setWeekSubTab(tab);
+                            }}
+                          />
+                        ) : selectedWeekId === 10 ? (
+                          <AsymmetricInfoSimulator />
+                        ) : selectedWeekId === 9 ? (
+                          <BargainingSimulator />
+                        ) : selectedWeekId === 8 ? (
+                          <MechanismDesignSimulator />
+                        ) : selectedWeekId === 7 ? (
+                          <AuctionSimulator />
+                        ) : selectedWeekId === 6 ? (
+                          <RepeatedGameSimulator />
+                        ) : selectedWeekId === 5 ? (
+                          <CommitmentGameTree initialK={1.0} />
+                        ) : selectedWeekId === 4 ? (
+                          <MixedStrategyVisualizer initialPresetId="coffee_chain" />
+                        ) : selectedWeekId === 3 ? (
+                          <DominanceSolvableMatrix initialPresetId="classic_3x3" />
+                        ) : selectedWeekId === 2 ? (
+                          <GameTreeDiagram initialPresetId="entry_deterrence" />
+                        ) : (
+                          <PayoffMatrixSolver
+                            initialPresetId="coffee_chain"
+                            onSendToTikz={(payload) => {
+                              setCustomTikzExport(payload);
+                              setActiveTab("tools");
+                              setToolsSubTab("tikz");
+                              setProgressAnnouncement(`Exported ${payload.title} to GameTikz Studio.`);
+                            }}
+                            onAnnouncement={setProgressAnnouncement}
+                          />
+                        )}
+                      </LazyChunkBoundary>
                     </div>
                   )}
 
@@ -3204,15 +3330,19 @@ import {
                           </div>
 
                           {/* Contextual Interactive Model */}
-                          {selectedWeek.id === 2 && <GameTreeDiagram initialPresetId="entry_deterrence" />}
-                          {selectedWeek.id === 3 && <DominanceSolvableMatrix initialPresetId="classic_3x3" />}
-                          {selectedWeek.id === 4 && <MixedStrategyVisualizer initialPresetId="coffee_chain" />}
-                          {selectedWeek.id === 5 && <CommitmentGameTree initialK={1.0} />}
-                          {selectedWeek.id === 6 && <RepeatedGameSimulator />}
-                          {selectedWeek.id === 7 && <AuctionSimulator />}
-                          {selectedWeek.id === 8 && <MechanismDesignSimulator initialTab="gsp" />}
-                          {selectedWeek.id === 9 && <BargainingSimulator />}
-                          {selectedWeek.id === 10 && <AsymmetricInfoSimulator />}
+                          {selectedWeek.id >= 2 && selectedWeek.id <= 10 && (
+                            <LazyChunkBoundary variant="simulator" label="Loading Interactive Model...">
+                              {selectedWeek.id === 2 && <GameTreeDiagram initialPresetId="entry_deterrence" />}
+                              {selectedWeek.id === 3 && <DominanceSolvableMatrix initialPresetId="classic_3x3" />}
+                              {selectedWeek.id === 4 && <MixedStrategyVisualizer initialPresetId="coffee_chain" />}
+                              {selectedWeek.id === 5 && <CommitmentGameTree initialK={1.0} />}
+                              {selectedWeek.id === 6 && <RepeatedGameSimulator />}
+                              {selectedWeek.id === 7 && <AuctionSimulator />}
+                              {selectedWeek.id === 8 && <MechanismDesignSimulator initialTab="gsp" />}
+                              {selectedWeek.id === 9 && <BargainingSimulator />}
+                              {selectedWeek.id === 10 && <AsymmetricInfoSimulator />}
+                            </LazyChunkBoundary>
+                          )}
 
                           {/* Academic Booktabs Payoff Matrix if applicable */}
                           {selectedWeek.caseAnalysis.matrix && (
@@ -3504,118 +3634,139 @@ import {
                     </div>
                   </div>
 
-                  {toolsSubTab === "matrix" && (
-                    <PayoffMatrixSolver
-                      initialPresetId="coffee_chain"
-                      onSendToTikz={(payload) => {
-                        setCustomTikzExport(payload);
-                        setToolsSubTab("tikz");
-                        setProgressAnnouncement(`Exported ${payload.title} to GameTikz Studio.`);
-                      }}
-                      onAnnouncement={setProgressAnnouncement}
-                    />
-                  )}
-                  {toolsSubTab === "oligopoly" && (
-                    <OligopolySimulator
-                      onSendToTikz={(payload) => {
-                        setCustomTikzExport(payload);
-                        setToolsSubTab("tikz");
-                        setProgressAnnouncement(`Exported ${payload.title} to GameTikz Studio.`);
-                      }}
-                      onAnnouncement={setProgressAnnouncement}
-                    />
-                  )}
-                  {toolsSubTab === "tikz" && (
-                    <GameTikzStudio
-                      customExport={customTikzExport}
-                      onClearCustomExport={() => setCustomTikzExport(null)}
-                      onJumpToSolver={(solver) => setToolsSubTab(solver)}
-                      onAnnouncement={setProgressAnnouncement}
-                    />
-                  )}
+                  <LazyChunkBoundary variant="simulator" label="Loading Interactive Solver...">
+                    {toolsSubTab === "matrix" && (
+                      <PayoffMatrixSolver
+                        initialPresetId="coffee_chain"
+                        onSendToTikz={(payload) => {
+                          setCustomTikzExport(payload);
+                          setToolsSubTab("tikz");
+                          setProgressAnnouncement(`Exported ${payload.title} to GameTikz Studio.`);
+                        }}
+                        onAnnouncement={setProgressAnnouncement}
+                      />
+                    )}
+                    {toolsSubTab === "oligopoly" && (
+                      <OligopolySimulator
+                        onSendToTikz={(payload) => {
+                          setCustomTikzExport(payload);
+                          setToolsSubTab("tikz");
+                          setProgressAnnouncement(`Exported ${payload.title} to GameTikz Studio.`);
+                        }}
+                        onAnnouncement={setProgressAnnouncement}
+                      />
+                    )}
+                    {toolsSubTab === "tikz" && (
+                      <GameTikzStudio
+                        customExport={customTikzExport}
+                        onClearCustomExport={() => setCustomTikzExport(null)}
+                        onJumpToSolver={(solver) => setToolsSubTab(solver)}
+                        onAnnouncement={setProgressAnnouncement}
+                      />
+                    )}
+                  </LazyChunkBoundary>
                 </div>
               )}
 
               {/* VIEW 4: QUIZZES, MOCK EXAMS & MISTAKE REVIEW */}
               {activeTab === "quizzes" && (
-                <ExamAndMistakeWorkbench
-                  questions={QUIZ_QUESTIONS}
-                  quizMode={quizMode}
-                  onChangeQuizMode={setQuizMode}
-                  practiceAnswers={quizAnswers}
-                  onUpdatePracticeAnswer={(qId, optIdx) =>
-                    setQuizAnswers(prev => ({ ...prev, [qId]: optIdx }))
-                  }
-                  onResetPracticeAnswers={() => {
-                    setQuizAnswers({});
-                    setProgressAnnouncement("Practice quiz responses cleared.");
-                  }}
-                  quizWeekFilter={quizWeekFilter}
-                  onChangeQuizWeekFilter={setQuizWeekFilter}
-                  mistakeBank={mistakeBank}
-                  onRecordMistake={recordMistake}
-                  onToggleFlag={toggleQuestionFlag}
-                  onResolveMistake={resolveMistake}
-                  onClearMistakeBank={() => {
-                    setMistakeBank({});
-                    setProgressAnnouncement("Mistake review queue cleared.");
-                  }}
-                  examHistory={examHistory}
-                  onSaveExamAttempt={(attempt) =>
-                    setExamHistory(prev => [attempt, ...prev].slice(0, 20))
-                  }
-                  onClearExamHistory={() => {
-                    setExamHistory([]);
-                    setProgressAnnouncement("Mock exam history cleared.");
-                  }}
-                  onNavigateToWeek={(wId, subTab) => {
-                    setSelectedWeekId(wId);
-                    setActiveTab("modules");
-                    setWeekSubTab(subTab ?? "notes");
-                  }}
-                  onAnnouncement={(msg) => setProgressAnnouncement(msg)}
-                />
+                <LazyChunkBoundary variant="workspace" label="Loading Exam & Quiz Workbench...">
+                  <ExamAndMistakeWorkbench
+                    questions={QUIZ_QUESTIONS}
+                    quizMode={quizMode}
+                    onChangeQuizMode={setQuizMode}
+                    practiceAnswers={quizAnswers}
+                    onUpdatePracticeAnswer={(qId, optIdx) =>
+                      setQuizAnswers(prev => ({ ...prev, [qId]: optIdx }))
+                    }
+                    onResetPracticeAnswers={() => {
+                      setQuizAnswers({});
+                      setProgressAnnouncement("Practice quiz responses cleared.");
+                    }}
+                    quizWeekFilter={quizWeekFilter}
+                    onChangeQuizWeekFilter={setQuizWeekFilter}
+                    mistakeBank={mistakeBank}
+                    onRecordMistake={recordMistake}
+                    onToggleFlag={toggleQuestionFlag}
+                    onResolveMistake={resolveMistake}
+                    onClearMistakeBank={() => {
+                      setMistakeBank({});
+                      setProgressAnnouncement("Mistake review queue cleared.");
+                    }}
+                    examHistory={examHistory}
+                    onSaveExamAttempt={(attempt) =>
+                      setExamHistory(prev => [attempt, ...prev].slice(0, 20))
+                    }
+                    onClearExamHistory={() => {
+                      setExamHistory([]);
+                      setProgressAnnouncement("Mock exam history cleared.");
+                    }}
+                    onNavigateToWeek={(wId, subTab) => {
+                      setSelectedWeekId(wId);
+                      setActiveTab("modules");
+                      setWeekSubTab(subTab ?? "notes");
+                    }}
+                    onAnnouncement={(msg) => setProgressAnnouncement(msg)}
+                  />
+                </LazyChunkBoundary>
               )}
             </main>
           </div>
 
-          {/* Global Command Search Dialog */}
-          <GlobalSearchModal
-            isOpen={searchOpen}
-            onClose={() => setSearchOpen(false)}
-            weeks={searchableWeeks}
-            quizzes={searchableQuizzes}
-            onNavigate={handleSearchNavigate}
-          />
+          {/* Global Command Search Dialog (loaded on demand) */}
+          {searchOpen && (
+            <LazyChunkBoundary variant="modal" label="Loading Course Search...">
+              <GlobalSearchModal
+                isOpen={searchOpen}
+                onClose={() => setSearchOpen(false)}
+                weeks={searchableWeeks}
+                quizzes={searchableQuizzes}
+                onNavigate={handleSearchNavigate}
+              />
+            </LazyChunkBoundary>
+          )}
 
-          {/* Fullscreen Classroom Presenter Mode (Unified Web Curriculum Slides) */}
-          <PresenterModeModal
-            week={
-              presentingWeekId !== null
-                ? CURRICULUM_DATA.find((w) => w.id === presentingWeekId) ?? null
-                : null
-            }
-            theme={theme}
-            initialSection={presentingLaunchOpts.section}
-            initialSlideIndex={presentingLaunchOpts.slideIndex}
-            launchNonce={presentingLaunchOpts.nonce}
-            onToggleTheme={toggleTheme}
-            onClose={() => setPresentingWeekId(null)}
-            onJumpToWeekLab={(wId) => {
-              setSelectedWeekId(wId);
-              setActiveTab("modules");
-              setWeekSubTab("simulator");
-            }}
-            onJumpToWeekQuiz={(wId) => {
-              setActiveTab("quizzes");
-              setQuizMode("practice");
-              setQuizWeekFilter(wId);
-            }}
-            onPresentAnotherWeek={(wId) => {
-              setSelectedWeekId(wId);
-              openPresenterAt(wId);
-            }}
-          />
+          {/* Progress Backup & Restore Dialog (loaded on demand) */}
+          {backupModalOpen && (
+            <LazyChunkBoundary variant="modal" label="Loading Backup Manager...">
+              <ProgressBackupModal
+                isOpen={backupModalOpen}
+                onClose={() => setBackupModalOpen(false)}
+                currentSummary={summarizeProgressSnapshot(buildCurrentProgressSnapshot())}
+                onExportBackup={handleExportProgressBackup}
+                onConfirmRestore={handleRestoreProgressBackup}
+              />
+            </LazyChunkBoundary>
+          )}
+
+          {/* Fullscreen Classroom Presenter Mode (loaded on demand) */}
+          {presentingWeekId !== null && (
+            <LazyChunkBoundary variant="modal" label="Loading Classroom Presenter...">
+              <PresenterModeModal
+                week={CURRICULUM_DATA.find((w) => w.id === presentingWeekId) ?? null}
+                theme={theme}
+                initialSection={presentingLaunchOpts.section}
+                initialSlideIndex={presentingLaunchOpts.slideIndex}
+                launchNonce={presentingLaunchOpts.nonce}
+                onToggleTheme={toggleTheme}
+                onClose={() => setPresentingWeekId(null)}
+                onJumpToWeekLab={(wId) => {
+                  setSelectedWeekId(wId);
+                  setActiveTab("modules");
+                  setWeekSubTab("simulator");
+                }}
+                onJumpToWeekQuiz={(wId) => {
+                  setActiveTab("quizzes");
+                  setQuizMode("practice");
+                  setQuizWeekFilter(wId);
+                }}
+                onPresentAnotherWeek={(wId) => {
+                  setSelectedWeekId(wId);
+                  openPresenterAt(wId);
+                }}
+              />
+            </LazyChunkBoundary>
+          )}
 
           {/* Quiet Academic Footer */}
           <footer className="mt-auto border-t border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5] dark:bg-[#0B1120] py-6 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 dark:text-slate-400">

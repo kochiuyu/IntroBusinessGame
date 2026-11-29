@@ -1,6 +1,5 @@
-import PptxGenJS from "pptxgenjs";
+import type PptxGenJS from "pptxgenjs";
 import katex from "katex";
-import { toPng } from "html-to-image";
 import type {
   BeamerContentBlock,
   BeamerFrameSlide,
@@ -328,6 +327,7 @@ async function renderLatexToPng(
     const widthPx = Math.max(24, Math.ceil(rect.width));
     const heightPx = Math.max(18, Math.ceil(rect.height));
 
+    const { toPng } = await import("html-to-image");
     const dataUrl = await toPng(host, {
       pixelRatio: 3,
       width: widthPx,
@@ -2075,6 +2075,7 @@ async function addVisualSnapshotSlideToPptx(
   fontEmbedCSS: string
 ): Promise<boolean> {
   try {
+    const { toPng } = await import("html-to-image");
     const dataUrl = await toPng(domNode, {
       pixelRatio: 2,
       width: 1280,
@@ -2174,6 +2175,7 @@ export async function exportWeekDeckToPptx(
     });
   }
 
+  const { default: PptxGenJS } = await import("pptxgenjs");
   const pptx = new PptxGenJS();
   pptx.layout = "LAYOUT_WIDE";
   pptx.author = "Prof. Chiu Yu Ko";

@@ -1,9 +1,9 @@
 import React, { useState } from "react";
-import mastheadArt from "../assets/images/editorial_overview_masthead_1795874702333.jpg";
-import phaseMapArt from "../assets/images/editorial_phase_map_1795874702217.jpg";
-import phaseShapeArt from "../assets/images/editorial_phase_shape_1795874703552.jpg";
-import phaseDealsArt from "../assets/images/editorial_phase_deals_1795874705657.jpg";
-import phaseCapstoneArt from "../assets/images/editorial_phase_capstone_1795874705498.jpg";
+import mastheadArt from "../assets/images/editorial_overview_masthead_1795874702333.webp";
+import phaseMapArt from "../assets/images/editorial_phase_map_1795874702217.webp";
+import phaseShapeArt from "../assets/images/editorial_phase_shape_1795874703552.webp";
+import phaseDealsArt from "../assets/images/editorial_phase_deals_1795874705657.webp";
+import phaseCapstoneArt from "../assets/images/editorial_phase_capstone_1795874705498.webp";
 
 export type EditorialArtKey =
   | "masthead"
@@ -95,6 +95,7 @@ interface EditorialArtPlateProps {
   imgClassName?: string;
   caption?: string;
   showPlateCaption?: boolean;
+  priority?: boolean;
 }
 
 export const EditorialArtPlate: React.FC<EditorialArtPlateProps> = ({
@@ -103,6 +104,7 @@ export const EditorialArtPlate: React.FC<EditorialArtPlateProps> = ({
   imgClassName = "",
   caption,
   showPlateCaption = false,
+  priority = false,
 }) => {
   const [failed, setFailed] = useState(false);
 
@@ -115,7 +117,9 @@ export const EditorialArtPlate: React.FC<EditorialArtPlateProps> = ({
           src={art.src}
           alt={art.alt}
           referrerPolicy="no-referrer"
-          loading="lazy"
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          fetchPriority={priority ? "high" : "auto"}
           onError={() => setFailed(true)}
           className={`w-full h-full object-cover transition-transform duration-300 dark:brightness-[0.86] dark:contrast-[1.06] ${imgClassName}`}
         />

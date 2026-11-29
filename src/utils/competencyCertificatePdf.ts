@@ -1,4 +1,4 @@
-import { jsPDF } from "jspdf";
+import type { jsPDF } from "jspdf";
 import type {
   BadgeCategory,
   BadgeHistoryRecord,
@@ -165,9 +165,9 @@ function drawPageFrame(doc: jsPDF, pageW: number, pageH: number) {
  * high-resolution Landscape A4 PDF Certificate showcasing the student's earned
  * Strategic Competency badges, executive rank, and verification ID for LinkedIn.
  */
-export function downloadStrategicCompetencyCertificatePdf(
+export async function downloadStrategicCompetencyCertificatePdf(
   options: CertificateExportOptions
-): { filename: string; credentialId: string; pageCount: number } {
+): Promise<{ filename: string; credentialId: string; pageCount: number }> {
   const {
     recipientName,
     recipientSubtitle,
@@ -198,7 +198,8 @@ export function downloadStrategicCompetencyCertificatePdf(
   );
 
   // A4 Landscape (297 x 210 mm) — crisp 1.414 aspect ratio ideal for LinkedIn media & PDFs
-  const doc = new jsPDF({
+  const { jsPDF: JsPdfCtor } = await import("jspdf");
+  const doc = new JsPdfCtor({
     orientation: "landscape",
     unit: "mm",
     format: "a4",
