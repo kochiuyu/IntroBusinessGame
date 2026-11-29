@@ -421,6 +421,8 @@ interface StrategicMilestonesBarProps {
   completedWeeks: number[];
   activeScopeFilter?: CurriculumProgressFilter;
   onSelectScopeFilter?: (scope: CurriculumProgressFilter) => void;
+  focusedMilestoneId?: string | null;
+  focusRequestKey?: number;
   onToggleWeekCompleted: (weekId: number) => void;
   onOpenWeek: (weekId: number, subTab?: "notes" | "simulator" | "exercise") => void;
   onOpenQuizMode: (mode: "practice" | "exam" | "mistakes", weekFilter?: number | "all") => void;
@@ -431,6 +433,8 @@ export const StrategicMilestonesBar: React.FC<StrategicMilestonesBarProps> = ({
   completedWeeks,
   activeScopeFilter = "all",
   onSelectScopeFilter,
+  focusedMilestoneId = null,
+  focusRequestKey = 0,
   onToggleWeekCompleted,
   onOpenWeek,
   onOpenQuizMode,
@@ -475,6 +479,14 @@ export const StrategicMilestonesBar: React.FC<StrategicMilestonesBarProps> = ({
     }
     return STRATEGIC_MILESTONE_CASES[0].id;
   });
+
+  // Sync selection when the user jumps here from a Milestone Gate in the vertical scroll timeline
+  useEffect(() => {
+    if (!focusedMilestoneId || focusRequestKey <= 0) return;
+    if (STRATEGIC_MILESTONE_CASES.some((c) => c.id === focusedMilestoneId)) {
+      setSelectedMilestoneId(focusedMilestoneId);
+    }
+  }, [focusedMilestoneId, focusRequestKey]);
 
   // Track newly unlocked case study transitions to trigger a gentle shine & fill animation
   const prevUnlockedIdsRef = useRef<Set<string>>(

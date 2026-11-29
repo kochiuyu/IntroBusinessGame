@@ -10,10 +10,10 @@ import {
 } from "./QuizProgressWidget";
 import { StrategicJourneyRoadmap } from "./StrategicJourneyRoadmap";
 import { StrategicMilestonesBar } from "./StrategicMilestonesBar";
+import { VerticalScrollTimeline } from "./VerticalScrollTimeline";
 import {
   EDITORIAL_ARTWORK,
   EditorialArtPlate,
-  getEditorialArtForPhase,
 } from "../data/editorialArtwork";
 
 export interface OverviewWeekItem {
@@ -122,6 +122,9 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const syllabusIndexRef = useRef<HTMLDivElement | null>(null);
+  const milestonesSectionRef = useRef<HTMLDivElement | null>(null);
+  const [focusedMilestoneId, setFocusedMilestoneId] = useState<string | null>(null);
+  const [milestoneFocusKey, setMilestoneFocusKey] = useState<number>(0);
   const [phaseFilter, setPhaseFilter] = useState<PhaseFilterId>("all");
   const [studyScopeFilter, setStudyScopeFilter] = useState<StudyScopeFilter>(() => {
     if (typeof window === "undefined") return "all";
@@ -132,7 +135,7 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
       return "all";
     }
   });
-  const [syllabusIndexExpanded, setSyllabusIndexExpanded] = useState<boolean>(false);
+  const [syllabusIndexExpanded, setSyllabusIndexExpanded] = useState<boolean>(true);
   const [selectedJourneyWeekId, setSelectedJourneyWeekId] = useState<number>(() => {
     for (let id = 0; id <= 11; id++) {
       if (!completedWeeks.includes(id)) return id;
@@ -264,6 +267,7 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
       }
     }
     if (nextScope !== "all") {
+      setSyllabusIndexExpanded(true);
       window.requestAnimationFrame(() => {
         syllabusIndexRef.current?.scrollIntoView({
           behavior: prefersReducedMotion ? "auto" : "smooth",
@@ -271,6 +275,17 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
         });
       });
     }
+  };
+
+  const handleJumpToMilestoneCase = (milestoneId: string) => {
+    setFocusedMilestoneId(milestoneId);
+    setMilestoneFocusKey((prev) => prev + 1);
+    window.requestAnimationFrame(() => {
+      milestonesSectionRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    });
   };
 
   return (
@@ -642,26 +657,33 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
           />
         </div>
 
-        {/* Collapsible Phase-by-Phase Syllabus Index */}
+        {/* Scroll-Synced 12-Week Vertical Progression Timeline */}
         <div
           ref={syllabusIndexRef}
-          className="pt-4 border-t border-stone-200/90 dark:border-slate-800 space-y-5 scroll-mt-6"
+          className="pt-5 border-t border-stone-200/90 dark:border-slate-800 space-y-5 scroll-mt-20"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-0.5">
-              <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                Phase-by-Phase Syllabus Index
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <h3 className="font-serif text-lg font-semibold text-slate-950 dark:text-slate-50">
+                  12-Week Interactive Progression Timeline
+                </h3>
+                <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
+                  ·
+                </span>
+                <span className="font-mono tabular-nums text-xs text-slate-500 dark:text-slate-400">
+                  {filteredModuleCount} of {totalModules} modules
+                </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {studyScopeFilter === "completed"
-                  ? `Showing completed modules (${filteredModuleCount} of ${totalModules}).`
+                  ? `Scroll-synced view of completed modules (${filteredModuleCount} of ${totalModules}) and unlocked milestones.`
                   : studyScopeFilter === "remaining"
-                    ? `Showing pending modules (${filteredModuleCount} of ${totalModules}).`
-                    : isSyllabusAutoExpanded
-                      ? `Showing filtered syllabus tracks (${filteredModuleCount} modules).`
-                      : "Browse all 5 phases and toggle completion status across all 12 weekly modules."}
+                    ? `Scroll-synced view of pending modules (${filteredModuleCount} of ${totalModules}) and upcoming milestone gates.`
+                    : "Scroll to dynamically highlight active weeks and upcoming milestones across all 5 curriculum phases."}
               </p>
             </div>
+
             {isSyllabusAutoExpanded ? (
               <button
                 type="button"
@@ -682,8 +704,8 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
               >
                 <span>
                   {syllabusIndexExpanded
-                    ? "Hide Syllabus List"
-                    : `Show All ${totalModules} Modules`}
+                    ? "Collapse Timeline"
+                    : `Expand 12-Week Timeline`}
                 </span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${
@@ -696,206 +718,29 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
           </div>
 
           {showSyllabusIndex && (
-            filteredPhaseTracks.length === 0 ? (
-              <div className="rounded-xl bg-[#F7F5F0]/80 dark:bg-slate-950/55 border border-stone-200/85 dark:border-slate-800 px-6 py-8 text-center space-y-3">
-                <div className="font-serif text-lg font-semibold text-slate-950 dark:text-slate-50">
-                  {studyScopeFilter === "completed"
-                    ? completedCount === 0
-                      ? "No completed modules yet"
-                      : "No completed modules in this phase"
-                    : remainingModuleCount === 0
-                      ? "All 12 modules studied"
-                      : "No pending modules in this phase"}
-                </div>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-[52ch] mx-auto leading-relaxed">
-                  {studyScopeFilter === "completed"
-                    ? completedCount === 0
-                      ? "Mark any weekly module as studied to track your completion percentage and unlock executive milestone case studies."
-                      : `No modules in this phase are marked completed yet. You have ${completedCount} completed module${completedCount === 1 ? "" : "s"} in other phases.`
-                    : remainingModuleCount === 0
-                      ? "You have completed the full 12-week curriculum from Week 0 Foundations through Week 11 Synthesis. Revisit any module or test your mastery in a timed mock exam."
-                      : `Every module in this phase is already marked studied. You have ${remainingModuleCount} pending module${remainingModuleCount === 1 ? "" : "s"} in other phases of your study plan.`}
-                </p>
-                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                  {studyScopeFilter === "completed" && completedCount === 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setStudyScopeFilter("remaining")}
-                      className="px-4 py-2 min-h-[40px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      Show Pending Modules ({remainingModuleCount})
-                    </button>
-                  )}
-                  {studyScopeFilter === "completed" &&
-                    completedCount > 0 &&
-                    phaseFilter !== "all" && (
-                      <button
-                        type="button"
-                        onClick={() => setPhaseFilter("all")}
-                        className="px-4 py-2 min-h-[40px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        Show All Completed ({completedCount})
-                      </button>
-                    )}
-                  {studyScopeFilter === "remaining" &&
-                    remainingModuleCount > 0 &&
-                    phaseFilter !== "all" && (
-                      <button
-                        type="button"
-                        onClick={() => setPhaseFilter("all")}
-                        className="px-4 py-2 min-h-[40px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                      >
-                        Show All Pending ({remainingModuleCount})
-                      </button>
-                    )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStudyScopeFilter("all");
-                      setPhaseFilter("all");
-                    }}
-                    className="px-4 py-2 min-h-[40px] text-xs font-medium text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-stone-50 dark:hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    View Full Curriculum
-                  </button>
-                  {studyScopeFilter === "remaining" && remainingModuleCount === 0 && (
-                    <button
-                      type="button"
-                      onClick={() => onOpenQuizMode("exam")}
-                      className="px-4 py-2 min-h-[40px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    >
-                      Launch Timed Mock Exam →
-                    </button>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-8">
-                {filteredPhaseTracks.map(({ phase, allPhaseWeeks, phaseDone, displayedWeeks }) => {
-                  return (
-                    <div key={phase.id} className="space-y-3.5">
-                      {/* Phase Header */}
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-4 min-w-0">
-                          <EditorialArtPlate
-                            art={getEditorialArtForPhase(phase.id)}
-                            className="w-full sm:w-40 h-24 sm:h-20 shrink-0"
-                          />
-                          <div className="space-y-1 min-w-0">
-                            <div className="flex items-baseline gap-2.5">
-                              <span className="font-mono text-xs font-semibold text-blue-800 dark:text-blue-400 tabular-nums">
-                                {phase.index}.
-                              </span>
-                              <h3 className="font-serif text-lg sm:text-[1.15rem] font-semibold text-slate-950 dark:text-slate-50">
-                                {phase.title}
-                              </h3>
-                            </div>
-                            <p className="text-xs sm:text-[13.5px] text-slate-600 dark:text-slate-400 max-w-[64ch] leading-relaxed">
-                              {phase.thesis}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0 sm:self-start sm:pt-1">
-                          {studyScopeFilter === "remaining"
-                            ? `${displayedWeeks.length} pending · ${phaseDone}/${allPhaseWeeks.length} studied`
-                            : studyScopeFilter === "completed"
-                              ? `${displayedWeeks.length} of ${allPhaseWeeks.length} completed`
-                              : `${phaseDone}/${allPhaseWeeks.length} studied`}
-                        </div>
-                      </div>
-
-                      {/* Module Rows inside Phase */}
-                      <div className="divide-y divide-stone-200/90 dark:divide-slate-800 border-t border-b border-stone-200/90 dark:border-slate-800">
-                        {displayedWeeks.map((week) => {
-                          const isDone = completedWeeks.includes(week.id);
-                          const isRecommended = week.id === nextRecommendedWeekId && !isDone;
-                          return (
-                            <div
-                              key={week.id}
-                              className="py-3.5 px-2 -mx-2 rounded-lg hover:bg-[#FAF8F4] dark:hover:bg-slate-800/35 transition-colors flex flex-col xl:flex-row xl:items-center justify-between gap-3"
-                            >
-                              <div className="flex items-start gap-3.5 flex-1 min-w-0">
-                                <span
-                                  className={`font-mono tabular-nums text-xs font-semibold w-8 pt-0.5 shrink-0 ${
-                                    isDone
-                                      ? "text-emerald-700 dark:text-emerald-400"
-                                      : isRecommended
-                                        ? "text-blue-800 dark:text-blue-400"
-                                        : "text-slate-500 dark:text-slate-400"
-                                  }`}
-                                >
-                                  W{week.id}
-                                </span>
-                                <div className="min-w-0 space-y-1">
-                                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                                    <button
-                                      type="button"
-                                      onClick={() => onOpenWeek(week.id, "notes")}
-                                      className="text-left text-[14.5px] font-semibold text-slate-950 dark:text-slate-100 hover:text-blue-800 dark:hover:text-blue-400 transition-colors cursor-pointer"
-                                    >
-                                      {week.title}
-                                    </button>
-                                    {isRecommended && (
-                                      <span className="text-xs font-medium text-blue-800 dark:text-blue-400">
-                                        · Up Next
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                                    {week.chineseTitle} · {week.coreConcepts.slice(0, 2).join(" · ")}
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="flex items-center flex-wrap gap-3 pl-11 xl:pl-0 shrink-0 text-xs font-medium">
-                                <button
-                                  type="button"
-                                  onClick={() => onToggleWeekCompleted(week.id)}
-                                  aria-pressed={isDone}
-                                  className={`px-2.5 py-1.5 rounded-md border transition-colors whitespace-nowrap cursor-pointer ${
-                                    isDone
-                                      ? "bg-emerald-50/90 dark:bg-emerald-950/60 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-300 font-semibold"
-                                      : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-slate-800"
-                                  }`}
-                                >
-                                  {isDone ? "✓ Studied" : "Mark Studied"}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenWeek(week.id, "notes")}
-                                  className="text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-                                >
-                                  Notes
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenWeek(week.id, "simulator")}
-                                  className="text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors whitespace-nowrap cursor-pointer"
-                                >
-                                  Lab
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => onPresentWeek(week.id)}
-                                  className="inline-flex items-center gap-1 text-blue-800 dark:text-blue-400 hover:text-blue-950 dark:hover:text-blue-300 font-semibold transition-colors whitespace-nowrap cursor-pointer"
-                                >
-                                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                    <path d="M2 3h20" />
-                                    <path d="M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3" />
-                                    <path d="m7 21 5-5 5 5" />
-                                  </svg>
-                                  Present
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )
+            <VerticalScrollTimeline
+              curriculum={curriculum}
+              phases={ROADMAP_PHASES}
+              filteredPhaseTracks={filteredPhaseTracks}
+              completedWeeks={completedWeeks}
+              nextRecommendedWeekId={nextRecommendedWeekId}
+              phaseFilter={phaseFilter}
+              studyScopeFilter={studyScopeFilter}
+              quizModuleBreakdown={quizModuleBreakdown}
+              selectedWeekId={selectedJourneyWeekId}
+              onActiveWeekChange={setSelectedJourneyWeekId}
+              onToggleWeekCompleted={onToggleWeekCompleted}
+              onOpenWeek={onOpenWeek}
+              onPresentWeek={onPresentWeek}
+              onOpenQuizMode={onOpenQuizMode}
+              onJumpToMilestoneCase={handleJumpToMilestoneCase}
+              onSelectPhaseFilter={setPhaseFilter}
+              onSelectStudyScope={setStudyScopeFilter}
+              onResetFilters={() => {
+                setStudyScopeFilter("all");
+                setPhaseFilter("all");
+              }}
+            />
           )}
         </div>
       </section>
@@ -903,15 +748,19 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
       {/* ================================================================ */}
       {/* SECTION 3: STRATEGIC MILESTONES PROGRESS & UNLOCKABLE CASES      */}
       {/* ================================================================ */}
-      <StrategicMilestonesBar
-        curriculum={curriculum}
-        completedWeeks={completedWeeks}
-        activeScopeFilter={studyScopeFilter}
-        onSelectScopeFilter={handlePieFilterSelect}
-        onToggleWeekCompleted={onToggleWeekCompleted}
-        onOpenWeek={onOpenWeek}
-        onOpenQuizMode={onOpenQuizMode}
-      />
+      <div ref={milestonesSectionRef} className="scroll-mt-20">
+        <StrategicMilestonesBar
+          curriculum={curriculum}
+          completedWeeks={completedWeeks}
+          activeScopeFilter={studyScopeFilter}
+          onSelectScopeFilter={handlePieFilterSelect}
+          focusedMilestoneId={focusedMilestoneId}
+          focusRequestKey={milestoneFocusKey}
+          onToggleWeekCompleted={onToggleWeekCompleted}
+          onOpenWeek={onOpenWeek}
+          onOpenQuizMode={onOpenQuizMode}
+        />
+      </div>
 
       {/* ================================================================ */}
       {/* SECTION 4: QUIZ PROGRESS SUMMARY & PER-MODULE COVERAGE           */}

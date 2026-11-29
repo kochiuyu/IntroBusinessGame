@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - master
   workflow_dispatch:
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
@@ -30,13 +31,17 @@ jobs:
         with:
           node-version: 22
 
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund --legacy-peer-deps
 
       - name: Build application
-        # If your repo is at https://<username>.github.io/<repository-name>/,
-        # Vite will use the repository name as the base path via --base
         run: npx vite build --base="./"
+
+      - name: Ensure .nojekyll exists in dist
+        run: touch dist/.nojekyll
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
