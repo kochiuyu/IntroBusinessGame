@@ -1970,7 +1970,8 @@ import {
       const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>(() => {
         try {
           const raw = window.localStorage.getItem(QUIZ_ANSWERS_STORAGE_KEY);
-          return raw ? JSON.parse(raw) : {};
+          const parsed = raw ? JSON.parse(raw) : null;
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
         } catch {
           return {};
         }
@@ -1978,7 +1979,10 @@ import {
       const [completedWeeks, setCompletedWeeks] = useState<number[]>(() => {
         try {
           const raw = window.localStorage.getItem(COMPLETED_WEEKS_STORAGE_KEY);
-          return raw ? JSON.parse(raw) : [];
+          const parsed = raw ? JSON.parse(raw) : null;
+          return Array.isArray(parsed)
+            ? parsed.filter((id): id is number => typeof id === "number" && Number.isFinite(id))
+            : [];
         } catch {
           return [];
         }
@@ -1986,7 +1990,8 @@ import {
       const [mistakeBank, setMistakeBank] = useState<Record<string, MistakeEntry>>(() => {
         try {
           const raw = window.localStorage.getItem(MISTAKE_BANK_STORAGE_KEY);
-          return raw ? JSON.parse(raw) : {};
+          const parsed = raw ? JSON.parse(raw) : null;
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
         } catch {
           return {};
         }
@@ -1994,7 +1999,8 @@ import {
       const [examHistory, setExamHistory] = useState<ExamAttemptRecord[]>(() => {
         try {
           const raw = window.localStorage.getItem(EXAM_HISTORY_STORAGE_KEY);
-          return raw ? JSON.parse(raw) : [];
+          const parsed = raw ? JSON.parse(raw) : null;
+          return Array.isArray(parsed) ? parsed : [];
         } catch {
           return [];
         }
@@ -2002,7 +2008,8 @@ import {
       const [badgeHistory, setBadgeHistory] = useState<Record<string, BadgeHistoryRecord>>(() => {
         try {
           const raw = window.localStorage.getItem(BADGE_HISTORY_STORAGE_KEY);
-          return raw ? JSON.parse(raw) : {};
+          const parsed = raw ? JSON.parse(raw) : null;
+          return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
         } catch {
           return {};
         }
