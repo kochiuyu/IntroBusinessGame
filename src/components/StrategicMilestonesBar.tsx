@@ -524,7 +524,14 @@ export const StrategicMilestonesBar: React.FC<StrategicMilestonesBarProps> = ({
     if (typeof window === "undefined") return {};
     try {
       const raw = window.localStorage.getItem(SOLVED_CASES_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+      if (!raw) return {};
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+      const valid: Record<string, string> = {};
+      for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+        if (typeof v === "string") valid[k] = v;
+      }
+      return valid;
     } catch {
       return {};
     }

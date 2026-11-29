@@ -220,6 +220,8 @@ export const CurriculumProgressPieChart: React.FC<CurriculumProgressPieChartProp
         }
       });
 
+    const activeTimers: d3.Timer[] = [];
+
     merged.each(function (datum) {
       const id = datum.data.id;
       const isSelected = activeFilter === id;
@@ -247,18 +249,20 @@ export const CurriculumProgressPieChart: React.FC<CurriculumProgressPieChartProp
         sel.attr("d", arcGenerator(targetState) ?? "");
         prevStateRef.current[id] = targetState;
       } else {
-        sel
-          .transition(`arc-sweep-${id}`)
-          .duration(duration)
-          .ease(d3.easeCubicOut)
-          .attrTween("d", () => {
-            const interp = d3.interpolate(prevState, targetState);
-            return (t: number) => {
-              const current = interp(t);
-              prevStateRef.current[id] = current;
-              return arcGenerator(current) ?? "";
-            };
-          });
+        // Set initial frame immediately so paths always have valid geometry before rAF ticks
+        sel.attr("d", arcGenerator(prevState) ?? "");
+        const interp = d3.interpolate(prevState, targetState);
+        const timer = d3.timer((elapsed) => {
+          const rawT = Math.min(1, elapsed / duration);
+          const easedT = d3.easeCubicOut(rawT);
+          const current = interp(easedT);
+          prevStateRef.current[id] = current;
+          sel.attr("d", arcGenerator(current) ?? "");
+          if (rawT >= 1) {
+            timer.stop();
+          }
+        });
+        activeTimers.push(timer);
       }
     });
 
@@ -303,23 +307,61 @@ export const CurriculumProgressPieChart: React.FC<CurriculumProgressPieChartProp
         )
         .attr("d", (d) => haloArc(d) ?? "");
 
+      const exitingHalos = haloPaths.exit<d3.PieArcDatum<SliceDatum>>();
+
       if (prefersReducedMotion) {
         haloMerged.attr("opacity", 1);
-        haloPaths.exit().remove();
+        exitingHalos.remove();
       } else {
-        haloMerged
-          .transition("halo-fade-in")
-          .duration(180)
-          .ease(d3.easeCubicOut)
-          .attr("opacity", 1);
-        haloPaths
-          .exit()
-          .transition("halo-fade-out")
-          .duration(150)
-          .attr("opacity", 0)
-          .remove();
+        haloMerged.each(function () {
+          const el = this;
+          const startOpacity = Number(el.getAttribute("opacity") ?? 0);
+          const safeStart = Number.isFinite(startOpacity) ? startOpacity : 0;
+          const interpOpacity = d3.interpolateNumber(safeStart, 1);
+          const timer = d3.timer((elapsed) => {
+            const rawT = Math.min(1, elapsed / 180);
+            el.setAttribute("opacity", String(interpOpacity(d3.easeCubicOut(rawT))));
+            if (rawT >= 1) {
+              timer.stop();
+            }
+          });
+          activeTimers.push(timer);
+        });
+
+        const exitingNodes: SVGPathElement[] = [];
+        exitingHalos.each(function () {
+          const el = this;
+          exitingNodes.push(el);
+          const startOpacity = Number(el.getAttribute("opacity") ?? 1);
+          const safeStart = Number.isFinite(startOpacity) ? startOpacity : 1;
+          const interpOpacity = d3.interpolateNumber(safeStart, 0);
+          const timer = d3.timer((elapsed) => {
+            const rawT = Math.min(1, elapsed / 150);
+            el.setAttribute("opacity", String(interpOpacity(rawT)));
+            if (rawT >= 1) {
+              timer.stop();
+              el.remove();
+            }
+          });
+          activeTimers.push(timer);
+        });
+
+        return () => {
+          for (const timer of activeTimers) {
+            timer.stop();
+          }
+          for (const el of exitingNodes) {
+            el.remove();
+          }
+        };
       }
     }
+
+    return () => {
+      for (const timer of activeTimers) {
+        timer.stop();
+      }
+    };
   }, [
     pieData,
     clampedCompleted,
@@ -358,16 +400,19 @@ export const CurriculumProgressPieChart: React.FC<CurriculumProgressPieChartProp
     }
 
     const interp = d3.interpolateNumber(fromPct, activePct);
-    const sel = d3.select(textEl);
-    sel
-      .transition("pct-count")
-      .duration(420)
-      .ease(d3.easeCubicOut)
-      .tween("text", () => (t: number) => {
-        const val = Math.round(interp(t));
-        prevPctRef.current = val;
-        textEl.textContent = `${val}%`;
-      });
+    const timer = d3.timer((elapsed) => {
+      const rawT = Math.min(1, elapsed / 420);
+      const val = Math.round(interp(d3.easeCubicOut(rawT)));
+      prevPctRef.current = val;
+      textEl.textContent = `${val}%`;
+      if (rawT >= 1) {
+        timer.stop();
+      }
+    });
+
+    return () => {
+      timer.stop();
+    };
   }, [activePct, prefersReducedMotion]);
 
   const handleLegendHover = (sliceId: SliceId | null) => {

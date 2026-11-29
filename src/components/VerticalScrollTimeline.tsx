@@ -177,6 +177,8 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
     if (visibleWeeks.some((w) => w.id === selectedWeekId)) return selectedWeekId;
     return visibleWeeks[0]?.id ?? nextRecommendedWeekId;
   });
+  const activeWeekIdRef = useRef<number>(activeWeekId);
+  activeWeekIdRef.current = activeWeekId;
 
   const [scrollProgress, setScrollProgress] = useState<number>(0);
 
@@ -202,6 +204,8 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
     const viewTop = railEl.scrollTop;
     const viewBottom = viewTop + railEl.clientHeight;
     const pad = 28;
+
+    if (typeof railEl.scrollTo !== "function") return;
 
     if (btnTop < viewTop + pad) {
       railEl.scrollTo({
@@ -239,12 +243,11 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
       window.scrollY + viewportHeight >= document.documentElement.scrollHeight - 28;
     if (nearBottom) {
       const lastId = visibleWeeks[visibleWeeks.length - 1].id;
-      setActiveWeekId((prev) => {
-        if (prev !== lastId) {
-          onActiveWeekChange?.(lastId);
-        }
-        return lastId;
-      });
+      if (activeWeekIdRef.current !== lastId) {
+        activeWeekIdRef.current = lastId;
+        setActiveWeekId(lastId);
+        onActiveWeekChange?.(lastId);
+      }
       return;
     }
 
@@ -269,12 +272,11 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
     }
 
     const nextActiveId = lastPassedId !== null ? lastPassedId : bestId;
-    setActiveWeekId((prev) => {
-      if (prev !== nextActiveId) {
-        onActiveWeekChange?.(nextActiveId);
-      }
-      return nextActiveId;
-    });
+    if (activeWeekIdRef.current !== nextActiveId) {
+      activeWeekIdRef.current = nextActiveId;
+      setActiveWeekId(nextActiveId);
+      onActiveWeekChange?.(nextActiveId);
+    }
   }, [visibleWeeks, onActiveWeekChange]);
 
   useEffect(() => {
