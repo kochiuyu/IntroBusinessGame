@@ -14,6 +14,14 @@ import {
   buildDeckOutlineSections,
 } from "./PresenterSectionOutline";
 import { ExportPptxModal } from "./ExportPptxModal";
+import {
+  applyAutoFitPrintScales as applyDeckAutoFitPrintScales,
+  beginPresenterPrintSession,
+  endPresenterPrintSession,
+  waitForPrintAssetsReady,
+  type PrintSessionSnapshot,
+} from "../utils/presenterPrintPdf";
+import { formatClassLabel, formatClassShort } from "../utils/classLabeling";
 
 interface PresenterModeModalProps {
   week: WeekPresentationSource | null;
@@ -453,7 +461,7 @@ const SlideCanvasContent: React.FC<{
                   onClick={onPresentNextWeek}
                   className="min-h-[38px] px-4 py-2 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 text-xs font-semibold hover:bg-blue-100/70 dark:hover:bg-blue-900/50 transition-colors cursor-pointer"
                 >
-                  Present Week {slide.weekId + 1} →
+                  Present {formatClassLabel(slide.weekId + 1)} →
                 </button>
               )}
             </div>
@@ -495,7 +503,7 @@ const PrintableSlideDeck = React.memo(
         entries.push({
           key: `print-main-${s.id}`,
           slide: s,
-          footerLeft: `Strategic Game Theory · Week ${weekId}: ${weekTitle}`,
+          footerLeft: `Strategic Game Theory · ${formatClassLabel(weekId)}: ${weekTitle}`,
           slideBadge: `Slide ${String(idx + 1).padStart(2, "0")} / ${String(mainSlides.length).padStart(2, "0")}`,
         });
       });
@@ -506,7 +514,7 @@ const PrintableSlideDeck = React.memo(
         entries.push({
           key: `print-app-${s.id}`,
           slide: s,
-          footerLeft: `Strategic Game Theory · Week ${weekId}: ${weekTitle} · Supplementary Appendix`,
+          footerLeft: `Strategic Game Theory · ${formatClassLabel(weekId)}: ${weekTitle} · Supplementary Appendix`,
           slideBadge: `Appendix S${idx + 1} / ${appendixSlides.length}`,
         });
       });
@@ -604,12 +612,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const printDeckRef = useRef<HTMLDivElement | null>(null);
   const lastMainIndexRef = useRef<number>(0);
-  const printSessionRef = useRef<{
-    active: boolean;
-    hadDarkClass: boolean;
-    prevTitle: string;
-    prevBodyOverflow: string;
-  } | null>(null);
+  const printSessionRef = useRef<PrintSessionSnapshot | null>(null);
 
   const handleSwitchDeckSection = useCallback(
     (targetSection: "main" | "appendix") => {
@@ -729,82 +732,26 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
     }
   }, []);
 
-  const computePrintDocumentTitle = useCallback(() => {
-    if (!week) return document.title;
-    const slugTitle = week.title
-      .replace(/[^a-zA-Z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "")
-      .slice(0, 48);
-    const scopeSuffix =
-      pdfExportScope === "appendix"
-        ? "-Supplementary"
-        : pdfExportScope === "main"
-          ? "-Main-Slides"
-          : hasAppendix
-            ? "-Full-Deck"
-            : "-Slides";
-    const notesSuffix = pdfIncludeNotes ? "-With-Notes" : "";
-    return `Week-${String(week.id).padStart(2, "0")}-${slugTitle}${scopeSuffix}${notesSuffix}`;
-  }, [week, pdfExportScope, pdfIncludeNotes, hasAppendix]);
-
   const applyAutoFitPrintScales = useCallback(() => {
-    const deckEl = printDeckRef.current;
-    if (!deckEl) return;
-    const pages = Array.from(deckEl.querySelectorAll(".print-slide-page")) as HTMLElement[];
-    pages.forEach((page) => {
-      const bodyEl = page.querySelector(".print-slide-body") as HTMLElement | null;
-      const innerEl = page.querySelector(".print-slide-scale-inner") as HTMLElement | null;
-      if (!bodyEl || !innerEl) return;
-      innerEl.style.setProperty("--print-scale", "1");
-      const availableHeight = bodyEl.clientHeight;
-      const contentHeight = innerEl.scrollHeight;
-      if (availableHeight > 120 && contentHeight > availableHeight + 4) {
-        const ratio = Math.max(0.64, Math.min(1, (availableHeight - 4) / contentHeight));
-        innerEl.style.setProperty("--print-scale", ratio.toFixed(3));
-      }
-    });
-  }, []);
-
-  const resetAutoFitPrintScales = useCallback(() => {
-    const deckEl = printDeckRef.current;
-    if (!deckEl) return;
-    const inners = Array.from(deckEl.querySelectorAll(".print-slide-scale-inner")) as HTMLElement[];
-    inners.forEach((innerEl) => {
-      innerEl.style.removeProperty("--print-scale");
-    });
+    applyDeckAutoFitPrintScales(printDeckRef.current);
   }, []);
 
   const beginPrintSession = useCallback(() => {
-    if (printSessionRef.current?.active) return;
-    const hadDarkClass = document.documentElement.classList.contains("dark");
-    printSessionRef.current = {
-      active: true,
-      hadDarkClass,
-      prevTitle: document.title,
-      prevBodyOverflow: document.body.style.overflow,
-    };
-    document.title = computePrintDocumentTitle();
-    if (hadDarkClass) {
-      document.documentElement.classList.remove("dark");
-    }
-    document.body.style.overflow = "visible";
-    document.body.classList.add("printing-slides");
-  }, [computePrintDocumentTitle]);
+    if (printSessionRef.current?.active || !week) return;
+    printSessionRef.current = beginPresenterPrintSession({
+      weekId: week.id,
+      weekTitle: week.title,
+      scope: pdfExportScope,
+      includeNotes: pdfIncludeNotes,
+      hasAppendix,
+    });
+  }, [week, pdfExportScope, pdfIncludeNotes, hasAppendix]);
 
   const endPrintSession = useCallback(() => {
-    const session = printSessionRef.current;
-    document.body.classList.remove("preparing-print-slides");
-    document.body.classList.remove("printing-slides");
-    resetAutoFitPrintScales();
+    endPresenterPrintSession(printSessionRef.current, printDeckRef.current);
     setIsPreparingPdf(false);
-    if (!session || !session.active) return;
-    document.body.style.overflow = session.prevBodyOverflow;
-    if (session.hadDarkClass) {
-      document.documentElement.classList.add("dark");
-    }
-    document.title = session.prevTitle;
     printSessionRef.current = null;
-  }, [resetAutoFitPrintScales]);
+  }, []);
 
   // Synchronize both button-triggered PDF export and native Ctrl/Cmd+P printing
   useEffect(() => {
@@ -871,6 +818,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
 
     // Temporarily lay out print deck off-screen at landscape dimensions to auto-fit any tall slide
     document.body.classList.add("preparing-print-slides");
+    await waitForPrintAssetsReady(printDeckRef.current);
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         applyAutoFitPrintScales();
@@ -1034,7 +982,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={`Presenter Mode: Week ${week.id} — ${week.title}`}
+        aria-label={`Presenter Mode: ${formatClassLabel(week.id)} — ${week.title}`}
         className="presenter-screen-only fixed inset-0 z-50 flex flex-col bg-[#F3EFE8] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 animate-fadeIn"
       >
         {/* TOP PRESENTER HUD */}
@@ -1054,7 +1002,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
             </button>
             <div className="hidden sm:flex items-center gap-2 text-xs min-w-0">
               <span className="font-mono font-semibold text-blue-800 dark:text-blue-400 shrink-0">
-                W{week.id}
+                {formatClassShort(week.id)}
               </span>
               <span className="text-stone-300 dark:text-slate-700">/</span>
               <span className="font-medium text-slate-800 dark:text-slate-200 truncate">
@@ -1205,8 +1153,8 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               onClick={openExportPdfDialog}
               aria-haspopup="dialog"
               aria-expanded={showExportPdfModal}
-              aria-label={`Export Week ${week.id} to PDF`}
-              title={`Export Week ${week.id} to PDF (P)`}
+              aria-label={`Export ${formatClassLabel(week.id)} to PDF`}
+              title={`Export ${formatClassLabel(week.id)} to PDF (P)`}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 showExportPdfModal
                   ? "bg-blue-800 text-white border-blue-800"
@@ -1231,14 +1179,14 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               <span>PDF</span>
             </button>
 
-            {/* Export Week to PowerPoint (.pptx) */}
+            {/* Export Class to PowerPoint (.pptx) */}
             <button
               type="button"
               onClick={openExportPptxDialog}
               aria-haspopup="dialog"
               aria-expanded={showExportPptxModal}
-              aria-label={`Export Week ${week.id} to PowerPoint (.pptx)`}
-              title={`Export Week ${week.id} to PowerPoint .pptx (X)`}
+              aria-label={`Export ${formatClassLabel(week.id)} to PowerPoint (.pptx)`}
+              title={`Export ${formatClassLabel(week.id)} to PowerPoint .pptx (X)`}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 showExportPptxModal
                   ? "bg-amber-700 text-white border-amber-700"
@@ -1288,7 +1236,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
           </div>
         </header>
 
-        {/* STICKY THEMATIC SECTION OUTLINE (Curated Beamer Decks, e.g., Week 1) */}
+        {/* STICKY THEMATIC SECTION OUTLINE (Curated Beamer Decks, e.g., Class 2) */}
         {deck.isCurated && outlineSections.length >= 2 && (
           <PresenterSectionOutline
             sections={outlineSections}
@@ -1368,7 +1316,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               {/* Subtle Slide Footer Branding */}
               <div className="px-6 sm:px-10 py-2.5 border-t border-stone-200/80 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-stone-400 dark:text-slate-500 shrink-0">
                 <span className="truncate">
-                  Strategic Game Theory · Week {week.id}: {week.title}
+                  Strategic Game Theory · {formatClassLabel(week.id)}: {week.title}
                 </span>
                 <span className="font-mono tabular-nums shrink-0">
                   {activeDeckSection === "appendix"
@@ -1486,7 +1434,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 <div className="flex items-center justify-between gap-4">
                   <div>
                     <h3 className="font-serif text-xl font-semibold text-slate-950 dark:text-slate-50">
-                      Slide Overview · Week {week.id}
+                      Slide Overview · {formatClassLabel(week.id)}
                     </h3>
                     <p className="text-xs text-slate-600 dark:text-slate-400">
                       Main Deck ({deck.mainSlides.length} slides)
@@ -1630,7 +1578,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                     ["L", "Toggle laser pointer"],
                     ["T", "Start / pause timer"],
                     ["F", "Browser fullscreen"],
-                    ["P", "Export Week to PDF"],
+                    ["P", "Export Class to PDF"],
                     ["X", "Export PowerPoint (.pptx)"],
                     ["Esc", "Close overlay / Exit"],
                   ].map(([keyLabel, desc]) => (
@@ -1646,7 +1594,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
             </div>
           )}
 
-          {/* EXPORT WEEK TO PDF DIALOG (P) */}
+          {/* EXPORT CLASS TO PDF DIALOG (P) */}
           {showExportPdfModal && (
             <div
               className="absolute inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4 animate-fadeIn"
@@ -1655,17 +1603,17 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
               <div
                 role="dialog"
                 aria-modal="true"
-                aria-label={`Export Week ${week.id} to PDF`}
+                aria-label={`Export ${formatClassLabel(week.id)} to PDF`}
                 className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-xl p-5 space-y-4"
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
-                      Week {week.id} · Landscape PDF Export
+                      {formatClassLabel(week.id)} · Landscape PDF Export
                     </div>
                     <h3 className="font-serif text-lg font-semibold text-slate-950 dark:text-slate-50 leading-snug mt-0.5">
-                      Export Week to PDF
+                      Export Class to PDF
                     </h3>
                   </div>
                   <button
@@ -1721,7 +1669,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                           />
                           <div>
                             <div className="font-semibold text-slate-900 dark:text-slate-100">
-                              Full Week {week.id} Slide Deck
+                              Full {formatClassLabel(week.id)} Slide Deck
                             </div>
                             <div className="text-slate-600 dark:text-slate-400 mt-0.5">
                               All {deck.mainSlides.length} core lecture slides + {deck.appendixSlides.length} optional supplementary slides
@@ -1834,7 +1782,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                   >
                     {isPreparingPdf
                       ? "Preparing Landscape PDF..."
-                      : `Export Week ${week.id} to PDF →`}
+                      : `Export ${formatClassLabel(week.id)} to PDF →`}
                   </button>
                 </div>
               </div>

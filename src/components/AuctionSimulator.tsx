@@ -229,7 +229,7 @@ export const AuctionSimulator: React.FC = () => {
           <div>
             <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-stone-600 dark:text-slate-400">
               <span className="text-blue-800 dark:text-blue-400 font-semibold">
-                Week 7 Core Lab
+                Class 8 Core Lab
               </span>
               <span aria-hidden="true">·</span>
               <span>Interactive Bidding Engine</span>

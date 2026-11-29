@@ -1,7 +1,19 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { marked } from "marked";
 import katex from "katex";
 import { FULL_RECAPS_MARKDOWN, ALL_WEEKS_COMBINED_MARKDOWN } from "../data/recapsMarkdown";
+import {
+  escapeHtmlAttr,
+  isSafeImageUrl,
+  observeAndOptimizeRasterImages,
+  resolveOptimizedWebpUrl,
+  rewriteHtmlRasterImagesToWebp,
+} from "../utils/webpImageOptimizer";
+import {
+  formatClassFileSlug,
+  formatClassLabel,
+  formatClassShort,
+} from "../utils/classLabeling";
 
 interface MarkdownRecapViewerProps {
   currentWeekId: number;
@@ -9,18 +21,18 @@ interface MarkdownRecapViewerProps {
 }
 
 const WEEKS_METADATA = [
-  { id: 0, title: "Week 0: Strategic Diagnosis", tag: "Foundations" },
-  { id: 1, title: "Week 1: Intro & Dilemmas", tag: "Prisoner's Dilemma" },
-  { id: 2, title: "Week 2: Sequential Games", tag: "Backward Induction" },
-  { id: 3, title: "Week 3: Simultaneous Moves", tag: "Nash Equilibrium" },
-  { id: 4, title: "Week 4: Mixed Strategies", tag: "Randomisation" },
-  { id: 5, title: "Week 5: Strategic Commitment", tag: "Credible Moves" },
-  { id: 6, title: "Week 6: Repeated Games", tag: "Grim Trigger & Folk Theorem" },
-  { id: 7, title: "Week 7: Auctions I — Bidding & Rules", tag: "Four Formats & Vickrey Dominance" },
-  { id: 8, title: "Week 8: Auctions II — Mechanism Design", tag: "Winner's Curse, Cartels & GSP" },
-  { id: 9, title: "Week 9: Bargaining & Negotiation", tag: "Nash vs Rubinstein & Deal Structuring" },
-  { id: 10, title: "Week 10: Asymmetric Information", tag: "Adverse Selection, Moral Hazard & Signalling" },
-  { id: 11, title: "Week 11: Course Conclusion & Synthesis", tag: "10-Week Executive Integration" },
+  { id: 0, title: "Class 1: Strategic Diagnosis", tag: "Foundations" },
+  { id: 1, title: "Class 2: Intro & Dilemmas", tag: "Prisoner's Dilemma" },
+  { id: 2, title: "Class 3: Sequential Games", tag: "Backward Induction" },
+  { id: 3, title: "Class 4: Simultaneous Moves", tag: "Nash Equilibrium" },
+  { id: 4, title: "Class 5: Mixed Strategies", tag: "Randomisation" },
+  { id: 5, title: "Class 6: Strategic Commitment", tag: "Credible Moves" },
+  { id: 6, title: "Class 7: Repeated Games", tag: "Grim Trigger & Folk Theorem" },
+  { id: 7, title: "Class 8: Auctions I — Bidding & Rules", tag: "Four Formats & Vickrey Dominance" },
+  { id: 8, title: "Class 9: Auctions II — Mechanism Design", tag: "Winner's Curse, Cartels & GSP" },
+  { id: 9, title: "Class 10: Bargaining & Negotiation", tag: "Nash vs Rubinstein & Deal Structuring" },
+  { id: 10, title: "Class 11: Asymmetric Information", tag: "Adverse Selection, Moral Hazard & Signalling" },
+  { id: 11, title: "Class 12: Course Conclusion & Synthesis", tag: "10-Class Executive Integration" },
 ];
 
 export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
@@ -35,6 +47,7 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
   const [searchQuery, setSearchQuery] = useState("");
   const [copied, setCopied] = useState(false);
   const [activeHeadingId, setActiveHeadingId] = useState<string>("");
+  const formattedBodyRef = useRef<HTMLDivElement | null>(null);
 
   // Sync with currentWeekId if prop changes
   useEffect(() => {
@@ -126,11 +139,35 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
         return `<h${depth} id="${baseId}" class="scroll-mt-20 group relative cursor-pointer">${text}</h${depth}>\n`;
       };
 
+      customRenderer.image = ({
+        href,
+        title,
+        text,
+      }: {
+        href: string;
+        title?: string | null;
+        text?: string;
+      }) => {
+        const rawHref = (href ?? "").trim();
+        if (!rawHref || !isSafeImageUrl(rawHref)) {
+          return escapeHtmlAttr(text ?? "");
+        }
+        const resolved = resolveOptimizedWebpUrl(rawHref);
+        const titleAttr = title ? ` title="${escapeHtmlAttr(title)}"` : "";
+        const fallbackAttr = resolved.isWebpOptimized
+          ? ` data-original-raster-src="${escapeHtmlAttr(resolved.originalSrc)}"`
+          : "";
+        return `<img src="${escapeHtmlAttr(resolved.src)}" alt="${escapeHtmlAttr(text ?? "")}"${titleAttr}${fallbackAttr} loading="lazy" decoding="async" class="max-w-full h-auto rounded-lg" />`;
+      };
+
       let html = marked.parse(preprocessed, {
         gfm: true,
         breaks: true,
         renderer: customRenderer,
       }) as string;
+
+      // Upgrade any inline HTML <img> tags inside markdown recaps to optimized WebP
+      html = rewriteHtmlRasterImagesToWebp(html);
 
       // If user typed a search query, highlight matching text in rendered HTML
       if (searchQuery.trim().length > 1) {
@@ -149,6 +186,12 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
       return `<p class="text-rose-600">Error rendering markdown content.</p>`;
     }
   }, [rawMarkdown, searchQuery]);
+
+  // Attach automatic raster fallback listeners for rewritten WebP images inside rendered markdown
+  useEffect(() => {
+    if (viewMode !== "formatted") return;
+    return observeAndOptimizeRasterImages(formattedBodyRef.current);
+  }, [parsedHtml, viewMode]);
 
   // Word count and reading time calculation
   const stats = useMemo(() => {
@@ -185,8 +228,8 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
     link.href = url;
     link.download =
       activeScope === -1
-        ? "game-theory-full-course-compendium.md"
-        : `week${String(activeScope).padStart(2, "0")}-recap.md`;
+        ? "all-classes-compendium.md"
+        : `${formatClassFileSlug(activeScope)}-recap.md`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -204,7 +247,7 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
   return (
     <div className="space-y-4 animate-fadeIn">
       {/* SCOPE SELECTOR (WEEK BUTTONS + FULL COMPENDIUM) */}
-      <div className="bg-[#F7F5F0]/85 dark:bg-slate-950/65 border border-stone-200/90 dark:border-slate-800 rounded-xl p-4 space-y-3">
+      <div className="print-hide bg-[#F7F5F0]/85 dark:bg-slate-950/65 border border-stone-200/90 dark:border-slate-800 rounded-xl p-4 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-200/90 dark:border-slate-800 pb-3">
           <div>
             <h3 className="font-serif font-semibold text-slate-950 dark:text-slate-100 text-base">
@@ -220,7 +263,7 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
         </div>
 
         {/* Scope Buttons */}
-        <div className="flex items-center gap-1.5 flex-wrap text-xs" role="group" aria-label="Select recap week or full compendium">
+        <div className="flex items-center gap-1.5 flex-wrap text-xs" role="group" aria-label="Select recap class or full compendium">
           {WEEKS_METADATA.map((w) => (
             <button
               type="button"
@@ -236,7 +279,7 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
                   : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-stone-200/90 dark:border-slate-800 hover:bg-[#FBF9F5] dark:hover:bg-slate-800"
               }`}
             >
-              <span className="font-mono tabular-nums">W{w.id}</span>
+              <span className="font-mono tabular-nums">{formatClassShort(w.id)}</span>
               <span
                 className={
                   activeScope === w.id ? "text-blue-100 font-normal" : "text-stone-500 dark:text-slate-400 font-normal"
@@ -257,7 +300,7 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
                 : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-stone-200/90 dark:border-slate-800 hover:bg-[#FBF9F5] dark:hover:bg-slate-800"
             }`}
           >
-            Complete Compendium (Weeks 0–11)
+            Complete Compendium (Classes 1–12)
           </button>
         </div>
 
@@ -265,7 +308,7 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
         {!(currentWeekId in FULL_RECAPS_MARKDOWN) && activeScope === -1 && (
           <div className="bg-blue-50/80 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 rounded-lg p-3 text-xs text-blue-950 dark:text-blue-200 flex items-center justify-between gap-2 animate-fadeIn">
             <span>
-              <strong>Week {currentWeekId} Notice:</strong> Displaying the Complete Course Compendium (Weeks 0–11).
+              <strong>{formatClassLabel(currentWeekId)} Notice:</strong> Displaying the Complete Course Compendium (Classes 1–12).
             </span>
             <button
               type="button"
@@ -275,14 +318,14 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
               }}
               className="px-2.5 py-1 bg-white dark:bg-slate-900 hover:bg-blue-50 dark:hover:bg-slate-800 text-blue-800 dark:text-blue-300 font-semibold rounded border border-blue-200 dark:border-blue-700 shrink-0 text-xs transition-colors cursor-pointer"
             >
-              Start with Week 0
+              Start with Class 1
             </button>
           </div>
         )}
       </div>
 
       {/* DOCUMENT ACTION TOOLBAR */}
-      <div className="bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-xl p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className="print-hide bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-xl p-3 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
         {/* Search Bar */}
         <div className="relative flex-1 max-w-md">
           <input
@@ -369,7 +412,7 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
 
       {/* TABLE OF CONTENTS (QUICK JUMP BAR) */}
       {headings.length > 0 && viewMode === "formatted" && (
-        <nav aria-label="Recap Table of Contents" className="bg-[#F7F5F0]/85 dark:bg-slate-950/65 border border-stone-200/90 dark:border-slate-800 rounded-xl p-3 text-xs">
+        <nav aria-label="Recap Table of Contents" className="print-hide bg-[#F7F5F0]/85 dark:bg-slate-950/65 border border-stone-200/90 dark:border-slate-800 rounded-xl p-3 text-xs">
           <div className="flex items-center justify-between mb-2">
             <span className="font-semibold text-slate-900 dark:text-slate-100 text-xs">
               Table of Contents
@@ -405,8 +448,8 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
             Source:{" "}
             <span className="text-slate-900 dark:text-slate-100 font-semibold">
               {activeScope === -1
-                ? "public/recaps/all-weeks-compendium.md (Weeks 0–11)"
-                : `public/recaps/week${String(activeScope).padStart(2, "0")}-recap.md`}
+                ? "all-classes-compendium.md (Classes 1–12)"
+                : `${formatClassFileSlug(activeScope)}-recap.md`}
             </span>
           </div>
           <div className="text-stone-500 dark:text-slate-400 font-sans">
@@ -417,6 +460,7 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
         {/* FORMATTED MARKDOWN READER */}
         {viewMode === "formatted" ? (
           <div
+            ref={formattedBodyRef}
             className="prose-recap max-w-none text-slate-800 dark:text-slate-200 text-sm leading-relaxed overflow-x-auto"
             dangerouslySetInnerHTML={{ __html: parsedHtml }}
           />
@@ -445,7 +489,7 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-          className="text-blue-800 dark:text-blue-400 hover:text-blue-950 dark:hover:text-blue-300 font-semibold self-start sm:self-auto flex items-center gap-1 cursor-pointer"
+          className="print-hide text-blue-800 dark:text-blue-400 hover:text-blue-950 dark:hover:text-blue-300 font-semibold self-start sm:self-auto flex items-center gap-1 cursor-pointer"
         >
           <span>↑</span> Back to Top
         </button>

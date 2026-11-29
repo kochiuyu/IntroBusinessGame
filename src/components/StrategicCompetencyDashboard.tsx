@@ -4,6 +4,7 @@ import type {
   RadarAxisMetric,
   StrategicRadarProfile,
 } from "../data/competencyBadges";
+import { formatClassLabel, formatClassShort } from "../utils/classLabeling";
 
 interface StrategicCompetencyDashboardProps {
   profile: StrategicRadarProfile;
@@ -70,7 +71,7 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
         const textAnchor: "start" | "middle" | "end" =
           Math.abs(cos) < 0.25 ? "middle" : cos > 0 ? "start" : "end";
 
-        const weekTag = axis.weekIds.map((w) => `W${w}`).join(", ");
+        const weekTag = axis.weekIds.map((w) => formatClassShort(w)).join(", ");
         const quizTag =
           axis.quizTotal > 0 ? ` · Quiz ${axis.quizCorrect}/${axis.quizTotal}` : "";
 
@@ -107,7 +108,7 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
       return {
         id: `week-${mod.weekId}`,
         axisLabel: mod.shortLabel,
-        fullLabel: `Week ${mod.weekId}: ${mod.title}`,
+        fullLabel: `${formatClassLabel(mod.weekId)}: ${mod.title}`,
         scorePct: mod.scorePct,
         x: pt.x,
         y: pt.y,
@@ -168,7 +169,7 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
                 : "text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent"
             }`}
           >
-            12 Wks
+            12 Cls
           </button>
         </div>
       </div>
@@ -308,7 +309,7 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
                 onClick={() => onTriggerAction({ type: "week", weekId: activePoint.weekId })}
                 className="text-[10.5px] font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
               >
-                Open Week {activePoint.weekId} →
+                Open {formatClassLabel(activePoint.weekId)} →
               </button>
             </div>
           ) : (
@@ -340,7 +341,7 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
                   className="font-semibold text-blue-700 dark:text-blue-400 hover:underline shrink-0 cursor-pointer"
                   title={`Next focus area: ${profile.focusDomain.label}`}
                 >
-                  Focus: W{profile.focusDomain.recommendedWeekId} →
+                  Focus: {formatClassShort(profile.focusDomain.recommendedWeekId)} →
                 </button>
               )}
             </div>
@@ -348,10 +349,10 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
         </div>
       </div>
 
-      {/* 12-Module Mastery Micro-Strip (W0–W11) */}
+      {/* 12-Module Mastery Micro-Strip (C1–C12) */}
       <div className="space-y-1">
         <div className="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
-          <span>All 12 Modules (W0–W11)</span>
+          <span>All 12 Modules (C1–C12)</span>
           <span className="font-mono tabular-nums">
             {profile.moduleScores.filter((m) => m.scorePct > 0).length}/12 active
           </span>
@@ -359,7 +360,7 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
         <div
           className="grid grid-cols-12 gap-1 items-end h-5"
           role="group"
-          aria-label="Mastery bars for Weeks 0 through 11"
+          aria-label="Mastery bars for Classes 1 through 12"
         >
           {profile.moduleScores.map((mod) => {
             const barHeight = Math.max(20, mod.scorePct);
@@ -373,8 +374,8 @@ export const StrategicCompetencyDashboard: React.FC<StrategicCompetencyDashboard
                   if (mode === "modules") setActivePointId(`week-${mod.weekId}`);
                   else setActivePointId(mod.domainId);
                 }}
-                aria-label={`Week ${mod.weekId} ${mod.title}: ${mod.scorePct}% mastery`}
-                title={`W${mod.weekId} · ${mod.title} (${mod.scorePct}%)`}
+                aria-label={`${formatClassLabel(mod.weekId)} ${mod.title}: ${mod.scorePct}% mastery`}
+                title={`${formatClassShort(mod.weekId)} · ${mod.title} (${mod.scorePct}%)`}
                 className="h-full flex items-end cursor-pointer group focus:outline-none"
               >
                 <span

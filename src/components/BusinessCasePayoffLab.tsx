@@ -238,7 +238,7 @@ function solve2x2Game(
 }
 
 /* ============================================================================
- * DOMAIN-AUTHENTIC PAYOFF MATRIX PRESETS FOR ALL BUSINESS CASES (W0–W11)
+ * DOMAIN-AUTHENTIC PAYOFF MATRIX PRESETS FOR ALL BUSINESS CASES (C1–C12)
  * ============================================================================ */
 
 function getPresetForCase(dossier: CaseDossier): CasePayoffPreset {

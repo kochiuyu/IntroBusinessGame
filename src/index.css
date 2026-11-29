@@ -611,16 +611,24 @@ body.preparing-print-slides .print-slide-body {
   font-size: 92% !important;
 }
 
-body.preparing-print-slides .print-slide-body svg {
+body.preparing-print-slides .print-slide-body svg,
+body.preparing-print-slides .print-slide-body img {
   max-height: 295px;
   width: auto;
   max-width: 100%;
+  height: auto;
   margin-left: auto;
   margin-right: auto;
 }
 
-/* Clean Landscape Print-to-PDF Rules for Presenter Mode */
+/* Default Document Print Page Setup (LectureNotesView physical printouts) */
 @page {
+  size: auto;
+  margin: 0.55in 0.6in;
+}
+
+/* Dedicated Landscape Page Setup for Presenter Mode / Print-to-PDF Slide Decks */
+@page presenter-landscape {
   size: landscape;
   margin: 0.35in;
 }
@@ -641,6 +649,9 @@ body.preparing-print-slides .print-slide-body svg {
     print-color-adjust: exact !important;
   }
 
+  /* --------------------------------------------------------------------------
+   * 1. PRESENTER MODE & LANDSCAPE SLIDE-DECK PRINT-TO-PDF RULES
+   * -------------------------------------------------------------------------- */
   body.printing-slides #root,
   body.printing-slides .presenter-screen-only,
   body.presenter-mode-active #root,
@@ -649,6 +660,7 @@ body.preparing-print-slides .print-slide-body svg {
   }
 
   .presenter-print-deck {
+    page: presenter-landscape;
     display: block !important;
     position: static !important;
     visibility: visible !important;
@@ -660,6 +672,7 @@ body.preparing-print-slides .print-slide-body svg {
   }
 
   .print-slide-page {
+    page: presenter-landscape;
     box-sizing: border-box !important;
     width: 100% !important;
     height: calc(100vh - 2px);
@@ -710,10 +723,12 @@ body.preparing-print-slides .print-slide-body svg {
     transition: none !important;
   }
 
-  .print-slide-body svg {
+  .print-slide-body svg,
+  .print-slide-body img {
     max-height: 295px;
     width: auto;
     max-width: 100%;
+    height: auto;
     margin-left: auto;
     margin-right: auto;
   }
@@ -738,7 +753,267 @@ body.preparing-print-slides .print-slide-body svg {
     line-height: 1.38;
     flex-shrink: 0;
   }
+
+  /* --------------------------------------------------------------------------
+   * 2. LECTURE NOTES PHYSICAL PRINTOUT RULES (Standard Ctrl+P / Cmd+P)
+   * Scoped to body:not(.printing-slides):not(.presenter-mode-active) so
+   * Presenter Mode / Print-to-PDF slide exports remain untouched.
+   * -------------------------------------------------------------------------- */
+
+  /* Hide app chrome, sidebars, navigation bars, toolbars, modals, and interactive buttons */
+  body:not(.printing-slides):not(.presenter-mode-active) .print-hide,
+  body:not(.printing-slides):not(.presenter-mode-active) .skip-link,
+  body:not(.printing-slides):not(.presenter-mode-active) header,
+  body:not(.printing-slides):not(.presenter-mode-active) nav,
+  body:not(.printing-slides):not(.presenter-mode-active) aside:not(.print-preserve-notes),
+  body:not(.printing-slides):not(.presenter-mode-active) footer,
+  body:not(.printing-slides):not(.presenter-mode-active) [role="tablist"],
+  body:not(.printing-slides):not(.presenter-mode-active) [role="tooltip"],
+  body:not(.printing-slides):not(.presenter-mode-active) [role="dialog"],
+  body:not(.printing-slides):not(.presenter-mode-active) input,
+  body:not(.printing-slides):not(.presenter-mode-active) select,
+  body:not(.printing-slides):not(.presenter-mode-active) textarea,
+  body:not(.printing-slides):not(.presenter-mode-active) button:not(.print-preserve-heading):not(.print-inline-term) {
+    display: none !important;
+  }
+
+  /* Preserve semantic headings and inline glossary words rendered as <button> */
+  body:not(.printing-slides):not(.presenter-mode-active) .print-preserve-heading {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    padding: 6pt 0 4pt !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    text-align: left !important;
+    color: #0f172a !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-inline-term {
+    display: inline !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    text-decoration: none !important;
+    color: inherit !important;
+    font: inherit !important;
+  }
+
+  /* Expand workspace shell and LectureNotesView to full physical page width */
+  body:not(.printing-slides):not(.presenter-mode-active) #root,
+  body:not(.printing-slides):not(.presenter-mode-active) #root > div,
+  body:not(.printing-slides):not(.presenter-mode-active) .app-workspace-shell,
+  body:not(.printing-slides):not(.presenter-mode-active) main#main-content,
+  body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-stream {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+  }
+
+  /* Strip shadows, backdrop filters, animations, and sticky positioning without breaking KaTeX or SVG internals */
+  body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet *:not(.katex):not(.katex *):not(svg):not(svg *) {
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .sticky,
+  body:not(.printing-slides):not(.presenter-mode-active) .fixed {
+    position: static !important;
+  }
+
+  /* Crisp, readable physical print typography for LectureNotesView */
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable {
+    font-size: 10.5pt !important;
+    line-height: 1.55 !important;
+    color: #0f172a !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable .editorial-prose-body,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable .prose-recap,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable .prose-slide {
+    font-size: 10.5pt !important;
+    line-height: 1.55 !important;
+    color: #0f172a !important;
+    max-width: none !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable p,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable li {
+    orphans: 3;
+    widows: 3;
+    max-width: none !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable h1,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable h2,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable h3,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable h4 {
+    color: #0f172a !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  /* Clean vertical cadence between lecture slide sections */
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-slide-article {
+    padding-top: 12pt !important;
+    padding-bottom: 14pt !important;
+    border-color: #cbd5e1 !important;
+    break-inside: auto;
+  }
+
+  /* Prevent awkward mid-block page splits across figures, tables, formulas, callouts, and study notes */
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable figure,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable table,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable blockquote,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable pre,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable .callout,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable .katex-display,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable aside.print-preserve-notes {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Scale figures, diagrams, and images cleanly to fit page width & height */
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable img {
+    max-width: 100% !important;
+    max-height: 4.5in !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain;
+    margin-left: auto;
+    margin-right: auto;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable svg:not(.katex svg) {
+    max-width: 100% !important;
+    max-height: 4.2in !important;
+    height: auto !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Readable print tables with repeating headers across pages */
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 9.25pt !important;
+    line-height: 1.4 !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable thead {
+    display: table-header-group;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable th,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable td {
+    border-color: #cbd5e1 !important;
+    padding: 5pt 7pt !important;
+  }
+
+  /* Eliminate clipped horizontal scroll containers and equations */
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable .overflow-x-auto,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable .katex-display {
+    overflow: visible !important;
+    max-width: 100% !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable pre {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    max-height: none !important;
+    overflow: visible !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    font-size: 8.75pt !important;
+  }
+
+  /* Clean formatting for toggled-open instructor & study notes */
+  body:not(.printing-slides):not(.presenter-mode-active) aside.print-preserve-notes {
+    display: block !important;
+    background: #f8fafc !important;
+    border: 1px solid #cbd5e1 !important;
+    color: #1e293b !important;
+    font-size: 9.5pt !important;
+    line-height: 1.48 !important;
+    padding: 8pt 11pt !important;
+    margin-top: 8pt !important;
+  }
+
+  /* Ensure crisp dark-ink-on-white output even when Dark Mode (html.dark) is active */
+  html.dark body:not(.printing-slides):not(.presenter-mode-active),
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet h1,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet h2,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet h3,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet h4,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet strong,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet th {
+    color: #0f172a !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet p,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet li,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet td,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet blockquote,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet span:not(.katex *) {
+    color: #1e293b !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet .callout,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet [class*="bg-slate-9"],
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet [class*="bg-slate-8"],
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet [class*="dark:bg-"] {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .prose-recap th,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .prose-slide th {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .prose-recap code,
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .prose-slide code {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet a {
+    color: #1d4ed8 !important;
+  }
 }
+
 
 
 

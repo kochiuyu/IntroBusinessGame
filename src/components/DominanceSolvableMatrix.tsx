@@ -79,7 +79,7 @@ const MATRIX_PRESETS: MatrixPreset[] = [
   },
   {
     id: "keynote_dates",
-    name: "The Secret Keynote Dates (Week 3 Story)",
+    name: "The Secret Keynote Dates (Class 4 Story)",
     badge: "Anti-Coordination Game",
     isDominanceSolvable: false,
     player1: "Alpha Phone",

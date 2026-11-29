@@ -7,12 +7,12 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w6-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 6 · Repeated Games",
-      title: "Week 6: Repeated Games",
+      sectionTag: "Class 7 · Repeated Games",
+      title: "Class 7: Repeated Games",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 6: Repeated Games",
+          courseTitle: "Class 7: Repeated Games",
           subtitle: "Cooperation, Punishment, and the Value of the Future",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -21,7 +21,7 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Week 5 studied actions today that change future payoffs. Week 6 reverses the perspective: anticipated future rewards and punishments change current behaviour.",
+          "Class 6 studied actions today that change future payoffs. Class 7 reverses the perspective: anticipated future rewards and punishments change current behaviour.",
         ],
         bilingualCue: "重複博弈的核心：未來的策略互動，會反過來改變今天的理性選擇。",
         suggestedMinutes: 2,
@@ -33,9 +33,9 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
       id: "w6-f02",
       kind: "beamer-frame",
       sectionTag: "Transition",
-      title: "From Week 5 to Week 6",
+      title: "From Class 6 to Class 7",
       revealStages: [
-        { label: "Commitment vs. Repetition", hint: "Compare Week 5 upfront commitment with Week 6 repeated interaction" },
+        { label: "Commitment vs. Repetition", hint: "Compare Class 6 upfront commitment with Class 7 repeated interaction" },
         { label: "Core Contrast", hint: "Highlight how repetition makes the future discipline the present" },
       ],
       blocks: [
@@ -44,7 +44,7 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Week 5: Commitment",
+              title: "Class 6: Commitment",
               list: {
                 items: [
                   "Act now",
@@ -58,7 +58,7 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Week 6: Repetition",
+              title: "Class 7: Repetition",
               list: {
                 items: [
                   "Play a stage game repeatedly",
@@ -79,7 +79,7 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Contrast the direction of influence: Week 5 acts today to change tomorrow; Week 6 uses tomorrow's stakes to discipline today.",
+          "Contrast the direction of influence: Class 6 acts today to change tomorrow; Class 7 uses tomorrow's stakes to discipline today.",
         ],
         suggestedMinutes: 3,
       },
@@ -163,7 +163,7 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
       speakerNotes: {
         talkingPoints: [
           "Briefly confirm the one-shot Prisoner's Dilemma result: 5 > 4 and 2 > 1 make Discount strictly dominant, trapping both firms at (2, 2).",
-          "Pose the central question of Week 6: when this same stage game is played period after period, can future stakes sustain (4, 4)?",
+          "Pose the central question of Class 7: when this same stage game is played period after period, can future stakes sustain (4, 4)?",
         ],
         suggestedMinutes: 4,
       },
@@ -904,7 +904,7 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
       id: "w6-f20",
       kind: "beamer-frame",
       sectionTag: "Section 4 · Consolidate",
-      title: "Week 6: Main Takeaways",
+      title: "Class 7: Main Takeaways",
       blocks: [
         {
           kind: "list",
@@ -981,12 +981,12 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Pricing payoff derivation, geometric-series & threshold proofs, Tit-for-Tat analysis, and common errors",
-          note: "These slides are not part of the main Week 6 slide count.",
+          note: "These slides are not part of the main Class 7 slide count.",
         },
       ],
       speakerNotes: {
         talkingPoints: [
-          "The main Week 6 lesson ends here. Everything after this separator is optional supplementary material.",
+          "The main Class 7 lesson ends here. Everything after this separator is optional supplementary material.",
           "The following slides unpack the pricing payoffs, prove the geometric series and threshold algebra step by step, compare Grim Trigger vs. Tit for Tat (including the exact Tit-for-Tat calculation and subgame-perfection caveat), and review common errors.",
         ],
         suggestedMinutes: 1,
@@ -1411,7 +1411,7 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
       id: "w6-app-10",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 6 Key Terms Quick Reference",
+      title: "Class 7 Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {

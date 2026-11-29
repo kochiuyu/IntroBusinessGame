@@ -11,6 +11,7 @@ import {
   type BeamerFrameSlide,
   type SpeakerNotesPayload,
 } from "../data/curatedDecks";
+import { formatClassLabel, getClassNumber } from "./classLabeling";
 
 export interface WeekCaseAnalysis {
   title: string;
@@ -303,7 +304,7 @@ export function buildWeekPresentationDeck(week: WeekPresentationSource): Present
   slides.push({
     id: `w${week.id}-title`,
     kind: "title",
-    sectionTag: `Week ${week.id} · Strategic Game Theory`,
+    sectionTag: `${formatClassLabel(week.id)} · Strategic Game Theory`,
     title: week.title,
     subtitle: week.chineseTitle,
     duration: week.duration,
@@ -311,7 +312,7 @@ export function buildWeekPresentationDeck(week: WeekPresentationSource): Present
     weekId: week.id,
     speakerNotes: {
       talkingPoints: [
-        `Open Week ${week.id} by framing the central managerial tension behind "${week.title}".`,
+        `Open ${formatClassLabel(week.id)} by framing the central managerial tension behind "${week.title}".`,
         `Preview the ${week.coreConcepts.length} core concepts on screen so students see the roadmap.`,
       ],
       bilingualCue: week.chineseTitle,
@@ -343,17 +344,17 @@ export function buildWeekPresentationDeck(week: WeekPresentationSource): Present
     });
   }
 
-  // 3. Live Visual Concept Diagram Slide (Fig. 0–11 SVG)
+  // 3. Live Visual Concept Diagram Slide (Fig. 1–12 SVG)
   slides.push({
     id: `w${week.id}-diagram`,
     kind: "diagram",
-    sectionTag: `Visual Framework · Fig. ${week.id}`,
+    sectionTag: `Visual Framework · Fig. ${getClassNumber(week.id)}`,
     title: `Canonical Concept Diagram`,
-    subtitle: `Interactive architectural view for Week ${week.id}: ${week.title}`,
+    subtitle: `Interactive architectural view for ${formatClassLabel(week.id)}: ${week.title}`,
     weekId: week.id,
     speakerNotes: {
       talkingPoints: [
-        `Toggle the Laser Pointer (press L) to trace key equilibrium thresholds on Figure ${week.id}.`,
+        `Toggle the Laser Pointer (press L) to trace key equilibrium thresholds on Figure ${getClassNumber(week.id)}.`,
         "Connect the visual geometry here directly to the formal proofs coming next.",
       ],
       bilingualCue: week.chineseTitle,
@@ -448,7 +449,7 @@ export function buildWeekPresentationDeck(week: WeekPresentationSource): Present
   slides.push({
     id: `w${week.id}-closing`,
     kind: "closing",
-    sectionTag: `Week ${week.id} Synthesis`,
+    sectionTag: `${formatClassLabel(week.id)} Synthesis`,
     title: "Key Takeaways & Next Actions",
     academicTakeaway: week.recap?.academicTakeaway,
     businessCases: week.businessCases,
@@ -457,8 +458,8 @@ export function buildWeekPresentationDeck(week: WeekPresentationSource): Present
       talkingPoints: [
         "Recap the headline takeaway and connect directly to the Interactive Lab or Practice Quiz.",
         week.id < 11
-          ? `Preview Week ${week.id + 1} so students see how this module builds into the next strategic lens.`
-          : "Congratulate the cohort on completing all 12 modules and launch the Timed Mock Exam.",
+          ? `Preview ${formatClassLabel(week.id + 1)} so students see how this module builds into the next strategic lens.`
+          : "Congratulate the cohort on completing all 12 classes and launch the Timed Mock Exam.",
       ],
       bilingualCue: week.recap?.chineseTakeaway,
       suggestedMinutes: 3,

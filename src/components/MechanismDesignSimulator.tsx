@@ -163,7 +163,7 @@ export const MechanismDesignSimulator: React.FC<MechanismDesignSimulatorProps> =
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200/90 dark:border-slate-800 pb-5">
         <div>
           <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
-            Week 8 Interactive Lab · Mechanism Design
+            Class 9 Interactive Lab · Mechanism Design
           </div>
           <h2 className="font-serif text-xl sm:text-2xl font-bold text-slate-950 dark:text-slate-50 mt-1 tracking-tight">
             Smart Auction Design: Collusion, Reserve Prices &amp; Ad Auctions

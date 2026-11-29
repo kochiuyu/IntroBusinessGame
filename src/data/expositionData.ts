@@ -356,19 +356,19 @@ export const WEEKLY_WORKED_DERIVATIONS: Record<number, WorkedDerivation> = {
         goal: "Route the structured game to the proper equilibrium tool.",
         mathLatex: "\\text{Simultaneous + Complete Info} \\implies \\text{Dominance / Nash Equilibrium}",
         intuition:
-          "Once classified as a simultaneous complete-information game, we test for strictly dominant strategies (Week 1) and mutual best responses (Week 3) rather than assuming fixed rival pricing.",
+          "Once classified as a simultaneous complete-information game, we test for strictly dominant strategies (Class 2) and mutual best responses (Class 4) rather than assuming fixed rival pricing.",
         checkpointNote: "Diagnosis always precedes calculation: misclassifying move order or information leads to the wrong strategy.",
       },
     ],
     finalResultLatex: "\\Gamma = \\langle N,\\; (S_i)_{i\\in N},\\; (u_i)_{i\\in N},\\; \\text{Timing},\\; \\mathcal{I} \\rangle",
     finalTakeaway:
-      "Every strategic problem across Weeks 1–11 reduces to specifying these five elements cleanly before solving.",
+      "Every strategic problem across Classes 2–12 reduces to specifying these five elements cleanly before solving.",
   },
 
   1: {
     weekId: 1,
     title: "Solving the Pricing Decision: Best Responses, Dominance, and the Prisoner's Dilemma",
-    subtitle: "Step-by-step verification for the Week 1 Pricing Game",
+    subtitle: "Step-by-step verification for the Class 2 Pricing Game",
     problemPrompt:
       "Two competing firms choose prices simultaneously: Maintain or Cut. Payoffs (You, Rival) are (8, 8) if both Maintain, (2, 12) if You Maintain and Rival Cuts, (12, 2) if You Cut and Rival Maintains, and (4, 4) if both Cut. Solve the game without guessing what your rival will do, and check whether it is a Prisoner's Dilemma.",
     steps: [
@@ -1285,7 +1285,7 @@ export const WEEKLY_INTUITION_MATH_PAIRS: Record<number, IntuitionMathPair[]> = 
       id: "w11-selection-matrix",
       conceptTitle: "Diagnostic Routing Across All 11 Frameworks",
       managerialIntuition:
-        "Match every real business challenge to its structural bottleneck: simultaneous trap (W1/W3), sequential credibility (W2/W5), predictability (W4), patience (W6/W9), or hidden information (W7/W8/W10).",
+        "Match every real business challenge to its structural bottleneck: simultaneous trap (C2/C4), sequential credibility (C3/C6), predictability (C5), patience (C7/C10), or hidden information (C8/C9/C11).",
       formalLatex: "\\text{Structure } (N, S, \\text{Timing}, \\delta, \\mathcal{I}) \\xrightarrow{\\text{maps to}} \\{\\text{NE},\\; \\text{SPNE},\\; \\text{MSNE},\\; \\text{BNE},\\; \\text{PBE}\\}",
       formalReadingGuide:
         "Game primitives dictate the exact equilibrium concept: Nash, Subgame Perfect, Mixed, Bayesian Nash, or Perfect Bayesian Equilibrium.",

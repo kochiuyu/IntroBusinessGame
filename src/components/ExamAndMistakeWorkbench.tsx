@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import type { QuizQuestion, QuizDifficulty } from "../data/quizQuestions";
 import { QuizVisualDiagram } from "./QuizVisualDiagram";
+import { formatClassLabel, formatClassShort } from "../utils/classLabeling";
 
 export type { QuizQuestion, QuizDifficulty };
 
@@ -83,34 +84,34 @@ const WEEK_SHORT_LABELS: Record<number, string> = {
 };
 
 const WEEK_LABELS: Record<number, string> = {
-  1: "W1 · Dilemmas",
-  2: "W2 · Sequential",
-  3: "W3 · Nash Eq",
-  4: "W4 · Mixed",
-  5: "W5 · Commitment",
-  6: "W6 · Repeated Games",
-  7: "W7 · Auctions I",
-  8: "W8 · Mechanisms",
-  9: "W9 · Bargaining",
-  10: "W10 · Asymmetric Info",
-  11: "W11 · Synthesis",
+  1: "C2 · Dilemmas",
+  2: "C3 · Sequential",
+  3: "C4 · Nash Eq",
+  4: "C5 · Mixed",
+  5: "C6 · Commitment",
+  6: "C7 · Repeated Games",
+  7: "C8 · Auctions I",
+  8: "C9 · Mechanisms",
+  9: "C10 · Bargaining",
+  10: "C11 · Asymmetric Info",
+  11: "C12 · Synthesis",
 };
 
 const SCOPE_META: Record<ExamScope, { label: string; desc: string }> = {
   all: {
-    label: "Full Course (W1–W11)",
+    label: "Full Course (C2–C12)",
     desc: "Comprehensive coverage across all modules and capstone synthesis.",
   },
   phase1: {
-    label: "Phase I · Map the Game (W1–W3)",
+    label: "Phase I · Map the Game (C2–C4)",
     desc: "Prisoner's Dilemma, sequential trees, and simultaneous Nash equilibrium.",
   },
   phase2: {
-    label: "Phase II · Shape Behavior (W4–W6)",
+    label: "Phase II · Shape Behavior (C5–C7)",
     desc: "Mixed strategies, credible commitments, and repeated cooperation.",
   },
   phase3: {
-    label: "Phase III & Synthesis (W7–W11)",
+    label: "Phase III & Synthesis (C8–C12)",
     desc: "Auctions, mechanism design, bargaining, signaling, and synthesis.",
   },
   weak: {
@@ -664,7 +665,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
               onClick={() => onNavigateToWeek(q.weekId, "notes")}
               className="text-slate-600 dark:text-slate-400 hover:text-blue-800 dark:hover:text-blue-400 font-medium hover:underline whitespace-nowrap cursor-pointer"
             >
-              W{q.weekId} Notes
+              {formatClassShort(q.weekId)} Notes
             </button>
             <button
               type="button"
@@ -816,7 +817,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                 onClick={() => onNavigateToWeek(q.weekId, "notes")}
                 className="text-xs font-medium text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
               >
-                Review Week {q.weekId} Lecture Notes →
+                Review {formatClassLabel(q.weekId)} Lecture Notes →
               </button>
             </div>
             <p className="leading-[1.7] text-[14px] text-slate-700 dark:text-slate-300">
@@ -1071,7 +1072,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                   >
                     <div className="flex items-center justify-between gap-1.5 text-xs font-mono tabular-nums">
                       <span className="font-semibold">
-                        W{w.weekId}
+                        {formatClassShort(w.weekId)}
                         {allCorrect && !active && (
                           <span className="text-emerald-700 dark:text-emerald-400 ml-1">✓</span>
                         )}
@@ -1689,8 +1690,8 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                           <span className="font-mono tabular-nums font-semibold text-blue-800 dark:text-blue-400">
                             Question {String(examIndex + 1).padStart(2, "0")} /{" "}
-                            {String(examQuestions.length).padStart(2, "0")} · Week{" "}
-                            {currentExamQuestion.weekId}
+                            {String(examQuestions.length).padStart(2, "0")} ·{" "}
+                            {formatClassLabel(currentExamQuestion.weekId)}
                           </span>
                           <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
                             ·
@@ -2316,7 +2317,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                     >
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-mono font-bold text-slate-950 dark:text-slate-100">
-                          W{m.weekId}
+                          {formatClassShort(m.weekId)}
                         </span>
                         <span className="font-mono tabular-nums text-slate-700 dark:text-slate-300 font-semibold">
                           {m.accuracy !== null ? `${m.accuracy}%` : "—"}
@@ -2492,7 +2493,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                           onClick={() => onNavigateToWeek(q.weekId, "notes")}
                           className="text-blue-800 dark:text-blue-400 hover:underline font-medium cursor-pointer"
                         >
-                          Open W{q.weekId} Notes
+                          Open {formatClassShort(q.weekId)} Notes
                         </button>
                         {!entry?.resolved && (
                           <button

@@ -9,6 +9,7 @@ import { EditorialSection } from "./EditorialSection";
 import { EditorialArtPlate, getEditorialArtForWeek } from "../data/editorialArtwork";
 import { BusinessCaseDiagram } from "./StrategicCaseDiagrams";
 import { BusinessCasePayoffLab } from "./BusinessCasePayoffLab";
+import { formatClassLabel } from "../utils/classLabeling";
 
 interface ElaboratedBusinessCasesViewProps {
   currentWeekId: number;
@@ -117,7 +118,7 @@ ${activeCase.sources
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-stone-200/90 dark:border-slate-800">
         <div className="space-y-1">
           <div className="text-xs font-medium text-stone-500 dark:text-slate-400">
-            Week {currentWeekId} · Applied Business Case Dossiers
+            {formatClassLabel(currentWeekId)} · Applied Business Case Dossiers
           </div>
           <h3 className="font-serif text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
             Real-World Case Studies
@@ -168,7 +169,7 @@ ${activeCase.sources
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h4 className="font-semibold text-slate-900 dark:text-slate-100 text-sm">
-                Curriculum Case Index (Weeks 0–11)
+                Curriculum Case Index (Classes 1–12)
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 Search by company, industry, or game-theoretic concept.
@@ -177,7 +178,7 @@ ${activeCase.sources
             <div className="relative">
               <input
                 type="search"
-                aria-label="Search business cases across all weeks"
+                aria-label="Search business cases across all classes"
                 placeholder="Search cases, companies..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -213,7 +214,7 @@ ${activeCase.sources
                 }`}
               >
                 <div className="text-xs font-medium text-stone-500 dark:text-slate-400 mb-1">
-                  Week {c.weekId} · Case {c.caseNumber} · {c.industry.split("/")[0].trim()}
+                  {formatClassLabel(c.weekId)} · Case {c.caseNumber} · {c.industry.split("/")[0].trim()}
                 </div>
                 <div className="font-semibold text-xs text-slate-900 dark:text-slate-100 line-clamp-1">{c.title}</div>
                 <div className="text-xs text-slate-600 dark:text-slate-400 line-clamp-1 mt-0.5">{c.players.slice(0, 2).join(" vs. ")}</div>
@@ -223,11 +224,11 @@ ${activeCase.sources
         </div>
       )}
 
-      {/* Case Switcher (when week has multiple cases) */}
+      {/* Case Switcher (when class has multiple cases) */}
       {weekCases.length > 1 && (
         <div
           role="tablist"
-          aria-label="Select business case for this week"
+          aria-label="Select business case for this class"
           className="flex items-center gap-1 p-1 bg-[#F7F5F0] dark:bg-slate-950/70 border border-stone-200/90 dark:border-slate-800 rounded-lg w-fit max-w-full overflow-x-auto"
         >
           {weekCases.map((c, idx) => (
@@ -281,7 +282,7 @@ ${activeCase.sources
                   art={getEditorialArtForWeek(activeCase.weekId)}
                   className="h-40 sm:h-44 xl:h-full min-h-[164px] w-full"
                   showPlateCaption
-                  caption={`${activeCase.industry.split("/")[0].trim()} · Week ${activeCase.weekId}`}
+                  caption={`${activeCase.industry.split("/")[0].trim()} · ${formatClassLabel(activeCase.weekId)}`}
                 />
               </div>
               <div className="xl:col-span-8">
@@ -519,7 +520,7 @@ ${activeCase.sources
         </div>
       ) : (
         <div className="p-8 text-center bg-[#F7F5F0]/85 dark:bg-slate-950/60 rounded-xl border border-stone-200/90 dark:border-slate-800 text-slate-600 dark:text-slate-400 text-sm">
-          No case studies found for this week.
+          No case studies found for this class.
         </div>
       )}
     </div>

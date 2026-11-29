@@ -1311,20 +1311,20 @@ export const BUSINESS_CASES_DATA: CaseDossier[] = [
     subtitle: "Integrating Simultaneous Commitment, SMRA Bidding, Rubinstein Bargaining & Warranty Signalling",
     industry: "Enterprise Communications, Supply Chain & Infrastructure",
     players: ["ApexTel (Regional Carrier)", "CoreEquip (OEM Supplier)", "LowCost Clone (Challenger OEM)", "Sovereign Spectrum Authority"],
-    timeframe: "Course Capstone Synthesis (Weeks 1–10)",
+    timeframe: "Course Capstone Synthesis (Classes 2–11)",
     stakes: "Multi-billion spectrum acquisition, OEM equipment warranty trust, bilateral supply terms, and post-tender retail margins",
     context:
-      "Following a national Simultaneous Multi-Round Ascending (SMRA) spectrum auction (Week 8), the winning carrier ApexTel must procure specialized rugged base-station hardware and enterprise handsets. CoreEquip has recently invested heavily in dedicated QA engineering to drop its defect rate to 5%, yet historical reliability issues cause buyers to lump it together with 40%-defect discount clones (Week 10). Meanwhile, ApexTel enters bilateral financing talks with CoreEquip (Week 9) before launching duopoly retail service packages across metropolitan corridors (Weeks 1, 5, 6).",
+      "Following a national Simultaneous Multi-Round Ascending (SMRA) spectrum auction (Class 9), the winning carrier ApexTel must procure specialized rugged base-station hardware and enterprise handsets. CoreEquip has recently invested heavily in dedicated QA engineering to drop its defect rate to 5%, yet historical reliability issues cause buyers to lump it together with 40%-defect discount clones (Class 11). Meanwhile, ApexTel enters bilateral financing talks with CoreEquip (Class 10) before launching duopoly retail service packages across metropolitan corridors (Classes 2, 6, 7).",
     strategicDilemma:
       "No single isolated game matrix resolves this four-stage roadmap. Management must sequence complementary tools: preventing exposure risk during the tender, breaking out of a lemons equilibrium with CoreEquip, structuring a multi-issue supply deal under asymmetric patience, and protecting long-horizon retail margins without tripping regulatory or noisy-monitoring price wars.",
     gameModelMapping: {
       modelType: "Multi-Stage Integrative Game (SMRA Mechanism + Costly Signalling + Rubinstein Bargaining + Repeated Duopoly)",
       players: "Regulator, Carrier (ApexTel), Verified OEM (CoreEquip), Low-Quality Imitator, Retail Duopoly Rival",
       actionSpaces: "CoreEquip: {Offer Binding 2-Year Warranty + Deductible, Spend Uninformative Ads}. ApexTel: {Screen via Escalating Credit Menu, Bargain Multi-Issue Bundle}",
-      informationStructure: "Mixed regime: public SMRA bids and observable factory capacity (Weeks 5 & 8) paired with hidden OEM hardware defect rates pre-contract (Week 10)",
+      informationStructure: "Mixed regime: public SMRA bids and observable factory capacity (Classes 6 & 9) paired with hidden OEM hardware defect rates pre-contract (Class 11)",
       equilibriumConcept: "Cross-Framework Incentive Compatibility: SMRA Truthful Package Assembly + Separating Warranty Signal + Forgiving Trigger Duopoly",
       strategicLogic:
-        "1. Auction (W7–W8): Simultaneous SMRA rounds with activity rules prevent stranded regional blocks. 2. Asymmetric Info (W10): Offering a 2-year replacement warranty costs CoreEquip 8x less per unit than a 40%-defect clone (0.05W vs. 0.40W), separating quality while abuse exclusions curb moral hazard. 3. Bargaining (W9): Bundling exclusivity and milestone cash advances enlarges total cooperative surplus F above both sides' BATNAs. 4. Retail Rivalry (W5–W6): Visible dedicated capacity deters reckless entry while calibrated forgiveness stabilizes ongoing duopoly pricing despite noisy churn signals."
+        "1. Auction (C8–C9): Simultaneous SMRA rounds with activity rules prevent stranded regional blocks. 2. Asymmetric Info (C11): Offering a 2-year replacement warranty costs CoreEquip 8x less per unit than a 40%-defect clone (0.05W vs. 0.40W), separating quality while abuse exclusions curb moral hazard. 3. Bargaining (C10): Bundling exclusivity and milestone cash advances enlarges total cooperative surplus F above both sides' BATNAs. 4. Retail Rivalry (C6–C7): Visible dedicated capacity deters reckless entry while calibrated forgiveness stabilizes ongoing duopoly pricing despite noisy churn signals."
     },
     empiricalOutcome:
       "Organizations that match each friction to its proper game—rather than forcing a single-shot price-war mentality across every negotiation, tender, and contract—capture higher bilateral surplus, preserve buyer trust, and sustain cooperative industry margins.",

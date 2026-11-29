@@ -1,4 +1,5 @@
 import React from "react";
+import { formatClassLabel, formatClassShort } from "../utils/classLabeling";
 
 export interface QuizModuleBreakdownItem {
   weekId: number;
@@ -120,7 +121,7 @@ export const QuizProgressWidget: React.FC<QuizProgressWidgetProps> = ({
             {clampedAnswered === 0
               ? "Build exam readiness across applied strategic scenarios with instant analytical explanations."
               : remainingCount > 0 && nextIncompleteModule
-                ? `You have completed ${coveragePct}% of the case bank. Continue practicing or pick up at Week ${nextIncompleteModule.weekId} (${nextIncompleteModule.shortLabel}).`
+                ? `You have completed ${coveragePct}% of the case bank. Continue practicing or pick up at ${formatClassLabel(nextIncompleteModule.weekId)} (${nextIncompleteModule.shortLabel}).`
                 : "You have attempted every practice case in the bank. Revisit missed items or benchmark your timing in a mock exam."}
           </p>
         </div>
@@ -290,7 +291,7 @@ export const QuizProgressWidget: React.FC<QuizProgressWidgetProps> = ({
               <>
                 <div className="flex items-baseline gap-2 min-w-0">
                   <span className="text-xl font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50 shrink-0">
-                    W{nextIncompleteModule.weekId}
+                    {formatClassShort(nextIncompleteModule.weekId)}
                   </span>
                   <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 truncate">
                     {nextIncompleteModule.shortLabel}
@@ -304,14 +305,14 @@ export const QuizProgressWidget: React.FC<QuizProgressWidgetProps> = ({
                   onClick={() => onResumePractice(nextIncompleteModule.weekId)}
                   className="text-xs font-medium text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
                 >
-                  Resume Week {nextIncompleteModule.weekId} Drills →
+                  Resume {formatClassLabel(nextIncompleteModule.weekId)} Drills →
                 </button>
               </>
             ) : weakestModule ? (
               <>
                 <div className="flex items-baseline gap-2 min-w-0">
                   <span className="text-xl font-bold font-mono tabular-nums text-slate-950 dark:text-slate-50 shrink-0">
-                    W{weakestModule.weekId}
+                    {formatClassShort(weakestModule.weekId)}
                   </span>
                   <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 truncate">
                     {weakestModule.shortLabel}
@@ -325,7 +326,7 @@ export const QuizProgressWidget: React.FC<QuizProgressWidgetProps> = ({
                   onClick={() => onResumePractice(weakestModule.weekId)}
                   className="text-xs font-medium text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
                 >
-                  Revisit Week {weakestModule.weekId} →
+                  Revisit {formatClassLabel(weakestModule.weekId)} →
                 </button>
               </>
             ) : (
@@ -381,7 +382,7 @@ export const QuizProgressWidget: React.FC<QuizProgressWidgetProps> = ({
                   key={mod.weekId}
                   type="button"
                   onClick={() => onResumePractice(mod.weekId)}
-                  aria-label={`Practice Week ${mod.weekId} ${mod.shortLabel}: ${mod.answered} of ${mod.total} attempted${modAcc !== null ? `, ${modAcc}% accuracy` : ""}`}
+                  aria-label={`Practice ${formatClassLabel(mod.weekId)} ${mod.shortLabel}: ${mod.answered} of ${mod.total} attempted${modAcc !== null ? `, ${modAcc}% accuracy` : ""}`}
                   className="text-left px-3 py-2.5 min-h-[44px] rounded-xl bg-[#F7F5F0]/80 dark:bg-slate-950/55 border border-stone-200/85 dark:border-slate-800 hover:border-blue-700/60 dark:hover:border-blue-500/70 hover:bg-[#FAF8F4] dark:hover:bg-slate-800/60 transition-colors space-y-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                 >
                   <div className="flex items-center justify-between gap-1 text-xs">
@@ -394,7 +395,7 @@ export const QuizProgressWidget: React.FC<QuizProgressWidgetProps> = ({
                             : "text-slate-600 dark:text-slate-400"
                       }`}
                     >
-                      W{mod.weekId}
+                      {formatClassShort(mod.weekId)}
                     </span>
                     <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400">
                       {mod.answered}/{mod.total}

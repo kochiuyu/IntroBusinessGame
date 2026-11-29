@@ -7,12 +7,12 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w4-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 4 · Mixed Strategies",
-      title: "Week 4: Mixed Strategies",
+      sectionTag: "Class 5 · Mixed Strategies",
+      title: "Class 5: Mixed Strategies",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 4: Mixed Strategies",
+          courseTitle: "Class 5: Mixed Strategies",
           subtitle: "Strategic Randomisation, Expected Payoffs, and Indifference",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -21,7 +21,7 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Week 3 introduced best responses, pure-strategy Nash equilibrium, and games with no pure equilibrium. Today we enlarge the strategy set to include probability distributions over actions.",
+          "Class 4 introduced best responses, pure-strategy Nash equilibrium, and games with no pure equilibrium. Today we enlarge the strategy set to include probability distributions over actions.",
         ],
         bilingualCue: "混合策略的核心：當可預測的純策略會被對手針對利用時，有計畫地隨機化即是理性選擇。",
         suggestedMinutes: 2,
@@ -33,9 +33,9 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
       id: "w4-f02",
       kind: "beamer-frame",
       sectionTag: "Transition",
-      title: "From Week 3 to Week 4",
+      title: "From Class 4 to Class 5",
       revealStages: [
-        { label: "Pure vs. Mixed Tools", hint: "Compare Week 3 pure strategies with Week 4 mixed strategies" },
+        { label: "Pure vs. Mixed Tools", hint: "Compare Class 4 pure strategies with Class 5 mixed strategies" },
         { label: "Guiding Question", hint: "Ask what pattern can remain stable when every predictable action is exploitable" },
       ],
       blocks: [
@@ -44,7 +44,7 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Week 3: Pure Strategies",
+              title: "Class 4: Pure Strategies",
               list: {
                 items: [
                   "Mark best responses",
@@ -58,7 +58,7 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Week 4: Mixed Strategies",
+              title: "Class 5: Mixed Strategies",
               list: {
                 items: [
                   "Randomise over pure actions",
@@ -79,7 +79,7 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Connect directly back to Week 3's Competitive Positioning game where best-response marks cycled without overlapping.",
+          "Connect directly back to Class 4's Competitive Positioning game where best-response marks cycled without overlapping.",
         ],
         suggestedMinutes: 3,
       },
@@ -468,7 +468,7 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Recall Week 3's supplementary distinction: pure best responses only needed ordinal rankings, whereas expected payoffs require cardinal values whose weighted averages are meaningful.",
+          "Recall Class 4's supplementary distinction: pure best responses only needed ordinal rankings, whereas expected payoffs require cardinal values whose weighted averages are meaningful.",
         ],
         suggestedMinutes: 3,
       },
@@ -1039,7 +1039,7 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
       id: "w4-f20",
       kind: "beamer-frame",
       sectionTag: "Section 4 · Consolidate",
-      title: "Week 4: Main Takeaways",
+      title: "Class 5: Main Takeaways",
       blocks: [
         {
           kind: "list",
@@ -1084,7 +1084,7 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
         },
         {
           kind: "block",
-          title: "Before Week 5",
+          title: "Before Class 6",
           paragraphs: [
             "Complete the pre-reading on commitment. Come ready to ask:",
           ],
@@ -1093,7 +1093,7 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Collect exit tickets and preview Week 5: moving from managing unpredictability (mixed strategies) to harnessing deliberate, visible irreversibility (commitment).",
+          "Collect exit tickets and preview Class 6: moving from managing unpredictability (mixed strategies) to harnessing deliberate, visible irreversibility (commitment).",
         ],
         suggestedMinutes: 4,
       },
@@ -1117,12 +1117,12 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Expected-payoff proofs, payoff derivation, general 2×2 formulas, verification, and common errors",
-          note: "These slides are not part of the main Week 4 slide count.",
+          note: "These slides are not part of the main Class 5 slide count.",
         },
       ],
       speakerNotes: {
         talkingPoints: [
-          "The main Week 4 lesson ends here. Everything after this separator is optional supplementary material.",
+          "The main Class 5 lesson ends here. Everything after this separator is optional supplementary material.",
           "The following slides verify Rock–Paper–Scissors expected payoffs, unpack the coffee-promotion payoff derivation, state the general 2×2 indifference equations, provide a full verification checklist, and review common errors.",
         ],
         suggestedMinutes: 1,
@@ -1386,7 +1386,7 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
       id: "w4-app-6",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 4 Key Terms Quick Reference",
+      title: "Class 5 Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {
@@ -1426,7 +1426,7 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
       speakerNotes: {
         talkingPoints: [
           "Shared quick-reference slide appearing identically at the end of both the website notes and the Presenter Mode Appendix.",
-          "Useful as a 2-minute recap before moving to Week 5's commitment and strategic moves.",
+          "Useful as a 2-minute recap before moving to Class 6's commitment and strategic moves.",
         ],
         suggestedMinutes: 2,
       },

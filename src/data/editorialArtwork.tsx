@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import mastheadArt from "../assets/images/editorial_overview_masthead_1795874702333.webp";
 import phaseMapArt from "../assets/images/editorial_phase_map_1795874702217.webp";
 import phaseShapeArt from "../assets/images/editorial_phase_shape_1795874703552.webp";
 import phaseDealsArt from "../assets/images/editorial_phase_deals_1795874705657.webp";
 import phaseCapstoneArt from "../assets/images/editorial_phase_capstone_1795874705498.webp";
+import { resolveOptimizedWebpUrl } from "../utils/webpImageOptimizer";
 
 export type EditorialArtKey =
   | "masthead"
@@ -106,7 +107,24 @@ export const EditorialArtPlate: React.FC<EditorialArtPlateProps> = ({
   showPlateCaption = false,
   priority = false,
 }) => {
+  const resolved = useMemo(() => resolveOptimizedWebpUrl(art.src), [art.src]);
+  const [useFallbackRaster, setUseFallbackRaster] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setUseFallbackRaster(false);
+    setFailed(false);
+  }, [art.src]);
+
+  const activeSrc = useFallbackRaster ? resolved.originalSrc : resolved.src;
+
+  const handleImageError = () => {
+    if (!useFallbackRaster && resolved.isWebpOptimized && resolved.src !== resolved.originalSrc) {
+      setUseFallbackRaster(true);
+      return;
+    }
+    setFailed(true);
+  };
 
   return (
     <div
@@ -114,13 +132,14 @@ export const EditorialArtPlate: React.FC<EditorialArtPlateProps> = ({
     >
       {!failed ? (
         <img
-          src={art.src}
+          src={activeSrc}
           alt={art.alt}
           referrerPolicy="no-referrer"
           loading={priority ? "eager" : "lazy"}
           decoding="async"
           fetchPriority={priority ? "high" : "auto"}
-          onError={() => setFailed(true)}
+          data-priority={priority ? "true" : undefined}
+          onError={handleImageError}
           className={`w-full h-full object-cover transition-transform duration-300 dark:brightness-[0.86] dark:contrast-[1.06] ${imgClassName}`}
         />
       ) : (

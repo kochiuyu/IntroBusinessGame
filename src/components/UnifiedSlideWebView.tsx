@@ -3,6 +3,8 @@ import type { BeamerFrameSlide, CuratedWeekDeck } from "../data/curatedDecks";
 import { BeamerSlideRenderer } from "./BeamerSlideRenderer";
 import { buildDeckOutlineSections } from "./PresenterSectionOutline";
 import { ExportPptxModal } from "./ExportPptxModal";
+import { PrintToPdfModal } from "./PrintToPdfModal";
+import { formatClassLabel, stripLeadingModulePrefix } from "../utils/classLabeling";
 
 interface UnifiedSlideWebViewProps {
   deck: CuratedWeekDeck;
@@ -60,7 +62,7 @@ const SlideWebSection: React.FC<SlideWebSectionProps> = ({
   return (
     <article
       id={`web-slide-${slide.id}`}
-      className="group py-8 sm:py-10 first:pt-5 last:pb-4 scroll-mt-36"
+      className="lecture-slide-article group py-8 sm:py-10 first:pt-5 last:pb-4 scroll-mt-36"
     >
       {/* Quiet Editorial Margin Bar (Unboxed, Low-Chrome) */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4 text-xs">
@@ -86,7 +88,7 @@ const SlideWebSection: React.FC<SlideWebSectionProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 opacity-85 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+        <div className="print-hide flex items-center gap-1 sm:gap-1.5 shrink-0 opacity-85 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
           {hasSteps && (
             <button
               type="button"
@@ -154,7 +156,7 @@ const SlideWebSection: React.FC<SlideWebSectionProps> = ({
       {hasNotes && notesVisible && (
         <aside
           aria-label={`Instructor and study notes for ${slide.title}`}
-          className="mt-6 px-5 py-4 rounded-xl border border-stone-200/85 dark:border-slate-800 bg-[#F7F5F0]/80 dark:bg-slate-950/55 space-y-2.5 text-xs animate-fadeIn"
+          className="print-preserve-notes mt-6 px-5 py-4 rounded-xl border border-stone-200/85 dark:border-slate-800 bg-[#F7F5F0]/80 dark:bg-slate-950/55 space-y-2.5 text-xs animate-fadeIn"
         >
           <div className="flex items-center justify-between gap-2 pb-2 border-b border-stone-200/70 dark:border-slate-800">
             <span className="font-serif text-[13px] font-semibold text-slate-800 dark:text-slate-200">
@@ -197,12 +199,13 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
   const [globalShowNotes, setGlobalShowNotes] = useState(false);
   const [activeAnchorId, setActiveAnchorId] = useState<string>("main-opening");
   const [showExportPptxModal, setShowExportPptxModal] = useState(false);
+  const [showPrintPdfModal, setShowPrintPdfModal] = useState(false);
   const [readingProgressPct, setReadingProgressPct] = useState(0);
   const streamContainerRef = useRef<HTMLDivElement>(null);
 
   const moduleTitle = useMemo(() => {
-    const raw = deck.mainSlides[0]?.title ?? `Week ${deck.weekId}`;
-    return raw.replace(/^Week\s+\d+\s*[:·–—-]\s*/i, "").trim() || `Week ${deck.weekId}`;
+    const raw = deck.mainSlides[0]?.title ?? formatClassLabel(deck.weekId);
+    return stripLeadingModulePrefix(raw) || formatClassLabel(deck.weekId);
   }, [deck.mainSlides, deck.weekId]);
 
   const mainSections = useMemo(
@@ -292,7 +295,7 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="print-hide flex flex-wrap items-center gap-2">
           <button
             type="button"
             aria-pressed={globalShowNotes}
@@ -331,6 +334,30 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
             Export PPTX
           </button>
 
+          <button
+            type="button"
+            onClick={() => setShowPrintPdfModal(true)}
+            aria-haspopup="dialog"
+            aria-expanded={showPrintPdfModal}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-blue-400/80 dark:hover:border-blue-500/80 hover:bg-blue-50/40 dark:hover:bg-blue-950/30 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <svg
+              className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M6 9V2h12v7" />
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+              <rect x="6" y="14" width="12" height="8" />
+            </svg>
+            Print to PDF
+          </button>
+
           {onPresentAt && (
             <button
               type="button"
@@ -365,8 +392,8 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
 
       {/* Sticky Editorial Chapter Bar with Live Reading-Depth Hairline */}
       <nav
-        aria-label="Week lecture sections"
-        className="sticky top-[56px] z-20 -mx-6 sm:-mx-10 lg:-mx-14 px-6 sm:px-10 lg:px-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-y border-stone-200/90 dark:border-slate-800"
+        aria-label="Class lecture sections"
+        className="print-hide sticky top-[56px] z-20 -mx-6 sm:-mx-10 lg:-mx-14 px-6 sm:px-10 lg:px-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-y border-stone-200/90 dark:border-slate-800"
       >
         <div
           aria-hidden="true"
@@ -449,7 +476,7 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
       </nav>
 
       {/* CORE LECTURE STREAM (Clean Borderless Editorial Textbook Flow) */}
-      <div className="space-y-12 max-w-[820px] mx-auto pt-2">
+      <div className="lecture-notes-stream space-y-12 max-w-[820px] mx-auto pt-2">
         {mainSections.map((sec) => {
           const sectionSlides = deck.mainSlides.slice(sec.startIndex, sec.endIndex + 1);
           const rangeLabel =
@@ -529,7 +556,7 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
                       slideIndex: 0,
                     })
                   }
-                  className="px-3.5 py-2 rounded-lg border border-amber-300/90 dark:border-amber-700/80 bg-amber-50/70 dark:bg-amber-950/35 text-amber-900 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100/70 dark:hover:bg-amber-900/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="print-hide px-3.5 py-2 rounded-lg border border-amber-300/90 dark:border-amber-700/80 bg-amber-50/70 dark:bg-amber-950/35 text-amber-900 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100/70 dark:hover:bg-amber-900/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   Present Appendix ({deck.appendixSlides.length}) ↗
                 </button>
@@ -564,6 +591,15 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
         mainSlides={deck.mainSlides}
         appendixSlides={deck.appendixSlides}
         onClose={() => setShowExportPptxModal(false)}
+      />
+
+      <PrintToPdfModal
+        open={showPrintPdfModal}
+        weekId={deck.weekId}
+        weekTitle={moduleTitle}
+        mainSlides={deck.mainSlides}
+        appendixSlides={deck.appendixSlides}
+        onClose={() => setShowPrintPdfModal(false)}
       />
     </div>
   );

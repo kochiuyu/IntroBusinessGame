@@ -155,7 +155,7 @@ export const BargainingSimulator: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 text-xs">
             <span className="font-medium text-emerald-700 dark:text-emerald-400">
-              Week 9 Interactive Lab
+              Class 10 Interactive Lab
             </span>
             <span className="text-stone-400 dark:text-slate-600">·</span>
             <span className="text-stone-600 dark:text-slate-400">Strategic Negotiation</span>

@@ -141,7 +141,7 @@ export const ExpositionOutlineRail: React.FC<ExpositionOutlineRailProps> = ({
       {/* Thin Top Reading Progress Hairline (fixed under sticky header, 2px tall) */}
       <div
         aria-hidden="true"
-        className="fixed top-14 left-0 right-0 z-30 h-[2px] bg-transparent pointer-events-none"
+        className="print-hide fixed top-14 left-0 right-0 z-30 h-[2px] bg-transparent pointer-events-none"
       >
         <div
           className="h-full bg-blue-700 dark:bg-blue-400 origin-left transition-transform duration-150 ease-out"
@@ -153,7 +153,7 @@ export const ExpositionOutlineRail: React.FC<ExpositionOutlineRailProps> = ({
       {items.length > 0 && (
         <nav
           aria-label="Jump to section in notes"
-          className="order-1 xl:hidden w-full flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-stone-200/90 dark:border-slate-800 text-xs"
+          className="print-hide order-1 xl:hidden w-full flex items-center gap-1.5 overflow-x-auto pb-2 border-b border-stone-200/90 dark:border-slate-800 text-xs"
         >
           <span className="text-[11px] font-medium text-stone-500 dark:text-slate-400 whitespace-nowrap shrink-0 mr-1">
             Jump to:
@@ -178,7 +178,7 @@ export const ExpositionOutlineRail: React.FC<ExpositionOutlineRailProps> = ({
       {/* Desktop Sticky Right-Hand Margin Outline (xl+) */}
       <aside
         aria-label="On this page"
-        className="order-2 hidden xl:block w-56 shrink-0"
+        className="print-hide order-2 hidden xl:block w-56 shrink-0"
       >
         <div className="sticky top-24 space-y-5 pl-5 border-l border-stone-200/90 dark:border-slate-800">
           {/* Reading Depth Header */}

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FULL_RECAPS_MARKDOWN, ALL_WEEKS_COMBINED_MARKDOWN } from "../data/recapsMarkdown";
 import { MarkdownRecapViewer } from "./MarkdownRecapViewer";
 import { GameTreeDiagram } from "./GameTreeDiagram";
@@ -22,6 +22,14 @@ import { AnnotatedProse } from "./GlossaryTerm";
 import { GLOSSARY_LEXICON } from "../data/expositionData";
 import { CURATED_WEEK_DECKS } from "../data/curatedDecks";
 import { UnifiedSlideWebView } from "./UnifiedSlideWebView";
+import {
+  observeAndOptimizeRasterImages,
+  replaceRasterImagesWithWebp,
+  resolveOptimizedWebpUrl,
+} from "../utils/webpImageOptimizer";
+import { formatClassLabel } from "../utils/classLabeling";
+
+export { replaceRasterImagesWithWebp, resolveOptimizedWebpUrl };
 
 interface LectureNotesViewProps {
   selectedWeek: {
@@ -54,7 +62,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
   const [glossaryQuery, setGlossaryQuery] = useState("");
   const notesContainerRef = useRef<HTMLDivElement | null>(null);
 
-  // Week 5 Interactive Simulator State
+  // Class 6 Interactive Simulator State
   const [capacityK, setCapacityK] = useState<number>(1);
   const [activeStepW4, setActiveStepW4] = useState<number>(1);
 
@@ -76,30 +84,39 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
       seq: (prev?.seq || 0) + 1,
     }));
 
+  // Dynamically upgrade any high-resolution raster images inside LectureNotesView
+  // (curated slides, Markdown recaps, and editorial sections) to optimized WebP versions
+  // with lazy loading, async decoding, and automatic raster fallback.
+  useEffect(() => {
+    return observeAndOptimizeRasterImages(notesContainerRef.current);
+  }, [selectedWeek.id, learningMode]);
+
   const curatedDeck = CURATED_WEEK_DECKS[selectedWeek.id];
   if (curatedDeck) {
     return (
-      <UnifiedSlideWebView
-        deck={curatedDeck}
-        onPresentAt={
-          onPresentWeek
-            ? ({ weekId, section, slideIndex }) =>
-                onPresentWeek(weekId, { section, slideIndex })
-            : undefined
-        }
-      />
+      <div ref={notesContainerRef} className="lecture-notes-printable">
+        <UnifiedSlideWebView
+          deck={curatedDeck}
+          onPresentAt={
+            onPresentWeek
+              ? ({ weekId, section, slideIndex }) =>
+                  onPresentWeek(weekId, { section, slideIndex })
+              : undefined
+          }
+        />
+      </div>
     );
   }
 
   return (
-    <div ref={notesContainerRef} className="space-y-6">
+    <div ref={notesContainerRef} className="lecture-notes-printable space-y-6">
       {/* CORE TAKEAWAY LEAD (Unboxed Editorial Framing with Inline Glossary Tooltips) */}
       {selectedWeek.recap && (
         <div className="pb-5 border-b border-stone-200/90 dark:border-slate-800 space-y-2 max-w-3xl">
           <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-slate-400">
             <span className="font-semibold text-blue-800 dark:text-blue-400">Core Takeaway</span>
-            <span aria-hidden="true">·</span>
-            <span>Hover or click dotted terms for definitions &amp; formulas</span>
+            <span className="print-hide" aria-hidden="true">·</span>
+            <span className="print-hide">Hover or click dotted terms for definitions &amp; formulas</span>
           </div>
           <blockquote className="font-serif italic font-semibold text-slate-950 dark:text-slate-100 text-lg sm:text-xl leading-snug text-balance">
             “<AnnotatedProse text={selectedWeek.recap.academicTakeaway} onNavigateToWeek={onSelectWeek} />”
@@ -111,7 +128,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
       )}
 
       {/* LEARNING MODE SELECTOR TABS & ACTION BAR */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
+      <div className="print-hide flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
         {/* Mode Tabs */}
         <div
           role="tablist"
@@ -190,7 +207,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
               type="button"
               onClick={() => onPresentWeek(selectedWeek.id)}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] text-xs font-semibold rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap cursor-pointer"
-              title="Launch fullscreen Presenter Mode for this week"
+              title="Launch fullscreen Presenter Mode for this class"
             >
               <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M2 3h20" />
@@ -215,10 +232,10 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 Course Glossary &amp; Canonical Formulas
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                {GLOSSARY_LEXICON.length} core concepts across Weeks 0–11 · Filter by keyword or jump directly to any week.
+                {GLOSSARY_LEXICON.length} core concepts across Classes 1–12 · Filter by keyword or jump directly to any week.
               </p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="print-hide flex items-center gap-2">
               <label htmlFor="glossary-filter" className="sr-only">
                 Filter glossary terms
               </label>
@@ -264,11 +281,11 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                       onClick={() => onSelectWeek(entry.relatedWeekId)}
                       className="text-[11px] font-medium text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      Week {entry.relatedWeekId}
+                      {formatClassLabel(entry.relatedWeekId)}
                     </button>
                   ) : (
                     <span className="text-[11px] text-stone-500 dark:text-slate-400">
-                      Week {entry.relatedWeekId}
+                      {formatClassLabel(entry.relatedWeekId)}
                     </span>
                   )}
                 </div>
@@ -302,7 +319,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
               {/* Concise Takeaways First */}
               <div className="py-1 space-y-4">
                 <div className="space-y-1.5 max-w-3xl">
-                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Week 5 Takeaways</div>
+                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Class 6 Takeaways</div>
                   <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
                     Why Tying Your Own Hands Makes You Stronger
                   </h2>
@@ -427,7 +444,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             <div className="space-y-6">
               <div className="py-1 space-y-4">
                 <div className="space-y-1.5 max-w-3xl">
-                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Week 4 Takeaways</div>
+                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Class 5 Takeaways</div>
                   <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
                     Why Being Predictable Gets You Exploited
                   </h2>
@@ -515,7 +532,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             <div className="space-y-6">
               <div className="py-1 space-y-4">
                 <div className="space-y-1.5 max-w-3xl">
-                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Week 6 Takeaways</div>
+                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Class 7 Takeaways</div>
                   <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
                     How Tomorrow&apos;s Profit Disciplines Today&apos;s Cheating
                   </h2>
@@ -590,7 +607,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             <div className="space-y-6">
               <div className="py-1 space-y-4">
                 <div className="space-y-1.5 max-w-3xl">
-                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Week 7 Takeaways</div>
+                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Class 8 Takeaways</div>
                   <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
                     How Auction Rules Shape Bidding and Value
                   </h2>
@@ -673,7 +690,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             <div className="space-y-6">
               <div className="py-1 space-y-4">
                 <div className="space-y-1.5 max-w-3xl">
-                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Week 8 Takeaways</div>
+                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Class 9 Takeaways</div>
                   <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
                     How Mechanism Design Prevents Overpaying and Cartels
                   </h2>
@@ -742,7 +759,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             <div className="space-y-6">
               <div className="py-1 space-y-4">
                 <div className="space-y-1.5 max-w-3xl">
-                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Week 9 Takeaways</div>
+                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Class 10 Takeaways</div>
                   <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
                     Bargaining Power: Surplus, Outside Options, and Patience
                   </h2>
@@ -811,7 +828,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             <div className="space-y-6">
               <div className="py-1 space-y-4">
                 <div className="space-y-1.5 max-w-3xl">
-                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Week 10 Takeaways</div>
+                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Class 11 Takeaways</div>
                   <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
                     Asymmetric Information: Lemons, Signals, Screening &amp; Moral Hazard
                   </h2>
@@ -880,9 +897,9 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             <div className="space-y-6">
               <div className="py-1 space-y-4">
                 <div className="space-y-1.5 max-w-3xl">
-                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Week 11 Synthesis</div>
+                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Class 12 Synthesis</div>
                   <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
-                    Integrating the Entire 10-Week Strategic Playbook
+                    Integrating the Entire 10-Class Strategic Playbook
                   </h2>
                   <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                     Executive problems combine simultaneous pricing, sequential commitments, auctions, bargaining, and hidden information at once. Classify the game structure across these three phases before choosing your mathematical tool.
@@ -890,21 +907,21 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-stone-200/90 dark:border-slate-800 text-xs">
                   <div className="space-y-1">
-                    <strong className="text-slate-900 dark:text-slate-100 block">Phase I (W1–W3): Map the Game</strong>
+                    <strong className="text-slate-900 dark:text-slate-100 block">Phase I (C2–C4): Map the Game</strong>
                     <span className="text-slate-600 dark:text-slate-400 leading-relaxed block">
                       Define Players, Actions, Payoffs, and Timing—separating normal-form traps from sequential trees.
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <strong className="text-slate-900 dark:text-slate-100 block">Phase II (W4–W6): Shape Behavior</strong>
+                    <strong className="text-slate-900 dark:text-slate-100 block">Phase II (C5–C7): Shape Behavior</strong>
                     <span className="text-slate-600 dark:text-slate-400 leading-relaxed block">
-                      Prevent exploitation via mixing (W4), credible sunk commitments (W5), and patient cooperation &delta; &ge; &delta;* (W6).
+                      Prevent exploitation via mixing (C5), credible sunk commitments (C6), and patient cooperation &delta; &ge; &delta;* (C7).
                     </span>
                   </div>
                   <div className="space-y-1">
-                    <strong className="text-slate-900 dark:text-slate-100 block">Phase III (W7–W10): Design Deals &amp; Info</strong>
+                    <strong className="text-slate-900 dark:text-slate-100 block">Phase III (C8–C11): Design Deals &amp; Info</strong>
                     <span className="text-slate-600 dark:text-slate-400 leading-relaxed block">
-                      Engineer bidding and reserves (W7–W8), bargain via BATNA &amp; &delta; (W9), and separate hidden quality/effort (W10).
+                      Engineer bidding and reserves (C8–C9), bargain via BATNA &amp; &delta; (C10), and separate hidden quality/effort (C11).
                     </span>
                   </div>
                 </div>
@@ -913,7 +930,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
               <div className="border-t border-stone-200/90 dark:border-slate-800">
                 <EditorialSection
                   title="Interactive Course Synthesis Workbench: Flowchart, Formula Ledger &amp; Capstone"
-                  summary="Step through the diagnostic decision tree, inspect all 10 weeks of formulas, and drill cross-topic questions."
+                  summary="Step through the diagnostic decision tree, inspect all 10 core classes of formulas, and drill cross-topic questions."
                   defaultOpen={false}
                   expandSignal={expandSignal}
                 >
@@ -946,7 +963,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
             <div className="space-y-6">
               <div className="py-1 space-y-4">
                 <div className="space-y-1.5 max-w-3xl">
-                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">Week {selectedWeek.id} Takeaways</div>
+                  <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">{formatClassLabel(selectedWeek.id)} Takeaways</div>
                   <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
                     {selectedWeek.title}
                   </h2>
@@ -1243,7 +1260,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 )}
 
                 <EditorialSection
-                  title={`Key Mental Models for Week ${selectedWeek.id}`}
+                  title={`Key Mental Models for ${formatClassLabel(selectedWeek.id)}`}
                   summary="Core concepts covered in this foundational module."
                   defaultOpen={false}
                   expandSignal={expandSignal}
@@ -1973,7 +1990,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 {/* Question 1: Commitment + Backward Induction */}
                 <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-indigo-200 dark:border-indigo-900/60 space-y-2">
                   <div className="font-bold text-slate-900 dark:text-slate-100">
-                    Q1 (W2 + W5 Synthesis): A dominant regional airline publicly vows to &quot;cut fares 60% and flood flights&quot; if a discount carrier enters, yet has not leased extra aircraft, signed non-refundable gate slots, or restructured union costs. Why does the discount carrier still enter?
+                    Q1 (C3 + C6 Synthesis): A dominant regional airline publicly vows to &quot;cut fares 60% and flood flights&quot; if a discount carrier enters, yet has not leased extra aircraft, signed non-refundable gate slots, or restructured union costs. Why does the discount carrier still enter?
                   </div>
                   <div className="space-y-1.5">
                     {[
@@ -1999,7 +2016,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                   </div>
                   {quizRevealed["w11-q1"] && (
                     <div role="status" aria-live="polite" className="mt-2 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-lg text-emerald-950 dark:text-emerald-100 text-xs leading-relaxed">
-                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Combining Week 2 (backward induction) and Week 5 (strategic moves): an incumbent threat only deters entry when an irreversible upfront action alters future subgame payoffs so fighting becomes strictly better than accommodating after entry occurs.
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Combining Class 3 (backward induction) and Class 6 (strategic moves): an incumbent threat only deters entry when an irreversible upfront action alters future subgame payoffs so fighting becomes strictly better than accommodating after entry occurs.
                     </div>
                   )}
                 </div>
@@ -2007,7 +2024,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 {/* Question 2: Repeated Games + Noise */}
                 <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-indigo-200 dark:border-indigo-900/60 space-y-2">
                   <div className="font-bold text-slate-900 dark:text-slate-100">
-                    Q2 (W1 + W6 Synthesis): Two parcel-delivery rivals interact monthly over an indefinite horizon (&delta; = 0.85) with public list prices but noisy fuel-surcharge adjustments. Why is an unforgiving Grim Trigger rule risky compared to bounded punishment or calibrated forgiveness?
+                    Q2 (C2 + C7 Synthesis): Two parcel-delivery rivals interact monthly over an indefinite horizon (&delta; = 0.85) with public list prices but noisy fuel-surcharge adjustments. Why is an unforgiving Grim Trigger rule risky compared to bounded punishment or calibrated forgiveness?
                   </div>
                   <div className="space-y-1.5">
                     {[
@@ -2041,7 +2058,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 {/* Question 3: Common Value Winner's Curse + Open Format Linkage */}
                 <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-indigo-200 dark:border-indigo-900/60 space-y-2">
                   <div className="font-bold text-slate-900 dark:text-slate-100">
-                    Q3 (W7 + W8 Synthesis): A sovereign seller auctions offshore drilling leases whose true reserve value is uncertain and identical for all bidders (common value), and suspects bidders may try to form a bidding ring. What core tradeoff separates Open Ascending vs. Sealed First-Price formats here?
+                    Q3 (C8 + C9 Synthesis): A sovereign seller auctions offshore drilling leases whose true reserve value is uncertain and identical for all bidders (common value), and suspects bidders may try to form a bidding ring. What core tradeoff separates Open Ascending vs. Sealed First-Price formats here?
                   </div>
                   <div className="space-y-1.5">
                     {[
@@ -2075,7 +2092,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 {/* Question 4: Bargaining Patience + Asymmetric Info Signalling */}
                 <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-indigo-200 dark:border-indigo-900/60 space-y-2">
                   <div className="font-bold text-slate-900 dark:text-slate-100">
-                    Q4 (W9 + W10 Synthesis): An engineering supplier with strong balance-sheet runway seeks a licensing deal with an impatient buyer, while the buyer suspects the supplier&apos;s hardware components hide a 25% defect risk unless proven otherwise. Which combined move preserves both value capture and quality credibility?
+                    Q4 (C10 + C11 Synthesis): An engineering supplier with strong balance-sheet runway seeks a licensing deal with an impatient buyer, while the buyer suspects the supplier&apos;s hardware components hide a 25% defect risk unless proven otherwise. Which combined move preserves both value capture and quality credibility?
                   </div>
                   <div className="space-y-1.5">
                     {[
@@ -2101,7 +2118,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                   </div>
                   {quizRevealed["w11-q4"] && (
                     <div role="status" aria-live="polite" className="mt-2 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-lg text-emerald-950 dark:text-emerald-100 text-xs leading-relaxed">
-                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! In bilateral deals (W9), BATNA and patience govern division of surplus; in hidden-quality settings (W10), only a differential-cost signal (warranty + abuse guardrails) prevents a lemons discount without destroying value.
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! In bilateral deals (C10), BATNA and patience govern division of surplus; in hidden-quality settings (C11), only a differential-cost signal (warranty + abuse guardrails) prevents a lemons discount without destroying value.
                     </div>
                   )}
                 </div>
@@ -2109,11 +2126,11 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 {/* Question 5: Monitoring + Mixed Inspection + Unintended Effects */}
                 <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-indigo-200 dark:border-indigo-900/60 space-y-2">
                   <div className="font-bold text-slate-900 dark:text-slate-100">
-                    Q5 (W4 + W10 Synthesis): An operations VP wants warehouse compliance verified at low audit cost, yet random inspections follow a predictable every-Friday schedule, and bonuses depend solely on packages scanned per shift. What two failures emerge simultaneously?
+                    Q5 (C5 + C11 Synthesis): An operations VP wants warehouse compliance verified at low audit cost, yet random inspections follow a predictable every-Friday schedule, and bonuses depend solely on packages scanned per shift. What two failures emerge simultaneously?
                   </div>
                   <div className="space-y-1.5">
                     {[
-                      "Predictable inspections are gamed with zero compliance Monday–Thursday (Week 4 cyclic exploitation), while narrow scan-volume bonuses trigger package mishandling and neglected safety checks (Week 10 multitasking moral hazard).",
+                      "Predictable inspections are gamed with zero compliance Monday–Thursday (Class 5 cyclic exploitation), while narrow scan-volume bonuses trigger package mishandling and neglected safety checks (Class 11 multitasking moral hazard).",
                       "Friday inspections force workers to bid above private valuation under Vickrey dominance.",
                       "Fixed scan bonuses eliminate all output noise and create a symmetric Prisoner's Dilemma among auditors.",
                       "Both problems convert simultaneously into an ex-ante lemons unraveling pool."
@@ -2135,7 +2152,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                   </div>
                   {quizRevealed["w11-q5"] && (
                     <div role="status" aria-live="polite" className="mt-2 p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 rounded-lg text-emerald-950 dark:text-emerald-100 text-xs leading-relaxed">
-                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Combine mixed-strategy unpredictability (Week 4 Indifference inspection probabilities) with multi-dimensional quality audits or balanced scorecards (Week 10 Principal-Agent safeguards) so workers neither schedule compliance solely on Fridays nor sabotage unmeasured quality.
+                      <strong>Explanation:</strong> Correct answer is <strong>A</strong>! Combine mixed-strategy unpredictability (Class 5 Indifference inspection probabilities) with multi-dimensional quality audits or balanced scorecards (Class 11 Principal-Agent safeguards) so workers neither schedule compliance solely on Fridays nor sabotage unmeasured quality.
                     </div>
                   )}
                 </div>
@@ -2590,7 +2607,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
           {selectedWeek.id === 11 && (
             <div className="border-t border-stone-200/90 dark:border-slate-800">
               <EditorialSection
-                title="1. Phase I Synthesis (W1–W3): Simultaneous Nash vs. Sequential Subgame Perfection"
+                title="1. Phase I Synthesis (C2–C4): Simultaneous Nash vs. Sequential Subgame Perfection"
                 summary="Unifying best-response fixed points, IESDS survival invariance, and backward induction across market matrices and trees."
                 meta="Foundations"
                 defaultOpen={false}
@@ -2616,7 +2633,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
               </EditorialSection>
 
               <EditorialSection
-                title="2. Phase II Synthesis (W4–W6): Indifference Probabilities, Commitment K &amp; Repeated Patience"
+                title="2. Phase II Synthesis (C5–C7): Indifference Probabilities, Commitment K &amp; Repeated Patience"
                 summary="Comparing one-shot randomization, sequential sunk incentives, and infinite-horizon sustainability thresholds."
                 meta="Behavioral Design"
                 defaultOpen={false}
@@ -2624,22 +2641,22 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
               >
                 <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-2.5 text-slate-800 dark:text-slate-200 leading-relaxed">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">1. Mixed Equilibrium (W4):</span>
+                    <span className="font-semibold">1. Mixed Equilibrium (C5):</span>
                     <MathTex tex="\mathbb{E}[u_{\text{rival}}(A \mid p^*)] = \mathbb{E}[u_{\text{rival}}(B \mid p^*)]" />
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">2. Credible Commitment (W5):</span>
+                    <span className="font-semibold">2. Credible Commitment (C6):</span>
                     <MathTex tex="u_{\text{Fight}}(K) > u_{\text{Accom}}(K) \;\text{ and }\; \pi_{\text{Deter}} - K > \pi_{\text{Accom}}" />
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">3. Grim Trigger (W6):</span>
+                    <span className="font-semibold">3. Grim Trigger (C7):</span>
                     <MathTex tex="\delta \ge \frac{T - R}{T - P}, \quad \text{asymmetric alliance bounded by } \max(\delta_1^*, \delta_2^*)" />
                   </div>
                 </div>
               </EditorialSection>
 
               <EditorialSection
-                title="3. Phase III Synthesis (W7–W10): Unified Equations for Auctions, Deals &amp; Hidden Information"
+                title="3. Phase III Synthesis (C8–C11): Unified Equations for Auctions, Deals &amp; Hidden Information"
                 summary="Connecting Bayesian bidding, Myerson reserves, Rubinstein discount power, and separating IC conditions."
                 meta="Mechanism &amp; Contracts"
                 defaultOpen={false}
@@ -2647,20 +2664,20 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
               >
                 <div className="p-4 bg-[#F7F5F0]/85 dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-800 rounded-lg text-xs space-y-2.5 text-slate-800 dark:text-slate-200 leading-relaxed">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">1. IPV Auctions (W7):</span>
+                    <span className="font-semibold">1. IPV Auctions (C8):</span>
                     <MathTex tex="b^*_{\text{SPA}}(v) = v, \quad b^*_{\text{FPA}}(v) = \frac{n-1}{n}v, \quad \mathbb{E}[\text{Rev}] = \frac{n-1}{n+1}V_{\max}" />
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">2. Reserve &amp; Ad Slots (W8):</span>
+                    <span className="font-semibold">2. Reserve &amp; Ad Slots (C9):</span>
                     <MathTex tex="r^* = \frac{V_{\max} + v_0}{2}" />
                     <span>; GSP search ads allow profitable downward shading.</span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">3. Bargaining (W9):</span>
+                    <span className="font-semibold">3. Bargaining (C10):</span>
                     <MathTex tex="x_1^* = d_1 + \alpha(F - d_1 - d_2), \quad x_1^* = \frac{1-\delta_2}{1-\delta_1\delta_2} \xrightarrow{\delta\to 1} \frac{1}{2}" />
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-semibold">4. Information Separation (W10):</span>
+                    <span className="font-semibold">4. Information Separation (C11):</span>
                     <MathTex tex="c_H \le p_H - p_L \le c_L" />
                     <span>conditional on auditing moral-hazard or wealth-exclusion side effects.</span>
                   </div>
@@ -3607,7 +3624,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
               <EditorialSection
                 title="1. Dominance &amp; Prisoner&apos;s-Dilemma Verification (Pricing Game)"
                 summary="Verify 12 > 8, 4 > 2, 8 > 4, and the complete ordering T = 12 > R = 8 > P = 4 > S = 2."
-                meta="Week 1 · Appendix S4–S6"
+                meta="Class 2 · Appendix S4–S6"
                 defaultOpen={true}
                 expandSignal={expandSignal}
               >
@@ -3696,7 +3713,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
               <EditorialSection
                 title="1. Extensive Form, Backward Induction &amp; Subgame Perfect Nash Equilibrium"
                 summary="Kuhn's Theorem, step-by-step subgame pruning, and the interactive entry deterrence tree."
-                meta="Formal Analysis · Week 2"
+                meta="Formal Analysis · Class 3"
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >
@@ -3736,7 +3753,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
               <EditorialSection
                 title="2. Oligopoly Models: Cournot Quantity vs. Bertrand Price Competition"
                 summary="Contrast positive Cournot margins against zero-profit Bertrand undercutting."
-                meta="Week 3"
+                meta="Class 4"
                 defaultOpen={false}
                 expandSignal={expandSignal}
               >

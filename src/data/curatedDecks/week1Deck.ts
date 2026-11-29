@@ -13,12 +13,12 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w1-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 1 · Strategic Interaction",
-      title: "Week 1: The Nature of Strategic Interaction",
+      sectionTag: "Class 2 · Strategic Interaction",
+      title: "Class 2: The Nature of Strategic Interaction",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 1: The Nature of Strategic Interaction",
+          courseTitle: "Class 2: The Nature of Strategic Interaction",
           subtitle: "Strategic Games, Dominant Strategies, and the Prisoner's Dilemma",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -27,7 +27,7 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Week 0 introduced strategic interdependence. Today we return to the pricing decision and learn how to solve it systematically.",
+          "Class 1 introduced strategic interdependence. Today we return to the pricing decision and learn how to solve it systematically.",
         ],
         bilingualCue: "策略互動的本質：當你的最佳決策取決於對手的選擇。",
         suggestedMinutes: 2,
@@ -328,7 +328,7 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
       speakerNotes: {
         talkingPoints: [
           "Answer Frame 2's opening question explicitly here: because Cut is optimal in BOTH columns, you do not need to guess what the rival will do.",
-          "Flag the fourth bullet gently: many real games have no dominant strategy, which we will analyze in Week 3.",
+          "Flag the fourth bullet gently: many real games have no dominant strategy, which we will analyze in Class 4.",
         ],
         suggestedMinutes: 4,
       },
@@ -522,7 +522,7 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Keep this slide crisp and unhurried—it is the conceptual pivot of Week 1.",
+          "Keep this slide crisp and unhurried—it is the conceptual pivot of Class 2.",
           "Connect briefly to later weeks: escaping this tension requires changing the game (timing, commitment, repetition, or differentiation), not lecturing managers to be nicer.",
         ],
         suggestedMinutes: 3,
@@ -837,7 +837,7 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
       id: "w1-f17",
       kind: "beamer-frame",
       sectionTag: "Section 4 · Consolidate",
-      title: "Week 1: Main Takeaways",
+      title: "Class 2: Main Takeaways",
       blocks: [
         {
           kind: "list",
@@ -881,7 +881,7 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
         },
         {
           kind: "block",
-          title: "Before Week 2",
+          title: "Before Class 3",
           paragraphs: ["Complete the pre-reading on sequential moves. Come ready to ask:"],
           callout: "What changes when one player moves first and the other observes that action?",
         },
@@ -909,12 +909,12 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Payoff interpretation, dominance checks, and common modelling errors",
-          note: "These slides are not part of the main Week 1 slide count.",
+          note: "These slides are not part of the main Class 2 slide count.",
         },
       ],
       speakerNotes: {
         talkingPoints: [
-          "The main Week 1 lesson ends here. Everything after this separator is optional supplementary material.",
+          "The main Class 2 lesson ends here. Everything after this separator is optional supplementary material.",
           "The following slides explain where the pricing-game payoffs come from, verify the dominant-strategy comparisons, and clarify the assumptions behind the Prisoner's-Dilemma classification.",
           "Use these slides for independent revision or when students need a slower explanation of payoff construction and dominance.",
         ],
@@ -1225,7 +1225,7 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
       id: "w1-app-7",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 1 Key Terms Quick Reference",
+      title: "Class 2 Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {
@@ -1258,14 +1258,14 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
           kind: "block",
           title: "Revision Tip",
           paragraphs: [
-            "Every concept in Week 1 connects back to one discipline: write down the players, actions, and payoffs first, then check best responses one rival action at a time.",
+            "Every concept in Class 2 connects back to one discipline: write down the players, actions, and payoffs first, then check best responses one rival action at a time.",
           ],
         },
       ],
       speakerNotes: {
         talkingPoints: [
           "Shared quick-reference slide appearing identically at the end of both the website notes and the Presenter Mode Appendix.",
-          "Useful as a 2-minute recap before transitioning into Week 2's sequential-move games.",
+          "Useful as a 2-minute recap before transitioning into Class 3's sequential-move games.",
         ],
         suggestedMinutes: 2,
       },

@@ -66,7 +66,7 @@ const EXECUTIVE_RANK_TIERS: ExecutiveRankTier[] = [
 const CATEGORIES: CategoryFilter[] = [
   "All",
   "Core Pillars",
-  "Weekly Milestones",
+  "Class Milestones",
   "Quiz Mastery",
   "Exam & Phase Honors",
 ];
@@ -284,7 +284,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
     const categoryCounts: Record<CategoryFilter, { total: number; earned: number }> = {
       All: { total: badges.length, earned: earnedCount },
       "Core Pillars": { total: 0, earned: 0 },
-      "Weekly Milestones": { total: 0, earned: 0 },
+      "Class Milestones": { total: 0, earned: 0 },
       "Quiz Mastery": { total: 0, earned: 0 },
       "Exam & Phase Honors": { total: 0, earned: 0 },
     };
@@ -1027,7 +1027,7 @@ export const StrategicLeaderboardModal: React.FC<StrategicLeaderboardModalProps>
                     }}
                     className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
                   >
-                    Start Week 0 →
+                    Start Class 1 →
                   </button>
                   <button
                     type="button"

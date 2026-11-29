@@ -1380,7 +1380,7 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
         slide.revealStages &&
         slide.revealStages.length > 1 &&
         onChangeRevealStep && (
-        <div className="pt-3 border-t border-stone-200/85 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="print-hide pt-3 border-t border-stone-200/85 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-1.5 flex-wrap">
             {slide.revealStages.map((stage, idx) => {
               const active = idx === revealStep;
@@ -1439,7 +1439,7 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
 
       {/* Optional Clean Deck-End Transition to/from Appendix */}
       {!isPrintMode && appendixCta && (
-        <div className="pt-3 border-t border-stone-200/85 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
+        <div className="print-hide pt-3 border-t border-stone-200/85 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
           <span className="text-slate-500 dark:text-slate-400">
             End of main lesson · {appendixCta.count} optional supplementary slides available
           </span>
@@ -1454,7 +1454,7 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
       )}
 
       {!isPrintMode && returnToMainCta && (
-        <div className="pt-3 border-t border-stone-200/85 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
+        <div className="print-hide pt-3 border-t border-stone-200/85 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
           <span className="text-slate-500 dark:text-slate-400">
             End of optional supplementary slides
           </span>

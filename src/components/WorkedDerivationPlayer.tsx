@@ -3,6 +3,7 @@ import { WEEKLY_WORKED_DERIVATIONS } from "../data/expositionData";
 import { MathTex } from "./MathTex";
 import { AnnotatedProse } from "./GlossaryTerm";
 import { WorkedDerivationDiagram } from "./WorkedDerivationDiagram";
+import { formatClassLabel } from "../utils/classLabeling";
 
 interface WorkedDerivationPlayerProps {
   weekId: number;
@@ -35,7 +36,7 @@ export const WorkedDerivationPlayer: React.FC<WorkedDerivationPlayerProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div className="space-y-1 max-w-2xl">
           <div className="text-xs font-medium text-stone-500 dark:text-slate-400">
-            Week {weekId} · Step-by-Step Worked Derivation
+            {formatClassLabel(weekId)} · Step-by-Step Worked Derivation
           </div>
           <h3
             id="worked-derivation-title"

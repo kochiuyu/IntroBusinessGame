@@ -31,7 +31,7 @@ const ACCENT_RGB: Record<
 const CATEGORY_PRIORITY: Record<BadgeCategory, number> = {
   "Core Pillars": 0,
   "Exam & Phase Honors": 1,
-  "Weekly Milestones": 2,
+  "Class Milestones": 2,
   "Quiz Mastery": 3,
 };
 
@@ -409,7 +409,7 @@ export async function downloadStrategicCompetencyCertificatePdf(
     doc.setFontSize(8.5);
     doc.setTextColor(71, 85, 105);
     doc.text(
-      "Complete weekly modules, interactive simulations, and strategy quizzes across Weeks 0–11 to populate this certificate with verified badges.",
+      "Complete class modules, interactive simulations, and strategy quizzes across Classes 1–12 to populate this certificate with verified badges.",
       pageW / 2,
       gridTopY + 21,
       { align: "center", maxWidth: 200 }

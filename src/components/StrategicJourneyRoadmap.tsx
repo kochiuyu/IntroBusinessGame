@@ -1,6 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  formatClassLabel,
+  formatClassShort,
+  getClassNumber,
+} from "../utils/classLabeling";
+import {
   Check,
   ChevronLeft,
   ChevronRight,
@@ -351,7 +356,7 @@ export const StrategicJourneyRoadmap: React.FC<StrategicJourneyRoadmapProps> = (
             <span>
               Next Milestone{" "}
               <span className="font-mono tabular-nums font-semibold">
-                ({allCompleted ? "Done" : `W${nextRecommendedWeekId}`})
+                ({allCompleted ? "Done" : formatClassShort(nextRecommendedWeekId)})
               </span>
             </span>
           </span>
@@ -392,7 +397,7 @@ export const StrategicJourneyRoadmap: React.FC<StrategicJourneyRoadmapProps> = (
               className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] text-xs font-medium text-blue-800 dark:text-blue-400 hover:bg-blue-50/70 dark:hover:bg-blue-950/40 border border-stone-200/90 dark:border-slate-700 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Compass className="w-3.5 h-3.5" aria-hidden="true" />
-              Jump to W{nextRecommendedWeekId}
+              Jump to {formatClassShort(nextRecommendedWeekId)}
             </button>
           )}
           <button
@@ -413,20 +418,20 @@ export const StrategicJourneyRoadmap: React.FC<StrategicJourneyRoadmapProps> = (
             ) : (
               <>
                 <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                Trace 12-Week Arc
+                Trace 12-Class Arc
               </>
             )}
           </button>
         </div>
       </div>
 
-      {/* Zone 1: Interactive 12-Week Strategic Journey Canvas */}
+      {/* Zone 1: Interactive 12-Class Strategic Journey Canvas */}
       <div className="rounded-xl bg-[#F7F5F0]/85 dark:bg-slate-950/65 border border-stone-200/90 dark:border-slate-800 overflow-hidden">
         <div className="w-full overflow-x-auto">
           <svg
             viewBox="0 0 1120 286"
             role="region"
-            aria-label="Interactive 12-week Strategic Thinking visual journey roadmap across Foundations, Phases I to III, and Capstone Synthesis"
+            aria-label="Interactive 12-class Strategic Thinking visual journey roadmap across Foundations, Phases I to III, and Capstone Synthesis"
             className="w-full h-auto min-w-[780px] block select-none"
           >
             {/* Subtle Phase Column Hairline Bands */}
@@ -551,7 +556,7 @@ export const StrategicJourneyRoadmap: React.FC<StrategicJourneyRoadmapProps> = (
               strokeWidth="1"
             />
 
-            {/* Connecting Bezier Trajectory Segments (W0 -> W1 -> ... -> W11) */}
+            {/* Connecting Bezier Trajectory Segments (C1 -> C2 -> ... -> C12) */}
             {JOURNEY_STATIONS.slice(0, -1).map((station, i) => {
               const nextStation = JOURNEY_STATIONS[i + 1];
               const d = buildBezierSegment(station, nextStation);
@@ -667,7 +672,7 @@ export const StrategicJourneyRoadmap: React.FC<StrategicJourneyRoadmapProps> = (
                   role="button"
                   tabIndex={0}
                   aria-pressed={isSelected}
-                  aria-label={`Week ${station.id}: ${weekById[station.id]?.title || station.shortLabel} — ${statusText}`}
+                  aria-label={`${formatClassLabel(station.id)}: ${weekById[station.id]?.title || station.shortLabel} — ${statusText}`}
                   onClick={() => handleManualSelect(station.id)}
                   onKeyDown={(e) => handleStationKeyDown(e, station.id)}
                   className={`cursor-pointer outline-none transition-opacity duration-200 ${
@@ -776,11 +781,11 @@ export const StrategicJourneyRoadmap: React.FC<StrategicJourneyRoadmapProps> = (
                               : "fill-slate-800 dark:fill-slate-200"
                         }
                       >
-                        W{station.id}
+                        {formatClassShort(station.id)}
                       </text>
                     )}
 
-                    {/* Subtle Small Week Number Sub-Tag Above Completed Node */}
+                    {/* Subtle Small Class Number Sub-Tag Above Completed Node */}
                     {isDone && (
                       <text
                         y="-26"
@@ -790,7 +795,7 @@ export const StrategicJourneyRoadmap: React.FC<StrategicJourneyRoadmapProps> = (
                         fontFamily="JetBrains Mono, monospace"
                         className="fill-emerald-800 dark:fill-emerald-400"
                       >
-                        W{station.id}
+                        {formatClassShort(station.id)}
                       </text>
                     )}
 
@@ -865,7 +870,7 @@ export const StrategicJourneyRoadmap: React.FC<StrategicJourneyRoadmapProps> = (
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
                     <span className="font-mono tabular-nums font-semibold text-blue-800 dark:text-blue-400">
-                      Week {activeStation.id} of 11
+                      Class {getClassNumber(activeStation.id)} of 12
                     </span>
                     <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
                       ·

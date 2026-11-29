@@ -456,7 +456,7 @@ export const OligopolySimulator: React.FC<OligopolySimulatorProps> = ({
       <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 pb-5 border-b border-stone-200/90 dark:border-slate-800">
         <div className="space-y-1.5 max-w-2xl min-w-0">
           <div className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Week 3 Quantitative Extension</span>
+            <span>Class 4 Quantitative Extension</span>
             <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
               ·
             </span>

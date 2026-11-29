@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { BUSINESS_CASES_DATA } from "../data/businessCasesData";
+import { formatClassLabel, formatClassShort } from "../utils/classLabeling";
 
 export interface SearchableWeekItem {
   id: number;
@@ -98,7 +99,7 @@ const CORE_GLOSSARY_INDEX: Array<{
     summary: "Akerlof lemons unraveling, Spence warranty signaling, screening menus, and principal-agent incentives.",
   },
   {
-    term: "Master Diagnostic Flowchart & 10-Week Synthesis",
+    term: "Master Diagnostic Flowchart & 10-Class Synthesis",
     weekId: 11,
     summary: "End-to-end decision tree mapping strategic situations to the exact equilibrium framework.",
   },
@@ -132,10 +133,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
       entries.push({
         id: `week-${w.id}`,
         category: "Module",
-        title: `Week ${w.id}: ${w.title}`,
+        title: `${formatClassLabel(w.id)}: ${w.title}`,
         subtitle: `${w.chineseTitle} · ${w.coreConcepts.slice(0, 3).join(" · ")}`,
-        keywords: `${w.title} ${w.chineseTitle} ${w.coreConcepts.join(" ")} ${w.businessCases.join(" ")} ${w.takeaway || ""}`.toLowerCase(),
-        weekLabel: `W${w.id}`,
+        keywords: `${formatClassLabel(w.id)} ${formatClassShort(w.id)} ${w.title} ${w.chineseTitle} ${w.coreConcepts.join(" ")} ${w.businessCases.join(" ")} ${w.takeaway || ""}`.toLowerCase(),
+        weekLabel: formatClassShort(w.id),
         destination: { kind: "week", weekId: w.id, subTab: w.id === 11 ? "simulator" : "notes" },
       });
     }
@@ -146,8 +147,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         category: "Concept & Formula",
         title: item.term,
         subtitle: item.summary,
-        keywords: `${item.term} ${item.summary} ${item.formula || ""} week ${item.weekId}`.toLowerCase(),
-        weekLabel: `W${item.weekId}`,
+        keywords: `${item.term} ${item.summary} ${item.formula || ""} ${formatClassLabel(item.weekId)} ${formatClassShort(item.weekId)}`.toLowerCase(),
+        weekLabel: formatClassShort(item.weekId),
         destination: { kind: "week", weekId: item.weekId, subTab: "notes" },
       });
     }
@@ -158,8 +159,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         category: "Business Case",
         title: c.title,
         subtitle: `${c.industry} · ${c.gameModelMapping.modelType}`,
-        keywords: `${c.title} ${c.subtitle} ${c.industry} ${c.players.join(" ")} ${c.gameModelMapping.modelType} ${c.gameModelMapping.equilibriumConcept}`.toLowerCase(),
-        weekLabel: `W${c.weekId}`,
+        keywords: `${c.title} ${c.subtitle} ${c.industry} ${c.players.join(" ")} ${c.gameModelMapping.modelType} ${c.gameModelMapping.equilibriumConcept} ${formatClassLabel(c.weekId)} ${formatClassShort(c.weekId)}`.toLowerCase(),
+        weekLabel: formatClassShort(c.weekId),
         destination: { kind: "cases", weekId: c.weekId },
       });
     }
@@ -171,14 +172,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         title: "Cournot, Stackelberg & Bertrand Oligopoly Solver",
         subtitle: "Interactive best-response curves, welfare ledger, and Bertrand Paradox escape slider",
         keywords: "cournot stackelberg bertrand oligopoly reaction curve best response duopoly price competition quantity solver",
-        weekLabel: "W3 · Tool",
+        weekLabel: "C4 · Tool",
         destination: { kind: "tools", subTab: "oligopoly" },
       },
       {
         id: "exam-mock",
         category: "Tool & Exam",
         title: "Timed Mock Exam & Weak-Area Diagnostic",
-        subtitle: "Configurable closed-book exam timer across Weeks 1–11 with module accuracy breakdown",
+        subtitle: "Configurable closed-book exam timer across Classes 2–12 with module accuracy breakdown",
         keywords: "mock exam timed test review midterm final diagnostic score",
         weekLabel: "Exam",
         destination: { kind: "quiz", weekId: "all", mode: "exam" },
@@ -200,8 +201,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         category: "Practice Quiz",
         title: q.title || q.question,
         subtitle: q.question,
-        keywords: `${q.title || ""} ${q.question} ${q.weekTag} week ${q.weekId}`.toLowerCase(),
-        weekLabel: `W${q.weekId}`,
+        keywords: `${q.title || ""} ${q.question} ${q.weekTag} ${formatClassLabel(q.weekId)} ${formatClassShort(q.weekId)}`.toLowerCase(),
+        weekLabel: formatClassShort(q.weekId),
         destination: { kind: "quiz", weekId: q.weekId, mode: "practice" },
       });
     }

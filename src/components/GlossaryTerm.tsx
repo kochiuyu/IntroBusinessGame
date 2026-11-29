@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { GLOSSARY_BY_ID, GLOSSARY_LEXICON, type GlossaryEntry } from "../data/expositionData";
 import { MathTex } from "./MathTex";
+import { formatClassLabel } from "../utils/classLabeling";
 
 interface GlossaryTermProps {
   termId: string;
@@ -93,7 +94,7 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
             return next;
           });
         }}
-        className="inline font-medium text-inherit underline decoration-dotted decoration-blue-600/70 dark:decoration-blue-400/70 underline-offset-[3px] hover:decoration-solid hover:text-blue-800 dark:hover:text-blue-300 transition-colors cursor-help focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 dark:focus-visible:ring-blue-400 rounded-xs"
+        className="print-inline-term inline font-medium text-inherit underline decoration-dotted decoration-blue-600/70 dark:decoration-blue-400/70 underline-offset-[3px] hover:decoration-solid hover:text-blue-800 dark:hover:text-blue-300 transition-colors cursor-help focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 dark:focus-visible:ring-blue-400 rounded-xs"
       >
         {children ?? entry.term}
       </button>
@@ -104,7 +105,7 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
           role="tooltip"
           onMouseEnter={openPopover}
           onMouseLeave={scheduleClose}
-          className={`absolute z-40 top-full mt-2 w-72 sm:w-80 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg text-left text-xs not-italic font-sans font-normal leading-relaxed text-slate-700 dark:text-slate-300 space-y-2.5 animate-fadeIn ${
+          className={`print-hide absolute z-40 top-full mt-2 w-72 sm:w-80 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg text-left text-xs not-italic font-sans font-normal leading-relaxed text-slate-700 dark:text-slate-300 space-y-2.5 animate-fadeIn ${
             alignRight ? "right-0" : "left-0"
           }`}
         >
@@ -113,7 +114,7 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
               {entry.term}
             </span>
             <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
-              Week {entry.relatedWeekId}
+              {formatClassLabel(entry.relatedWeekId)}
             </span>
           </span>
 
@@ -143,7 +144,7 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
                 }}
                 className="text-[11px] font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap"
               >
-                Open Week {entry.relatedWeekId} Notes →
+                Open {formatClassLabel(entry.relatedWeekId)} Notes →
               </button>
               {pinned && (
                 <button

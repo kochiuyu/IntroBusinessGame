@@ -2,6 +2,7 @@ import React from "react";
 import { WEEKLY_INTUITION_MATH_PAIRS } from "../data/expositionData";
 import { MathTex } from "./MathTex";
 import { AnnotatedProse } from "./GlossaryTerm";
+import { formatClassLabel } from "../utils/classLabeling";
 
 interface IntuitionMathLedgerProps {
   weekId: number;
@@ -26,7 +27,7 @@ export const IntuitionMathLedger: React.FC<IntuitionMathLedgerProps> = ({
     >
       <div className="space-y-1.5 max-w-3xl">
         <div className="text-xs font-medium text-stone-500 dark:text-slate-400">
-          Week {weekId} · Synchronized Translation Ledger
+          {formatClassLabel(weekId)} · Synchronized Translation Ledger
         </div>
         <h3
           id="intuition-vs-math-heading"

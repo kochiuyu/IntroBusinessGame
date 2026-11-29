@@ -1,6 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import {
+  formatClassLabel,
+  formatClassShort,
+  getClassNumber,
+} from "../utils/classLabeling";
+import {
   ArrowDownRight,
   BookOpen,
   Check,
@@ -34,7 +39,7 @@ const TIMELINE_MILESTONES: TimelineMilestoneGate[] = [
     index: "01",
     anchorWeekId: 3,
     requiredWeeks: [0, 1, 2, 3],
-    rangeLabel: "W0–W3",
+    rangeLabel: "C1–C4",
     shortTitle: "Entry & Equilibrium",
     caseTitle: "AeroAsia vs. Pacific Air: Preemptive Route Deterrence",
     summary: "Unlock the aviation hub entry case study and binding commitment stress-test.",
@@ -44,7 +49,7 @@ const TIMELINE_MILESTONES: TimelineMilestoneGate[] = [
     index: "02",
     anchorWeekId: 6,
     requiredWeeks: [4, 5, 6],
-    rangeLabel: "W4–W6",
+    rangeLabel: "C5–C7",
     shortTitle: "Dynamic Leverage",
     caseTitle: "CloudScale vs. Nimbus: Multi-Quarter Pricing Truce",
     summary: "Unlock the hyperscaler repeated-pricing equilibrium and patience-threshold model.",
@@ -54,7 +59,7 @@ const TIMELINE_MILESTONES: TimelineMilestoneGate[] = [
     index: "03",
     anchorWeekId: 10,
     requiredWeeks: [7, 8, 9, 10],
-    rangeLabel: "W7–W10",
+    rangeLabel: "C8–C11",
     shortTitle: "Deals & Information",
     caseTitle: "PayBridge Fintech: Runway Bargaining & Quality Signalling",
     summary: "Unlock the Rubinstein surplus split and separating-contract escrow simulation.",
@@ -64,7 +69,7 @@ const TIMELINE_MILESTONES: TimelineMilestoneGate[] = [
     index: "04",
     anchorWeekId: 11,
     requiredWeeks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-    rangeLabel: "W0–W11",
+    rangeLabel: "C1–C12",
     shortTitle: "Capstone Synthesis",
     caseTitle: "VoltGrid Motors: Multi-Stage Charging Standard & Supply Chain Launch",
     summary: "Unlock the full-stack executive synthesis spanning alliances, tenders, and warranties.",
@@ -426,7 +431,7 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
               ? "Mark any weekly module as studied to track your completion percentage and unlock executive milestone case studies."
               : `No modules in this phase are marked completed yet. You have ${completedCount} completed module${completedCount === 1 ? "" : "s"} in other phases.`
             : remainingModuleCount === 0
-              ? "You have completed the full 12-week curriculum from Week 0 Foundations through Week 11 Synthesis. Revisit any module or test your mastery in a timed mock exam."
+              ? "You have completed the full 12-class curriculum from Class 1 Foundations through Class 12 Synthesis. Revisit any module or test your mastery in a timed mock exam."
               : `Every module in this phase is already marked studied. You have ${remainingModuleCount} pending module${remainingModuleCount === 1 ? "" : "s"} in other phases of your study plan.`}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
@@ -519,7 +524,7 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
             <span className="font-mono tabular-nums font-semibold text-blue-800 dark:text-blue-400">
-              Active · W{activeWeekObj.id}
+              Active · {formatClassShort(activeWeekObj.id)}
             </span>
             <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
               ·
@@ -543,7 +548,7 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
 
         <div
           role="navigation"
-          aria-label="Jump to week in 12-week timeline"
+          aria-label="Jump to class in 12-class timeline"
           className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
         >
           {visibleWeeks.map((week) => {
@@ -566,7 +571,7 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
                         : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-stone-200/90 dark:border-slate-800 hover:text-slate-950 dark:hover:text-slate-100"
                 }`}
               >
-                {isDone ? "✓ " : ""}W{week.id}
+                {isDone ? "✓ " : ""}{formatClassShort(week.id)}
               </button>
             );
           })}
@@ -577,15 +582,15 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-7 xl:gap-8 items-start">
         {/* LEFT ZONE (Desktop): Sticky Scroll-Synced Progression Spine & Upcoming Milestone Tracker */}
         <aside
-          aria-label="Scroll-synced 12-week progression timeline navigation"
+          aria-label="Scroll-synced 12-class progression timeline navigation"
           className="hidden xl:block xl:col-span-4 xl:sticky xl:top-20"
         >
           <div className="rounded-xl bg-[#F7F5F0]/85 dark:bg-slate-950/65 border border-stone-200/90 dark:border-slate-800 p-4 space-y-4">
-            {/* Live Active Week Focus Readout */}
+            {/* Live Active Class Focus Readout */}
             <div className="space-y-2 pb-3.5 border-b border-stone-200/90 dark:border-slate-800">
               <div className="flex items-center justify-between gap-2 text-[11.5px]">
                 <span className="font-mono tabular-nums font-semibold text-blue-800 dark:text-blue-400">
-                  In Focus · W{activeWeekObj.id} of 11
+                  In Focus · C{getClassNumber(activeWeekObj.id)} of 12
                 </span>
                 <span
                   className={`font-semibold ${
@@ -707,7 +712,7 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
                                     : "text-slate-500 dark:text-slate-500"
                             }`}
                           >
-                            W{week.id}
+                            {formatClassShort(week.id)}
                           </span>
                           <span
                             className={`text-xs truncate ${
@@ -821,8 +826,8 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
                   {upcomingMilestoneEval.unlocked
                     ? upcomingMilestoneEval.milestone.caseTitle
                     : weeksUntilUpcoming === 0
-                      ? `Checkpoint reached at W${upcomingMilestoneEval.milestone.anchorWeekId} · ${upcomingMilestoneEval.remainingCount} module${upcomingMilestoneEval.remainingCount === 1 ? "" : "s"} left to unlock.`
-                      : `${weeksUntilUpcoming} week${weeksUntilUpcoming === 1 ? "" : "s"} ahead of W${activeWeekObj.id} · ${upcomingMilestoneEval.remainingCount} module${upcomingMilestoneEval.remainingCount === 1 ? "" : "s"} left to unlock.`}
+                      ? `Checkpoint reached at ${formatClassShort(upcomingMilestoneEval.milestone.anchorWeekId)} · ${upcomingMilestoneEval.remainingCount} module${upcomingMilestoneEval.remainingCount === 1 ? "" : "s"} left to unlock.`
+                      : `${weeksUntilUpcoming} class${weeksUntilUpcoming === 1 ? "" : "es"} ahead of ${formatClassShort(activeWeekObj.id)} · ${upcomingMilestoneEval.remainingCount} module${upcomingMilestoneEval.remainingCount === 1 ? "" : "s"} left to unlock.`}
                 </p>
               </div>
 
@@ -848,7 +853,7 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
                       className="inline-flex items-center gap-1 text-[11.5px] font-medium text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors whitespace-nowrap cursor-pointer"
                     >
                       <Compass className="w-3.5 h-3.5" aria-hidden="true" />
-                      Jump to W{nextRecommendedWeekId}
+                      Jump to {formatClassShort(nextRecommendedWeekId)}
                     </button>
                   )}
 
@@ -871,7 +876,7 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
           </div>
         </aside>
 
-        {/* RIGHT ZONE: Scroll-Tracked 12-Week Vertical Progression Stream */}
+        {/* RIGHT ZONE: Scroll-Tracked 12-Class Vertical Progression Stream */}
         <div ref={streamContainerRef} className="xl:col-span-8 relative pl-7 sm:pl-9">
           {/* Continuous Vertical Scroll-Synced Spine Along the Stream */}
           <div
@@ -975,7 +980,7 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
                             <button
                               type="button"
                               onClick={() => scrollToWeek(week.id)}
-                              aria-label={`Focus Week ${week.id}: ${week.title}`}
+                              aria-label={`Focus ${formatClassLabel(week.id)}: ${week.title}`}
                               className={`absolute -left-4 sm:-left-5 top-5 -translate-x-1/2 w-6 h-6 rounded-full flex items-center justify-center border-2 transition-transform duration-200 cursor-pointer ${
                                 isActiveInView
                                   ? "scale-110 ring-4 ring-blue-700/15 dark:ring-blue-400/20"
@@ -992,7 +997,7 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
                                 <Check className="w-3 h-3" strokeWidth={3} aria-hidden="true" />
                               ) : (
                                 <span className="font-mono tabular-nums text-[9.5px] font-bold">
-                                  {week.id}
+                                  {getClassNumber(week.id)}
                                 </span>
                               )}
                             </button>
@@ -1010,7 +1015,7 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
                                           : "text-slate-600 dark:text-slate-400"
                                     }`}
                                   >
-                                    Week {week.id}
+                                    {formatClassLabel(week.id)}
                                   </span>
                                   <span
                                     className="text-stone-300 dark:text-slate-700"

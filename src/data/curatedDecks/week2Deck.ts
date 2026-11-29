@@ -7,12 +7,12 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w2-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 2 · Sequential Moves",
-      title: "Week 2: Games with Sequential Moves",
+      sectionTag: "Class 3 · Sequential Moves",
+      title: "Class 3: Games with Sequential Moves",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 2: Games with Sequential Moves",
+          courseTitle: "Class 3: Games with Sequential Moves",
           subtitle: "Backward Induction, Credibility, and Timing Advantage",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -136,7 +136,7 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
       id: "w2-f04",
       kind: "beamer-frame",
       sectionTag: "Section 1 · Represent and Solve the Game",
-      title: "From Week 1 to Week 2",
+      title: "From Class 2 to Class 3",
       revealStages: [
         { label: "Compare Frameworks", hint: "Contrast simultaneous strategic interaction with sequential moves" },
         { label: "Key Question", hint: "Highlight what each player knows when choosing" },
@@ -147,7 +147,7 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Week 1: Strategic Interaction",
+              title: "Class 2: Strategic Interaction",
               paragraphs: [
                 "A player's preferred choice may depend on what others choose.",
               ],
@@ -164,7 +164,7 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Week 2: Sequential Moves",
+              title: "Class 3: Sequential Moves",
               paragraphs: [
                 "A later player observes an earlier action before responding.",
               ],
@@ -188,7 +188,7 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Bridge directly from Week 1: just as 'simultaneous' meant unobserved moves, 'sequential' means a later player observes an earlier action before choosing.",
+          "Bridge directly from Class 2: just as 'simultaneous' meant unobserved moves, 'sequential' means a later player observes an earlier action before choosing.",
         ],
         suggestedMinutes: 3,
       },
@@ -453,7 +453,7 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
       speakerNotes: {
         talkingPoints: [
           "Ask students: what if the incumbent holds a press conference promising to fight any entrant? Without changing payoffs (1 vs. 3), cheap talk does not deter a rational entrant.",
-          "Preview Week 5 gently: strategic commitment changes future payoffs so carrying out the threat becomes optimal.",
+          "Preview Class 6 gently: strategic commitment changes future payoffs so carrying out the threat becomes optimal.",
         ],
         pitfallAlert: "Students often assume strong verbal warnings deter entry; remind them to check the moving player's payoff at the actual decision node.",
         suggestedMinutes: 4,
@@ -771,7 +771,7 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "This echoes Week 1's 'Solve vs. Check the Model' discipline, now applied to extensive-form trees before the class applications.",
+          "This echoes Class 2's 'Solve vs. Check the Model' discipline, now applied to extensive-form trees before the class applications.",
         ],
         suggestedMinutes: 3,
       },
@@ -1028,7 +1028,7 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
       id: "w2-f18",
       kind: "beamer-frame",
       sectionTag: "Section 4 · Consolidate",
-      title: "Week 2: Main Takeaways",
+      title: "Class 3: Main Takeaways",
       blocks: [
         {
           kind: "list",
@@ -1073,7 +1073,7 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
         },
         {
           kind: "block",
-          title: "Before Week 3",
+          title: "Before Class 4",
           paragraphs: [
             "Complete the pre-reading on simultaneous games and best responses. Come ready to ask:",
           ],
@@ -1102,12 +1102,12 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Definitions, payoff construction, and equilibrium details",
-          note: "These slides are not part of the main Week 2 slide count.",
+          note: "These slides are not part of the main Class 3 slide count.",
         },
       ],
       speakerNotes: {
         talkingPoints: [
-          "The main Week 2 lesson ends here. Everything after this separator is optional supplementary material.",
+          "The main Class 3 lesson ends here. Everything after this separator is optional supplementary material.",
           "The following slides provide formal definitions, distinguish predicted paths from complete strategies, and explain how the entry-game and timing-advantage payoffs are constructed.",
           "Use these slides for independent revision or when students need a slower explanation of the assumptions behind the numerical payoffs.",
         ],
@@ -1575,7 +1575,7 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
       id: "w2-app-11",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 2 Key Terms Quick Reference",
+      title: "Class 3 Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {
@@ -1615,7 +1615,7 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
       speakerNotes: {
         talkingPoints: [
           "Shared quick-reference slide appearing identically at the end of both the website notes and the Presenter Mode Appendix.",
-          "Useful as a 2-minute recap before moving to Week 3's simultaneous games without dominant strategies.",
+          "Useful as a 2-minute recap before moving to Class 4's simultaneous games without dominant strategies.",
         ],
         suggestedMinutes: 2,
       },

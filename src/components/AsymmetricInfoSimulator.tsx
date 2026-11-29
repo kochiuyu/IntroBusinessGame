@@ -166,7 +166,7 @@ export const AsymmetricInfoSimulator: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 text-xs">
             <span className="font-medium text-blue-800 dark:text-blue-400">
-              Week 10 Interactive Lab
+              Class 11 Interactive Lab
             </span>
             <span className="text-stone-400 dark:text-slate-600">·</span>
             <span className="text-stone-600 dark:text-slate-400">Information Economics</span>

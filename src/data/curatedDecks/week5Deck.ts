@@ -7,12 +7,12 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w5-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 5 · Commitment Strategies",
-      title: "Week 5: Commitment and Strategic Moves",
+      sectionTag: "Class 6 · Commitment Strategies",
+      title: "Class 6: Commitment and Strategic Moves",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 5: Commitment and Strategic Moves",
+          courseTitle: "Class 6: Commitment and Strategic Moves",
           subtitle: "Credibility, Irreversibility, and Changing Future Incentives",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -21,7 +21,7 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Week 4 preserved flexibility through randomisation. Week 5 studies the opposite strategic move: deliberately restricting future flexibility to change another player's response.",
+          "Class 5 preserved flexibility through randomisation. Class 6 studies the opposite strategic move: deliberately restricting future flexibility to change another player's response.",
         ],
         bilingualCue: "戰略承諾的核心：唯有當行動真正改變了未來的理性選擇時，承諾才具備威懾或改變局勢的力量。",
         suggestedMinutes: 2,
@@ -33,9 +33,9 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
       id: "w5-f02",
       kind: "beamer-frame",
       sectionTag: "Transition",
-      title: "From Week 4 to Week 5",
+      title: "From Class 5 to Class 6",
       revealStages: [
-        { label: "Preserve vs. Restrict Flexibility", hint: "Contrast Week 4 randomisation with Week 5 strategic commitment" },
+        { label: "Preserve vs. Restrict Flexibility", hint: "Contrast Class 5 randomisation with Class 6 strategic commitment" },
         { label: "Core Shift", hint: "Highlight that today's earlier action reshapes the future game" },
       ],
       blocks: [
@@ -44,7 +44,7 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Week 4: Preserve Flexibility",
+              title: "Class 5: Preserve Flexibility",
               list: {
                 items: [
                   "Randomise over actions",
@@ -58,7 +58,7 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Week 5: Restrict Flexibility",
+              title: "Class 6: Restrict Flexibility",
               list: {
                 items: [
                   "Act before the rival",
@@ -79,7 +79,7 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Contrast the two levers: in Week 4 flexibility prevented exploitation; in Week 5 visibly binding yourself reshapes how the rival behaves.",
+          "Contrast the two levers: in Class 5 flexibility prevented exploitation; in Class 6 visibly binding yourself reshapes how the rival behaves.",
         ],
         suggestedMinutes: 3,
       },
@@ -1090,7 +1090,7 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
       id: "w5-f20",
       kind: "beamer-frame",
       sectionTag: "Section 4 · Consolidate",
-      title: "Week 5: Main Takeaways",
+      title: "Class 6: Main Takeaways",
       blocks: [
         {
           kind: "list",
@@ -1135,7 +1135,7 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
         },
         {
           kind: "block",
-          title: "Before Week 6",
+          title: "Before Class 7",
           paragraphs: [
             "Complete the pre-reading on repeated games. Come ready to ask:",
           ],
@@ -1168,12 +1168,12 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Payoff derivation, formal credibility & sunk-cost proofs, profitability rule, signalling vs. commitment, and common errors",
-          note: "These slides are not part of the main Week 5 slide count.",
+          note: "These slides are not part of the main Class 6 slide count.",
         },
       ],
       speakerNotes: {
         talkingPoints: [
-          "The main Week 5 lesson ends here. Everything after this separator is optional supplementary material.",
+          "The main Class 6 lesson ends here. Everything after this separator is optional supplementary material.",
           "The following slides derive the entry-game payoffs before and after commitment, formalise credibility and pure sunk-cost cancellation, present the profitability rule, compare signalling against commitment, and review common errors.",
         ],
         suggestedMinutes: 1,
@@ -1477,7 +1477,7 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Helpful comparative reference table bridging Week 5's commitment models to later asymmetric-information signalling topics.",
+          "Helpful comparative reference table bridging Class 6's commitment models to later asymmetric-information signalling topics.",
         ],
         suggestedMinutes: 3,
       },
@@ -1531,7 +1531,7 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
       id: "w5-app-8",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 5 Key Terms Quick Reference",
+      title: "Class 6 Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {
@@ -1571,7 +1571,7 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
       speakerNotes: {
         talkingPoints: [
           "Shared quick-reference slide appearing identically at the end of both the website notes and the Presenter Mode Appendix.",
-          "Useful as a 2-minute recap before moving to Week 6's repeated games.",
+          "Useful as a 2-minute recap before moving to Class 7's repeated games.",
         ],
         suggestedMinutes: 2,
       },

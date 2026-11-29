@@ -7,12 +7,12 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w8-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 8 · Auction Design",
-      title: "Week 8: Auctions Part 2",
+      sectionTag: "Class 9 · Auction Design",
+      title: "Class 9: Auctions Part 2",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 8: Auctions Part 2",
+          courseTitle: "Class 9: Auctions Part 2",
           subtitle: "Smart Auction Design for Sellers, Buyers, and Platforms",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -21,7 +21,7 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Week 7 treated auction rules as given from the bidder perspective. Week 8 changes perspective: the designer chooses the rules and predicts bidder responses.",
+          "Class 8 treated auction rules as given from the bidder perspective. Class 9 changes perspective: the designer chooses the rules and predicts bidder responses.",
           "The designer must anticipate how bidders respond to the rules rather than selecting a format in isolation.",
         ],
         bilingualCue: "拍賣設計的視角轉換：設計者透過選擇規則，同時影響參與門檻、資訊揭露、配置結果、支付方式與市場信任。",
@@ -34,9 +34,9 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
       id: "w8-f02",
       kind: "beamer-frame",
       sectionTag: "Transition",
-      title: "From Week 7 to Week 8",
+      title: "From Class 8 to Class 9",
       revealStages: [
-        { label: "Bidder vs. Designer", hint: "Compare Week 7 bidder response with Week 8 mechanism design" },
+        { label: "Bidder vs. Designer", hint: "Compare Class 8 bidder response with Class 9 mechanism design" },
         { label: "Core Perspective Shift", hint: "Highlight that the designer asks how rules change behaviour" },
       ],
       blocks: [
@@ -45,7 +45,7 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Week 7: Bidder Perspective",
+              title: "Class 8: Bidder Perspective",
               list: {
                 items: [
                   "Estimate value and winning risk.",
@@ -59,7 +59,7 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Week 8: Designer Perspective",
+              title: "Class 9: Designer Perspective",
               list: {
                 items: [
                   "Define the design objective.",
@@ -80,7 +80,7 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "This transition restores the course sequence explicitly. Week 7 treated the mechanism as fixed; Week 8 makes the mechanism itself the strategic choice.",
+          "This transition restores the course sequence explicitly. Class 8 treated the mechanism as fixed; Class 9 makes the mechanism itself the strategic choice.",
         ],
         suggestedMinutes: 3,
       },
@@ -619,7 +619,7 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "The class used building-renovation procurement and alternating tender winners to explain bidding rings and cover bids.",
         ],
-        bilingualCue: "圍標與輪流得標本質上是重複博弈（第六週）的共謀延伸；單靠拍賣形式無法杜絕，必須結合擴大參與、監測與執法。",
+        bilingualCue: "圍標與輪流得標本質上是重複博弈（第7課）的共謀延伸；單靠拍賣形式無法杜絕，必須結合擴大參與、監測與執法。",
         suggestedMinutes: 5,
       },
     },
@@ -863,7 +863,7 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
       id: "w8-f17",
       kind: "beamer-frame",
       sectionTag: "Section 3 · Consolidate",
-      title: "Week 8: Main Takeaways",
+      title: "Class 9: Main Takeaways",
       blocks: [
         {
           kind: "columns",
@@ -956,12 +956,12 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Reserve trade-offs, scoring rules, and integrity checks",
-          note: "These slides are not part of the main Week 8 slide count.",
+          note: "These slides are not part of the main Class 9 slide count.",
         },
       ],
       speakerNotes: {
         talkingPoints: [
-          "The main Week 8 lesson ends here. Everything after this separator is optional supplementary material.",
+          "The main Class 9 lesson ends here. Everything after this separator is optional supplementary material.",
           "The following slides expand on privacy in repeated auctions, packaging boundaries, class application insights, formal reserve and scoring expressions, multi-unit payment rules, collusion diagnosis, and common design errors.",
         ],
         suggestedMinutes: 1,
@@ -1326,7 +1326,7 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
       id: "w8-app-9",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 8 Key Terms Quick Reference",
+      title: "Class 9 Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {
@@ -1366,7 +1366,7 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
       speakerNotes: {
         talkingPoints: [
           "Shared quick-reference slide appearing identically at the end of both the website notes and the Presenter Mode Appendix.",
-          "Completes the two-week Auctions arc before transitioning to Week 9's Bargaining & Negotiation.",
+          "Completes the two-week Auctions arc before transitioning to Class 10's Bargaining & Negotiation.",
         ],
         suggestedMinutes: 2,
       },

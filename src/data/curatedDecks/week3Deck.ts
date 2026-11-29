@@ -7,12 +7,12 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w3-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 3 · Simultaneous Competition",
-      title: "Week 3: Simultaneous Competition",
+      sectionTag: "Class 4 · Simultaneous Competition",
+      title: "Class 4: Simultaneous Competition",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 3: Simultaneous Competition",
+          courseTitle: "Class 4: Simultaneous Competition",
           subtitle: "Best Responses, Nash Equilibrium, and Iterated Elimination",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -21,7 +21,7 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Week 2 studied sequential games, in which a later player observes an earlier action and responds. Today, neither player observes the rival's current choice before committing.",
+          "Class 3 studied sequential games, in which a later player observes an earlier action and responds. Today, neither player observes the rival's current choice before committing.",
           "Our main tools are best responses, Nash equilibrium, and iterated elimination of strictly dominated strategies.",
         ],
         bilingualCue: "同時競爭的核心：在無法觀察對手當下決策的情況下，透過推演對手誘因做出最佳回應。",
@@ -34,9 +34,9 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
       id: "w3-f02",
       kind: "beamer-frame",
       sectionTag: "Transition",
-      title: "From Week 2 to Week 3",
+      title: "From Class 3 to Class 4",
       revealStages: [
-        { label: "Sequential vs. Simultaneous", hint: "Compare Week 2 sequential moves with Week 3 simultaneous moves" },
+        { label: "Sequential vs. Simultaneous", hint: "Compare Class 3 sequential moves with Class 4 simultaneous moves" },
         { label: "Key Distinction", hint: "Reveal why observation—not clock time—defines simultaneity" },
       ],
       blocks: [
@@ -45,7 +45,7 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Week 2: Sequential Moves",
+              title: "Class 3: Sequential Moves",
               paragraphs: [
                 "A later player observes an earlier action before responding.",
               ],
@@ -62,7 +62,7 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Week 3: Simultaneous Moves",
+              title: "Class 4: Simultaneous Moves",
               paragraphs: [
                 "Players choose without observing one another's current actions.",
               ],
@@ -520,7 +520,7 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "This connects Nash equilibrium to the Prisoner's Dilemma from Week 1. The equilibrium is stable but inefficient.",
+          "This connects Nash equilibrium to the Prisoner's Dilemma from Class 2. The equilibrium is stable but inefficient.",
         ],
         suggestedMinutes: 4,
       },
@@ -659,14 +659,14 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
         },
         {
           kind: "footnote",
-          text: "Week 4 introduces mixed strategies for situations in which predictable pure actions cannot be stable.",
+          text: "Class 5 introduces mixed strategies for situations in which predictable pure actions cannot be stable.",
         },
       ],
       speakerNotes: {
         talkingPoints: [
           "To establish that no pure equilibrium exists, check every cell and identify the profitable unilateral deviation.",
         ],
-        bilingualCue: "沒有任何格子同時出現兩個最佳回應標記——每一種結果都有一方想單獨改變，為第四週混合策略鋪路。",
+        bilingualCue: "沒有任何格子同時出現兩個最佳回應標記——每一種結果都有一方想單獨改變，為第5課混合策略鋪路。",
         suggestedMinutes: 5,
       },
     },
@@ -1067,7 +1067,7 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "This case may be saved for the beginning of Week 4. It provides a bridge to mixed strategies if the constructed game has no pure equilibrium.",
+          "This case may be saved for the beginning of Class 5. It provides a bridge to mixed strategies if the constructed game has no pure equilibrium.",
         ],
         suggestedMinutes: 6,
       },
@@ -1082,7 +1082,7 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
       id: "w3-f19",
       kind: "beamer-frame",
       sectionTag: "Section 5 · Consolidate",
-      title: "Week 3: Main Takeaways",
+      title: "Class 4: Main Takeaways",
       blocks: [
         {
           kind: "list",
@@ -1127,7 +1127,7 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
         },
         {
           kind: "block",
-          title: "Before Week 4",
+          title: "Before Class 5",
           paragraphs: [
             "Complete the assigned pre-reading on mixed strategies. Come ready to ask:",
           ],
@@ -1160,12 +1160,12 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Payoff interpretation, equilibrium verification, and common errors",
-          note: "These slides are not part of the main Week 3 slide count.",
+          note: "These slides are not part of the main Class 4 slide count.",
         },
       ],
       speakerNotes: {
         talkingPoints: [
-          "The main Week 3 lesson ends here. Everything after this separator is optional supplementary material.",
+          "The main Class 4 lesson ends here. Everything after this separator is optional supplementary material.",
           "The following slides explain how to read payoff pairs, distinguish ordinal rankings from monetary values, verify best responses and Nash equilibrium, and avoid common matrix-analysis errors.",
           "Use these slides for independent revision or when students need a slower explanation of what the numbers in a payoff matrix mean.",
         ],
@@ -1366,7 +1366,7 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
       speakerNotes: {
         talkingPoints: [
           "For pure best responses and pure Nash equilibrium, the ranking of a player's payoffs is usually sufficient. Replacing 1, 2, 4, 5 with another set that preserves every relevant ranking leaves the pure best-response structure unchanged.",
-          "Week 4 averages payoffs using probabilities. That requires the numbers to support meaningful weighted averages, not merely an ordinal ranking.",
+          "Class 5 averages payoffs using probabilities. That requires the numbers to support meaningful weighted averages, not merely an ordinal ranking.",
           "If the entries represent profit, revenue, market share, or a composite score, state the unit and which relevant effects are included or omitted.",
         ],
         suggestedMinutes: 4,
@@ -1596,7 +1596,7 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
       id: "w3-app-9",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 3 Key Terms Quick Reference",
+      title: "Class 4 Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {
@@ -1636,7 +1636,7 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
       speakerNotes: {
         talkingPoints: [
           "Shared quick-reference slide appearing identically at the end of both the website notes and the Presenter Mode Appendix.",
-          "Useful as a 2-minute recap before transitioning to Week 4's mixed strategies.",
+          "Useful as a 2-minute recap before transitioning to Class 5's mixed strategies.",
         ],
         suggestedMinutes: 2,
       },

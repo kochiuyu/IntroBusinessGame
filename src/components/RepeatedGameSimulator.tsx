@@ -305,7 +305,7 @@ export const RepeatedGameSimulator: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-stone-200/90 dark:border-slate-800 pb-4">
         <div>
           <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
-            Week 6 Lab · Dynamic Repeated Games
+            Class 7 Lab · Dynamic Repeated Games
           </div>
           <h3 className="font-serif text-xl sm:text-2xl font-bold text-slate-950 dark:text-slate-50 mt-1 tracking-tight">
             Repeated Games, Punishment Triggers &amp; Tacit Cooperation

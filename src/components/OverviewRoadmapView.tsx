@@ -1,20 +1,44 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { useReducedMotion } from "motion/react";
+import { formatClassLabel } from "../utils/classLabeling";
 import type { ExamAttemptRecord, MistakeEntry } from "./ExamAndMistakeWorkbench";
 import type { EvaluatedCompetencyBadge } from "../data/competencyBadges";
 import { OverviewCompetencyStrip } from "./SidebarCompetencyPanel";
+import type { QuizModuleBreakdownItem } from "./QuizProgressWidget";
+import { LazyChunkBoundary } from "./LazyChunkBoundary";
 import {
-  QuizProgressWidget,
-  type QuizModuleBreakdownItem,
-} from "./QuizProgressWidget";
-import { StrategicJourneyRoadmap } from "./StrategicJourneyRoadmap";
-import { StrategicMilestonesBar } from "./StrategicMilestonesBar";
-import { VerticalScrollTimeline } from "./VerticalScrollTimeline";
+  DeferredSectionPlaceholder,
+  ViewportDeferredSection,
+} from "./ViewportDeferredSection";
 import {
   EDITORIAL_ARTWORK,
   EditorialArtPlate,
 } from "../data/editorialArtwork";
+
+const LazyStrategicJourneyRoadmap = lazy(() =>
+  import("./StrategicJourneyRoadmap").then((m) => ({
+    default: m.StrategicJourneyRoadmap,
+  }))
+);
+
+const LazyVerticalScrollTimeline = lazy(() =>
+  import("./VerticalScrollTimeline").then((m) => ({
+    default: m.VerticalScrollTimeline,
+  }))
+);
+
+const LazyStrategicMilestonesBar = lazy(() =>
+  import("./StrategicMilestonesBar").then((m) => ({
+    default: m.StrategicMilestonesBar,
+  }))
+);
+
+const LazyQuizProgressWidget = lazy(() =>
+  import("./QuizProgressWidget").then((m) => ({
+    default: m.QuizProgressWidget,
+  }))
+);
 
 export interface OverviewWeekItem {
   id: number;
@@ -97,7 +121,7 @@ const ROADMAP_PHASES: RoadmapPhase[] = [
     index: "04",
     shortLabel: "Capstone",
     title: "Course Conclusion & Executive Synthesis",
-    thesis: "Integrate the 10-week diagnostic flowchart, formula ledger, and second-order incentive audits across multi-stage deals.",
+    thesis: "Integrate the 10-class diagnostic flowchart, formula ledger, and second-order incentive audits across multi-stage deals.",
     weekIds: [11],
   },
 ];
@@ -303,7 +327,7 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
                 <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">·</span>
                 <span>Prof. Chiu Yu Ko</span>
                 <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">·</span>
-                <span className="font-mono tabular-nums text-blue-800 dark:text-blue-400 font-semibold">12 Modules (W0–W11)</span>
+                <span className="font-mono tabular-nums text-blue-800 dark:text-blue-400 font-semibold">12 Modules (C1–C12)</span>
               </div>
 
               <h1 className="font-serif text-3xl sm:text-[2.25rem] font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-[1.14] text-balance">
@@ -311,7 +335,7 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
               </h1>
 
               <p className="text-[15px] text-slate-600 dark:text-slate-300 leading-[1.68] max-w-[56ch]">
-                A structured ten-week executive curriculum and capstone synthesis covering competitive
+                A structured twelve-class executive curriculum and capstone synthesis covering competitive
                 pricing, sequential commitment, repeated deterrence, auctions, bilateral bargaining,
                 and asymmetric information.
               </p>
@@ -325,10 +349,10 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
                   className="px-4 py-2.5 min-h-[40px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {completedCount === 0
-                    ? "Start with Week 0"
+                    ? "Start with Class 1"
                     : completedCount >= totalModules
-                      ? "Review Week 11 Synthesis"
-                      : `Continue Week ${nextRecommendedWeekId}`}
+                      ? "Review Class 12 Synthesis"
+                      : `Continue ${formatClassLabel(nextRecommendedWeekId)}`}
                 </button>
                 <button
                   type="button"
@@ -513,7 +537,7 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
                     ? "Pending Study Plan"
                     : studyScopeFilter === "completed"
                       ? "Completed Curriculum"
-                      : "Curriculum Progression · Weeks 0–11"}
+                      : "Curriculum Progression · Classes 1–12"}
                 </span>
                 <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
                   ·
@@ -639,26 +663,46 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
               );
             })}
           </div>
-          {/* Interactive 12-Week Strategic Thinking Visual Journey Map */}
-          <StrategicJourneyRoadmap
-            curriculum={curriculum}
-            phases={ROADMAP_PHASES}
-            completedWeeks={completedWeeks}
-            nextRecommendedWeekId={nextRecommendedWeekId}
-            phaseFilter={phaseFilter}
-            studyScopeFilter={studyScopeFilter}
-            quizModuleBreakdown={quizModuleBreakdown}
-            selectedWeekId={selectedJourneyWeekId}
-            onSelectWeekId={setSelectedJourneyWeekId}
-            onSelectPhaseFilter={setPhaseFilter}
-            onToggleWeekCompleted={onToggleWeekCompleted}
-            onOpenWeek={onOpenWeek}
-            onPresentWeek={onPresentWeek}
-            onOpenQuizMode={onOpenQuizMode}
-          />
+          {/* Interactive 12-Class Strategic Thinking Visual Journey Map */}
+          <ViewportDeferredSection
+            sectionId="journey-roadmap"
+            variant="roadmap"
+            minHeightClass="min-h-[300px]"
+            rootMargin="120px 0px"
+            forceMount={isSyllabusAutoExpanded}
+            title="Strategic Thinking Visual Journey Map"
+          >
+            <LazyChunkBoundary
+              variant="simulator"
+              fallback={
+                <DeferredSectionPlaceholder
+                  variant="roadmap"
+                  minHeightClass="min-h-[300px]"
+                  title="Strategic Thinking Visual Journey Map"
+                />
+              }
+            >
+              <LazyStrategicJourneyRoadmap
+                curriculum={curriculum}
+                phases={ROADMAP_PHASES}
+                completedWeeks={completedWeeks}
+                nextRecommendedWeekId={nextRecommendedWeekId}
+                phaseFilter={phaseFilter}
+                studyScopeFilter={studyScopeFilter}
+                quizModuleBreakdown={quizModuleBreakdown}
+                selectedWeekId={selectedJourneyWeekId}
+                onSelectWeekId={setSelectedJourneyWeekId}
+                onSelectPhaseFilter={setPhaseFilter}
+                onToggleWeekCompleted={onToggleWeekCompleted}
+                onOpenWeek={onOpenWeek}
+                onPresentWeek={onPresentWeek}
+                onOpenQuizMode={onOpenQuizMode}
+              />
+            </LazyChunkBoundary>
+          </ViewportDeferredSection>
         </div>
 
-        {/* Scroll-Synced 12-Week Vertical Progression Timeline */}
+        {/* Scroll-Synced 12-Class Vertical Progression Timeline */}
         <div
           ref={syllabusIndexRef}
           className="pt-5 border-t border-stone-200/90 dark:border-slate-800 space-y-5 scroll-mt-20"
@@ -667,7 +711,7 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
             <div className="space-y-0.5">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <h3 className="font-serif text-lg font-semibold text-slate-950 dark:text-slate-50">
-                  12-Week Interactive Progression Timeline
+                  12-Class Interactive Progression Timeline
                 </h3>
                 <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
                   ·
@@ -706,7 +750,7 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
                 <span>
                   {syllabusIndexExpanded
                     ? "Collapse Timeline"
-                    : `Expand 12-Week Timeline`}
+                    : `Expand 12-Class Timeline`}
                 </span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${
@@ -719,29 +763,49 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
           </div>
 
           {showSyllabusIndex && (
-            <VerticalScrollTimeline
-              curriculum={curriculum}
-              phases={ROADMAP_PHASES}
-              filteredPhaseTracks={filteredPhaseTracks}
-              completedWeeks={completedWeeks}
-              nextRecommendedWeekId={nextRecommendedWeekId}
-              phaseFilter={phaseFilter}
-              studyScopeFilter={studyScopeFilter}
-              quizModuleBreakdown={quizModuleBreakdown}
-              selectedWeekId={selectedJourneyWeekId}
-              onActiveWeekChange={setSelectedJourneyWeekId}
-              onToggleWeekCompleted={onToggleWeekCompleted}
-              onOpenWeek={onOpenWeek}
-              onPresentWeek={onPresentWeek}
-              onOpenQuizMode={onOpenQuizMode}
-              onJumpToMilestoneCase={handleJumpToMilestoneCase}
-              onSelectPhaseFilter={setPhaseFilter}
-              onSelectStudyScope={setStudyScopeFilter}
-              onResetFilters={() => {
-                setStudyScopeFilter("all");
-                setPhaseFilter("all");
-              }}
-            />
+            <ViewportDeferredSection
+              sectionId="vertical-timeline"
+              variant="timeline"
+              minHeightClass="min-h-[420px]"
+              rootMargin="160px 0px"
+              forceMount={isSyllabusAutoExpanded}
+              title="12-Class Interactive Progression Timeline"
+            >
+              <LazyChunkBoundary
+                variant="workspace"
+                fallback={
+                  <DeferredSectionPlaceholder
+                    variant="timeline"
+                    minHeightClass="min-h-[420px]"
+                    title="12-Class Interactive Progression Timeline"
+                  />
+                }
+              >
+                <LazyVerticalScrollTimeline
+                  curriculum={curriculum}
+                  phases={ROADMAP_PHASES}
+                  filteredPhaseTracks={filteredPhaseTracks}
+                  completedWeeks={completedWeeks}
+                  nextRecommendedWeekId={nextRecommendedWeekId}
+                  phaseFilter={phaseFilter}
+                  studyScopeFilter={studyScopeFilter}
+                  quizModuleBreakdown={quizModuleBreakdown}
+                  selectedWeekId={selectedJourneyWeekId}
+                  onActiveWeekChange={setSelectedJourneyWeekId}
+                  onToggleWeekCompleted={onToggleWeekCompleted}
+                  onOpenWeek={onOpenWeek}
+                  onPresentWeek={onPresentWeek}
+                  onOpenQuizMode={onOpenQuizMode}
+                  onJumpToMilestoneCase={handleJumpToMilestoneCase}
+                  onSelectPhaseFilter={setPhaseFilter}
+                  onSelectStudyScope={setStudyScopeFilter}
+                  onResetFilters={() => {
+                    setStudyScopeFilter("all");
+                    setPhaseFilter("all");
+                  }}
+                />
+              </LazyChunkBoundary>
+            </ViewportDeferredSection>
           )}
         </div>
       </section>
@@ -750,32 +814,71 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
       {/* SECTION 3: STRATEGIC MILESTONES PROGRESS & UNLOCKABLE CASES      */}
       {/* ================================================================ */}
       <div ref={milestonesSectionRef} className="scroll-mt-20">
-        <StrategicMilestonesBar
-          curriculum={curriculum}
-          completedWeeks={completedWeeks}
-          activeScopeFilter={studyScopeFilter}
-          onSelectScopeFilter={handlePieFilterSelect}
-          focusedMilestoneId={focusedMilestoneId}
-          focusRequestKey={milestoneFocusKey}
-          onToggleWeekCompleted={onToggleWeekCompleted}
-          onOpenWeek={onOpenWeek}
-          onOpenQuizMode={onOpenQuizMode}
-        />
+        <ViewportDeferredSection
+          sectionId="milestones-d3"
+          variant="chart"
+          minHeightClass="min-h-[440px]"
+          rootMargin="120px 0px"
+          forceMount={milestoneFocusKey > 0}
+          title="Strategic Milestones & Case Simulations"
+        >
+          <LazyChunkBoundary
+            variant="simulator"
+            fallback={
+              <DeferredSectionPlaceholder
+                variant="chart"
+                minHeightClass="min-h-[440px]"
+                title="Strategic Milestones & Case Simulations"
+              />
+            }
+          >
+            <LazyStrategicMilestonesBar
+              curriculum={curriculum}
+              completedWeeks={completedWeeks}
+              activeScopeFilter={studyScopeFilter}
+              onSelectScopeFilter={handlePieFilterSelect}
+              focusedMilestoneId={focusedMilestoneId}
+              focusRequestKey={milestoneFocusKey}
+              onToggleWeekCompleted={onToggleWeekCompleted}
+              onOpenWeek={onOpenWeek}
+              onOpenQuizMode={onOpenQuizMode}
+            />
+          </LazyChunkBoundary>
+        </ViewportDeferredSection>
       </div>
 
       {/* ================================================================ */}
       {/* SECTION 4: QUIZ PROGRESS SUMMARY & PER-MODULE COVERAGE           */}
       {/* ================================================================ */}
-      <QuizProgressWidget
-        totalAnswered={totalQuizAnswered}
-        totalCorrect={totalQuizCorrect}
-        totalQuestions={totalQuizCount}
-        activeMistakeCount={activeMistakeCount}
-        moduleBreakdown={quizModuleBreakdown}
-        onResumePractice={(weekFilter) => onOpenQuizMode("practice", weekFilter ?? "all")}
-        onOpenMistakes={() => onOpenQuizMode("mistakes")}
-        onOpenMockExam={() => onOpenQuizMode("exam")}
-      />
+      <ViewportDeferredSection
+        sectionId="quiz-progress"
+        variant="metrics"
+        minHeightClass="min-h-[260px]"
+        rootMargin="140px 0px"
+        title="Quiz Progress & Module Coverage"
+      >
+        <LazyChunkBoundary
+          variant="simulator"
+          fallback={
+            <DeferredSectionPlaceholder
+              variant="metrics"
+              minHeightClass="min-h-[260px]"
+              title="Quiz Progress & Module Coverage"
+            />
+          }
+        >
+          <LazyQuizProgressWidget
+            totalAnswered={totalQuizAnswered}
+            totalCorrect={totalQuizCorrect}
+            totalQuestions={totalQuizCount}
+            activeMistakeCount={activeMistakeCount}
+            moduleBreakdown={quizModuleBreakdown}
+            onResumePractice={(weekFilter) => onOpenQuizMode("practice", weekFilter ?? "all")}
+            onOpenMistakes={() => onOpenQuizMode("mistakes")}
+            onOpenMockExam={() => onOpenQuizMode("exam")}
+          />
+        </LazyChunkBoundary>
+      </ViewportDeferredSection>
 
       {/* ================================================================ */}
       {/* SECTION 5: STRATEGIC COMPETENCY CREDENTIALS & QUICK TOOLKIT      */}
@@ -842,13 +945,13 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
           className="text-left p-5 bg-white dark:bg-slate-900/95 border border-stone-200/90 dark:border-slate-800 hover:border-blue-700/60 dark:hover:border-blue-500/70 rounded-2xl transition-colors space-y-2 cursor-pointer"
         >
           <div className="text-xs font-mono font-semibold text-blue-800 dark:text-blue-400">
-            Capstone · Week 11
+            Capstone · Class 12
           </div>
           <div className="font-serif text-[15px] font-semibold text-slate-950 dark:text-slate-100">
             Diagnostic Flowchart
           </div>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Master decision tree, 10-week formula ledger, and multi-stage executive synthesis.
+            Master decision tree, 10-class formula ledger, and multi-stage executive synthesis.
           </p>
         </button>
       </section>

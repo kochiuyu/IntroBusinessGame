@@ -7,12 +7,12 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w11-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 11 · Course Synthesis",
-      title: "Week 11: Course Conclusion and Executive Synthesis",
+      sectionTag: "Class 12 · Course Synthesis",
+      title: "Class 12: Course Conclusion and Executive Synthesis",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 11: Course Conclusion and Executive Synthesis",
+          courseTitle: "Class 12: Course Conclusion and Executive Synthesis",
           subtitle: "Unifying Strategic Diagnosis, Mechanism Design, and Incentive Audits",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -21,7 +21,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Week 11 concludes Strategic Thinking by unifying Weeks 1 through 10 into a single operational executive playbook.",
+          "Class 12 concludes Strategic Thinking by unifying Classes 2 through 10 into a single operational executive playbook.",
           "Our goal today is not to introduce isolated new mechanics, but to show how managers diagnose unfamiliar multi-stage problems, connect tools across weeks, and run second-order incentive audits.",
         ],
         bilingualCue: "課程總結的核心紀律：先精準診斷局勢的時序、重複度與資訊結構，再挑選對應模型；並始終檢驗方案是否引發次生激勵扭曲。",
@@ -34,7 +34,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       id: "w11-f02",
       kind: "beamer-frame",
       sectionTag: "Transition",
-      title: "From Week 10 to Whole-Course Synthesis",
+      title: "From Class 11 to Whole-Course Synthesis",
       revealStages: [
         { label: "Module-by-Module vs. Integrated", hint: "Compare learning isolated models with real executive diagnosis" },
         { label: "Core Reality", hint: "Highlight that real business problems rarely carry a chapter label" },
@@ -45,7 +45,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Weeks 1–10: Individual Lenses",
+              title: "Classes 2–11: Individual Lenses",
               list: {
                 items: [
                   "Each week isolated one core strategic friction.",
@@ -58,7 +58,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Week 11: Executive Integration",
+              title: "Class 12: Executive Integration",
               list: {
                 items: [
                   "Real cases combine timing, repetition, deals, and hidden facts.",
@@ -84,15 +84,15 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       },
     },
 
-    // --- Frame 3: Week 10 Application Debrief ---
+    // --- Frame 3: Class 11 Application Debrief ---
     {
       id: "w11-f03",
       kind: "beamer-frame",
       sectionTag: "Debrief",
-      title: "Week 10 Application Debrief: Rebuilding Trust in the HK Phone",
+      title: "Class 11 Application Debrief: Rebuilding Trust in the HK Phone",
       revealStages: [
         { label: "Signals vs. Side Effects", hint: "Review credible quality signals and the new risks they introduce" },
-        { label: "Bridge to Synthesis", hint: "Show how one product launch links Weeks 1–10 together" },
+        { label: "Bridge to Synthesis", hint: "Show how one product launch links Classes 2–11 together" },
       ],
       blocks: [
         {
@@ -132,14 +132,14 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           title: "Bridge to Whole-Course Synthesis",
           tone: "alert",
           paragraphs: [
-            "Even a single smartphone relaunch connects hidden quality (Week 10), buyer moral hazard (Week 10), long-run reputation (Week 6), and competitive pricing responses (Weeks 1–3).",
+            "Even a single smartphone relaunch connects hidden quality (Class 11), buyer moral hazard (Class 11), long-run reputation (Class 7), and competitive pricing responses (Classes 2–4).",
           ],
           revealAtStep: 1,
         },
       ],
       speakerNotes: {
         talkingPoints: [
-          "Use the HK Phone debrief to demonstrate why Week 10 naturally bridges into whole-course synthesis: fixing ex-ante trust immediately interacts with ex-post customer incentives and repeated-game reputation.",
+          "Use the HK Phone debrief to demonstrate why Class 11 naturally bridges into whole-course synthesis: fixing ex-ante trust immediately interacts with ex-post customer incentives and repeated-game reputation.",
         ],
         suggestedMinutes: 4,
       },
@@ -158,7 +158,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           list: {
             ordered: true,
             items: [
-              "organize Weeks 1–10 into the Three-Phase Strategic Architecture (Map, Shape, Design);",
+              "organize Classes 2–11 into the Three-Phase Strategic Architecture (Map, Shape, Design);",
               "classify unfamiliar business dilemmas using the Five-Gate Master Diagnostic Checklist;",
               "connect recurring game-theoretic forces across modules (credibility, patience, selection);",
               "run a Second-Order Incentive Audit before approving any contract or market rule;",
@@ -184,7 +184,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       id: "w11-f05",
       kind: "beamer-frame",
       sectionTag: "Section 1 · The Three-Phase Architecture",
-      title: "The Three-Phase Strategic Architecture (Weeks 1–10)",
+      title: "The Three-Phase Strategic Architecture (Classes 2–11)",
       revealStages: [
         { label: "Three Phases", hint: "Show Map the Game, Shape Behaviour, and Design Deals & Info side by side" },
         { label: "Executive Progression", hint: "Reveal the progression from mapping rules to engineering rules" },
@@ -195,7 +195,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Phase I: Map the Game (W1–W3)",
+              title: "Phase I: Map the Game (C2–C4)",
               list: {
                 items: [
                   "Identify players, actions, payoffs, and timing",
@@ -209,7 +209,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           middle: [
             {
               kind: "block",
-              title: "Phase II: Shape Behaviour (W4–W6)",
+              title: "Phase II: Shape Behaviour (C5–C7)",
               list: {
                 items: [
                   "Mixed strategies & indifference",
@@ -223,7 +223,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Phase III: Design Deals & Info (W7–W10)",
+              title: "Phase III: Design Deals & Info (C8–C11)",
               list: {
                 items: [
                   "Auction bidding & Winner's Curse",
@@ -244,7 +244,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Point out the logical arc of the entire 10-week syllabus: Phase I takes the game as given, Phase II alters strategic choices within the game, and Phase III designs the rules of allocation, contracting, and information.",
+          "Point out the logical arc of the entire 10-class syllabus: Phase I takes the game as given, Phase II alters strategic choices within the game, and Phase III designs the rules of allocation, contracting, and information.",
         ],
         bilingualCue: "課程三大階段：第一階段看懂賽局結構，第二階段重塑對手預期與行為，第三階段主動設計拍賣、談判與資訊機制。",
         suggestedMinutes: 5,
@@ -256,26 +256,26 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       id: "w11-f06",
       kind: "beamer-frame",
       sectionTag: "Section 1 · The Three-Phase Architecture",
-      title: "Phase I Recap: Mapping Strategic Interdependence (W1–W3)",
+      title: "Phase I Recap: Mapping Strategic Interdependence (C2–C4)",
       blocks: [
         {
           kind: "table",
           headers: ["Week", "Core Analytical Tool", "Executive Question Answered", "Classic Trap Avoided"],
           rows: [
             [
-              "W1 · Foundations",
+              "C2 · Foundations",
               "Payoff matrix & dominant strategies",
               "Why do individually rational moves produce collective losses?",
               "Treating a rival's choice as fixed when incentives conflict",
             ],
             [
-              "W2 · Sequential",
+              "C3 · Sequential",
               "Game trees & backward induction (SPE)",
               "Which moves work when rivals observe actions before responding?",
               "Believing non-credible threats that fail the subgame check",
             ],
             [
-              "W3 · Simultaneous",
+              "C4 · Simultaneous",
               "Best responses, IESDS & Nash equilibrium",
               "How do capacity (Cournot) vs. price (Bertrand) rivals settle?",
               "Ignoring differentiation and sliding into Bertrand price collapse",
@@ -301,26 +301,26 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       id: "w11-f07",
       kind: "beamer-frame",
       sectionTag: "Section 1 · The Three-Phase Architecture",
-      title: "Phase II Recap: Shaping Strategic Behaviour (W4–W6)",
+      title: "Phase II Recap: Shaping Strategic Behaviour (C5–C7)",
       blocks: [
         {
           kind: "table",
           headers: ["Week", "Core Analytical Tool", "Executive Question Answered", "Primary Managerial Lever"],
           rows: [
             [
-              "W4 · Mixed Strategies",
+              "C5 · Mixed Strategies",
               "Indifference principle & randomization",
               "How should firms act when predictability is exploited?",
               "Choose your mix using the rival's payoffs, not your own",
             ],
             [
-              "W5 · Commitment",
+              "C6 · Commitment",
               "Sunk capital K & commitment credibility test",
               "How do you turn a cheap threat into credible deterrence?",
               "Make moves prior, observable, irreversible, and net-profitable",
             ],
             [
-              "W6 · Repeated Play",
+              "C7 · Repeated Play",
               "Discount factor δ, Grim Trigger & forgiveness",
               "When can ongoing rivals sustain cooperation without a contract?",
               "Ensure δ ≥ δ* for the least patient player; calibrate forgiveness for noise",
@@ -346,32 +346,32 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       id: "w11-f08",
       kind: "beamer-frame",
       sectionTag: "Section 1 · The Three-Phase Architecture",
-      title: "Phase III Recap: Designing Deals and Information (W7–W10)",
+      title: "Phase III Recap: Designing Deals and Information (C8–C11)",
       blocks: [
         {
           kind: "table",
           headers: ["Week", "Core Analytical Tool", "Executive Question Answered", "Primary Managerial Lever"],
           rows: [
             [
-              "W7 · Auctions I",
+              "C8 · Auctions I",
               "Vickrey truth-telling, FPA shading & Winner's Curse",
               "How should a bidder respond to given auction rules?",
               "Shade in first-price; condition bids on the news of winning",
             ],
             [
-              "W8 · Auctions II",
+              "C9 · Auctions II",
               "Reserves, entry, scoring rules & anti-collusion",
               "How should a designer choose rules to shape bidder behaviour?",
               "Balance participation, quality measurement, and collusion risk",
             ],
             [
-              "W9 · Bargaining",
+              "C10 · Bargaining",
               "Nash benchmark, Rubinstein patience & packages",
               "How do identified parties divide and expand cooperative surplus?",
               "Protect runway (δ), strengthen BATNA, and bundle non-price terms",
             ],
             [
-              "W10 · Asymmetric Info",
+              "C11 · Asymmetric Info",
               "Adverse selection, moral hazard, signalling & screening",
               "How do contracts function when key facts or efforts are hidden?",
               "Verify separating credibility and audit unintended side effects",
@@ -414,24 +414,24 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           items: [
             {
               lead: "Gate 1 — Timing:",
-              text: "Are moves simultaneous (Normal Form Matrix, W1/W3) or observed in sequence (Extensive Form Tree, W2/W5)?",
+              text: "Are moves simultaneous (Normal Form Matrix, C2/C4) or observed in sequence (Extensive Form Tree, C3/C6)?",
             },
             {
               lead: "Gate 2 — Horizon:",
-              text: "Is the interaction one-shot or ongoing with future retaliation and reputation (Repeated Games δ, W6)?",
+              text: "Is the interaction one-shot or ongoing with future retaliation and reputation (Repeated Games δ, C7)?",
             },
             {
               lead: "Gate 3 — Stability:",
-              text: "Does IESDS or pure Nash settle the game, or do cyclic best responses require Indifference randomization (W4)?",
+              text: "Does IESDS or pure Nash settle the game, or do cyclic best responses require Indifference randomization (C5)?",
             },
             {
               lead: "Gate 4 — Allocation vs. Split:",
-              text: "Are multiple rivals competing under preset rules (Auctions, W7–W8) or are identified parties negotiating terms (Bargaining, W9)?",
+              text: "Are multiple rivals competing under preset rules (Auctions, C8–C9) or are identified parties negotiating terms (Bargaining, C10)?",
               revealAtStep: 1,
             },
             {
               lead: "Gate 5 — Information:",
-              text: "Do parties share the same facts, or is type hidden before signing (Adverse Selection) vs. effort hidden afterward (Moral Hazard, W10)?",
+              text: "Do parties share the same facts, or is type hidden before signing (Adverse Selection) vs. effort hidden afterward (Moral Hazard, C11)?",
               revealAtStep: 1,
             },
           ],
@@ -464,30 +464,30 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       blocks: [
         {
           kind: "table",
-          headers: ["Cross-Week Link", "Integration Principle", "Managerial Implication"],
+          headers: ["Cross-Class Link", "Integration Principle", "Managerial Implication"],
           rows: [
             [
-              "W2 + W5",
+              "C3 + C6",
               "Commitment without credibility fails",
               "Announcements never deter rivals unless a visible sunk cost K alters future marginal payoffs.",
             ],
             [
-              "W6 + W9",
+              "C7 + C10",
               "Patience (δ) governs both markets and deals",
               "The same discount factor δ that sustains tacit cooperation also determines whether you keep 10% or 90% of a deal.",
             ],
             [
-              "W7 + W8 + W10",
+              "C8 + C9 + C11",
               "Price changes participation and information",
               "In common-value auctions (Winner's Curse) and hidden-quality markets (Lemons), transacting reveals adverse news.",
             ],
             [
-              "W7 + W8",
+              "C8 + C9",
               "Sealed vs. open rules trade off information and collusion",
               "Open rounds reduce the Winner's Curse via price discovery, yet also help bidding rings police defectors.",
             ],
             [
-              "W5 + W6 + W10",
+              "C6 + C7 + C11",
               "Every remedy creates a secondary incentive",
               "Warranties invite carelessness, collateral excludes good asset-poor borrowers, and rigid triggers spark needless price wars.",
             ],
@@ -518,25 +518,25 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           headers: ["Strategic Remedy", "First-Order Problem Solved", "Second-Order Distortion to Audit", "Balancing Safeguard"],
           rows: [
             [
-              "Irreversible capacity (W5)",
+              "Irreversible capacity (C6)",
               "Deters rival entry credibly",
               "Stranded assets if demand shifts downward",
               "Stress-test net profit π_Deter − K across demand states",
             ],
             [
-              "Grim Trigger retaliation (W6)",
+              "Grim Trigger retaliation (C7)",
               "Deters intentional price cutting",
               "Noisy demand drops trigger permanent price wars",
               "Use bounded punishment & calibrated forgiveness",
             ],
             [
-              "High reserve price (W8)",
+              "High reserve price (C9)",
               "Protects seller from lowball bids",
               "Discourages costly bidder entry & competition",
               "Pair realistic reserve with low entry friction",
             ],
             [
-              "Warranty / Output pay (W10)",
+              "Warranty / Output pay (C11)",
               "Signals quality / motivates effort",
               "Triggers buyer carelessness or metric gaming",
               "Add abuse exclusions & multi-metric audits",
@@ -583,19 +583,19 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           ordered: true,
           items: [
             {
-              lead: "Stage 1 — Spectrum Tender (W8):",
+              lead: "Stage 1 — Spectrum Tender (C9):",
               text: "Regional licenses are complementary; winning only half a corridor creates stranded exposure risk.",
             },
             {
-              lead: "Stage 2 — Hardware Quality Doubt (W10):",
+              lead: "Stage 2 — Hardware Quality Doubt (C11):",
               text: "CoreEquip cut defect rates to 5% (vs. 40% for discount clones), but ApexTel cannot observe build quality before purchase.",
             },
             {
-              lead: "Stage 3 — Bilateral Supply Bargain (W9):",
+              lead: "Stage 3 — Bilateral Supply Bargain (C10):",
               text: "ApexTel has deep financing runway (δ = 0.94), while CoreEquip faces tight liquidity (δ = 0.65).",
             },
             {
-              lead: "Stage 4 — Retail Duopoly (W6):",
+              lead: "Stage 4 — Retail Duopoly (C7):",
               text: "After launch, ApexTel and its rival compete monthly with noisy churn shocks that mimic secret price cuts.",
             },
           ],
@@ -603,7 +603,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "This capstone mirrors the exact Week 11 Case Challenge so class discussion directly prepares students for the integrated executive analysis.",
+          "This capstone mirrors the exact Class 12 Case Challenge so class discussion directly prepares students for the integrated executive analysis.",
         ],
         suggestedMinutes: 5,
       },
@@ -630,11 +630,11 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
               list: {
                 items: [
                   {
-                    lead: "SMRA / Package Bidding (W8):",
+                    lead: "SMRA / Package Bidding (C9):",
                     text: "Simultaneous multi-round ascending rounds with activity rules let ApexTel assemble contiguous regional bundles.",
                   },
                   {
-                    lead: "Warranty Signal (W10):",
+                    lead: "Warranty Signal (C11):",
                     text: "A 2-year free replacement warranty costs CoreEquip 8× less per claim (0.05W vs. 0.40W) than a 40%-defect clone, achieving clean separation.",
                   },
                 ],
@@ -649,11 +649,11 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
               list: {
                 items: [
                   {
-                    lead: "Multi-Issue Package (W9):",
+                    lead: "Multi-Issue Package (C10):",
                     text: "To counter CoreEquip's low patience (δ = 0.65), trade upfront milestone cash for multi-year volume commitments—expanding joint surplus X.",
                   },
                   {
-                    lead: "Forgiving Trigger (W6):",
+                    lead: "Forgiving Trigger (C7):",
                     text: "Use bounded punishment and calibrated forgiveness instead of permanent Grim Trigger so noisy churn shocks do not ignite endless price wars.",
                   },
                 ],
@@ -728,7 +728,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "This five-step memo structure generalizes the Week 8 Five-Part Design Canvas, Week 9 Five-Part Negotiation Canvas, and Week 10 Information-Problem Canvas into one universal framework.",
+          "This five-step memo structure generalizes the Class 9 Five-Part Design Canvas, Class 10 Five-Part Negotiation Canvas, and Class 11 Information-Problem Canvas into one universal framework.",
         ],
         suggestedMinutes: 5,
       },
@@ -801,7 +801,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           kind: "block",
           title: "Final Exit Reflection",
           paragraphs: [
-            "Across Weeks 1–10, which single strategic concept—backward induction, indifference mixing, credible commitment, patience (δ), auction design, package bargaining, or separating signals—most changed how you evaluate real business decisions?",
+            "Across Classes 2–11, which single strategic concept—backward induction, indifference mixing, credible commitment, patience (δ), auction design, package bargaining, or separating signals—most changed how you evaluate real business decisions?",
           ],
         },
         {
@@ -814,7 +814,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Invite two or three executives to share a real workplace decision they now see differently after completing Weeks 1–10.",
+          "Invite two or three executives to share a real workplace decision they now see differently after completing Classes 2–11.",
         ],
         suggestedMinutes: 4,
       },
@@ -837,12 +837,12 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Master formula ledger, cross-model comparisons, and recurring strategic errors",
-          note: "These slides are not part of the main Week 11 slide count.",
+          note: "These slides are not part of the main Class 12 slide count.",
         },
       ],
       speakerNotes: {
         talkingPoints: [
-          "These optional supplementary slides assemble the full 10-week formula ledger, cross-week conceptual bridges, top recurring errors, and master key terms quick reference.",
+          "These optional supplementary slides assemble the full 10-class formula ledger, cross-class conceptual bridges, top recurring errors, and master key terms quick reference.",
         ],
         suggestedMinutes: 1,
       },
@@ -853,7 +853,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       id: "w11-app-1",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Master Formula Ledger",
-      title: "Supplementary: Master Formula Ledger — Phases I & II (W1–W6)",
+      title: "Supplementary: Master Formula Ledger — Phases I & II (C2–C7)",
       isUnnumbered: true,
       blocks: [
         {
@@ -861,37 +861,37 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           headers: ["Week", "Core Domain", "Governing Condition", "Managerial Discipline"],
           rows: [
             [
-              "W1",
+              "C2",
               "Intro & Dilemmas",
               "uᵢ(D, s₋ᵢ) > uᵢ(C, s₋ᵢ) ⇒ (D, D)",
               "Escaping price-war traps requires changing payoffs or horizon.",
             ],
             [
-              "W2",
+              "C3",
               "Sequential Trees",
               "max u₁(a₁, BR₂(a₁)) via backward induction",
               "Ignore empty threats that fail the rival's subgame check.",
             ],
             [
-              "W3",
+              "C4",
               "Simultaneous & Oligopoly",
               "sᵢ* ∈ BRᵢ(s₋ᵢ*); P_mon > P_Cournot > P_Bertrand = MC",
               "Prune dominated options; differentiate to evade Bertrand collapse.",
             ],
             [
-              "W4",
+              "C5",
               "Mixed Strategies",
               "E[u₋ᵢ(A | p*)] = E[u₋ᵢ(B | p*)]",
               "Solve your mix probability using the other player's payoffs.",
             ],
             [
-              "W5",
+              "C6",
               "Strategic Commitment",
               "u_Fight(K) > u_Accom(K) & π_Deter − K > π_Share",
               "Works only if prior, observable, irreversible, and net-positive.",
             ],
             [
-              "W6",
+              "C7",
               "Repeated Games",
               "δ ≥ δ* = (T − R)/(T − P); asymmetric δ ≥ max(δ₁*, δ₂*)",
               "Weakest-link patience bounds cooperation; noise needs forgiveness.",
@@ -901,7 +901,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Single-glance executive ledger covering all quantitative benchmarks from Phases I and II (Weeks 1–6).",
+          "Single-glance executive ledger covering all quantitative benchmarks from Phases I and II (Classes 2–7).",
         ],
         suggestedMinutes: 4,
       },
@@ -912,7 +912,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       id: "w11-app-2",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Master Formula Ledger",
-      title: "Supplementary: Master Formula Ledger — Phase III (W7–W10)",
+      title: "Supplementary: Master Formula Ledger — Phase III (C8–C11)",
       isUnnumbered: true,
       blocks: [
         {
@@ -920,25 +920,25 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           headers: ["Week", "Core Domain", "Governing Condition", "Managerial Discipline"],
           rows: [
             [
-              "W7",
+              "C8",
               "Auctions I",
               "b*_SPA(v) = v; b*_FPA(v) = [(n−1)/n]v; E[R] = [(n−1)/(n+1)]V_max",
               "Shade in first-price; bid true value in Vickrey; adjust for Winner's Curse.",
             ],
             [
-              "W8",
+              "C9",
               "Auctions II",
               "Reserve trade-off; Weighted score S = w_Q·Q − w_P·P",
               "Match format to entry, quality verification, and collusion threats.",
             ],
             [
-              "W9",
+              "C10",
               "Bargaining",
               "x₁* = d₁ + (X − d₁ − d₂)/2; Rubinstein x₁* = (1−δ₂)/(1−δ₁δ₂)",
               "Protect runway (δ), strengthen BATNA, and bundle multi-issue trades.",
             ],
             [
-              "W10",
+              "C11",
               "Asymmetric Info",
               "Separating IC: U_H(s) ≥ U_H(n) & U_L(n) ≥ U_L(s)",
               "Diagnose hidden type vs. hidden action; audit secondary distortions.",
@@ -948,7 +948,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Single-glance ledger covering all auction, bargaining, and information-incentive benchmarks from Phase III (Weeks 7–10).",
+          "Single-glance ledger covering all auction, bargaining, and information-incentive benchmarks from Phase III (Classes 8–11).",
         ],
         suggestedMinutes: 4,
       },
@@ -967,31 +967,31 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           headers: ["Strategic Lever", "What It Changes", "Credibility Requirement", "Primary Failure Mode"],
           rows: [
             [
-              "Commitment (W5)",
+              "Commitment (C6)",
               "Own future payoffs via sunk cost K",
               "Prior, observable, irreversible, net-profitable",
               "Reversible promises or costly over-investment",
             ],
             [
-              "Repeated Play (W6)",
+              "Repeated Play (C7)",
               "Future payoff stream via trigger rules",
               "Patience δ ≥ δ* for the least patient player",
               "Noisy shocks igniting permanent price wars",
             ],
             [
-              "Auction Design (W8)",
+              "Auction Design (C9)",
               "Bidding rules, reserves, and scoring",
               "Enforceable payment & quality verification",
               "Bidder exit, bid rigging, or metric gaming",
             ],
             [
-              "Package Deal (W9)",
+              "Package Deal (C10)",
               "Total cooperative surplus X via trades",
               "Asymmetric valuation across deal dimensions",
               "Single-issue price deadlock or weak runway",
             ],
             [
-              "Signal / Screen (W10)",
+              "Signal / Screen (C11)",
               "Uninformed beliefs via costly actions",
               "Weak types strictly prefer not to imitate",
               "Pooling collapse or post-deal moral hazard",
@@ -1012,7 +1012,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       id: "w11-app-4",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Cross-Model Comparisons",
-      title: "Supplementary: How Patience (δ) Unifies Weeks 6 and 9",
+      title: "Supplementary: How Patience (δ) Unifies Classes 7 and 10",
       isUnnumbered: true,
       blocks: [
         {
@@ -1020,7 +1020,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Week 6: Repeated Cooperation",
+              title: "Class 7: Repeated Cooperation",
               paragraphs: [
                 "Patience determines whether future cooperation outweighs a one-period deviation gain:",
               ],
@@ -1033,7 +1033,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Week 9: Rubinstein Bargaining",
+              title: "Class 10: Rubinstein Bargaining",
               paragraphs: [
                 "Relative patience governs how much cooperative surplus each side captures in Round 1:",
               ],
@@ -1052,7 +1052,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Highlight how extending cash runway or securing backup financing raises δ—simultaneously strengthening market discipline (Week 6) and bargaining share (Week 9).",
+          "Highlight how extending cash runway or securing backup financing raises δ—simultaneously strengthening market discipline (Class 7) and bargaining share (Class 10).",
         ],
         suggestedMinutes: 4,
       },
@@ -1063,7 +1063,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       id: "w11-app-5",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Cross-Model Comparisons",
-      title: "Supplementary: Selection & Information Across Weeks 7, 8, and 10",
+      title: "Supplementary: Selection & Information Across Classes 8, 9, and 10",
       isUnnumbered: true,
       blocks: [
         {
@@ -1071,7 +1071,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Winner's Curse (W7)",
+              title: "Winner's Curse (C8)",
               paragraphs: [
                 "Winning a common-value auction reveals that your estimate was the highest—likely too optimistic.",
               ],
@@ -1080,7 +1080,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           middle: [
             {
               kind: "block",
-              title: "Reserve & Entry (W8)",
+              title: "Reserve & Entry (C9)",
               paragraphs: [
                 "Setting a stricter reserve or costly bid process screens out marginal entrants, shifting competition.",
               ],
@@ -1089,7 +1089,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Lemons Unraveling (W10)",
+              title: "Lemons Unraveling (C11)",
               paragraphs: [
                 "Offering a pooled price causes high-quality owners to exit, lowering the expected quality of sellers who accept.",
               ],
@@ -1118,7 +1118,7 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       id: "w11-app-6",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Diagnostic Errors",
-      title: "Supplementary: Recurring Strategic Errors Across Weeks 1–10",
+      title: "Supplementary: Recurring Strategic Errors Across Classes 2–11",
       isUnnumbered: true,
       blocks: [
         {
@@ -1126,27 +1126,27 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           headers: ["Recurring Error", "Better Executive Check"],
           rows: [
             [
-              "Assuming rivals stay passive when you move (W1–W3)",
+              "Assuming rivals stay passive when you move (C2–C4)",
               "Check mutual best responses and subgame reactions before acting.",
             ],
             [
-              "Using your own payoffs to solve mixed strategies (W4)",
+              "Using your own payoffs to solve mixed strategies (C5)",
               "Make the rival indifferent using the rival's payoff table.",
             ],
             [
-              "Treating announcements as credible commitments (W2, W5)",
+              "Treating announcements as credible commitments (C3, C6)",
               "Verify prior, observable, irreversible sunk cost K.",
             ],
             [
-              "Applying Grim Trigger in noisy markets (W6)",
+              "Applying Grim Trigger in noisy markets (C7)",
               "Distinguish intentional defection from demand noise; calibrate forgiveness.",
             ],
             [
-              "Treating pool quality or bidder entry as fixed (W7, W8, W10)",
+              "Treating pool quality or bidder entry as fixed (C8, C9, C11)",
               "Update beliefs for Winner's Curse, reserve exit, and seller unraveling.",
             ],
             [
-              "Fixing one problem without checking side effects (W8–W10)",
+              "Fixing one problem without checking side effects (C9–C11)",
               "Always complete a Second-Order Incentive Audit before sign-off.",
             ],
           ],
@@ -1160,12 +1160,12 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
       },
     },
 
-    // --- Appendix 7: Shared Week 11 Master Key Terms Quick Reference ---
+    // --- Appendix 7: Shared Class 12 Master Key Terms Quick Reference ---
     {
       id: "w11-app-7",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 11 Master Key Terms Quick Reference",
+      title: "Class 12 Master Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {
@@ -1174,27 +1174,27 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           rows: [
             [
               "Strategic Interdependence",
-              "Outcomes depend jointly on your choices and rational rivals' best responses (W1–W3).",
+              "Outcomes depend jointly on your choices and rational rivals' best responses (C2–C4).",
             ],
             [
               "Subgame Perfect Equilibrium (SPE)",
-              "Sequential strategy profile that remains optimal in every subgame, ruling out empty threats (W2, W5).",
+              "Sequential strategy profile that remains optimal in every subgame, ruling out empty threats (C3, C6).",
             ],
             [
               "Indifference & Commitment",
-              "Randomize to prevent exploitation (W4); sink irreversible cost K to make deterrence credible (W5).",
+              "Randomize to prevent exploitation (C5); sink irreversible cost K to make deterrence credible (C6).",
             ],
             [
               "Discount Factor (δ)",
-              "Patience parameter governing sustained repeated cooperation (W6) and Rubinstein bargaining shares (W9).",
+              "Patience parameter governing sustained repeated cooperation (C7) and Rubinstein bargaining shares (C10).",
             ],
             [
               "Mechanism & Deal Design",
-              "Choosing auction rules (W7–W8) or multi-issue packages (W9) to shape entry, allocation, and surplus.",
+              "Choosing auction rules (C8–C9) or multi-issue packages (C10) to shape entry, allocation, and surplus.",
             ],
             [
               "Second-Order Incentive Audit",
-              "Testing whether a remedy for adverse selection, pricing, or bidding creates new moral hazard or exit (W10–W11).",
+              "Testing whether a remedy for adverse selection, pricing, or bidding creates new moral hazard or exit (C11–C12).",
             ],
           ],
         },

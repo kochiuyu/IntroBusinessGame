@@ -14,41 +14,41 @@ interface DiagramMeta {
 
 const DIAGRAM_META: Record<number, DiagramMeta> = {
   0: {
-    figureNumber: "Fig. 0",
+    figureNumber: "Fig. 1",
     title: "Strategic Game Classification Architecture",
     subtitle: "Timing × Information 2×2 diagnostic matrix routing business situations to equilibrium tools",
-    caption: "Fig. 0 — Classify move order (simultaneous vs. sequential) and information symmetry before solving.",
+    caption: "Fig. 1 — Classify move order (simultaneous vs. sequential) and information symmetry before solving.",
     modes: [
-      { id: "sim-comp", label: "Simultaneous · Complete", note: "Static payoff matrices, dominance, IESDS, Cournot/Bertrand, and Mixed Nash (Weeks 1, 3, 4)." },
-      { id: "seq-comp", label: "Sequential · Complete", note: "Extensive-form trees, Backward Induction, SPNE, credible commitment, and repeated games (Weeks 2, 5, 6, 9)." },
-      { id: "incomp", label: "Incomplete Information", note: "Private valuations, auctions, screening menus, costly signaling, and hidden effort (Weeks 7, 8, 10)." },
+      { id: "sim-comp", label: "Simultaneous · Complete", note: "Static payoff matrices, dominance, IESDS, Cournot/Bertrand, and Mixed Nash (Classes 2, 4, 5)." },
+      { id: "seq-comp", label: "Sequential · Complete", note: "Extensive-form trees, Backward Induction, SPNE, credible commitment, and repeated games (Classes 3, 6, 7, 10)." },
+      { id: "incomp", label: "Incomplete Information", note: "Private valuations, auctions, screening menus, costly signaling, and hidden effort (Classes 8, 9, 11)." },
     ],
   },
   1: {
-    figureNumber: "Fig. 1",
+    figureNumber: "Fig. 2",
     title: "Prisoner's Dilemma Payoff Frontier & Nash Trap",
     subtitle: "Joint profit frontier (u₁, u₂) showing why self-interest pulls competitors away from mutual cooperation",
-    caption: "Fig. 1 — Mutual cooperation (R, R) lies on the Pareto frontier, yet unilateral temptation drags both firms to (P, P).",
+    caption: "Fig. 2 — Mutual cooperation (R, R) lies on the Pareto frontier, yet unilateral temptation drags both firms to (P, P).",
     modes: [
       { id: "trap", label: "Nash Trap (P, P)", note: "From (R, R), either firm gains (T − R) by undercutting; mutual defense locks both sides at (P, P)." },
       { id: "frontier", label: "Pareto Frontier", note: "Cooperating at (R, R) strictly dominates (P, P) for both players—requiring structural change to reach." },
     ],
   },
   2: {
-    figureNumber: "Fig. 2",
+    figureNumber: "Fig. 3",
     title: "Sequential Entry Tree & Backward Induction Pruning",
     subtitle: "Comparing an empty threat at the root against subgame-perfect rollback from terminal payoffs",
-    caption: "Fig. 2 — Backward induction prunes the Incumbent's non-credible Fight branch (1 < 3), making Entry optimal (3 > 0).",
+    caption: "Fig. 3 — Backward induction prunes the Incumbent's non-credible Fight branch (1 < 3), making Entry optimal (3 > 0).",
     modes: [
       { id: "spne", label: "Backward Induction (SPNE)", note: "At Node 2, Accommodate (3) beats Fight (1). Folding (3, 3) back to Node 1 makes Enter strictly better than Stay Out (0)." },
       { id: "bluff", label: "Empty Threat (Non-SPNE)", note: "Threatening Fight tries to scare the Entrant into Stay Out (0, 6), but fails credibility once Entry actually occurs." },
     ],
   },
   3: {
-    figureNumber: "Fig. 3",
+    figureNumber: "Fig. 4",
     title: "Cournot Best-Response Curves vs. Cartel & Stackelberg",
     subtitle: "Downward-sloping reaction curves q₁*(q₂) and q₂*(q₁) in quantity space",
-    caption: "Fig. 3 — Strategic substitutes produce downward-sloping best responses; intersection defines Cournot NE.",
+    caption: "Fig. 4 — Strategic substitutes produce downward-sloping best responses; intersection defines Cournot NE.",
     modes: [
       { id: "cournot", label: "Cournot Intersection", note: "Mutual best response occurs where q₁*(q₂) crosses q₂*(q₁) at (30, 30), yielding positive margins." },
       { id: "stackelberg", label: "Stackelberg Leader", note: "A committed first mover expands to q₁ = 45, pushing the follower down its reaction curve to q₂ = 22.5." },
@@ -56,80 +56,80 @@ const DIAGRAM_META: Record<number, DiagramMeta> = {
     ],
   },
   4: {
-    figureNumber: "Fig. 4",
+    figureNumber: "Fig. 5",
     title: "Mixed-Strategy Indifference Crossing",
     subtitle: "Rival's expected payoffs E[u₂(Match | p)] vs. E[u₂(Hold | p)] as Row varies probability p",
-    caption: "Fig. 4 — At p* = 0.50, Column's expected payoff lines intersect; any deviation from p* creates an exploitable gap.",
+    caption: "Fig. 5 — At p* = 0.50, Column's expected payoff lines intersect; any deviation from p* creates an exploitable gap.",
     modes: [
       { id: "indiff", label: "Equilibrium p*", note: "At p* = 0.50, Match and Hold both pay Column 2.0—eliminating any incentive to exploit Row's schedule." },
       { id: "exploit", label: "Exploitation Zones", note: "If p > 0.50, Column strictly prefers Match; if p < 0.50, Column strictly prefers Hold." },
     ],
   },
   5: {
-    figureNumber: "Fig. 5",
+    figureNumber: "Fig. 6",
     title: "Commitment Payoff-Flip Threshold (Capacity K)",
     subtitle: "How irreversible pre-entry capacity K shifts post-entry Fight profit above Accommodate profit",
-    caption: "Fig. 5 — Past K* = 2/3, fighting becomes self-interested if entry occurs, credibly deterring the entrant at Stage 1.",
+    caption: "Fig. 6 — Past K* = 2/3, fighting becomes self-interested if entry occurs, credibly deterring the entrant at Stage 1.",
     modes: [
       { id: "credible", label: "Deterrence Zone (K > 2/3)", note: "Irreversible capacity lowers war cost enough that u_I(Fight | K) > u_I(Accommodate | K), stopping entry before it begins." },
       { id: "incredible", label: "Wasted Investment (K < 2/3)", note: "Insufficient capacity fails to flip Stage-2 incentives: the entrant sees through it and enters anyway." },
     ],
   },
   6: {
-    figureNumber: "Fig. 6",
+    figureNumber: "Fig. 7",
     title: "Shadow of the Future: Cooperation vs. Deviation Value",
     subtitle: "Present value of eternal cooperation R/(1−δ) vs. one-shot cheating T + δP/(1−δ) across δ ∈ [0, 1)",
-    caption: "Fig. 6 — Beyond critical patience δ* = (T−R)/(T−P), long-term cooperative value overtakes short-term cheating.",
+    caption: "Fig. 7 — Beyond critical patience δ* = (T−R)/(T−P), long-term cooperative value overtakes short-term cheating.",
     modes: [
       { id: "sustain", label: "Cooperation Sustained (δ ≥ δ*)", note: "High patience or fast detection places firms right of δ*, making Grim Trigger tacit stability self-enforcing." },
       { id: "collapse", label: "Defection Dominates (δ < δ*)", note: "When firms are impatient or detection lags are long, immediate undercutting temptation beats future losses." },
     ],
   },
   7: {
-    figureNumber: "Fig. 7",
+    figureNumber: "Fig. 8",
     title: "First-Price Optimal Bid Shading vs. Bidder Count n",
     subtitle: "Equilibrium bid rule b*(v) = ((n−1)/n)·v compared to truthful 45° Vickrey bidding",
-    caption: "Fig. 7 — Optimal shading is widest with n = 2 bidders (50%) and narrows toward true value v as competition intensifies.",
+    caption: "Fig. 8 — Optimal shading is widest with n = 2 bidders (50%) and narrows toward true value v as competition intensifies.",
     modes: [
       { id: "shading", label: "Bid Shading Gap", note: "Vertical distance between the 45° value line and b*(v) is your profit margin upon winning." },
       { id: "competition", label: "Competition Effect (n ↑)", note: "Moving from n = 2 to n = 5 rotates the bidding ray upward from 0.50v to 0.80v, compressing bidder rents." },
     ],
   },
   8: {
-    figureNumber: "Fig. 8",
+    figureNumber: "Fig. 9",
     title: "Screening Menu & Information Rent Trade-Off",
     subtitle: "Quality-price menu (q_L, t_L) and (q_H, t_H) separating High and Low willingness-to-pay buyers",
-    caption: "Fig. 8 — Top tier stays efficient (q_H* = q_H^FB); Economy tier is trimmed below first-best to curb High-type rent.",
+    caption: "Fig. 9 — Top tier stays efficient (q_H* = q_H^FB); Economy tier is trimmed below first-best to curb High-type rent.",
     modes: [
       { id: "rent", label: "Information Rent", note: "High-type customers keep surplus (θ_H − θ_L)√q_L so they prefer the Enterprise tier over mimicking Economy." },
       { id: "distort", label: "Downward Distortion", note: "Reducing q_L below first-best shrinks High-type mimicking profit, raising total seller revenue." },
     ],
   },
   9: {
-    figureNumber: "Fig. 9",
+    figureNumber: "Fig. 10",
     title: "Nash Bargaining Frontier & Patience Shift",
     subtitle: "Feasible payoff set above disagreement point (d₁, d₂) with Nash product tangency",
-    caption: "Fig. 9 — Equilibrium splits surplus above (d₁, d₂); raising your outside option or patience shifts the split along the frontier.",
+    caption: "Fig. 10 — Equilibrium splits surplus above (d₁, d₂); raising your outside option or patience shifts the split along the frontier.",
     modes: [
       { id: "nbs", label: "Symmetric Split", note: "With equal patience and outside options, the iso-product hyperbola touches the Pareto frontier at the midpoint." },
       { id: "batna", label: "Stronger BATNA / Patience", note: "Raising Player 1's disagreement point d₁ or patience δ₁ slides the equilibrium payoff rightward in Player 1's favor." },
     ],
   },
   10: {
-    figureNumber: "Fig. 10",
+    figureNumber: "Fig. 11",
     title: "Spence Signaling: Single-Crossing & Separating Band",
     subtitle: "Steeper marginal signaling cost for Low types creates a credible separating window e* ∈ [e_min, e_max]",
-    caption: "Fig. 10 — Single-crossing (c'_H < c'_L) opens a separating zone where High types profit from signaling while Low types lose money.",
+    caption: "Fig. 11 — Single-crossing (c'_H < c'_L) opens a separating zone where High types profit from signaling while Low types lose money.",
     modes: [
       { id: "band", label: "Separating Band [e_min, e_max]", note: "Between e_min = 3 and e_max = 6, High types gain net surplus by acquiring the signal while Low types stay at e = 0." },
       { id: "riley", label: "Least-Cost Riley Point", note: "At e_Riley = 3, separation succeeds with the minimum deadweight signaling expense." },
     ],
   },
   11: {
-    figureNumber: "Fig. 11",
+    figureNumber: "Fig. 12",
     title: "Four-Stage Executive Strategic Synthesis Loop",
     subtitle: "Integrating equilibrium diagnosis, commitment/time, mechanism design, and multi-party Nash stress-testing",
-    caption: "Fig. 11 — Great strategy diagnoses the current game first, then reshapes timing, rules, and information to engineer a better equilibrium.",
+    caption: "Fig. 12 — Great strategy diagnoses the current game first, then reshapes timing, rules, and information to engineer a better equilibrium.",
     modes: [
       { id: "diagnose", label: "I–II · Diagnose & Shape", note: "Map baseline NE/SPNE first, then evaluate irreversible commitments or repeated-game patience." },
       { id: "design", label: "III–IV · Design & Stress-Test", note: "Use auctions, IC/IR menus, and signals for hidden info—then verify no stakeholder can profitably deviate." },
@@ -249,7 +249,7 @@ function renderDiagramSvg(weekId: number, mode: string, title: string): React.Re
             Dominance, IESDS, Nash, Mixed
           </text>
           <text x="122" y="104" className="fill-blue-700 dark:fill-blue-400 text-[10.5px] font-mono">
-            Weeks 1 · 3 · 4
+            Classes 2 · 3 · 4
           </text>
 
           {/* Q2: Simultaneous Incomplete */}
@@ -269,7 +269,7 @@ function renderDiagramSvg(weekId: number, mode: string, title: string): React.Re
             Bid Shading, Winner&apos;s Curse, VCG
           </text>
           <text x="362" y="104" className="fill-blue-700 dark:fill-blue-400 text-[10.5px] font-mono">
-            Weeks 7 · 8
+            Classes 8 · 8
           </text>
 
           {/* Q3: Sequential Complete */}
@@ -289,7 +289,7 @@ function renderDiagramSvg(weekId: number, mode: string, title: string): React.Re
             SPNE, Commitment, Grim Trigger, Bargaining
           </text>
           <text x="122" y="200" className="fill-blue-700 dark:fill-blue-400 text-[10.5px] font-mono">
-            Weeks 2 · 5 · 6 · 9
+            Classes 3 · 5 · 6 · 9
           </text>
 
           {/* Q4: Sequential Incomplete */}
@@ -309,7 +309,7 @@ function renderDiagramSvg(weekId: number, mode: string, title: string): React.Re
             Perfect Bayesian Eq., Single-Crossing
           </text>
           <text x="362" y="200" className="fill-blue-700 dark:fill-blue-400 text-[10.5px] font-mono">
-            Weeks 8 · 10
+            Classes 9 · 10
           </text>
         </svg>
       );

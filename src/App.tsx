@@ -1,4 +1,9 @@
 import React, { lazy, useState, useEffect, useMemo, useRef } from "react";
+import {
+  formatClassLabel,
+  formatClassShort,
+  getClassNumber,
+} from "./utils/classLabeling";
 import type { SearchDestination } from "./components/GlobalSearchModal";
 import type {
   QuizMode,
@@ -188,7 +193,7 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "Make better decisions when other decision-makers are thinking too: diagnose the problem, define the players and payoffs, and choose the representation that matches reality.",
       chineseTakeaway: "當其他決策者也在深謀遠慮時，做出更優決策：先診斷策略問題，釐清參與者與回報，再選用符合真實時序與資訊結構的博弈模型。",
       readTime: "14 Core Slides + 6 Supplementary",
-      intro: "Week 0 establishes the guiding mental model and 5-Step Strategic Diagnosis Framework applied across the entire executive course (Weeks 1–10 core modules plus Week 11 Course Conclusion & Executive Synthesis) in the exact unified web-notes and presentation format. Across four core sections—Strategic Mindset, The Diagnostic Framework, Course Roadmap & Standards, and Consolidate—students learn what game theory is and is not, match matrices vs. trees to timing, review the 40/20/40 assessment and AI policy, and access 6 shared Optional Supplementary slides.",
+      intro: "Class 1 establishes the guiding mental model and 5-Step Strategic Diagnosis Framework applied across the entire executive course (Classes 2–11 core modules plus Class 12 Course Conclusion & Executive Synthesis) in the exact unified web-notes and presentation format. Across four core sections—Strategic Mindset, The Diagnostic Framework, Course Roadmap & Standards, and Consolidate—students learn what game theory is and is not, match matrices vs. trees to timing, review the 40/20/40 assessment and AI policy, and access 6 shared Optional Supplementary slides.",
       sections: [
         {
           id: "w0-core-philosophy",
@@ -216,8 +221,8 @@ const ProgressBackupModal = lazy(() =>
           title: "Two Core Strategic Representations",
           chineseTitle: "兩大核心表象：收益矩陣 vs. 博弈樹",
           comparison: [
-            { form: "Payoff Matrix (Normal Form)", use: "Simultaneous moves: players act without knowing rivals' current choices (e.g. price competition, ad budgets, AI capex). Formalized in Week 1." },
-            { form: "Game Tree (Extensive Form)", use: "Sequential moves: decisions occur in order, and later movers observe earlier actions (e.g. market entry, product launches, preemptive capacity). Formalized in Week 2." }
+            { form: "Payoff Matrix (Normal Form)", use: "Simultaneous moves: players act without knowing rivals' current choices (e.g. price competition, ad budgets, AI capex). Formalized in Class 2." },
+            { form: "Game Tree (Extensive Form)", use: "Sequential moves: decisions occur in order, and later movers observe earlier actions (e.g. market entry, product launches, preemptive capacity). Formalized in Class 3." }
           ]
         }
       ]
@@ -232,7 +237,7 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "When your best decision depends on what someone else decides, model the game first, compare payoffs through best responses, check for dominance, and question the assumptions.",
       chineseTakeaway: "當你的最佳決策取決於對手的選擇時，先為博弈建模，透過最佳反應比較報酬、識別優勢策略，並檢視模型背後的假設。",
       readTime: "6 min read • Aligned with Revised Slides",
-      intro: "Week 1 introduces strategic interaction at a clear, practical level: situations where your best choice depends on what someone else chooses. Using a simple 2×2 Pricing Game and three real-world business cases, we learn how to structure a game into players, actions, and payoffs, solve it with best responses and strictly dominant strategies, and recognize when changing an assumption changes the entire prediction.",
+      intro: "Class 2 introduces strategic interaction at a clear, practical level: situations where your best choice depends on what someone else chooses. Using a simple 2×2 Pricing Game and three real-world business cases, we learn how to structure a game into players, actions, and payoffs, solve it with best responses and strictly dominant strategies, and recognize when changing an assumption changes the entire prediction.",
       sections: [
         {
           id: "w1-elements",
@@ -304,7 +309,7 @@ const ProgressBackupModal = lazy(() =>
               desc: "In the Pricing Game, the dilemma arises because Temptation (12) > Reward (8) > Punishment (4) > Sucker (2). Change that ranking and the dilemma can disappear."
             },
             {
-              tool: "Bridge to Week 2 (下週預告)",
+              tool: "Bridge to Class 3 (下課預告)",
               desc: "Next class relaxes simultaneous play: what happens when one player moves first and the rival observes that move before responding?"
             }
           ]
@@ -321,7 +326,7 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "When later players can observe and respond, timing changes the game. Read forward, solve backward via backward induction, and explain the timing mechanism.",
       chineseTakeaway: "當後來者能觀察先行者的行動並作出回應時，決策順序會改變博弈結果。正向閱讀博弈樹，逆向歸納求解，並釐清先動或後動優勢的機制。",
       readTime: "6 min read • Aligned with Revised Slides",
-      intro: "Week 2 introduces sequential-move games where later players observe earlier actions before responding. Using the Entry Game, an Extended Entry Game, and a First- vs. Second-Mover timing comparison alongside three business applications, we learn how to read and solve game trees via backward induction, separate credible from non-credible threats, distinguish actions from complete strategies, and defend payoff assumptions.",
+      intro: "Class 3 introduces sequential-move games where later players observe earlier actions before responding. Using the Entry Game, an Extended Entry Game, and a First- vs. Second-Mover timing comparison alongside three business applications, we learn how to read and solve game trees via backward induction, separate credible from non-credible threats, distinguish actions from complete strategies, and defend payoff assumptions.",
       sections: [
         {
           id: "w2-interdependence",
@@ -487,7 +492,7 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "Choose without observing the rival, but reason about the rival's incentives. Construct the matrix, mark best responses, find every stable outcome, and defend the business logic.",
       chineseTakeaway: "在無法觀察對手當下決策時，仍須推演對手的誘因。建立報酬矩陣、標記最佳回應、找出所有穩定均衡，並為背後的商業邏輯提出論證。",
       readTime: "6 min read • Aligned with Revised Slides",
-      intro: "Week 3 transitions from sequential trees to simultaneous-move payoff matrices where neither player observes the rival's current choice before committing. Using Capacity Competition, Price Competition, Product Standards, Competitive Positioning, and a 3×3 Iterated Elimination walkthrough alongside two real-firm application workshops, we learn to mark best responses, identify one, several, or no pure-strategy Nash equilibria, prune strictly dominated strategies, and defend the business assumptions behind every payoff ranking.",
+      intro: "Class 4 transitions from sequential trees to simultaneous-move payoff matrices where neither player observes the rival's current choice before committing. Using Capacity Competition, Price Competition, Product Standards, Competitive Positioning, and a 3×3 Iterated Elimination walkthrough alongside two real-firm application workshops, we learn to mark best responses, identify one, several, or no pure-strategy Nash equilibria, prune strictly dominated strategies, and defend the business assumptions behind every payoff ranking.",
       sections: [
         {
           id: "w3-simultaneous-timing",
@@ -531,7 +536,7 @@ const ProgressBackupModal = lazy(() =>
             { name: "Prisoner's Dilemma", eq: "1 Unique (Defect, Defect)", issue: "Pareto inefficient; price-war trap.", solution: "Binding contracts, repeated interaction." },
             { name: "Coordination Game", eq: "2 Pure Eq on diagonal", issue: "Risk of miscoordination (0, 0).", solution: "Focal points (Schelling points), pre-announcements." },
             { name: "Hawk-Dove / Chicken", eq: "2 Asymmetric Eq", issue: "Mutual aggression causes disaster.", solution: "Irreversible commitment to stand firm." },
-            { name: "Matching Pennies", eq: "0 Pure Strategy Eq", issue: "Cyclic incentives; pure conflict.", solution: "Mixed strategies (Week 4 deliberate randomization)." }
+            { name: "Matching Pennies", eq: "0 Pure Strategy Eq", issue: "Cyclic incentives; pure conflict.", solution: "Mixed strategies (Class 5 deliberate randomization)." }
           ]
         },
         {
@@ -565,7 +570,7 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "When predictability makes you exploitable, randomisation can be rational. Check pure actions, define probabilities, equalise the opponent, verify, and interpret.",
       chineseTakeaway: "當可預測性使你易受針對時，策略性隨機化即是理性選擇。先檢查純策略、定義概率、令對手無差異、代入驗證，再解讀商業含義。",
       readTime: "6 min read • Aligned with Revised Slides",
-      intro: "Week 4 extends simultaneous-move games to mixed strategies when no pure-strategy Nash equilibrium exists. Starting from Rock–Paper–Scissors and solving the Coffee Chain Promotion Timing game step by step, we calculate expected payoffs, apply the cross-player indifference condition to find equilibrium probabilities (p = 0.25, q = 0.60), verify expected payoffs (4.2 and 1.5), and apply strategic randomisation to promotion timing, positioning, and inspection-deterrence cases.",
+      intro: "Class 5 extends simultaneous-move games to mixed strategies when no pure-strategy Nash equilibrium exists. Starting from Rock–Paper–Scissors and solving the Coffee Chain Promotion Timing game step by step, we calculate expected payoffs, apply the cross-player indifference condition to find equilibrium probabilities (p = 0.25, q = 0.60), verify expected payoffs (4.2 and 1.5), and apply strategic randomisation to promotion timing, positioning, and inspection-deterrence cases.",
       sections: [
         {
           id: "w4-unpredictability",
@@ -627,7 +632,7 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "A commitment is powerful only when it changes what will be rational later. Solve the baseline, change the game, solve again, and compare net value.",
       chineseTakeaway: "唯有改變了未來的理性選擇，戰略承諾才真正有效。先解基準博弈、再改變未來誘因、重新向後歸納求解，最後比較淨價值。",
       readTime: "6 min read • Aligned with Revised Slides",
-      intro: "Week 5 shifts from preserving flexibility (Week 4) to deliberately restricting flexibility through observable, costly-to-reverse strategic commitments. Using the sequential entry game before and after a supply-contract commitment alongside the complete multi-stage tree, we test credibility at future nodes, distinguish commitment from cheap talk, costly signals, and pure sunk costs, evaluate four commitment devices, and weigh strategic influence against flexibility.",
+      intro: "Class 6 shifts from preserving flexibility (Class 5) to deliberately restricting flexibility through observable, costly-to-reverse strategic commitments. Using the sequential entry game before and after a supply-contract commitment alongside the complete multi-stage tree, we test credibility at future nodes, distinguish commitment from cheap talk, costly signals, and pure sunk costs, evaluate four commitment devices, and weigh strategic influence against flexibility.",
       sections: [
         {
           id: "w5-entry-deterrence",
@@ -705,7 +710,7 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "Future interaction can change what is rational today. Define the stage game, specify punishment, compare future values, and interpret the threshold.",
       chineseTakeaway: "未來的策略互動能改變今天的理性選擇。界定階段博弈、設定懲罰規則、比較折現後的未來價值，並解讀合作門檻。",
       readTime: "6 min read • Aligned with Revised Slides",
-      intro: "Week 6 shifts from upfront commitment (Week 5) to repeated interaction over time, where future rewards and punishments discipline today's behaviour. Using repeated price competition (Maintain vs. Discount), we explain why a known final period unravels cooperation, compare finite, indefinite, and infinite horizons, contrast Grim Trigger with Tit for Tat, derive the minimum discount factor δ ≥ 1/3, and apply dual thresholds and monitoring/recovery principles to buyer–supplier relationships.",
+      intro: "Class 7 shifts from upfront commitment (Class 6) to repeated interaction over time, where future rewards and punishments discipline today's behaviour. Using repeated price competition (Maintain vs. Discount), we explain why a known final period unravels cooperation, compare finite, indefinite, and infinite horizons, contrast Grim Trigger with Tit for Tat, derive the minimum discount factor δ ≥ 1/3, and apply dual thresholds and monitoring/recovery principles to buyer–supplier relationships.",
       sections: [
         {
           id: "w6-opening-dilemma",
@@ -785,7 +790,7 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "When values are private, auction rules shape what bidders reveal and how aggressively they compete. Identify the value environment, read the payment rule, derive the incentive, and test the assumptions.",
       chineseTakeaway: "當估值屬於私有資訊時，拍賣規則會塑造競標者揭露的資訊與競爭強度。先判斷估值環境、閱讀支付規則、推導競標誘因，再檢驗假設條件。",
       readTime: "7 min read • Aligned with Revised Slides",
-      intro: "Week 7 shifts from repeated interaction over time (Week 6) to private information and auction mechanisms that map bids into allocation and payment. Comparing First-Price, Second-Price, English, and Dutch formats across private- and common-value settings, we verify why truthful bidding is weakly dominant in a second-price auction, analyse first-price bid shading, unpack revenue equivalence and the winner's curse, and examine proxy bidding, digital ads, spectrum packages, and multi-attribute reverse procurement.",
+      intro: "Class 8 shifts from repeated interaction over time (Class 7) to private information and auction mechanisms that map bids into allocation and payment. Comparing First-Price, Second-Price, English, and Dutch formats across private- and common-value settings, we verify why truthful bidding is weakly dominant in a second-price auction, analyse first-price bid shading, unpack revenue equivalence and the winner's curse, and examine proxy bidding, digital ads, spectrum packages, and multi-attribute reverse procurement.",
       sections: [
         {
           id: "w7-opening-dilemma",
@@ -885,7 +890,7 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "The designer chooses rules that shape entry, information, allocation, payment, and trust. Define the objective, choose the rule, predict the response, and stress-test the mechanism.",
       chineseTakeaway: "設計者選擇的規則會塑造參與門檻、資訊揭露、配置、支付與市場信任。先界定目標、選擇規則、預測競標反應，並壓力測試機制風險。",
       readTime: "6 min read • Aligned with Revised Slides",
-      intro: "Week 8 shifts from Week 7's bidder perspective to the mechanism designer's perspective. Starting with the HK$60M reserve-price trade-off, we compare posted prices against auctions, match open, sealed, and multi-round formats to information needs, balance learning against privacy in repeated platforms, design participation and packaging boundaries, combine price with quality or predicted performance, diagnose bid-rigging rings, and apply the Five-Part Design Canvas to ad platforms and public tenders.",
+      intro: "Class 9 shifts from Class 8's bidder perspective to the mechanism designer's perspective. Starting with the HK$60M reserve-price trade-off, we compare posted prices against auctions, match open, sealed, and multi-round formats to information needs, balance learning against privacy in repeated platforms, design participation and packaging boundaries, combine price with quality or predicted performance, diagnose bid-rigging rings, and apply the Five-Part Design Canvas to ad platforms and public tenders.",
       sections: [
         {
           id: "w8-market-failures",
@@ -954,7 +959,7 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "Parties may agree that trade creates value but disagree about how to divide it—set the Nash benchmark, solve the Rubinstein offer process, and package non-price terms to expand and protect value.",
       chineseTakeaway: "雙方同意合作能創造價值卻在分配上存在分歧：先確立納許基準、解出輪流出價與耐心影響，再透過多維度條款打包做大並保護合作成果。",
       readTime: "19 Core Slides + 13 Supplementary",
-      intro: "Week 9 moves from multi-bidder auction design to bilateral bargaining where identified parties negotiate terms and divide cooperative surplus X. Following the exact classroom deck, we compare the static symmetric Nash bargaining benchmark against dynamic alternating-offer games (one-, two-, and three-round backward induction converging to the infinite-horizon Rubinstein limit) and apply the Five-Part Negotiation Canvas to multi-issue package deals, with 13 shared Optional Supplementary slides covering BATNA/ZOPA, disagreement payoffs, graphical and weighted Nash bargaining, unequal-patience Rubinstein shares, business applications, and common errors.",
+      intro: "Class 10 moves from multi-bidder auction design to bilateral bargaining where identified parties negotiate terms and divide cooperative surplus X. Following the exact classroom deck, we compare the static symmetric Nash bargaining benchmark against dynamic alternating-offer games (one-, two-, and three-round backward induction converging to the infinite-horizon Rubinstein limit) and apply the Five-Part Negotiation Canvas to multi-issue package deals, with 13 shared Optional Supplementary slides covering BATNA/ZOPA, disagreement payoffs, graphical and weighted Nash bargaining, unequal-patience Rubinstein shares, business applications, and common errors.",
       sections: [
         {
           id: "w9-nash-solution",
@@ -1018,7 +1023,7 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "When one side knows something the other side cannot observe, markets and contracts change dramatically—diagnose hidden type vs. hidden action, design a credible mechanism, and check new incentives.",
       chineseTakeaway: "當一方掌握對方無法觀察的關鍵資訊時，必須先診斷簽約前隱藏類型或簽約後隱藏行動，再設計具公信力的機制並檢視衍生誘因。",
       readTime: "20 Core Slides + 9 Supplementary",
-      intro: "Week 10 moves from complete-information bargaining to markets and contracts shaped by hidden information. Following the exact classroom deck, we examine why hidden quality triggers the lemons unraveling mechanism, distinguish adverse selection (hidden type before agreement) from moral hazard (hidden action afterward), contrast signalling and screening alongside pooling vs. separating outcomes, evaluate real institutions (warranties, reviews, certification, audits, reputation), and apply the six-step Information-Problem Canvas to the HK Phone trust case—with 9 shared Optional Supplementary slides covering continuous lemons, separating incentive conditions, Bayes' rule, loan screening menus, education signalling, IPOs, and common errors.",
+      intro: "Class 11 moves from complete-information bargaining to markets and contracts shaped by hidden information. Following the exact classroom deck, we examine why hidden quality triggers the lemons unraveling mechanism, distinguish adverse selection (hidden type before agreement) from moral hazard (hidden action afterward), contrast signalling and screening alongside pooling vs. separating outcomes, evaluate real institutions (warranties, reviews, certification, audits, reputation), and apply the six-step Information-Problem Canvas to the HK Phone trust case—with 9 shared Optional Supplementary slides covering continuous lemons, separating incentive conditions, Bayes' rule, loan screening menus, education signalling, IPOs, and common errors.",
       sections: [
         {
           id: "w10-lemons",
@@ -1082,16 +1087,16 @@ const ProgressBackupModal = lazy(() =>
       academicTakeaway: "Diagnose the strategic architecture before selecting the model—and audit how every remedy shifts secondary incentives.",
       chineseTakeaway: "先精準診斷局勢的時序、重複度與資訊結構，再挑選對應模型；並始終檢驗方案是否引發次生激勵扭曲。",
       readTime: "16 Core Slides + 8 Supplementary",
-      intro: "Week 11 concludes Strategic Thinking in the exact unified web-notes and presentation architecture of Weeks 1–10. Across four core sections—The Three-Phase Architecture (Map, Shape, Design), the Five-Gate Master Diagnostic Framework & Second-Order Incentive Audit, Multi-Stage Capstone Integration, and Course Consolidation—executives unify Weeks 1–10 into one operational playbook, supported by 8 shared Optional Supplementary slides assembling the complete 10-week formula ledger, cross-model bridges, recurring strategic errors, and master key terms.",
+      intro: "Class 12 concludes Strategic Thinking in the exact unified web-notes and presentation architecture of Classes 2–11. Across four core sections—The Three-Phase Architecture (Map, Shape, Design), the Five-Gate Master Diagnostic Framework & Second-Order Incentive Audit, Multi-Stage Capstone Integration, and Course Consolidation—executives unify Classes 2–11 into one operational playbook, supported by 8 shared Optional Supplementary slides assembling the complete 10-class formula ledger, cross-model bridges, recurring strategic errors, and master key terms.",
       sections: [
         {
           id: "w11-three-phases",
-          title: "The Three-Phase Executive Architecture (Weeks 1–10)",
-          chineseTitle: "三大階段全局架構（第1至10週）",
+          title: "The Three-Phase Executive Architecture (Classes 2–11)",
+          chineseTitle: "三大階段全局架構（第2至11課）",
           content: [
-            "Phase I — Map the Game (Weeks 1–3): Identify players, actions, payoffs, timing, dominant strategies, IESDS, Cournot vs. Bertrand oligopoly, and backward induction.",
-            "Phase II — Shape Behavior (Weeks 4–6): Deploy Indifference-principle mixing when pure strategies cycle, irreversible sunk capital K to establish credible threats, and discount-factor cooperation with calibrated forgiveness.",
-            "Phase III — Design Deals & Information (Weeks 7–10): Select optimal auction formats, Myerson reserves, and SMRA rules; negotiate net cooperative surplus via BATNA and Rubinstein patience; solve hidden types (Adverse Selection) and hidden actions (Moral Hazard)."
+            "Phase I — Map the Game (Classes 2–4): Identify players, actions, payoffs, timing, dominant strategies, IESDS, Cournot vs. Bertrand oligopoly, and backward induction.",
+            "Phase II — Shape Behavior (Classes 5–7): Deploy Indifference-principle mixing when pure strategies cycle, irreversible sunk capital K to establish credible threats, and discount-factor cooperation with calibrated forgiveness.",
+            "Phase III — Design Deals & Information (Classes 8–11): Select optimal auction formats, Myerson reserves, and SMRA rules; negotiate net cooperative surplus via BATNA and Rubinstein patience; solve hidden types (Adverse Selection) and hidden actions (Moral Hazard)."
           ]
         },
         {
@@ -1109,7 +1114,7 @@ const ProgressBackupModal = lazy(() =>
       ]
     };
 
-    // --- Complete 12-Module Curriculum Data Architecture (Week 0 + Weeks 1-10 + Week 11 Synthesis) ---
+    // --- Complete 12-Module Curriculum Data Architecture (Class 1 + Classes 2-11 + Class 12 Synthesis) ---
 
     const CURRICULUM_DATA = [
       {
@@ -1125,7 +1130,7 @@ const ProgressBackupModal = lazy(() =>
           "What Game Theory Is (and Is NOT)",
           "The 5-Step Strategic Diagnosis Framework (Decision, Game, Structure, Analysis, Recommendation)",
           "Payoff Matrix (Normal Form) vs. Game Tree (Extensive Form) Timing Test",
-          "Three-Phase Course Architecture (Map W1–W3, Shape W4–W6, Design W7–W10) + W11 Synthesis",
+          "Three-Phase Course Architecture (Map C2–C4, Shape C5–C7, Design C8–C11) + C12 Synthesis",
           "Assessment Architecture (40/20/40), AI Policy (Approach 1) & Active Study Discipline"
         ],
         businessCases: [
@@ -1144,7 +1149,7 @@ const ProgressBackupModal = lazy(() =>
         caseAnalysis: {
           title: "Executive Strategic Diagnosis: Launching in a Duopoly",
           subtitle: "Applying the 5-Step Diagnosis Framework to Market Positioning",
-          scenario: "You are the Chief Strategy Officer of a mid-sized enterprise software provider. A well-capitalized incumbent dominates the high-end enterprise segment with high switching costs, while a venture-backed startup is aggressively discounting in the SMB market. You must allocate $20M in R&D and go-to-market capital. Using Week 0's 5-Step Strategic Diagnosis Framework, map the players, timing, and payoffs before committing resources.",
+          scenario: "You are the Chief Strategy Officer of a mid-sized enterprise software provider. A well-capitalized incumbent dominates the high-end enterprise segment with high switching costs, while a venture-backed startup is aggressively discounting in the SMB market. You must allocate $20M in R&D and go-to-market capital. Using Class 1's 5-Step Strategic Diagnosis Framework, map the players, timing, and payoffs before committing resources.",
           prompt: "How does framing this strategic problem as an interactive game alter your capital allocation compared to an isolated SWOT or financial DCF analysis?",
           solution: {
             equilibrium: "Diagnosis Outcome: Differentiate into Mid-Market Workflow Automation",
@@ -1614,7 +1619,7 @@ const ProgressBackupModal = lazy(() =>
           "BATNA, ZOPA, Graphical & Weighted Nash, and Unequal-Patience Rubinstein (Supplementary)"
         ],
         businessCases: [
-          "Opening HK$100M Bilateral Surplus Split & Week 8 Public Tender Debrief",
+          "Opening HK$100M Bilateral Surplus Split & Class 9 Public Tender Debrief",
           "Distribution Partnership Negotiation (Price, Launch Timing, Risk & Exclusivity)",
           "Next-Class Application: Hong Kong Fintech Startup (3-Month Runway) vs. Bank",
           "M&A Synergies, Buyer–Supplier Contracts, Venture Financing & Employment Deals"
@@ -1658,7 +1663,7 @@ const ProgressBackupModal = lazy(() =>
           "The Six-Step Information-Problem Canvas & Unintended Consequences"
         ],
         businessCases: [
-          "Week 9 Fintech Bargain Debrief & Unknown Used Device Market (HK$10,000 vs. HK$2,000)",
+          "Class 10 Fintech Bargain Debrief & Unknown Used Device Market (HK$10,000 vs. HK$2,000)",
           "Product Warranties & Return Policies: Quality Signal vs. Customer Carelessness",
           "Lending Collateral Menus, Employment KPIs & Platform Reviews (OpenRice / E-Commerce)",
           "Next-Class Application: Rebuild Trust in the HK Phone"
@@ -1693,15 +1698,15 @@ const ProgressBackupModal = lazy(() =>
         preReadingUrl: "https://x.com/kochiuyu/status/2040255996518703307",
         recap: WEEK11_RECAP,
         coreConcepts: [
-          "The Three-Phase Strategic Architecture: Map (W1–W3), Shape (W4–W6), Design (W7–W10)",
+          "The Three-Phase Strategic Architecture: Map (C2–C4), Shape (C5–C7), Design (C8–C11)",
           "Five-Gate Master Game-Selection Diagnostic Checklist (Timing, Horizon, Stability, Mechanism, Information)",
           "Five Cross-Course Integration Principles (Credibility, Patience δ, Selection, Collusion, Side Effects)",
           "The Second-Order Incentive Audit & Balancing Safeguards",
           "Multi-Stage Capstone Integration & The Five-Step Executive Decision Memo Standard",
-          "Complete 10-Week Master Formula Ledger & Cross-Model Comparisons (Supplementary)"
+          "Complete 10-Class Master Formula Ledger & Cross-Model Comparisons (Supplementary)"
         ],
         businessCases: [
-          "Week 10 Debrief: Rebuilding Trust in the HK Phone (Warranty Signalling & Moral Hazard)",
+          "Class 11 Debrief: Rebuilding Trust in the HK Phone (Warranty Signalling & Moral Hazard)",
           "Multi-Stage Capstone: ApexTel 5G SMRA Spectrum, CoreEquip OEM Trust, Runway Bargain & Retail Duopoly",
           "Cross-Course Strategic Lever Selection Across Pricing, Tenders, M&A, and Compensation",
           "Second-Order Incentive Audits for Capacity, Grim Trigger, Reserves, Warranties & Output Pay"
@@ -1709,27 +1714,27 @@ const ProgressBackupModal = lazy(() =>
         slidePath: "",
         pageCount: 16,
         executiveSummary: [
-          "Three-Phase Executive Progression: Phase I maps given incentives (W1–W3), Phase II reshapes expectations via mixing, commitment, and repeated play (W4–W6), and Phase III engineers auction, deal, and information rules (W7–W10).",
+          "Three-Phase Executive Progression: Phase I maps given incentives (C2–C4), Phase II reshapes expectations via mixing, commitment, and repeated play (C5–C7), and Phase III engineers auction, deal, and information rules (C8–C11).",
           "Diagnose Before Solving: Run the Five-Gate Master Checklist—Timing, Horizon, Stability, Allocation vs. Split, and Information—before selecting any model or formula.",
-          "Unifying Cross-Course Forces: Credible commitment (W2+W5), patience δ (W6+W9), and selection/information feedback (W7+W8+W10) recur across every domain of business strategy.",
+          "Unifying Cross-Course Forces: Credible commitment (C3+C6), patience δ (C7+C10), and selection/information feedback (C8+C9+C11) recur across every domain of business strategy.",
           "Second-Order Incentive Audit: Before approving any mechanism, check who exits, who games the metric, and who retaliates—and attach balancing safeguards.",
           "Executive Memo Cadence: Structure boardroom recommendations along one causal chain: strategic architecture → baseline failure → credible mechanism → second-order safeguard."
         ],
         caseAnalysis: {
           title: "Capstone Cross-Course Integration: Multi-Stage Telecom Spectrum, OEM Trust & Supply Bargaining",
-          subtitle: "Synthesizing Auctions (W8), Asymmetric Information (W10), Bargaining (W9) & Repeated Competition (W5–W6)",
+          subtitle: "Synthesizing Auctions (C9), Asymmetric Information (C11), Bargaining (C10) & Repeated Competition (C6–C7)",
           scenario: "After winning regional 5G licenses in a Simultaneous Multi-Round Ascending (SMRA) spectrum auction, carrier ApexTel negotiates hardware supply with verified OEM CoreEquip. CoreEquip cut internal defect rates to 5% (vs. 40% among discount clones), yet skeptical buyers suspect legacy defects. Meanwhile, ApexTel holds strong financing runway (δ = 0.94 vs. CoreEquip's δ = 0.65) and enters a duopoly retail corridor with uncertain churn shocks afterward.",
           prompt: "Design a four-part executive playbook resolving spectrum exposure, warranty separation, bilateral surplus division, and noisy post-launch retail competition without triggering secondary distortions.",
           solution: {
             equilibrium: "Integrated Multi-Stage Equilibrium: SMRA Bundle Assembly + Warranty Signal (with Abuse Exclusions) + Multi-Issue Package + Forgiving Trigger Duopoly",
-            breakdown: "1. Spectrum Tender (W8): SMRA simultaneous rounds with activity rules mitigate regional exposure risk. 2. Hardware Trust (W10): Offering a 2-year free replacement warranty costs CoreEquip 8× less per claim (0.05W vs. 0.40W) than a 40%-defect clone—establishing clean separation when paired with physical-abuse exclusions to block ex-post buyer carelessness. 3. Bilateral Deal (W9): To offset impatient seller concessions under Rubinstein (δ = 0.65), structure multi-issue trades (upfront milestone cash + volume commitments) expanding cooperative surplus F. 4. Retail Duopoly (W6): Use bounded punishment/calibrated forgiveness rather than eternal Grim Trigger so noisy churn fluctuations do not ignite irreversible price wars.",
+            breakdown: "1. Spectrum Tender (C9): SMRA simultaneous rounds with activity rules mitigate regional exposure risk. 2. Hardware Trust (C11): Offering a 2-year free replacement warranty costs CoreEquip 8× less per claim (0.05W vs. 0.40W) than a 40%-defect clone—establishing clean separation when paired with physical-abuse exclusions to block ex-post buyer carelessness. 3. Bilateral Deal (C10): To offset impatient seller concessions under Rubinstein (δ = 0.65), structure multi-issue trades (upfront milestone cash + volume commitments) expanding cooperative surplus F. 4. Retail Duopoly (C7): Use bounded punishment/calibrated forgiveness rather than eternal Grim Trigger so noisy churn fluctuations do not ignite irreversible price wars.",
             managerialTakeaway: "Mastering business game theory means diagnosing which model governs each stage—timing, horizon, bidding rules, patience, and hidden facts—and verifying that solving one strategic failure does not create a secondary distortion."
           }
         }
       }
     ];
 
-    // QUIZ_QUESTIONS imported from ./data/quizQuestions (55 illustrated cases, 5 per week W1-W11)
+    // QUIZ_QUESTIONS imported from ./data/quizQuestions (55 illustrated cases, 5 per week C2-C12)
 
     // --- Strategic Competencies Checklist ---
     const STRATEGIC_COMPETENCIES = [
@@ -1743,36 +1748,36 @@ const ProgressBackupModal = lazy(() =>
       { id: "comp_8", label: "Assess repeated interaction mechanisms, monitoring, and cartel discipline", category: "Cooperation & Enforcement" },
       { id: "comp_9", label: "Calculate Mixed Strategy Nash Equilibria using the Indifference Principle (p*, q*)", category: "Algorithmic & Mixed Games" },
       { id: "comp_10", label: "Deploy algorithmic dynamic randomization to protect promotional and cybersecurity margins", category: "Managerial Randomization" },
-      { id: "comp_11", label: "Structure credible commitments & irreversible capacity devices (K = 1, MFC clauses)", category: "Strategic Commitment (W5)" },
-      { id: "comp_12", label: "Derive Grim Trigger discount factor thresholds δ* = (T - R)/(T - P) = 1/3 for duopoly pricing", category: "Repeated Games (W6)" },
-      { id: "comp_13", label: "Calculate Tit-for-Tat alternating retaliation cycles and no-deviation conditions", category: "Dynamic Enforcement (W6)" },
-      { id: "comp_14", label: "Solve asymmetric partnership thresholds δ ≥ max(δ₁*, δ₂*) and weakest-link risks", category: "Alliances & Asymmetry (W6)" },
-      { id: "comp_15", label: "Decompose discount factors δ = p/(1+r) and leverage interaction frequency to stabilize cartels", category: "Executive Levers (W6)" },
-      { id: "comp_16", label: "Design forgiveness conventions to prevent permanent price wars under noisy monitoring", category: "Monitoring & Recovery (W6)" },
-      { id: "comp_17", label: "Distinguish First-Price, Second-Price, English, and Dutch canonical auction rules", category: "Auction Mechanisms (W7)" },
-      { id: "comp_18", label: "Prove the weak dominance of truthful bidding (b = v) in Vickrey second-price auctions", category: "Mechanism Design (W7)" },
-      { id: "comp_19", label: "Calculate optimal Bayesian Nash equilibrium bid shading b*(v) = [(n-1)/n] · v in first-price auctions", category: "Strategic Bidding (W7)" },
-      { id: "comp_20", label: "Evaluate Revenue Equivalence benchmark conditions and identify when risk aversion breaks equivalence", category: "Revenue Equivalence (W7)" },
-      { id: "comp_21", label: "Adjust bidding strategies for adverse selection to mitigate the Winner's Curse in common-value assets", category: "Common Values & Risk (W7)" },
-      { id: "comp_22", label: "Structure two-dimensional price-quality scoring formulas in corporate reverse procurement auctions", category: "Enterprise Procurement (W7)" },
-      { id: "comp_23", label: "Differentiate cartel stability in open ascending auctions versus defection collapse in sealed-bid formats", category: "Collusion & Cartels (W8)" },
-      { id: "comp_24", label: "Derive Myerson optimal reserve prices r* = (V_max + v_0)/2 to balance revenue extraction against unsold inventory risk", category: "Reserve Optimization (W8)" },
-      { id: "comp_25", label: "Prove why truthful bidding is not a dominant strategy in Generalized Second Price (GSP) search ad auctions", category: "Digital Position Auctions (W8)" },
-      { id: "comp_26", label: "Apply the Milgrom-Weber Linkage Principle to mitigate the Winner's Curse via open information aggregation", category: "Information Aggregation (W8)" },
-      { id: "comp_27", label: "Design Simultaneous Multi-Round Ascending (SMRA) auctions with activity rules to prevent exposure risk and sniping", category: "High-Stakes Mechanism Design (W8)" },
-      { id: "comp_28", label: "Calculate symmetric and asymmetric Nash Bargaining solutions based on disagreement points (BATNA) and net surplus division", category: "Bargaining Foundations (W9)" },
-      { id: "comp_29", label: "Apply backward induction to finite alternating-offer games to determine subgame perfect equilibrium proposals", category: "Finite Bargaining (W9)" },
-      { id: "comp_30", label: "Solve Rubinstein infinite-horizon bargaining equilibria under asymmetric discount factors x₁* = (1-δ₂)/(1-δ₁δ₂)", category: "Rubinstein Dynamics (W9)" },
-      { id: "comp_31", label: "Analyze first-mover proposal advantages and frictionless convergence to 50-50 Nash splits as δ → 1", category: "Equilibrium Limits (W9)" },
-      { id: "comp_32", label: "Structure multi-attribute package deals (exclusivity, payment terms, earnouts) to expand cooperative surplus beyond fixed-pie impasses", category: "Deal Structuring (W9)" },
-      { id: "comp_33", label: "Diagnose lemons market unraveling by recalculating expected pool quality after high-quality sellers exit", category: "Asymmetric Information (W10)" },
-      { id: "comp_34", label: "Distinguish ex-ante Adverse Selection (hidden type before agreement) from ex-post Moral Hazard (hidden action after agreement)", category: "Information Timing (W10)" },
-      { id: "comp_35", label: "Verify separating signalling conditions U_H(s) ≥ U_H(n) and U_L(n) ≥ U_L(s) to block weak-type imitation", category: "Signalling Credibility (W10)" },
-      { id: "comp_36", label: "Design screening contract menus (rate vs. collateral) while auditing for asset-poor borrower exclusion", category: "Screening Menus (W10)" },
-      { id: "comp_37", label: "Audit information remedies via the 6-Step Canvas to catch secondary moral hazard and metric-gaming distortions", category: "Mechanism Audit (W10)" },
-      { id: "comp_38", label: "Classify unfamiliar executive dilemmas across timing, repetition, allocation rules, and information gates", category: "Course Synthesis (W11)" },
-      { id: "comp_39", label: "Synthesize multi-stage business deals combining commitment, bidding mechanisms, Rubinstein patience, and signalling", category: "Course Synthesis (W11)" },
-      { id: "comp_40", label: "Conduct second-order incentive audits to verify mechanism fixes do not trigger unintended distortions", category: "Course Synthesis (W11)" }
+      { id: "comp_11", label: "Structure credible commitments & irreversible capacity devices (K = 1, MFC clauses)", category: "Strategic Commitment (C6)" },
+      { id: "comp_12", label: "Derive Grim Trigger discount factor thresholds δ* = (T - R)/(T - P) = 1/3 for duopoly pricing", category: "Repeated Games (C7)" },
+      { id: "comp_13", label: "Calculate Tit-for-Tat alternating retaliation cycles and no-deviation conditions", category: "Dynamic Enforcement (C7)" },
+      { id: "comp_14", label: "Solve asymmetric partnership thresholds δ ≥ max(δ₁*, δ₂*) and weakest-link risks", category: "Alliances & Asymmetry (C7)" },
+      { id: "comp_15", label: "Decompose discount factors δ = p/(1+r) and leverage interaction frequency to stabilize cartels", category: "Executive Levers (C7)" },
+      { id: "comp_16", label: "Design forgiveness conventions to prevent permanent price wars under noisy monitoring", category: "Monitoring & Recovery (C7)" },
+      { id: "comp_17", label: "Distinguish First-Price, Second-Price, English, and Dutch canonical auction rules", category: "Auction Mechanisms (C8)" },
+      { id: "comp_18", label: "Prove the weak dominance of truthful bidding (b = v) in Vickrey second-price auctions", category: "Mechanism Design (C8)" },
+      { id: "comp_19", label: "Calculate optimal Bayesian Nash equilibrium bid shading b*(v) = [(n-1)/n] · v in first-price auctions", category: "Strategic Bidding (C8)" },
+      { id: "comp_20", label: "Evaluate Revenue Equivalence benchmark conditions and identify when risk aversion breaks equivalence", category: "Revenue Equivalence (C8)" },
+      { id: "comp_21", label: "Adjust bidding strategies for adverse selection to mitigate the Winner's Curse in common-value assets", category: "Common Values & Risk (C8)" },
+      { id: "comp_22", label: "Structure two-dimensional price-quality scoring formulas in corporate reverse procurement auctions", category: "Enterprise Procurement (C8)" },
+      { id: "comp_23", label: "Differentiate cartel stability in open ascending auctions versus defection collapse in sealed-bid formats", category: "Collusion & Cartels (C9)" },
+      { id: "comp_24", label: "Derive Myerson optimal reserve prices r* = (V_max + v_0)/2 to balance revenue extraction against unsold inventory risk", category: "Reserve Optimization (C9)" },
+      { id: "comp_25", label: "Prove why truthful bidding is not a dominant strategy in Generalized Second Price (GSP) search ad auctions", category: "Digital Position Auctions (C9)" },
+      { id: "comp_26", label: "Apply the Milgrom-Weber Linkage Principle to mitigate the Winner's Curse via open information aggregation", category: "Information Aggregation (C9)" },
+      { id: "comp_27", label: "Design Simultaneous Multi-Round Ascending (SMRA) auctions with activity rules to prevent exposure risk and sniping", category: "High-Stakes Mechanism Design (C9)" },
+      { id: "comp_28", label: "Calculate symmetric and asymmetric Nash Bargaining solutions based on disagreement points (BATNA) and net surplus division", category: "Bargaining Foundations (C10)" },
+      { id: "comp_29", label: "Apply backward induction to finite alternating-offer games to determine subgame perfect equilibrium proposals", category: "Finite Bargaining (C10)" },
+      { id: "comp_30", label: "Solve Rubinstein infinite-horizon bargaining equilibria under asymmetric discount factors x₁* = (1-δ₂)/(1-δ₁δ₂)", category: "Rubinstein Dynamics (C10)" },
+      { id: "comp_31", label: "Analyze first-mover proposal advantages and frictionless convergence to 50-50 Nash splits as δ → 1", category: "Equilibrium Limits (C10)" },
+      { id: "comp_32", label: "Structure multi-attribute package deals (exclusivity, payment terms, earnouts) to expand cooperative surplus beyond fixed-pie impasses", category: "Deal Structuring (C10)" },
+      { id: "comp_33", label: "Diagnose lemons market unraveling by recalculating expected pool quality after high-quality sellers exit", category: "Asymmetric Information (C11)" },
+      { id: "comp_34", label: "Distinguish ex-ante Adverse Selection (hidden type before agreement) from ex-post Moral Hazard (hidden action after agreement)", category: "Information Timing (C11)" },
+      { id: "comp_35", label: "Verify separating signalling conditions U_H(s) ≥ U_H(n) and U_L(n) ≥ U_L(s) to block weak-type imitation", category: "Signalling Credibility (C11)" },
+      { id: "comp_36", label: "Design screening contract menus (rate vs. collateral) while auditing for asset-poor borrower exclusion", category: "Screening Menus (C11)" },
+      { id: "comp_37", label: "Audit information remedies via the 6-Step Canvas to catch secondary moral hazard and metric-gaming distortions", category: "Mechanism Audit (C11)" },
+      { id: "comp_38", label: "Classify unfamiliar executive dilemmas across timing, repetition, allocation rules, and information gates", category: "Course Synthesis (C12)" },
+      { id: "comp_39", label: "Synthesize multi-stage business deals combining commitment, bidding mechanisms, Rubinstein patience, and signalling", category: "Course Synthesis (C12)" },
+      { id: "comp_40", label: "Conduct second-order incentive audits to verify mechanism fixes do not trigger unintended distortions", category: "Course Synthesis (C12)" }
     ];
 
     // --- Curated Reference Tools & Mini-Games ---
@@ -2338,8 +2343,8 @@ const ProgressBackupModal = lazy(() =>
           const next = exists ? prev.filter(id => id !== weekId) : [...prev, weekId].sort((a, b) => a - b);
           setProgressAnnouncement(
             exists
-              ? `Week ${weekId} marked as not completed.`
-              : `Week ${weekId} marked as studied.`
+              ? `${formatClassLabel(weekId)} marked as not completed.`
+              : `${formatClassLabel(weekId)} marked as studied.`
           );
           return next;
         });
@@ -2461,7 +2466,7 @@ const ProgressBackupModal = lazy(() =>
           if (!entry) {
             entry = {
               weekId: q.weekId,
-              shortLabel: shortLabels[q.weekId] ?? `Week ${q.weekId}`,
+              shortLabel: shortLabels[q.weekId] ?? formatClassLabel(q.weekId),
               answered: 0,
               correct: 0,
               total: 0,
@@ -2769,11 +2774,11 @@ const ProgressBackupModal = lazy(() =>
                       >
                         <span className="flex items-center gap-2.5 min-w-0">
                           <span
-                            className={`font-mono tabular-nums text-xs w-6 shrink-0 ${
+                            className={`font-mono tabular-nums text-xs w-7 shrink-0 ${
                               isActive ? "text-blue-800 dark:text-blue-400 font-semibold" : "text-slate-500 dark:text-slate-400"
                             }`}
                           >
-                            W{item.id}
+                            {formatClassShort(item.id)}
                           </span>
                           <span className="truncate">{item.shortTitle}</span>
                         </span>
@@ -2819,7 +2824,7 @@ const ProgressBackupModal = lazy(() =>
           </div>
 
           {/* Strict Three-Zone Executive Top Bar */}
-          <header className="sticky top-0 z-40 bg-[#FBF9F5]/92 dark:bg-[#0B1120]/92 backdrop-blur-md border-b border-stone-200/90 dark:border-slate-800 px-4 sm:px-6 lg:px-8 h-14 flex items-center">
+          <header className="print-hide sticky top-0 z-40 bg-[#FBF9F5]/92 dark:bg-[#0B1120]/92 backdrop-blur-md border-b border-stone-200/90 dark:border-slate-800 px-4 sm:px-6 lg:px-8 h-14 flex items-center">
             <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-8">
               {/* Zone 1: Single-line Brand Title (+ mobile menu button) */}
               <div className="flex items-center gap-3 min-w-0">
@@ -2829,7 +2834,7 @@ const ProgressBackupModal = lazy(() =>
                   aria-expanded={mobileRailOpen}
                   aria-controls="mobile-weeks-drawer"
                   className="lg:hidden p-2 -ml-1.5 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white rounded-md hover:bg-stone-200/60 dark:hover:bg-slate-800 cursor-pointer"
-                  aria-label="Open course weeks menu"
+                  aria-label="Open course classes menu"
                 >
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -2849,7 +2854,7 @@ const ProgressBackupModal = lazy(() =>
                 {(
                   [
                     { id: "overview", label: "Overview" },
-                    { id: "modules", label: "Weekly Study" },
+                    { id: "modules", label: "Classes" },
                     { id: "tools", label: "Tools & Solvers" },
                     { id: "quizzes", label: "Quizzes" },
                   ] as const
@@ -2880,7 +2885,7 @@ const ProgressBackupModal = lazy(() =>
                     type="button"
                     onClick={() => setPresentingWeekId(selectedWeekId)}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                    title={`Launch classroom Presenter Mode for Week ${selectedWeekId}`}
+                    title={`Launch classroom Presenter Mode for ${formatClassLabel(selectedWeekId)}`}
                   >
                     <Icon name="present" className="w-3.5 h-3.5" aria-hidden="true" />
                     Present
@@ -2891,7 +2896,7 @@ const ProgressBackupModal = lazy(() =>
                     onClick={() => setActiveTab("modules")}
                     className="px-3.5 py-1.5 min-h-[34px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    Open Week {selectedWeekId}
+                    Open {formatClassLabel(selectedWeekId)}
                   </button>
                 )}
               </div>
@@ -2899,12 +2904,12 @@ const ProgressBackupModal = lazy(() =>
           </header>
 
           {/* Mobile Secondary Nav Bar (clean single row when md:hidden) */}
-          <nav aria-label="Mobile navigation" className="md:hidden border-b border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5] dark:bg-[#0B1120] px-4 py-1.5 flex items-center justify-between gap-3 overflow-x-auto text-xs font-medium">
+          <nav aria-label="Mobile navigation" className="print-hide md:hidden border-b border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5] dark:bg-[#0B1120] px-4 py-1.5 flex items-center justify-between gap-3 overflow-x-auto text-xs font-medium">
             <div className="flex items-center gap-3.5">
               {(
                 [
                   { id: "overview", label: "Overview" },
-                  { id: "modules", label: `Week ${selectedWeekId}` },
+                  { id: "modules", label: formatClassLabel(selectedWeekId) },
                   { id: "tools", label: "Solvers" },
                   { id: "quizzes", label: "Quizzes" },
                 ] as const
@@ -2960,7 +2965,7 @@ const ProgressBackupModal = lazy(() =>
               role="dialog"
               aria-modal="true"
               aria-label="Course Modules Navigation"
-              className="fixed inset-0 z-50 lg:hidden flex"
+              className="print-hide fixed inset-0 z-50 lg:hidden flex"
             >
               <div
                 className="fixed inset-0 bg-slate-950/60"
@@ -2986,12 +2991,12 @@ const ProgressBackupModal = lazy(() =>
           )}
 
           {/* Main Workspace: Collapsible Left Syllabus Rail + Calm Archival Canvas */}
-          <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9 flex flex-col lg:flex-row gap-8 lg:gap-10 items-start">
+          <div className="app-workspace-shell flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9 flex flex-col lg:flex-row gap-8 lg:gap-10 items-start">
             {/* Desktop Left Week Sidebar Rail */}
             {!sidebarCollapsed && (
               <aside
                 aria-label="Course Modules Sidebar"
-                className="hidden lg:block w-60 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-4 border-r border-stone-200/80 dark:border-slate-800/80"
+                className="print-hide hidden lg:block w-60 shrink-0 sticky top-20 max-h-[calc(100vh-6rem)] overflow-y-auto pr-4 border-r border-stone-200/80 dark:border-slate-800/80"
               >
                 {renderSidebarContent(true)}
               </aside>
@@ -3007,7 +3012,7 @@ const ProgressBackupModal = lazy(() =>
             >
               {/* Quiet Desktop Sidebar Restore Strip (when collapsed for focused reading) */}
               {sidebarCollapsed && (
-                <div className="hidden lg:flex items-center justify-between gap-3 mb-4">
+                <div className="print-hide hidden lg:flex items-center justify-between gap-3 mb-4">
                   <button
                     type="button"
                     onClick={() => {
@@ -3085,14 +3090,14 @@ const ProgressBackupModal = lazy(() =>
 
               {/* VIEW 2: WEEKLY STUDY WORKSPACE (Refined Archival Monograph Sheet) */}
               {activeTab === "modules" && (
-                <div className="bg-white dark:bg-slate-900/95 border border-stone-200/90 dark:border-slate-800 rounded-2xl px-6 sm:px-10 lg:px-14 py-7 sm:py-10 space-y-7 animate-fadeIn">
+                <div className="app-module-sheet bg-white dark:bg-slate-900/95 border border-stone-200/90 dark:border-slate-800 rounded-2xl px-6 sm:px-10 lg:px-14 py-7 sm:py-10 space-y-7 animate-fadeIn">
                   {/* Quiet Editorial Module Header */}
                   <div className="space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                       <div className="space-y-1.5 min-w-0">
                         <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 font-medium">
                           <span className="font-mono tabular-nums text-blue-800 dark:text-blue-400 font-semibold">
-                            Week {selectedWeek.id} of 11
+                            Class {getClassNumber(selectedWeek.id)} of 12
                           </span>
                           <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">·</span>
                           <span>{selectedWeek.duration}</span>
@@ -3106,7 +3111,7 @@ const ProgressBackupModal = lazy(() =>
                       </div>
 
                       {/* Completion Toggle + Primary Resource Action + Prev/Next */}
-                      <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                      <div className="print-hide flex items-center gap-2 shrink-0 flex-wrap">
                         <button
                           type="button"
                           onClick={() => toggleWeekCompleted(selectedWeek.id)}
@@ -3124,7 +3129,7 @@ const ProgressBackupModal = lazy(() =>
                           type="button"
                           onClick={() => setPresentingWeekId(selectedWeek.id)}
                           className="px-3.5 py-1.5 min-h-[34px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-                          title="Launch fullscreen classroom presentation deck for this week"
+                          title="Launch fullscreen classroom presentation deck for this class"
                         >
                           <Icon name="present" className="w-3.5 h-3.5" aria-hidden="true" />
                           Present
@@ -3172,7 +3177,7 @@ const ProgressBackupModal = lazy(() =>
                           setWeekSubTab(availableTabs[(idx - 1 + availableTabs.length) % availableTabs.length]);
                         }
                       }}
-                      className="flex items-center gap-6 border-b border-stone-200 dark:border-slate-800 overflow-x-auto text-[13px]"
+                      className="print-hide flex items-center gap-6 border-b border-stone-200 dark:border-slate-800 overflow-x-auto text-[13px]"
                     >
                       <button
                         type="button"
@@ -3240,7 +3245,7 @@ const ProgressBackupModal = lazy(() =>
                         <div className="p-4 sm:p-5 bg-[#F7F5F0] dark:bg-slate-800/45 border border-stone-200/90 dark:border-slate-700/80 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div className="space-y-0.5 text-xs">
                             <div className="font-serif text-sm font-semibold text-slate-950 dark:text-slate-100">
-                              Explore Week 3 Continuous Competition Models
+                              Explore Class 4 Continuous Competition Models
                             </div>
                             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
                               Analyze Cournot reaction curves, Stackelberg leadership, and differentiated Bertrand price competition in the interactive Oligopoly Solver.
@@ -3307,7 +3312,7 @@ const ProgressBackupModal = lazy(() =>
                         <div className="space-y-8 animate-fadeIn max-w-[820px]">
                           <div className="space-y-2 pb-5 border-b border-stone-200 dark:border-slate-800">
                             <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
-                              Executive Decision Brief · Week {selectedWeek.id}
+                              Executive Decision Brief · {formatClassLabel(selectedWeek.id)}
                             </div>
                             <h2 className="font-serif text-xl sm:text-2xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight text-balance">
                               {selectedWeek.caseAnalysis.title}
@@ -3454,10 +3459,10 @@ const ProgressBackupModal = lazy(() =>
                       ) : (
                         <div className="py-12 text-center space-y-4">
                           <h3 className="font-serif text-lg font-semibold text-slate-950 dark:text-slate-50">
-                            Executive Case Analysis · Week {selectedWeek.id}
+                            Executive Case Analysis · {formatClassLabel(selectedWeek.id)}
                           </h3>
                           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-md mx-auto leading-relaxed">
-                            Explore the full lecture notes or jump directly to Week 1&apos;s pricing dilemma case.
+                            Explore the full lecture notes or jump directly to Class 2&apos;s pricing dilemma case.
                           </p>
                           <div className="flex items-center justify-center gap-3">
                             <button
@@ -3472,7 +3477,7 @@ const ProgressBackupModal = lazy(() =>
                               onClick={() => setSelectedWeekId(1)}
                               className="px-3.5 py-2 bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                             >
-                              Try Week 1 Case
+                              Try Class 2 Case
                             </button>
                           </div>
                         </div>
@@ -3769,12 +3774,12 @@ const ProgressBackupModal = lazy(() =>
           )}
 
           {/* Quiet Academic Footer */}
-          <footer className="mt-auto border-t border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5] dark:bg-[#0B1120] py-6 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 dark:text-slate-400">
+          <footer className="print-hide mt-auto border-t border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5] dark:bg-[#0B1120] py-6 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 dark:text-slate-400">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
               <span className="font-serif font-semibold text-slate-800 dark:text-slate-200">
                 Strategic Thinking: Game Theory for Business Strategy
               </span>
-              <span>Executive Strategic Decision Sciences · Weeks 0–11</span>
+              <span>Executive Strategic Decision Sciences · Classes 1–12</span>
             </div>
           </footer>
 

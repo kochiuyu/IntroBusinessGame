@@ -10,6 +10,11 @@ import type {
   BeamerMatrixCell,
 } from "../data/curatedDecks";
 import type { PresentationSlide, WeekPresentationSource } from "./presentationDeckBuilder";
+import {
+  formatClassFileSlug,
+  formatClassLabel,
+  stripLeadingModulePrefix,
+} from "./classLabeling";
 
 export type PptxExportScope = "complete" | "main" | "appendix";
 export type PptxFormatMode = "editable" | "visual";
@@ -2114,7 +2119,7 @@ export function buildPptxFileName(
   scope: PptxExportScope,
   hasAppendix: boolean
 ): string {
-  const slugTitle = week.title
+  const slugTitle = stripLeadingModulePrefix(week.title)
     .replace(/[^a-zA-Z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 48);
@@ -2126,7 +2131,10 @@ export function buildPptxFileName(
         : hasAppendix
           ? "-Full-Deck"
           : "-Slides";
-  return `Week-${String(week.id).padStart(2, "0")}-${slugTitle}${scopeSuffix}.pptx`;
+  const classPrefix = formatClassFileSlug(week.id);
+  return slugTitle
+    ? `${classPrefix}-${slugTitle}${scopeSuffix}.pptx`
+    : `${classPrefix}${scopeSuffix}.pptx`;
 }
 
 /**
@@ -2159,7 +2167,7 @@ export async function exportWeekDeckToPptx(
     mainSlides.forEach((s, idx) => {
       entries.push({
         slide: s,
-        footerLeft: `Strategic Game Theory · Week ${week.id}: ${week.title}`,
+        footerLeft: `Strategic Game Theory · ${formatClassLabel(week.id)}: ${week.title}`,
         slideBadge: `Slide ${String(idx + 1).padStart(2, "0")} / ${String(mainSlides.length).padStart(2, "0")}`,
       });
     });
@@ -2169,7 +2177,7 @@ export async function exportWeekDeckToPptx(
     appendixSlides.forEach((s, idx) => {
       entries.push({
         slide: s,
-        footerLeft: `Strategic Game Theory · Week ${week.id}: ${week.title} · Supplementary Appendix`,
+        footerLeft: `Strategic Game Theory · ${formatClassLabel(week.id)}: ${week.title} · Supplementary Appendix`,
         slideBadge: `Appendix S${idx + 1} / ${appendixSlides.length}`,
       });
     });
@@ -2180,8 +2188,8 @@ export async function exportWeekDeckToPptx(
   pptx.layout = "LAYOUT_WIDE";
   pptx.author = "Prof. Chiu Yu Ko";
   pptx.company = "Game Theory for Business Strategy";
-  pptx.subject = `Strategic Thinking: Game Theory for Business Strategy — Week ${week.id}`;
-  pptx.title = `Week ${week.id}: ${week.title}`;
+  pptx.subject = `Strategic Thinking: Game Theory for Business Strategy — ${formatClassLabel(week.id)}`;
+  pptx.title = `${formatClassLabel(week.id)}: ${week.title}`;
 
   const total = entries.length;
   onProgress?.({ current: 0, total, label: "Loading KaTeX math fonts..." });

@@ -4,6 +4,7 @@ interface LazyChunkBoundaryProps {
   children: React.ReactNode;
   variant?: "workspace" | "simulator" | "modal";
   label?: string;
+  fallback?: React.ReactNode;
 }
 
 interface LazyChunkBoundaryState {
@@ -92,7 +93,7 @@ export class LazyChunkBoundary extends Component<
   };
 
   render() {
-    const { variant = "workspace", label, children } = this.props;
+    const { variant = "workspace", label, fallback, children } = this.props;
 
     if (this.state.hasError) {
       const containerClass =
@@ -134,7 +135,7 @@ export class LazyChunkBoundary extends Component<
     return (
       <Suspense
         key={this.state.retryKey}
-        fallback={<ChunkLoadingSkeleton variant={variant} label={label} />}
+        fallback={fallback ?? <ChunkLoadingSkeleton variant={variant} label={label} />}
       >
         {children}
       </Suspense>

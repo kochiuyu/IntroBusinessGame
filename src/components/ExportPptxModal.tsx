@@ -7,6 +7,7 @@ import {
   type PptxFormatMode,
 } from "../utils/slideDeckPptxExporter";
 import { BeamerSlideRenderer } from "./BeamerSlideRenderer";
+import { formatClassLabel } from "../utils/classLabeling";
 
 interface ExportPptxModalProps {
   open: boolean;
@@ -76,7 +77,7 @@ export const ExportPptxModal: React.FC<ExportPptxModalProps> = ({
         list.push({
           key: `vis-main-${s.id}`,
           slide: s,
-          footerLeft: `Strategic Game Theory · Week ${week.id}: ${week.title}`,
+          footerLeft: `Strategic Game Theory · ${formatClassLabel(week.id)}: ${week.title}`,
           badge: `Slide ${String(idx + 1).padStart(2, "0")} / ${String(mainSlides.length).padStart(2, "0")}`,
         });
       });
@@ -86,7 +87,7 @@ export const ExportPptxModal: React.FC<ExportPptxModalProps> = ({
         list.push({
           key: `vis-app-${s.id}`,
           slide: s,
-          footerLeft: `Strategic Game Theory · Week ${week.id}: ${week.title} · Supplementary Appendix`,
+          footerLeft: `Strategic Game Theory · ${formatClassLabel(week.id)}: ${week.title} · Supplementary Appendix`,
           badge: `Appendix S${idx + 1} / ${appendixSlides.length}`,
         });
       });
@@ -175,7 +176,7 @@ export const ExportPptxModal: React.FC<ExportPptxModalProps> = ({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Export Week ${week.id} to PowerPoint (.pptx)`}
+          aria-label={`Export ${formatClassLabel(week.id)} to PowerPoint (.pptx)`}
           className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 shadow-xl p-5 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto"
           onClick={(e) => e.stopPropagation()}
         >
@@ -183,7 +184,7 @@ export const ExportPptxModal: React.FC<ExportPptxModalProps> = ({
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="text-xs font-medium text-amber-800 dark:text-amber-400">
-                Week {week.id} · 16:9 Widescreen PowerPoint (.pptx)
+                {formatClassLabel(week.id)} · 16:9 Widescreen PowerPoint (.pptx)
               </div>
               <h3 className="font-serif text-lg sm:text-xl font-semibold text-slate-950 dark:text-slate-50 leading-snug mt-0.5">
                 Export Module Slides to PowerPoint
@@ -239,7 +240,7 @@ export const ExportPptxModal: React.FC<ExportPptxModalProps> = ({
                     />
                     <div>
                       <div className="font-semibold text-slate-900 dark:text-slate-100">
-                        Full Week {week.id} Slide Deck
+                        Full {formatClassLabel(week.id)} Slide Deck
                       </div>
                       <div className="text-slate-600 dark:text-slate-400 mt-0.5">
                         All {mainSlides.length} core lecture slides + {appendixSlides.length} supplementary appendix slides
@@ -441,7 +442,7 @@ export const ExportPptxModal: React.FC<ExportPptxModalProps> = ({
               onClick={() => void handleExport()}
               className="inline-flex items-center gap-1.5 min-h-[40px] px-4 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-semibold disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
             >
-              {isExporting ? "Generating .pptx..." : `Download Week ${week.id} (.pptx) →`}
+              {isExporting ? "Generating .pptx..." : `Download ${formatClassLabel(week.id)} (.pptx) →`}
             </button>
           </div>
         </div>

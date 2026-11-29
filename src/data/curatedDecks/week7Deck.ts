@@ -7,12 +7,12 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w7-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 7 · Auctions I",
-      title: "Week 7: Auctions I",
+      sectionTag: "Class 8 · Auctions I",
+      title: "Class 8: Auctions I",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 7: Auctions I",
+          courseTitle: "Class 8: Auctions I",
           subtitle: "Bidding, Information, and Auction Rules",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -21,7 +21,7 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Week 6 studied how anticipated future rewards and punishments change current behaviour. Week 7 introduces a different source of strategic complexity: private information.",
+          "Class 7 studied how anticipated future rewards and punishments change current behaviour. Class 8 introduces a different source of strategic complexity: private information.",
           "The central question is how an auction rule maps bids into an allocation and a payment.",
         ],
         bilingualCue: "拍賣機制的本質：當估值屬於私有資訊時，規則會決定競標者揭露什麼資訊以及競價的激烈程度。",
@@ -34,9 +34,9 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
       id: "w7-f02",
       kind: "beamer-frame",
       sectionTag: "Transition",
-      title: "From Week 6 to Week 7",
+      title: "From Class 7 to Class 8",
       revealStages: [
-        { label: "Repeated Games vs. Auctions", hint: "Compare Week 6 time-based incentives with Week 7 rule-based incentives" },
+        { label: "Repeated Games vs. Auctions", hint: "Compare Class 7 time-based incentives with Class 8 rule-based incentives" },
         { label: "Core Shift", hint: "Highlight that auctions shape incentives through mechanism rules" },
       ],
       blocks: [
@@ -45,7 +45,7 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Week 6: Repeated Games",
+              title: "Class 7: Repeated Games",
               list: {
                 items: [
                   "Future rewards and punishments",
@@ -59,7 +59,7 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Week 7: Auctions",
+              title: "Class 8: Auctions",
               list: {
                 items: [
                   "Private information",
@@ -80,7 +80,7 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Highlight the shift from complete-information games (Weeks 1–6) to private-information mechanism design.",
+          "Highlight the shift from complete-information games (Classes 2–7) to private-information mechanism design.",
         ],
         suggestedMinutes: 3,
       },
@@ -172,7 +172,7 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Frame Week 7 as both a bidder's guide (how to bid under each rule) and a seller/platform designer's introduction (how rules shape revenue and allocation).",
+          "Frame Class 8 as both a bidder's guide (how to bid under each rule) and a seller/platform designer's introduction (how rules shape revenue and allocation).",
         ],
         suggestedMinutes: 2,
       },
@@ -1126,7 +1126,7 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Bridge directly toward Week 8: open bidding helps reduce winner's curse when values are affiliated, whereas sealed bidding can better deter collusion and protect weak bidders.",
+          "Bridge directly toward Class 9: open bidding helps reduce winner's curse when values are affiliated, whereas sealed bidding can better deter collusion and protect weak bidders.",
         ],
         suggestedMinutes: 3,
       },
@@ -1275,7 +1275,7 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
       id: "w7-f27",
       kind: "beamer-frame",
       sectionTag: "Section 7 · Consolidate",
-      title: "Week 7: Main Takeaways",
+      title: "Class 8: Main Takeaways",
       blocks: [
         {
           kind: "list",
@@ -1353,12 +1353,12 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Second-price dominance check, common auction errors, and auction-rule design checklist",
-          note: "These slides are not part of the main Week 7 slide count.",
+          note: "These slides are not part of the main Class 8 slide count.",
         },
       ],
       speakerNotes: {
         talkingPoints: [
-          "The main Week 7 lesson ends here. Everything after this separator is optional supplementary material.",
+          "The main Class 8 lesson ends here. Everything after this separator is optional supplementary material.",
           "The following slides give the formal weak-dominance proof for second-price auctions, review five common auction errors, and provide an 8-point auction-rule design checklist.",
         ],
         suggestedMinutes: 1,
@@ -1460,7 +1460,7 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Review these five misconceptions before Week 8—especially confusing the number of bidders with the second-price payment rule.",
+          "Review these five misconceptions before Class 9—especially confusing the number of bidders with the second-price payment rule.",
         ],
         suggestedMinutes: 3,
       },
@@ -1502,7 +1502,7 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
       id: "w7-app-4",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 7 Key Terms Quick Reference",
+      title: "Class 8 Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {
@@ -1542,7 +1542,7 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
       speakerNotes: {
         talkingPoints: [
           "Shared quick-reference slide appearing identically at the end of both the website notes and the Presenter Mode Appendix.",
-          "Prepares students for Week 8's deeper dive into seller mechanism design, reserve prices, and collusion.",
+          "Prepares students for Class 9's deeper dive into seller mechanism design, reserve prices, and collusion.",
         ],
         suggestedMinutes: 2,
       },

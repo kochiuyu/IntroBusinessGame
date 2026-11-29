@@ -1,4 +1,5 @@
 import React from "react";
+import { formatClassLabel } from "../utils/classLabeling";
 
 interface WorkedDerivationDiagramProps {
   weekId: number;
@@ -49,7 +50,7 @@ export const WorkedDerivationDiagram: React.FC<WorkedDerivationDiagramProps> = (
       <svg
         viewBox="0 0 620 186"
         role="img"
-        aria-label={`Step-synchronized derivation illustration for Week ${weekId}, showing step ${visibleSteps} of ${totalSteps}`}
+        aria-label={`Step-synchronized derivation illustration for ${formatClassLabel(weekId)}, showing step ${visibleSteps} of ${totalSteps}`}
         className="w-full h-auto block"
       >
         {/* WEEK 0: 5-Step Structural Diagnosis Pipeline */}

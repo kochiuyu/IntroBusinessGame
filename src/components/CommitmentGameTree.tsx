@@ -55,7 +55,7 @@ export const CommitmentGameTree: React.FC<{
   const isStage0Solved = step >= 3;
   const isSpneGlow = step >= 4;
 
-  const tikzCode = `% LaTeX TikZ 3-Stage Strategic Commitment Game Tree (Week 5)
+  const tikzCode = `% LaTeX TikZ 3-Stage Strategic Commitment Game Tree (Class 6)
 % Demonstrates: Stage 0 (Commit vs No Commit) -> Stage 1 (Enter vs Stay Out) -> Stage 2 (Fight vs Accommodate)
 \\documentclass{standalone}
 \\usepackage{tikz}
@@ -143,7 +143,7 @@ export const CommitmentGameTree: React.FC<{
         <div>
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-stone-600 dark:text-slate-400">
             <span className="text-blue-800 dark:text-blue-400 font-semibold">
-              Week 5 Strategic Move Game Tree
+              Class 6 Strategic Move Game Tree
             </span>
             <span aria-hidden="true">·</span>
             <span>3-Stage Dixit–Schelling Tree</span>
@@ -715,7 +715,7 @@ export const CommitmentGameTree: React.FC<{
         <div className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
           {step === 0 && (
             <p>
-              In Week 5, the Incumbent does NOT wait passively! The Incumbent moves first at <strong>Stage 0</strong> and branches out into <strong>Commitment (<MathTex math="K" />)</strong> or <strong>No Commitment (<MathTex math="K=0" />)</strong>. In Stage 1, the Entrant observes this first move and decides whether to <strong>Enter</strong> or <strong>Stay Out</strong>. If the Entrant enters, Stage 2 determines whether the Incumbent <strong>Fights</strong> or <strong>Accommodates</strong>.
+              In Class 6, the Incumbent does NOT wait passively! The Incumbent moves first at <strong>Stage 0</strong> and branches out into <strong>Commitment (<MathTex math="K" />)</strong> or <strong>No Commitment (<MathTex math="K=0" />)</strong>. In Stage 1, the Entrant observes this first move and decides whether to <strong>Enter</strong> or <strong>Stay Out</strong>. If the Entrant enters, Stage 2 determines whether the Incumbent <strong>Fights</strong> or <strong>Accommodates</strong>.
             </p>
           )}
 

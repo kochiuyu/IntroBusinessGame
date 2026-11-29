@@ -134,7 +134,7 @@ export function buildDeckOutlineSections(
 
     // Group opening front-matter slides (Title, Transition, Debrief, Opening Problem, Learning Outcomes)
     if (
-      /^Week\s+\d+/i.test(trimmed) ||
+      /^(?:Class|Week)\s+\d+/i.test(trimmed) ||
       trimmed === "Transition" ||
       trimmed === "Debrief" ||
       trimmed === "Opening Problem" ||

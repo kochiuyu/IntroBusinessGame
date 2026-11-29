@@ -24,7 +24,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q1",
     weekId: 1,
-    weekTag: "Week 1: Interdependence",
+    weekTag: "Class 2: Interdependence",
     difficulty: "foundation",
     title: "Duopoly Fare Wars: Strategic Dominance in Aviation",
     scenario:
@@ -64,7 +64,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q2",
     weekId: 1,
-    weekTag: "Week 1: Strategic Interdependence",
+    weekTag: "Class 2: Strategic Interdependence",
     difficulty: "foundation",
     title: "Enterprise Cloud R&D Arms Race",
     scenario:
@@ -104,7 +104,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q5",
     weekId: 1,
-    weekTag: "Week 1: Strategic Interdependence",
+    weekTag: "Class 2: Strategic Interdependence",
     difficulty: "applied",
     title: "Food-Delivery Coupon Warfare & Capital Depletion",
     scenario:
@@ -144,7 +144,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w1_4",
     weekId: 1,
-    weekTag: "Week 1: Asymmetric Dominance",
+    weekTag: "Class 2: Asymmetric Dominance",
     difficulty: "applied",
     title: "Asymmetric Best-Response Pricing: Market Leader vs. Niche Rival",
     scenario:
@@ -184,7 +184,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w1_5",
     weekId: 1,
-    weekTag: "Week 1: Changing the Game",
+    weekTag: "Class 2: Changing the Game",
     difficulty: "executive",
     title: "Escaping a Prisoner's Dilemma via Industry Compliance Penalties",
     scenario:
@@ -228,7 +228,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q3",
     weekId: 2,
-    weekTag: "Week 2: Sequential Moves",
+    weekTag: "Class 3: Sequential Moves",
     difficulty: "foundation",
     title: "Regional Market Entry & The Empty Deterrence Threat",
     scenario:
@@ -270,7 +270,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q4",
     weekId: 2,
-    weekTag: "Week 2: First-Mover Preemption",
+    weekTag: "Class 3: First-Mover Preemption",
     difficulty: "applied",
     title: "EV Supercharging Network Standardization",
     scenario:
@@ -313,7 +313,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q6",
     weekId: 2,
-    weekTag: "Week 2: Actions vs. Strategies & Timing",
+    weekTag: "Class 3: Actions vs. Strategies & Timing",
     difficulty: "foundation",
     title: "Actions vs. Strategies & Technology Launch Timing",
     scenario:
@@ -360,7 +360,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w2_4",
     weekId: 2,
-    weekTag: "Week 2: Sequential Product Positioning",
+    weekTag: "Class 3: Sequential Product Positioning",
     difficulty: "applied",
     title: "Sequential Product Line Choice & Market Differentiation",
     scenario:
@@ -407,7 +407,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w2_5",
     weekId: 2,
-    weekTag: "Week 2: First-Mover vs. Second-Mover",
+    weekTag: "Class 3: First-Mover vs. Second-Mover",
     difficulty: "executive",
     title: "When Moving First Hurts: Counter-Positioning in Streaming",
     scenario:
@@ -458,7 +458,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q7",
     weekId: 3,
-    weekTag: "Week 3: Simultaneous Moves & Best Response",
+    weekTag: "Class 4: Simultaneous Moves & Best Response",
     difficulty: "foundation",
     title: "Commercial Aircraft Capacity Preemption (Airbus vs. Boeing)",
     scenario:
@@ -498,7 +498,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q8",
     weekId: 3,
-    weekTag: "Week 3: IESDS & Dominance Solvability",
+    weekTag: "Class 4: IESDS & Dominance Solvability",
     difficulty: "applied",
     title: "Iterated Elimination of Strictly Dominated Strategies (IESDS)",
     scenario:
@@ -545,7 +545,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q9",
     weekId: 3,
-    weekTag: "Week 3: Cournot vs. Bertrand Competition",
+    weekTag: "Class 4: Cournot vs. Bertrand Competition",
     difficulty: "applied",
     title: "The Bertrand Paradox in Price Competition",
     scenario:
@@ -597,7 +597,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w3_4",
     weekId: 3,
-    weekTag: "Week 3: Cournot Quantity Competition",
+    weekTag: "Class 4: Cournot Quantity Competition",
     difficulty: "executive",
     title: "Cournot Duopoly Reaction Curves & Equilibrium Output",
     scenario:
@@ -644,7 +644,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w3_5",
     weekId: 3,
-    weekTag: "Week 3: Coordination & Multiple Equilibria",
+    weekTag: "Class 4: Coordination & Multiple Equilibria",
     difficulty: "foundation",
     title: "Battle of the Standards & Focal Point Coordination",
     scenario:
@@ -688,7 +688,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q10",
     weekId: 4,
-    weekTag: "Week 4: Mixed Strategies & The Indifference Principle",
+    weekTag: "Class 5: Mixed Strategies & The Indifference Principle",
     difficulty: "foundation",
     title: "The Mathematical Engine of Mixed Strategy Nash Equilibrium",
     scenario:
@@ -728,7 +728,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q11",
     weekId: 4,
-    weekTag: "Week 4: Business Randomization & Varian's Model",
+    weekTag: "Class 5: Business Randomization & Varian's Model",
     difficulty: "applied",
     title: "Retail Price Promotions and Varian's Model of Sales",
     scenario:
@@ -782,7 +782,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w4_3",
     weekId: 4,
-    weekTag: "Week 4: Computing Mixed Equilibria",
+    weekTag: "Class 5: Computing Mixed Equilibria",
     difficulty: "applied",
     title: "Solving Exact Indifference Probabilities in Ad Channel Allocation",
     scenario:
@@ -822,7 +822,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w4_4",
     weekId: 4,
-    weekTag: "Week 4: Auditing & Deterrence Paradox",
+    weekTag: "Class 5: Auditing & Deterrence Paradox",
     difficulty: "executive",
     title: "The Inspection Game Paradox: Raising Penalties vs. Audit Frequency",
     scenario:
@@ -882,7 +882,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w4_5",
     weekId: 4,
-    weekTag: "Week 4: Mixed Support & Dominated Moves",
+    weekTag: "Class 5: Mixed Support & Dominated Moves",
     difficulty: "executive",
     title: "Support Pruning: Eliminating Dominated Moves Before Mixing",
     scenario:
@@ -930,7 +930,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q12",
     weekId: 5,
-    weekTag: "Week 5: Strategic Moves & Commitment",
+    weekTag: "Class 6: Strategic Moves & Commitment",
     difficulty: "applied",
     title: "Entry Deterrence & Sunk Capital Commitment (K = 1)",
     scenario:
@@ -973,7 +973,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q13",
     weekId: 5,
-    weekTag: "Week 5: Strategic Moves & Contracting",
+    weekTag: "Class 6: Strategic Moves & Contracting",
     difficulty: "foundation",
     title: "Most-Favored-Customer (MFC) Price Matching Clauses",
     scenario:
@@ -1013,7 +1013,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w5_3",
     weekId: 5,
-    weekTag: "Week 5: Strategic Delegation",
+    weekTag: "Class 6: Strategic Delegation",
     difficulty: "executive",
     title: "Strategic Delegation: Revenue-Weighted Managerial Incentives",
     scenario:
@@ -1072,7 +1072,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w5_4",
     weekId: 5,
-    weekTag: "Week 5: Credible Promises & Hostages",
+    weekTag: "Class 6: Credible Promises & Hostages",
     difficulty: "applied",
     title: "Hostage Posting & Irreversible Reputation Bonding",
     scenario:
@@ -1115,7 +1115,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "w5_5",
     weekId: 5,
-    weekTag: "Week 5: Taxonomy of Strategic Commitments",
+    weekTag: "Class 6: Taxonomy of Strategic Commitments",
     difficulty: "executive",
     title: "Top Dog vs. Puppy Dog: Strategic Complements vs. Substitutes",
     scenario:
@@ -1159,7 +1159,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q14",
     weekId: 6,
-    weekTag: "Week 6: Repeated Games & Horizon",
+    weekTag: "Class 7: Repeated Games & Horizon",
     difficulty: "foundation",
     title: "The Backward Induction Paradox in Finitely Repeated Games",
     scenario:
@@ -1199,7 +1199,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q15",
     weekId: 6,
-    weekTag: "Week 6: Grim Trigger & Valuation",
+    weekTag: "Class 7: Grim Trigger & Valuation",
     difficulty: "applied",
     title: "Critical Discount Factor in Duopoly Pricing (δ ≥ 1/3)",
     scenario:
@@ -1248,7 +1248,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q16",
     weekId: 6,
-    weekTag: "Week 6: Tit for Tat & Retaliation",
+    weekTag: "Class 7: Tit for Tat & Retaliation",
     difficulty: "executive",
     title: "Exact Tit-for-Tat Calculation & The Alternating Retaliation Cycle",
     scenario:
@@ -1303,7 +1303,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q18",
     weekId: 6,
-    weekTag: "Week 6: Discount Factor Decomposition",
+    weekTag: "Class 7: Discount Factor Decomposition",
     difficulty: "applied",
     title: "Managerial De-escalation: Decomposing δ = p / (1 + r)",
     scenario:
@@ -1348,7 +1348,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q19",
     weekId: 6,
-    weekTag: "Week 6: Monitoring Noise & Forgiveness",
+    weekTag: "Class 7: Monitoring Noise & Forgiveness",
     difficulty: "executive",
     title: "Monitoring Noise, Attribution Errors & Grim Trigger Fragility",
     scenario:
@@ -1396,7 +1396,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q20",
     weekId: 7,
-    weekTag: "Week 7: Auctions I — Vickrey Weak Dominance",
+    weekTag: "Class 8: Auctions I — Vickrey Weak Dominance",
     difficulty: "foundation",
     title: "Second-Price Sealed-Bid (Vickrey) Truthful Bidding Dominance",
     scenario:
@@ -1431,7 +1431,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q21",
     weekId: 7,
-    weekTag: "Week 7: Auctions I — First-Price Strategic Shading",
+    weekTag: "Class 8: Auctions I — First-Price Strategic Shading",
     difficulty: "applied",
     title: "First-Price Sealed-Bid Equilibrium Shading with n Symmetric Bidders",
     scenario:
@@ -1467,7 +1467,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q22",
     weekId: 7,
-    weekTag: "Week 7: Auctions I — Revenue Equivalence Theorem",
+    weekTag: "Class 8: Auctions I — Revenue Equivalence Theorem",
     difficulty: "applied",
     title: "Revenue Equivalence Benchmark & The Role of Risk Aversion",
     scenario:
@@ -1509,7 +1509,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q23",
     weekId: 7,
-    weekTag: "Week 7: Auctions I — Common Values & Winner's Curse",
+    weekTag: "Class 8: Auctions I — Common Values & Winner's Curse",
     difficulty: "executive",
     title: "The Winner's Curse in Offshore Resource Extraction",
     scenario:
@@ -1547,7 +1547,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q25",
     weekId: 7,
-    weekTag: "Week 7: Auctions I — Open Formats",
+    weekTag: "Class 8: Auctions I — Open Formats",
     difficulty: "foundation",
     title: "English Ascending vs. Dutch Descending Clock Auctions",
     scenario:
@@ -1592,7 +1592,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q29",
     weekId: 8,
-    weekTag: "Week 8: Mechanism Design — Collusion & Cartels",
+    weekTag: "Class 9: Mechanism Design — Collusion & Cartels",
     difficulty: "applied",
     title: "Cartel Breakdown: Open Ascending vs. Sealed-Bid First-Price",
     scenario:
@@ -1633,7 +1633,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q30",
     weekId: 8,
-    weekTag: "Week 8: Mechanism Design — Optimal Reserve Prices",
+    weekTag: "Class 9: Mechanism Design — Optimal Reserve Prices",
     difficulty: "applied",
     title: "Myerson Optimal Reserve Price Derivation",
     scenario:
@@ -1678,7 +1678,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q31",
     weekId: 8,
-    weekTag: "Week 8: Mechanism Design — Search Ad Auctions (GSP)",
+    weekTag: "Class 9: Mechanism Design — Search Ad Auctions (GSP)",
     difficulty: "executive",
     title: "Why Truthful Bidding Fails in Generalized Second Price (GSP)",
     scenario:
@@ -1720,7 +1720,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q32",
     weekId: 8,
-    weekTag: "Week 8: Mechanism Design — Common Values & Linkage",
+    weekTag: "Class 9: Mechanism Design — Common Values & Linkage",
     difficulty: "executive",
     title: "The Milgrom-Weber Linkage Principle & The Winner's Curse",
     scenario:
@@ -1755,7 +1755,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q33",
     weekId: 8,
-    weekTag: "Week 8: Mechanism Design — Spectrum & Exposure Risk",
+    weekTag: "Class 9: Mechanism Design — Spectrum & Exposure Risk",
     difficulty: "foundation",
     title: "Combinatorial Complements & Simultaneous Multi-Round Ascending (SMRA)",
     scenario:
@@ -1800,7 +1800,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q34",
     weekId: 9,
-    weekTag: "Week 9: Bargaining — Nash Bargaining Solution",
+    weekTag: "Class 10: Bargaining — Nash Bargaining Solution",
     difficulty: "foundation",
     title: "Disagreement Points and Surplus Division",
     scenario:
@@ -1834,7 +1834,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q35",
     weekId: 9,
-    weekTag: "Week 9: Bargaining — Finite Alternating Offers",
+    weekTag: "Class 10: Bargaining — Finite Alternating Offers",
     difficulty: "applied",
     title: "Two-Round Bargaining & Backward Induction",
     scenario:
@@ -1877,7 +1877,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q36",
     weekId: 9,
-    weekTag: "Week 9: Bargaining — Rubinstein Infinite Horizon",
+    weekTag: "Class 10: Bargaining — Rubinstein Infinite Horizon",
     difficulty: "applied",
     title: "Asymmetric Patience & Cash Runway Leverage",
     scenario:
@@ -1909,7 +1909,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q37",
     weekId: 9,
-    weekTag: "Week 9: Bargaining — Frictionless Limit & First-Mover Advantage",
+    weekTag: "Class 10: Bargaining — Frictionless Limit & First-Mover Advantage",
     difficulty: "executive",
     title: "Rubinstein Convergence to the Nash 50-50 Split",
     scenario:
@@ -1963,7 +1963,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q38",
     weekId: 9,
-    weekTag: "Week 9: Bargaining — Package Deals & Deal Structuring",
+    weekTag: "Class 10: Bargaining — Package Deals & Deal Structuring",
     difficulty: "foundation",
     title: "Expanding the Pie: Single-Issue vs Multi-Attribute Bundling",
     scenario:
@@ -2003,7 +2003,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q39",
     weekId: 10,
-    weekTag: "Week 10: Asymmetric Info — Market Unraveling",
+    weekTag: "Class 11: Asymmetric Info — Market Unraveling",
     difficulty: "foundation",
     title: "The Used Smartphone Market & Adverse Selection Exit",
     scenario:
@@ -2047,7 +2047,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q40",
     weekId: 10,
-    weekTag: "Week 10: Asymmetric Info — Diagnosis Timing",
+    weekTag: "Class 11: Asymmetric Info — Diagnosis Timing",
     difficulty: "foundation",
     title: "Distinguishing Adverse Selection from Moral Hazard",
     scenario:
@@ -2090,7 +2090,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q41",
     weekId: 10,
-    weekTag: "Week 10: Asymmetric Info — Separating Signalling",
+    weekTag: "Class 11: Asymmetric Info — Separating Signalling",
     difficulty: "applied",
     title: "When Is a Quality Signal Truly Credible?",
     scenario:
@@ -2134,7 +2134,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q42",
     weekId: 10,
-    weekTag: "Week 10: Asymmetric Info — Screening Menus & Confounders",
+    weekTag: "Class 11: Asymmetric Info — Screening Menus & Confounders",
     difficulty: "applied",
     title: "Loan Contract Menus & Asset-Poor Exclusion",
     scenario:
@@ -2177,7 +2177,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q43",
     weekId: 10,
-    weekTag: "Week 10: Asymmetric Info — Unintended Consequences",
+    weekTag: "Class 11: Asymmetric Info — Unintended Consequences",
     difficulty: "executive",
     title: "Why Remedies Create Secondary Distortions",
     scenario:
@@ -2224,7 +2224,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q44",
     weekId: 11,
-    weekTag: "Week 11: Course Synthesis — Commitment & Credibility",
+    weekTag: "Class 12: Course Synthesis — Commitment & Credibility",
     difficulty: "foundation",
     title: "Distinguishing Cheap Talk From Credible Deterrence",
     scenario:
@@ -2267,7 +2267,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q45",
     weekId: 11,
-    weekTag: "Week 11: Course Synthesis — Repeated Play & Noisy Signals",
+    weekTag: "Class 12: Course Synthesis — Repeated Play & Noisy Signals",
     difficulty: "applied",
     title: "Calibrating Punishment Under Imperfect Monitoring",
     scenario:
@@ -2324,7 +2324,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q46",
     weekId: 11,
-    weekTag: "Week 11: Course Synthesis — Auctions & Collusion Defense",
+    weekTag: "Class 12: Course Synthesis — Auctions & Collusion Defense",
     difficulty: "applied",
     title: "Matching Auction Architecture to Bidders' Primary Threat",
     scenario:
@@ -2364,7 +2364,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q47",
     weekId: 11,
-    weekTag: "Week 11: Course Synthesis — Bargaining Power & Signalling",
+    weekTag: "Class 12: Course Synthesis — Bargaining Power & Signalling",
     difficulty: "executive",
     title: "Negotiating Exit Value Under Impatience & Quality Skepticism",
     scenario:
@@ -2397,7 +2397,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q48",
     weekId: 11,
-    weekTag: "Week 11: Course Synthesis — Second-Order Incentive Audits",
+    weekTag: "Class 12: Course Synthesis — Second-Order Incentive Audits",
     difficulty: "executive",
     title: "Auditing Unintended Consequences Across Contracts",
     scenario:

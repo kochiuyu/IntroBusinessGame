@@ -18,7 +18,7 @@ const MATRIX_PRESETS: MatrixPreset[] = [
   {
     id: "coffee_chain",
     name: "Coffee Chain Promotion",
-    shortTag: "Mixed NE · W4",
+    shortTag: "Mixed NE · C5",
     p1Name: "Coffee Chain",
     p2Name: "Rival Chain",
     rowActions: ["Promote Mon", "Promote Wed"],
@@ -34,12 +34,12 @@ const MATRIX_PRESETS: MatrixPreset[] = [
       ],
     ],
     description:
-      "Simultaneous promotion scheduling duel (W4 Slides 5–13). No pure Nash equilibrium exists: Chain promotes Monday with p* = 0.25 while Rival defends Monday with q* = 0.60, yielding E[Chain] = 4.2 and E[Rival] = 1.5.",
+      "Simultaneous promotion scheduling duel (C5 Slides 5–13). No pure Nash equilibrium exists: Chain promotes Monday with p* = 0.25 while Rival defends Monday with q* = 0.60, yielding E[Chain] = 4.2 and E[Rival] = 1.5.",
   },
   {
     id: "prisoners_dilemma",
     name: "Prisoner's Dilemma",
-    shortTag: "Dominance · W1",
+    shortTag: "Dominance · C2",
     p1Name: "Firm A (Coke)",
     p2Name: "Firm B (Pepsi)",
     rowActions: ["Maintain Price", "Discount Price"],
@@ -60,7 +60,7 @@ const MATRIX_PRESETS: MatrixPreset[] = [
   {
     id: "entry_deterrence",
     name: "Entry Deterrence",
-    shortTag: "Commitment · W5",
+    shortTag: "Commitment · C6",
     p1Name: "Entrant",
     p2Name: "Incumbent",
     rowActions: ["Enter Market", "Stay Out"],
@@ -76,12 +76,12 @@ const MATRIX_PRESETS: MatrixPreset[] = [
       ],
     ],
     description:
-      "Week 5 Slides 11–13: After irreversible capacity commitment K = 1, Fighting beats Accommodating (0 > −1) upon entry, credibly deterring entry so the incumbent captures 4.",
+      "Class 6 Slides 11–13: After irreversible capacity commitment K = 1, Fighting beats Accommodating (0 > −1) upon entry, credibly deterring entry so the incumbent captures 4.",
   },
   {
     id: "coordination_stag",
     name: "Tech Standards (Stag Hunt)",
-    shortTag: "Coordination · W3",
+    shortTag: "Coordination · C4",
     p1Name: "Platform Alpha",
     p2Name: "Platform Beta",
     rowActions: ["Open Standard", "Proprietary"],
@@ -102,7 +102,7 @@ const MATRIX_PRESETS: MatrixPreset[] = [
   {
     id: "hawk_dove",
     name: "Capacity War (Chicken)",
-    shortTag: "Anti-Coord · W3",
+    shortTag: "Anti-Coord · C4",
     p1Name: "Boeing",
     p2Name: "Airbus",
     rowActions: ["Expand Capacity", "Restrain"],
@@ -123,7 +123,7 @@ const MATRIX_PRESETS: MatrixPreset[] = [
   {
     id: "battle_sexes",
     name: "Battle of the Sexes",
-    shortTag: "Standards · W3",
+    shortTag: "Standards · C4",
     p1Name: "Hardware OEM",
     p2Name: "Software Devs",
     rowActions: ["Cloud-First", "Edge-AI"],
@@ -144,7 +144,7 @@ const MATRIX_PRESETS: MatrixPreset[] = [
   {
     id: "flash_sales",
     name: "E-Commerce Flash Sales",
-    shortTag: "Mixed NE · W4",
+    shortTag: "Mixed NE · C5",
     p1Name: "Amazon",
     p2Name: "Walmart",
     rowActions: ["Flash Discount", "Regular Price"],
@@ -165,7 +165,7 @@ const MATRIX_PRESETS: MatrixPreset[] = [
   {
     id: "tax_audit",
     name: "Tax Compliance & Audit",
-    shortTag: "Inspection · W4",
+    shortTag: "Inspection · C5",
     p1Name: "Tax Authority",
     p2Name: "Corporation",
     rowActions: ["Audit Account", "No Audit"],
@@ -181,12 +181,12 @@ const MATRIX_PRESETS: MatrixPreset[] = [
       ],
     ],
     description:
-      "Auditing Paradox (W4 Slide 16): harsher evasion penalties do not lower equilibrium evasion directly—instead they reduce the regulator's required equilibrium audit frequency p*.",
+      "Auditing Paradox (C5 Slide 16): harsher evasion penalties do not lower equilibrium evasion directly—instead they reduce the regulator's required equilibrium audit frequency p*.",
   },
   {
     id: "matching_pennies",
     name: "Inspection Duel",
-    shortTag: "Zero-Sum · W4",
+    shortTag: "Zero-Sum · C5",
     p1Name: "Auditor",
     p2Name: "Division Mgr",
     rowActions: ["Strict Audit", "Spot Check"],

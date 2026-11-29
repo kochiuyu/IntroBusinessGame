@@ -7,12 +7,12 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w10-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 10 · Asymmetric Information",
-      title: "Week 10: Asymmetric Information",
+      sectionTag: "Class 11 · Asymmetric Information",
+      title: "Class 11: Asymmetric Information",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 10: Asymmetric Information",
+          courseTitle: "Class 11: Asymmetric Information",
           subtitle: "Adverse Selection, Moral Hazard, Signalling, and Screening",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -21,8 +21,8 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "The actual class introduced asymmetric information after the Week 9 bargaining exercise and interactive game review.",
-          "The main Week 10 focus was qualitative: adverse selection, moral hazard, signalling, screening, warranties, certification, reputation, and incentive design.",
+          "The actual class introduced asymmetric information after the Class 10 bargaining exercise and interactive game review.",
+          "The main Class 11 focus was qualitative: adverse selection, moral hazard, signalling, screening, warranties, certification, reputation, and incentive design.",
         ],
         bilingualCue: "當一方掌握對方無法觀察的關鍵資訊時，市場配置與合約結構會發生根本改變。",
         suggestedMinutes: 2,
@@ -34,7 +34,7 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
       id: "w10-f02",
       kind: "beamer-frame",
       sectionTag: "Transition",
-      title: "From Week 9 to Week 10",
+      title: "From Class 10 to Class 11",
       revealStages: [
         { label: "Bargaining vs. Hidden Info", hint: "Contrast known bargaining structure with hidden quality or effort" },
         { label: "Core Question", hint: "Ask whether parties even know the same relevant facts before dividing value" },
@@ -45,7 +45,7 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Week 9: Bargaining",
+              title: "Class 10: Bargaining",
               list: {
                 items: [
                   "Parties know the bargaining structure.",
@@ -58,7 +58,7 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Week 10: Hidden Information",
+              title: "Class 11: Hidden Information",
               list: {
                 items: [
                   "One side may know quality, risk, or ability.",
@@ -78,21 +78,21 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Week 9 assumed complete information about the surplus and structure. Week 10 relaxes that assumption to examine what happens when critical facts are private.",
+          "Class 10 assumed complete information about the surplus and structure. Class 11 relaxes that assumption to examine what happens when critical facts are private.",
         ],
         suggestedMinutes: 3,
       },
     },
 
-    // --- Frame 3: Week 9 Application Debrief ---
+    // --- Frame 3: Class 10 Application Debrief ---
     {
       id: "w10-f03",
       kind: "beamer-frame",
       sectionTag: "Debrief",
-      title: "Week 9 Application Debrief: The Fintech Bargain",
+      title: "Class 10 Application Debrief: The Fintech Bargain",
       revealStages: [
         { label: "Class Discussion", hint: "Compare what students modelled with the hidden uncertainties revealed" },
-        { label: "Bridge to Week 10", hint: "Connect fintech quality and action uncertainty to asymmetric information" },
+        { label: "Bridge to Class 11", hint: "Connect fintech quality and action uncertainty to asymmetric information" },
       ],
       blocks: [
         {
@@ -128,7 +128,7 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
         },
         {
           kind: "block",
-          title: "Bridge to Week 10",
+          title: "Bridge to Class 11",
           tone: "alert",
           paragraphs: [
             "Bargaining becomes harder when one side knows more about quality, risk, or future behaviour than the other side.",
@@ -890,7 +890,7 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
       id: "w10-f19",
       kind: "beamer-frame",
       sectionTag: "Section 4 · Consolidate",
-      title: "Week 10: Main Takeaways",
+      title: "Class 11: Main Takeaways",
       blocks: [
         {
           kind: "columns",
@@ -982,7 +982,7 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Continuous lemons example, incentives, Bayes' rule, and contract menus",
-          note: "These slides are not part of the main Week 10 slide count.",
+          note: "These slides are not part of the main Class 11 slide count.",
         },
       ],
       speakerNotes: {
@@ -1101,7 +1101,7 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
           title: "Course Scope",
           tone: "alert",
           paragraphs: [
-            "The actual Week 10 class explicitly told students that the deferred HK Phone exercise did not require the Bayesian question.",
+            "The actual Class 11 class explicitly told students that the deferred HK Phone exercise did not require the Bayesian question.",
           ],
         },
       ],
@@ -1260,17 +1260,17 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
       },
     },
 
-    // --- Appendix 8: Shared Week 10 Key Terms Quick Reference ---
+    // --- Appendix 8: Shared Class 11 Key Terms Quick Reference ---
     {
       id: "w10-app-8",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 10 Key Terms Quick Reference",
+      title: "Class 11 Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {
           kind: "table",
-          headers: ["Term", "Precise Meaning in Week 10"],
+          headers: ["Term", "Precise Meaning in Class 11"],
           rows: [
             [
               "Adverse Selection",

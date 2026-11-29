@@ -66,7 +66,7 @@ export const EditorialSection: React.FC<EditorialSectionProps> = ({
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
         aria-controls={panelId}
-        className="w-full min-h-[44px] py-4 sm:py-5 flex items-start justify-between gap-4 text-left group rounded-lg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 dark:focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+        className="print-preserve-heading w-full min-h-[44px] py-4 sm:py-5 flex items-start justify-between gap-4 text-left group rounded-lg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 dark:focus-visible:ring-blue-400 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
       >
         <div className="min-w-0 space-y-1">
           {meta && (
@@ -85,7 +85,7 @@ export const EditorialSection: React.FC<EditorialSectionProps> = ({
         </div>
 
         <span
-          className="mt-1 shrink-0 inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-100 transition-colors"
+          className="print-hide mt-1 shrink-0 inline-flex items-center gap-1.5 text-xs font-medium text-stone-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-slate-100 transition-colors"
           aria-hidden="true"
         >
           <span className="hidden sm:inline">{isOpen ? "Hide" : "Read"}</span>

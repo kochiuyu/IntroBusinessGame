@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import katex from "katex";
+import { formatClassShort } from "../utils/classLabeling";
 
 interface CourseSynthesisWorkbenchProps {
   onNavigateToWeek?: (weekId: number, subTab?: "notes" | "simulator" | "exercise") => void;
@@ -194,7 +195,7 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
   res_w1: {
     id: "res_w1",
     weekId: 1,
-    weekLabel: "Week 1",
+    weekLabel: "Class 2",
     frameworkName: "Prisoner's Dilemma & Strictly Dominant Strategies",
     phase: "Phase I · Map the Game",
     formulaLatex: "u_i(s_i^D, s_{-i}) > u_i(s_i, s_{-i}) \\quad \\forall s_{-i}",
@@ -208,7 +209,7 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
   res_w2: {
     id: "res_w2",
     weekId: 2,
-    weekLabel: "Week 2",
+    weekLabel: "Class 3",
     frameworkName: "Extensive-Form Game Trees & Backward Induction",
     phase: "Phase I · Map the Game",
     formulaLatex: "\\max_{a_1} \\; u_1\\big(a_1, BR_2(a_1)\\big)",
@@ -222,7 +223,7 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
   res_w3: {
     id: "res_w3",
     weekId: 3,
-    weekLabel: "Week 3",
+    weekLabel: "Class 4",
     frameworkName: "IESDS, Nash Equilibrium, Cournot & Bertrand",
     phase: "Phase I · Map the Game",
     formulaLatex: "s_i^* \\in BR_i(s_{-i}^*) \\iff u_i(s_i^*, s_{-i}^*) \\ge u_i(s_i, s_{-i}^*)",
@@ -236,7 +237,7 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
   res_w4: {
     id: "res_w4",
     weekId: 4,
-    weekLabel: "Week 4",
+    weekLabel: "Class 5",
     frameworkName: "Mixed Strategies & The Indifference Principle",
     phase: "Phase II · Shape Behavior",
     formulaLatex: "E[u_{-i}(\\text{Action A} \\mid p^*)] = E[u_{-i}(\\text{Action B} \\mid p^*)]",
@@ -250,7 +251,7 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
   res_w5: {
     id: "res_w5",
     weekId: 5,
-    weekLabel: "Week 5",
+    weekLabel: "Class 6",
     frameworkName: "Strategic Moves & Irreversible Commitment",
     phase: "Phase II · Shape Behavior",
     formulaLatex: "u_{\\text{commit}} - K > u_{\\text{accommodate}}",
@@ -264,7 +265,7 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
   res_w6: {
     id: "res_w6",
     weekId: 6,
-    weekLabel: "Week 6",
+    weekLabel: "Class 7",
     frameworkName: "Repeated Games, Discount Factor & Trigger Punishments",
     phase: "Phase II · Shape Behavior",
     formulaLatex: "\\delta \\ge \\delta^* = \\frac{T - R}{T - P}",
@@ -278,7 +279,7 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
   res_w7: {
     id: "res_w7",
     weekId: 7,
-    weekLabel: "Week 7",
+    weekLabel: "Class 8",
     frameworkName: "Auctions I: Truthful Vickrey vs. Bid Shading & Winner's Curse",
     phase: "Phase III · Design Deals & Information",
     formulaLatex: "b^*_{FPA}(v) = \\frac{n-1}{n}v, \\qquad b^*_{SPA}(v) = v",
@@ -292,7 +293,7 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
   res_w8: {
     id: "res_w8",
     weekId: 8,
-    weekLabel: "Week 8",
+    weekLabel: "Class 9",
     frameworkName: "Auctions II: Myerson Reserves, Collusion, GSP & SMRA",
     phase: "Phase III · Design Deals & Information",
     formulaLatex: "r^* = \\frac{V_{\\max} + v_0}{2}",
@@ -306,7 +307,7 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
   res_w9: {
     id: "res_w9",
     weekId: 9,
-    weekLabel: "Week 9",
+    weekLabel: "Class 10",
     frameworkName: "Nash & Rubinstein Bargaining + Multi-Issue Deal Design",
     phase: "Phase III · Design Deals & Information",
     formulaLatex: "x_1^* = \\frac{1 - \\delta_2}{1 - \\delta_1 \\delta_2}, \\qquad u_1^* = d_1 + \\alpha(F - d_1 - d_2)",
@@ -320,7 +321,7 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
   res_w10_adverse: {
     id: "res_w10_adverse",
     weekId: 10,
-    weekLabel: "Week 10",
+    weekLabel: "Class 11",
     frameworkName: "Adverse Selection, Lemons Unraveling, Signalling & Screening",
     phase: "Phase III · Design Deals & Information",
     formulaLatex: "c_H \\le p_H - p_L \\le c_L",
@@ -334,7 +335,7 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
   res_w10_moral: {
     id: "res_w10_moral",
     weekId: 10,
-    weekLabel: "Week 10",
+    weekLabel: "Class 11",
     frameworkName: "Moral Hazard, Input Monitoring vs. Output Rewards",
     phase: "Phase III · Design Deals & Information",
     formulaLatex: "w = \\alpha + \\beta Y \\quad \\text{(Balance } \\beta^2\\sigma^2 \\text{ risk vs. audit cost } M\\text{)}",
@@ -529,7 +530,7 @@ const CAPSTONE_DRILLS: CapstoneDrill[] = [
   {
     id: "cap-1",
     title: "Case I: Sovereign 5G Spectrum Tender & Telecom Post-Auction Pricing",
-    frameworksCombined: "Week 8 (SMRA Mechanism) + Week 6 (Repeated Duopoly) + Week 5 (Capacity Commitment)",
+    frameworksCombined: "Class 9 (SMRA Mechanism) + Class 7 (Repeated Duopoly) + Class 6 (Capacity Commitment)",
     scenario:
       "A national telecom regulator shifts from single-round sealed bidding to a Simultaneous Multi-Round Ascending (SMRA) auction with strict activity rules for regional 5G licenses. Afterward, the two winning carriers will compete monthly in retail mobile plans for the next 10 years, though churn monitoring makes rival discounts noisy.",
     prompt:
@@ -542,12 +543,12 @@ const CAPSTONE_DRILLS: CapstoneDrill[] = [
     ],
     correctIdx: 0,
     synthesisBreakdown:
-      "Integration Map: (1) Week 8 SMRA prevents stranded regional licenses (exposure risk) through simultaneous rounds and activity rules preventing sniping. (2) Week 6 Repeated Games warns that harsh Grim Trigger destroys long-term cooperation in noisy retail churn environments—bounded punishment + forgiveness (Tit-for-Two-Tats / Win-Stay Lose-Shift) stabilizes long-horizon duopoly margins.",
+      "Integration Map: (1) Class 9 SMRA prevents stranded regional licenses (exposure risk) through simultaneous rounds and activity rules preventing sniping. (2) Class 7 Repeated Games warns that harsh Grim Trigger destroys long-term cooperation in noisy retail churn environments—bounded punishment + forgiveness (Tit-for-Two-Tats / Win-Stay Lose-Shift) stabilizes long-horizon duopoly margins.",
   },
   {
     id: "cap-2",
     title: "Case II: Enterprise SaaS Acquisition During Quality Skepticism & Cash Runway Crunch",
-    frameworksCombined: "Week 9 (Rubinstein Patience & BATNA) + Week 10 (Adverse Selection & Earnouts)",
+    frameworksCombined: "Class 10 (Rubinstein Patience & BATNA) + Class 11 (Adverse Selection & Earnouts)",
     scenario:
       "A fast-growing cybersecurity SaaS startup with 4 months of cash runway (delta = 0.55) seeks a buyout from a patient strategic acquirer (delta = 0.96). Worse, the acquirer fears legacy code vulnerabilities (hidden quality before signing) and worries the founders might stop shipping roadmap features after payout (hidden effort after signing).",
     prompt:
@@ -560,25 +561,25 @@ const CAPSTONE_DRILLS: CapstoneDrill[] = [
     ],
     correctIdx: 0,
     synthesisBreakdown:
-      "Integration Map: (1) Week 9 Rubinstein shows that negotiating with 4 months of cash transfers ~88% of net surplus to the patient buyer—securing a bridge facility raises d_1 and delta_1 before opening. (2) Week 10 separates two timing risks: pre-deal hidden code quality (Adverse Selection -> independent security audit/certification) vs. post-deal founder effort (Moral Hazard -> milestone-linked earnout incentives with clear non-gameable retention metrics).",
+      "Integration Map: (1) Class 10 Rubinstein shows that negotiating with 4 months of cash transfers ~88% of net surplus to the patient buyer—securing a bridge facility raises d_1 and delta_1 before opening. (2) Class 11 separates two timing risks: pre-deal hidden code quality (Adverse Selection -> independent security audit/certification) vs. post-deal founder effort (Moral Hazard -> milestone-linked earnout incentives with clear non-gameable retention metrics).",
   },
   {
     id: "cap-3",
     title: "Case III: Launching Certified Hardware With Preemptive Capacity & Anti-Imitation Warranty",
-    frameworksCombined: "Week 5 (Sunk Commitment K) + Week 10 (Costly Warranty Signal) + Week 4 (Promo Randomization)",
+    frameworksCombined: "Class 6 (Sunk Commitment K) + Class 11 (Costly Warranty Signal) + Class 5 (Promo Randomization)",
     scenario:
       "An electronics OEM wants to launch a flagship rugged handset against cheap low-reliability imitators (40% defect rate vs. OEM's 5% defect rate) while deterring a rival OEM from cloning its retail channel and running predictable holiday counter-promotions.",
     prompt:
       "How do Commitment, Signalling, and Mixed Strategies divide responsibilities cleanly across this three-part launch?",
     options: [
-      "Commit dedicated component capacity upfront (Week 5) to deter rival channel entry, offer a 2-year replacement warranty with abuse exclusions (Week 10) that imitators find 8x costlier to copy, and randomize retail promo windows via the Indifference Principle (Week 4) so rivals cannot pre-defend peak weeks.",
-      "Spend heavily on identical celebrity ads (Week 10) to prove hardware reliability, hide all capacity plans (Week 5), and always discount on the exact same holiday Friday (Week 4).",
+      "Commit dedicated component capacity upfront (Class 6) to deter rival channel entry, offer a 2-year replacement warranty with abuse exclusions (Class 11) that imitators find 8x costlier to copy, and randomize retail promo windows via the Indifference Principle (Class 5) so rivals cannot pre-defend peak weeks.",
+      "Spend heavily on identical celebrity ads (Class 11) to prove hardware reliability, hide all capacity plans (Class 6), and always discount on the exact same holiday Friday (Class 5).",
       "Eliminate all warranties so imitators exit automatically, then apply backward induction to a simultaneous zero-sum matrix.",
       "Use a Myerson reserve price on retail phone units while requiring employees to work without monitoring or output metrics.",
     ],
     correctIdx: 0,
     synthesisBreakdown:
-      "Integration Map: Each strategic lever targets a distinct game structure—(1) Week 5 visible irreversible capacity alters rivals' entry payoffs; (2) Week 10 warranty with differential defect cost (HK$200 vs. HK$1,600) + abuse exclusions cures Adverse Selection without creating Buyer Moral Hazard; (3) Week 4 asymmetric promo scheduling avoids rival defensive clustering.",
+      "Integration Map: Each strategic lever targets a distinct game structure—(1) Class 6 visible irreversible capacity alters rivals' entry payoffs; (2) Class 11 warranty with differential defect cost (HK$200 vs. HK$1,600) + abuse exclusions cures Adverse Selection without creating Buyer Moral Hazard; (3) Class 5 asymmetric promo scheduling avoids rival defensive clustering.",
   },
 ];
 
@@ -666,7 +667,7 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-stone-200/90 dark:border-slate-800 pb-4">
         <div className="space-y-1">
           <div className="text-xs font-medium text-blue-800 dark:text-blue-400">
-            Week 11 · Course Conclusion &amp; Executive Synthesis (Weeks 1–10 Integration)
+            Class 12 · Course Conclusion &amp; Executive Synthesis (Classes 2–11 Integration)
           </div>
           <h3 className="font-serif text-xl sm:text-2xl font-bold text-slate-950 dark:text-slate-50 tracking-tight text-balance">
             Strategic Playbook Workbench: Diagnose, Cross-Reference &amp; Synthesize
@@ -702,7 +703,7 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
                 : "text-stone-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 border border-transparent"
             }`}
           >
-            2. 10-Week Formula Cheat Sheet
+            2. 10-Class Formula Cheat Sheet
           </button>
           <button
             type="button"
@@ -943,10 +944,10 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
                   <div className="bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-lg p-3.5 space-y-2 text-xs text-stone-700 dark:text-slate-300">
                     <div className="font-semibold text-slate-950 dark:text-slate-100">Coverage Across 10 Core Modules:</div>
                     <ul className="space-y-1 list-disc pl-4">
-                      <li><strong>Weeks 1–3:</strong> Dilemmas, Game Trees, IESDS, Nash, Cournot/Bertrand</li>
-                      <li><strong>Weeks 4–6:</strong> Mixing, Commitment K, Repeated Trigger Thresholds</li>
-                      <li><strong>Weeks 7–8:</strong> Auctions, Vickrey Dominance, Myerson Reserves &amp; GSP</li>
-                      <li><strong>Weeks 9–10:</strong> Rubinstein Bargaining, Lemons, Signalling &amp; Screening</li>
+                      <li><strong>Classes 2–4:</strong> Dilemmas, Game Trees, IESDS, Nash, Cournot/Bertrand</li>
+                      <li><strong>Classes 5–7:</strong> Mixing, Commitment K, Repeated Trigger Thresholds</li>
+                      <li><strong>Classes 8–9:</strong> Auctions, Vickrey Dominance, Myerson Reserves &amp; GSP</li>
+                      <li><strong>Classes 10–11:</strong> Rubinstein Bargaining, Lemons, Signalling &amp; Screening</li>
                     </ul>
                   </div>
                 </div>
@@ -967,10 +968,10 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
               className="flex items-center gap-1 overflow-x-auto text-xs font-medium"
             >
               {[
-                { id: "all", label: "All 10 Weeks" },
-                { id: "map", label: "Phase I: Map (W1–W3)" },
-                { id: "shape", label: "Phase II: Shape (W4–W6)" },
-                { id: "design", label: "Phase III: Design (W7–W10)" },
+                { id: "all", label: "All 10 Classes" },
+                { id: "map", label: "Phase I: Map (C2–C4)" },
+                { id: "shape", label: "Phase II: Shape (C5–C7)" },
+                { id: "design", label: "Phase III: Design (C8–C11)" },
               ].map((btn) => (
                 <button
                   key={btn.id}
@@ -1024,7 +1025,7 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
                 }}
                 className="px-3 py-1.5 min-h-[34px] bg-white dark:bg-slate-900 border border-stone-300 dark:border-slate-700 rounded-md font-semibold text-stone-700 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 cursor-pointer"
               >
-                Show All 10 Weeks
+                Show All 10 Classes
               </button>
             </div>
           ) : (
@@ -1038,7 +1039,7 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
                       <div className="lg:col-span-4 space-y-1">
                         <div className="text-xs text-stone-600 dark:text-slate-400 font-medium">
                           <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-slate-200">
-                            W{String(row.weekId).padStart(2, "0")}
+                            {formatClassShort(row.weekId)}
                           </span>
                           {" · "}
                           <span>{row.clusterLabel}</span>

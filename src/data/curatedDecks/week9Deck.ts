@@ -7,12 +7,12 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w9-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 9 · Bargaining and Negotiation",
-      title: "Week 9: Bargaining and Negotiation",
+      sectionTag: "Class 10 · Bargaining and Negotiation",
+      title: "Class 10: Bargaining and Negotiation",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 9: Bargaining and Negotiation",
+          courseTitle: "Class 10: Bargaining and Negotiation",
           subtitle: "Surplus, Patience, and Deal Structure",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -21,21 +21,21 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Week 8 asked how a designer allocates an opportunity among competing bidders. Week 9 asks how identified parties negotiate the terms of cooperation.",
+          "Class 9 asked how a designer allocates an opportunity among competing bidders. Class 10 asks how identified parties negotiate the terms of cooperation.",
         ],
         bilingualCue: "談判與價值分配的核心張力：雙方同意合作能創造剩餘，卻在如何分配合作成果上存在分歧。",
         suggestedMinutes: 2,
       },
     },
 
-    // --- Frame 2: From Week 8 to Week 9 ---
+    // --- Frame 2: From Class 9 to Class 10 ---
     {
       id: "w9-f02",
       kind: "beamer-frame",
       sectionTag: "Transition",
-      title: "From Week 8 to Week 9",
+      title: "From Class 9 to Class 10",
       revealStages: [
-        { label: "Auctions vs. Bargaining", hint: "Contrast Week 8 auction design with Week 9 bilateral bargaining" },
+        { label: "Auctions vs. Bargaining", hint: "Contrast Class 9 auction design with Class 10 bilateral bargaining" },
         { label: "Core Contrast", hint: "Highlight that auctions select among offers while bargaining shapes the offer" },
       ],
       blocks: [
@@ -44,7 +44,7 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Week 8: Auction Design",
+              title: "Class 9: Auction Design",
               list: {
                 items: [
                   "Several potential bidders",
@@ -58,7 +58,7 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Week 9: Bargaining",
+              title: "Class 10: Bargaining",
               list: {
                 items: [
                   "Identified negotiating parties",
@@ -85,12 +85,12 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
       },
     },
 
-    // --- Frame 3: Week 8 Application Debrief ---
+    // --- Frame 3: Class 9 Application Debrief ---
     {
       id: "w9-f03",
       kind: "beamer-frame",
       sectionTag: "Debrief",
-      title: "Week 8 Application Debrief: Public Tender Design",
+      title: "Class 9 Application Debrief: Public Tender Design",
       revealStages: [
         { label: "Class Recommendations", hint: "Review competing tender rules and practical safeguards" },
         { label: "Class Lesson", hint: "Reveal why there is no universal rule without stating objectives and trade-offs" },
@@ -770,7 +770,7 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "This in-class application mirrors Week 8's Slide 16 structure: Block 1 diagnoses the model parameters (Nash and Rubinstein), Block 2 selects the deal package levers, and Block 3 states the causal recommendation.",
+          "This in-class application mirrors Class 9's Slide 16 structure: Block 1 diagnoses the model parameters (Nash and Rubinstein), Block 2 selects the deal package levers, and Block 3 states the causal recommendation.",
         ],
         suggestedMinutes: 10,
       },
@@ -902,7 +902,7 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
       id: "w9-f18",
       kind: "beamer-frame",
       sectionTag: "Section 4 · Consolidate",
-      title: "Week 9: Main Takeaways",
+      title: "Class 10: Main Takeaways",
       blocks: [
         {
           kind: "columns",
@@ -994,7 +994,7 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Outside options, Nash geometry, Rubinstein formulas, and common errors",
-          note: "These slides are not part of the main Week 9 slide count.",
+          note: "These slides are not part of the main Class 10 slide count.",
         },
       ],
       speakerNotes: {
@@ -1170,7 +1170,7 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Connects Week 9 bargaining directly toward Week 10 asymmetric information: private reservation values explain why real negotiations sometimes experience delay or breakdown.",
+          "Connects Class 10 bargaining directly toward Class 11 asymmetric information: private reservation values explain why real negotiations sometimes experience delay or breakdown.",
         ],
         suggestedMinutes: 4,
       },
@@ -1446,17 +1446,17 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
       },
     },
 
-    // --- Appendix 12: Shared Week 9 Key Terms Quick Reference ---
+    // --- Appendix 12: Shared Class 10 Key Terms Quick Reference ---
     {
       id: "w9-app-12",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 9 Key Terms Quick Reference",
+      title: "Class 10 Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {
           kind: "table",
-          headers: ["Term", "Precise Meaning in Week 9"],
+          headers: ["Term", "Precise Meaning in Class 10"],
           rows: [
             [
               "Cooperative Surplus (X)",

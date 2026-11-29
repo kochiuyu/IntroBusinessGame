@@ -22,7 +22,7 @@ export interface GameTreePreset {
 const PRESETS: GameTreePreset[] = [
   {
     id: "entry_deterrence",
-    name: "Classic Market Entry Game (Week 2 Baseline)",
+    name: "Classic Market Entry Game (Class 3 Baseline)",
     badge: "Core Lecture Model",
     player1: "Entrant (E)",
     player2: "Incumbent (I)",
@@ -39,7 +39,7 @@ const PRESETS: GameTreePreset[] = [
   },
   {
     id: "acquisition_bluff",
-    name: "Startup Acquisition Bluff (Week 2 Case)",
+    name: "Startup Acquisition Bluff (Class 3 Case)",
     badge: "Tech M&A Case",
     player1: "Startup Founder",
     player2: "Tech Acquirer",

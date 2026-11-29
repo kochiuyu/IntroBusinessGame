@@ -7,12 +7,12 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
     {
       id: "w0-f01",
       kind: "beamer-frame",
-      sectionTag: "Week 0 · Course Orientation",
-      title: "Week 0: Course Overview and Strategic Diagnosis",
+      sectionTag: "Class 1 · Course Orientation",
+      title: "Class 1: Course Overview and Strategic Diagnosis",
       blocks: [
         {
           kind: "beamer-title",
-          courseTitle: "Week 0: Course Overview & Strategic Diagnosis",
+          courseTitle: "Class 1: Course Overview & Strategic Diagnosis",
           subtitle: "Methodological Foundations and the Whole-Course Roadmap",
           author: "Chiu Yu Ko",
           term: "Semester 2026–27 Term 1",
@@ -21,7 +21,7 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Week 0 establishes the guiding mental model and five-step strategic diagnosis discipline applied across all 10 core modules and the Week 11 Executive Synthesis.",
+          "Class 1 establishes the guiding mental model and five-step strategic diagnosis discipline applied across all 10 core modules and the Class 12 Executive Synthesis.",
           "Anchor the entire course on one motto: make better decisions when other decision-makers are thinking too.",
         ],
         bilingualCue: "課程全景導覽核心宗旨：當其他決策者也在深謀遠慮時，做出更優決策。",
@@ -94,14 +94,14 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
       blocks: [
         {
           kind: "block",
-          title: "By the end of Week 0, you should be able to:",
+          title: "By the end of Class 1, you should be able to:",
           list: {
             ordered: true,
             items: [
               "explain what game theory is—and clear away common misconceptions;",
               "apply the 5-Step Strategic Diagnosis Framework before picking any model;",
               "choose between a Payoff Matrix (Normal Form) and a Game Tree (Extensive Form);",
-              "see how Weeks 1–10 and Week 11 fit into one three-phase executive playbook;",
+              "see how Classes 2–11 and Class 12 fit into one three-phase executive playbook;",
               "adopt the course study discipline, assessment standards, and academic integrity policy.",
             ],
           },
@@ -109,7 +109,7 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Keep Week 0 crisp and operational: students leave knowing how every weekly module is structured and how to prepare for class.",
+          "Keep Class 1 crisp and operational: students leave knowing how every weekly module is structured and how to prepare for class.",
         ],
         suggestedMinutes: 2,
       },
@@ -191,32 +191,32 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
             [
               "Price Wars",
               "Why do rational firms cut prices even when a price war destroys joint industry profits?",
-              "Weeks 1 & 3",
+              "Classes 2 & 4",
             ],
             [
               "Preemption & Commitment",
               "When does a billion-dollar capital investment deter rival entry, and when does it backfire?",
-              "Weeks 2 & 5",
+              "Classes 3 & 6",
             ],
             [
               "Auctions & Allocations",
               "How should a company bid for spectrum, land, or search ads—and how should sellers design rules?",
-              "Weeks 7 & 8",
+              "Classes 8 & 9",
             ],
             [
               "Bargaining Power",
               "What determines value capture in M&A acquisitions, supplier negotiations, or VC term sheets?",
-              "Week 9",
+              "Class 10",
             ],
             [
               "Asymmetric Information",
               "How do markets prevent lemons collapse and design credible warranties, screening, and effort pay?",
-              "Week 10",
+              "Class 11",
             ],
             [
               "Whole-Course Integration",
               "How do executives diagnose which model governs a complex live dilemma across stages?",
-              "Week 11",
+              "Class 12",
             ],
           ],
         },
@@ -285,7 +285,7 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Every case from Week 1 through Week 11 follows this exact five-step cadence: Decision → Game → Structure → Analysis → Recommendation.",
+          "Every case from Class 2 through Class 12 follows this exact five-step cadence: Decision → Game → Structure → Analysis → Recommendation.",
         ],
         bilingualCue: "五步驟策略診斷框架：決策焦點 → 參與者與行動 → 時序與資訊結構 → 均衡推演 → 建議與關鍵假設檢驗。",
         suggestedMinutes: 5,
@@ -311,13 +311,13 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
               "Payoff Matrix",
               "Normal / Strategic Form table of interacting choices",
               "Players choose without observing one another's current moves (simultaneous decisions)",
-              "Week 1",
+              "Class 2",
             ],
             [
               "Game Tree",
               "Extensive Form decision nodes, branches, and terminal payoffs",
               "Decisions occur in sequence, and later players observe earlier actions",
-              "Week 2",
+              "Class 3",
             ],
           ],
         },
@@ -415,7 +415,7 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "This orientation mini-case previews the Week 0 Case Challenge tab so students immediately experience how the 5-Step Diagnosis Framework outperforms isolated SWOT or DCF projections.",
+          "This orientation mini-case previews the Class 1 Case Challenge tab so students immediately experience how the 5-Step Diagnosis Framework outperforms isolated SWOT or DCF projections.",
         ],
         suggestedMinutes: 5,
       },
@@ -466,7 +466,7 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Throughout Weeks 1–11, Step 5 of every recommendation asks students to state what assumption could overturn their advice. That habit is what turns models into executive judgment.",
+          "Throughout Classes 2–12, Step 5 of every recommendation asks students to state what assumption could overturn their advice. That habit is what turns models into executive judgment.",
         ],
         suggestedMinutes: 3,
       },
@@ -488,12 +488,12 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
           left: [
             {
               kind: "block",
-              title: "Phase I: Map the Game (W1–W3)",
+              title: "Phase I: Map the Game (C2–C4)",
               list: {
                 items: [
-                  "W1: Interdependence & dilemmas",
-                  "W2: Sequential trees & SPE",
-                  "W3: Simultaneous Nash & oligopoly",
+                  "C2: Interdependence & dilemmas",
+                  "C3: Sequential trees & SPE",
+                  "C4: Simultaneous Nash & oligopoly",
                 ],
               },
             },
@@ -501,12 +501,12 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
           middle: [
             {
               kind: "block",
-              title: "Phase II: Shape Behaviour (W4–W6)",
+              title: "Phase II: Shape Behaviour (C5–C7)",
               list: {
                 items: [
-                  "W4: Mixed strategies & indifference",
-                  "W5: Commitment & credibility",
-                  "W6: Repeated games & patience (δ)",
+                  "C5: Mixed strategies & indifference",
+                  "C6: Commitment & credibility",
+                  "C7: Repeated games & patience (δ)",
                 ],
               },
             },
@@ -514,12 +514,12 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
           right: [
             {
               kind: "block",
-              title: "Phase III: Design Deals & Info (W7–W10)",
+              title: "Phase III: Design Deals & Info (C8–C11)",
               list: {
                 items: [
-                  "W7–W8: Auctions & smart design",
-                  "W9: Bargaining & package deals",
-                  "W10: Asymmetric information",
+                  "C8–C9: Auctions & smart design",
+                  "C10: Bargaining & package deals",
+                  "C11: Asymmetric information",
                 ],
               },
             },
@@ -527,17 +527,17 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
         },
         {
           kind: "block",
-          title: "Week 11 · Course Conclusion & Executive Synthesis",
+          title: "Class 12 · Course Conclusion & Executive Synthesis",
           paragraphs: [
-            "Integrates Weeks 1–10 through the Five-Gate Master Diagnostic Checklist, 10-Week Formula Ledger, Multi-Stage Capstone Integration, and Second-Order Incentive Audits.",
+            "Integrates Classes 2–11 through the Five-Gate Master Diagnostic Checklist, 10-Class Formula Ledger, Multi-Stage Capstone Integration, and Second-Order Incentive Audits.",
           ],
         },
       ],
       speakerNotes: {
         talkingPoints: [
-          "Give students the 30,000-foot view of the 12-module journey from Week 0 orientation through Week 11 capstone synthesis.",
+          "Give students the 30,000-foot view of the 12-module journey from Class 1 orientation through Class 12 capstone synthesis.",
         ],
-        bilingualCue: "全課程四大支柱：建立賽局地圖（第1–3週）、重塑對手行為（第4–6週）、設計拍賣談判與資訊機制（第7–10週）、全局實戰整合（第11週）。",
+        bilingualCue: "全課程四大支柱：建立賽局地圖（第2–4課）、重塑對手行為（第5–7課）、設計拍賣談判與資訊機制（第8–11課）、全局實戰整合（第12課）。",
         suggestedMinutes: 4,
       },
     },
@@ -635,12 +635,12 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
     // SECTION 4: CONSOLIDATE
     // ==================================================
 
-    // --- Frame 13: Week 0 Main Takeaways ---
+    // --- Frame 13: Class 1 Main Takeaways ---
     {
       id: "w0-f13",
       kind: "beamer-frame",
       sectionTag: "Section 4 · Consolidate",
-      title: "Week 0: Main Takeaways",
+      title: "Class 1: Main Takeaways",
       blocks: [
         {
           kind: "columns",
@@ -679,29 +679,29 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Summarize Week 0 cleanly before launching directly into Week 1's Pricing Game and Prisoner's Dilemma.",
+          "Summarize Class 1 cleanly before launching directly into Class 2's Pricing Game and Prisoner's Dilemma.",
         ],
         suggestedMinutes: 2,
       },
     },
 
-    // --- Frame 14: Before Week 1 ---
+    // --- Frame 14: Before Class 2 ---
     {
       id: "w0-f14",
       kind: "beamer-frame",
       sectionTag: "Section 4 · Consolidate",
-      title: "Before Week 1: Preparation Checklist",
+      title: "Before Class 2: Preparation Checklist",
       blocks: [
         {
           kind: "block",
           title: "Before Our First Core Session",
           paragraphs: [
-            "Review the 5-Step Strategic Diagnosis Framework and try the Week 0 Software Duopoly Case Challenge before inspecting the solution.",
+            "Review the 5-Step Strategic Diagnosis Framework and try the Class 1 Software Duopoly Case Challenge before inspecting the solution.",
           ],
         },
         {
           kind: "block",
-          title: "Looking Ahead to Week 1: The Nature of Strategic Interaction",
+          title: "Looking Ahead to Class 2: The Nature of Strategic Interaction",
           paragraphs: [
             "We enter Phase I with a 2×2 Pricing Game—learning how to map players, actions, and payoffs, solve best responses, identify strictly dominant strategies, and diagnose the Prisoner's Dilemma.",
           ],
@@ -709,7 +709,7 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Point students directly to Week 1 so the transition from Course Orientation to Module 1 is seamless.",
+          "Point students directly to Class 2 so the transition from Course Orientation to Module 1 is seamless.",
         ],
         suggestedMinutes: 2,
       },
@@ -732,7 +732,7 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
           kind: "separator",
           title: "Optional Supplementary Slides",
           subtitle: "Complete 12-module roadmap, timing test, case memo template, and orientation terms",
-          note: "These slides are not part of the main Week 0 slide count.",
+          note: "These slides are not part of the main Class 1 slide count.",
         },
       ],
       speakerNotes: {
@@ -748,7 +748,7 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
       id: "w0-app-1",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Syllabus & Roadmap",
-      title: "Supplementary: Complete 12-Module Syllabus Map (Weeks 0–11)",
+      title: "Supplementary: Complete 12-Module Syllabus Map (Classes 1–12)",
       isUnnumbered: true,
       blocks: [
         {
@@ -757,28 +757,28 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
           rows: [
             [
               "Orientation",
-              "Week 0",
+              "Class 1",
               "Strategic diagnosis mindset, 5-Step Framework, matrix vs. tree, assessment & AI policy",
             ],
             [
               "Phase I · Map",
-              "Weeks 1–3",
-              "Dominance & Prisoner's Dilemma (W1), Sequential Trees & SPE (W2), Simultaneous Nash, IESDS & Oligopoly (W3)",
+              "Classes 2–4",
+              "Dominance & Prisoner's Dilemma (C2), Sequential Trees & SPE (C3), Simultaneous Nash, IESDS & Oligopoly (C4)",
             ],
             [
               "Phase II · Shape",
-              "Weeks 4–6",
-              "Mixed Strategies & Indifference (W4), Commitment & Credibility (W5), Repeated Play, δ & Forgiveness (W6)",
+              "Classes 5–7",
+              "Mixed Strategies & Indifference (C5), Commitment & Credibility (C6), Repeated Play, δ & Forgiveness (C7)",
             ],
             [
               "Phase III · Design",
-              "Weeks 7–10",
-              "Auction Bidding (W7), Smart Auction Design (W8), Bargaining & Deal Packages (W9), Asymmetric Information (W10)",
+              "Classes 8–11",
+              "Auction Bidding (C8), Smart Auction Design (C9), Bargaining & Deal Packages (C10), Asymmetric Information (C11)",
             ],
             [
               "Synthesis",
-              "Week 11",
-              "Five-Gate Diagnostic Tree, 10-Week Formula Ledger, Multi-Stage Capstone & Second-Order Incentive Audits",
+              "Class 12",
+              "Five-Gate Diagnostic Tree, 10-Class Formula Ledger, Multi-Stage Capstone & Second-Order Incentive Audits",
             ],
           ],
         },
@@ -816,7 +816,7 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
             [
               "Does one player make an irreversible, visible move first?",
               "—",
-              "Sequential commitment — check subgame credibility (W2 & W5).",
+              "Sequential commitment — check subgame credibility (C3 & C6).",
             ],
           ],
         },
@@ -879,7 +879,7 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
           rows: [
             [
               "Treating every business game as zero-sum.",
-              "Look for joint surplus creation and mutual gains (W1, W6, W9).",
+              "Look for joint surplus creation and mutual gains (C2, C7, C10).",
             ],
             [
               "Assuming rivals stay passive after you act.",
@@ -902,23 +902,23 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
       ],
       speakerNotes: {
         talkingPoints: [
-          "Catching these five habits in Week 0 saves weeks of confusion across the term.",
+          "Catching these five habits in Class 1 saves weeks of confusion across the term.",
         ],
         suggestedMinutes: 3,
       },
     },
 
-    // --- Appendix 5: Shared Week 0 Key Terms Quick Reference ---
+    // --- Appendix 5: Shared Class 1 Key Terms Quick Reference ---
     {
       id: "w0-app-5",
       kind: "beamer-frame",
       sectionTag: "Supplementary · Key Terms Quick Reference",
-      title: "Week 0 Key Terms Quick Reference",
+      title: "Class 1 Key Terms Quick Reference",
       isUnnumbered: true,
       blocks: [
         {
           kind: "table",
-          headers: ["Term", "Precise Meaning in Week 0"],
+          headers: ["Term", "Precise Meaning in Class 1"],
           rows: [
             [
               "Strategic Interdependence",

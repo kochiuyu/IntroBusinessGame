@@ -1,4 +1,5 @@
 import type { ExamAttemptRecord } from "../components/ExamAndMistakeWorkbench";
+import { formatClassLabel, formatClassShort } from "../utils/classLabeling";
 
 export type BadgeEmblemKey =
   | "compass"
@@ -12,7 +13,7 @@ export type BadgeEmblemKey =
 
 export type BadgeCategory =
   | "Core Pillars"
-  | "Weekly Milestones"
+  | "Class Milestones"
   | "Quiz Mastery"
   | "Exam & Phase Honors";
 
@@ -80,7 +81,7 @@ export const COMPETENCY_BADGE_DEFINITIONS: CompetencyBadgeDefinition[] = [
     id: "strategic-diagnostician",
     title: "Strategic Diagnostician",
     shortTitle: "Diagnostician",
-    domain: "Foundations · W0–W1",
+    domain: "Foundations · C1–C2",
     category: "Core Pillars",
     description:
       "Classifies players, move timing, and payoff interdependence before choosing an analytical tool.",
@@ -90,13 +91,13 @@ export const COMPETENCY_BADGE_DEFINITIONS: CompetencyBadgeDefinition[] = [
     minWeeksToUnlock: 1,
     quizWeekIds: [1, 2, 3],
     minQuizCorrect: 2,
-    ctaTarget: { type: "week", weekId: 0, label: "Open Week 0" },
+    ctaTarget: { type: "week", weekId: 0, label: "Open Class 1" },
   },
   {
     id: "master-of-dominance",
     title: "Master of Dominance",
     shortTitle: "Dominance",
-    domain: "Phase I · W1 & W3",
+    domain: "Phase I · C2 & C4",
     category: "Core Pillars",
     description:
       "Identifies strictly dominant traps, executes IESDS pruning, and solves simultaneous Nash and oligopoly markets.",
@@ -111,7 +112,7 @@ export const COMPETENCY_BADGE_DEFINITIONS: CompetencyBadgeDefinition[] = [
     id: "backward-induction-architect",
     title: "Backward Induction Architect",
     shortTitle: "Rollback",
-    domain: "Sequential · W2 & W5",
+    domain: "Sequential · C3 & C6",
     category: "Core Pillars",
     description:
       "Folds extensive-form trees from terminal payoffs and distinguishes empty bluffs from irreversible commitments.",
@@ -126,7 +127,7 @@ export const COMPETENCY_BADGE_DEFINITIONS: CompetencyBadgeDefinition[] = [
     id: "equilibrium-strategist",
     title: "Equilibrium Strategist",
     shortTitle: "Dynamic Eq.",
-    domain: "Phase II · W4 & W6",
+    domain: "Phase II · C5 & C7",
     category: "Core Pillars",
     description:
       "Calibrates mixed-strategy indifference probabilities and Grim Trigger patience thresholds for repeated competition.",
@@ -141,7 +142,7 @@ export const COMPETENCY_BADGE_DEFINITIONS: CompetencyBadgeDefinition[] = [
     id: "mechanism-designer",
     title: "Mechanism & Auction Designer",
     shortTitle: "Mechanisms",
-    domain: "Phase III · W7 & W8",
+    domain: "Phase III · C8 & C9",
     category: "Core Pillars",
     description:
       "Designs incentive-compatible auctions, optimal bid shading rules, screening menus, and VCG externality payments.",
@@ -156,7 +157,7 @@ export const COMPETENCY_BADGE_DEFINITIONS: CompetencyBadgeDefinition[] = [
     id: "bargaining-tactician",
     title: "Bargaining Tactician",
     shortTitle: "Bargaining",
-    domain: "Negotiation · W9",
+    domain: "Negotiation · C10",
     category: "Core Pillars",
     description:
       "Leverages outside options (BATNA), Rubinstein patience ratios, and multi-issue logrolling to expand and capture surplus.",
@@ -171,7 +172,7 @@ export const COMPETENCY_BADGE_DEFINITIONS: CompetencyBadgeDefinition[] = [
     id: "information-asymmetrician",
     title: "Information Strategist",
     shortTitle: "Asymmetric Info",
-    domain: "Signaling · W10",
+    domain: "Signaling · C11",
     category: "Core Pillars",
     description:
       "Diagnoses Lemons unraveling, single-crossing separating signals, screening contracts, and moral-hazard trade-offs.",
@@ -186,10 +187,10 @@ export const COMPETENCY_BADGE_DEFINITIONS: CompetencyBadgeDefinition[] = [
     id: "grand-strategist",
     title: "Grand Strategist",
     shortTitle: "Grand Master",
-    domain: "Capstone · W11 & Exam",
+    domain: "Capstone · C12 & Exam",
     category: "Core Pillars",
     description:
-      "Completes the Week 11 Synthesis or proves executive readiness via ≥75% Timed Mock Exam score or 20+ quiz solutions.",
+      "Completes the Class 12 Synthesis or proves executive readiness via ≥75% Timed Mock Exam score or 20+ quiz solutions.",
     emblem: "laurel-star",
     accent: "amber",
     requiredWeeks: [11],
@@ -313,11 +314,11 @@ export function evaluateCompetencyBadges(
         .map((w) => `W${w}`)
         .join("/")})`;
     } else if (def.minExamScorePct && def.minTotalQuizCorrect) {
-      requirementLine = `W11 (${weeksDone}/1) or Exam ≥${def.minExamScorePct}% / ${Math.min(
+      requirementLine = `C12 (${weeksDone}/1) or Exam ≥${def.minExamScorePct}% / ${Math.min(
         totalCorrect,
         def.minTotalQuizCorrect
       )}/${def.minTotalQuizCorrect} quizzes`;
-      achievementRequirement = `Complete Week 11 Milestone or Exam Milestone (${def.minExamScorePct}% score) / ${def.minTotalQuizCorrect} Quizzes`;
+      achievementRequirement = `Complete Class 12 Milestone or Exam Milestone (${def.minExamScorePct}% score) / ${def.minTotalQuizCorrect} Quizzes`;
     }
 
     const liveProgressDetail = `${moduleMilestoneText}${
@@ -340,7 +341,7 @@ export function evaluateCompetencyBadges(
           nextStepAction = { type: "quiz" };
         }
       } else if (!weeksMet && nextMissingWeek !== undefined) {
-        nextStepLabel = `Study Week ${nextMissingWeek} →`;
+        nextStepLabel = `Study ${formatClassLabel(nextMissingWeek)} →`;
         nextStepAction = { type: "week", weekId: nextMissingWeek };
       } else if (!quizMet) {
         nextStepLabel = def.minExamScorePct ? "Take Timed Mock Exam →" : "Practice Quizzes →";
@@ -348,7 +349,7 @@ export function evaluateCompetencyBadges(
       }
     } else if (!mastered) {
       if (!allRequiredWeeksDone && nextMissingWeek !== undefined) {
-        nextStepLabel = `Master via Week ${nextMissingWeek} →`;
+        nextStepLabel = `Master via ${formatClassLabel(nextMissingWeek)} →`;
         nextStepAction = { type: "week", weekId: nextMissingWeek };
       } else if (!quizMet) {
         nextStepLabel = def.minExamScorePct ? "Master via Mock Exam →" : "Master via Quizzes →";
@@ -356,7 +357,7 @@ export function evaluateCompetencyBadges(
       }
     } else {
       nextStepLabel =
-        def.requiredWeeks[0] !== undefined ? `Revisit Week ${def.requiredWeeks[0]} →` : "Review Quizzes →";
+        def.requiredWeeks[0] !== undefined ? `Revisit ${formatClassLabel(def.requiredWeeks[0])} →` : "Review Quizzes →";
       nextStepAction =
         def.requiredWeeks[0] !== undefined
           ? { type: "week", weekId: def.requiredWeeks[0] }
@@ -401,7 +402,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 0,
     id: "week-0-framing-pioneer",
     title: "Strategic Framing Pioneer",
-    shortTitle: "W0 Framing",
+    shortTitle: "C1 Framing",
     topic: "Strategic Framing & Setup",
     description: "Establishes players, actions, information sets, and payoff structures before solving.",
     emblem: "compass",
@@ -411,7 +412,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 1,
     id: "week-1-dominance-analyst",
     title: "Dominance & IESDS Analyst",
-    shortTitle: "W1 Dominance",
+    shortTitle: "C2 Dominance",
     topic: "Dominance & Rationalizability",
     description: "Eliminates strictly dominated strategies and diagnoses Prisoner's Dilemma traps.",
     emblem: "crown-matrix",
@@ -421,7 +422,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 2,
     id: "week-2-tree-cartographer",
     title: "Extensive-Form Cartographer",
-    shortTitle: "W2 Game Trees",
+    shortTitle: "C3 Game Trees",
     topic: "Sequential Games & Backward Induction",
     description: "Maps multi-stage decision trees and solves for Subgame Perfect Equilibrium.",
     emblem: "branch-tree",
@@ -431,7 +432,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 3,
     id: "week-3-oligopoly-solver",
     title: "Pure Nash & Oligopoly Solver",
-    shortTitle: "W3 Oligopoly",
+    shortTitle: "C4 Oligopoly",
     topic: "Nash Equilibrium, Cournot & Bertrand",
     description: "Computes mutual best responses and quantity-versus-price oligopoly equilibria.",
     emblem: "crown-matrix",
@@ -441,7 +442,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 4,
     id: "week-4-mixing-calibrator",
     title: "Indifference & Mixing Calibrator",
-    shortTitle: "W4 Mixing",
+    shortTitle: "C5 Mixing",
     topic: "Mixed Strategies & Randomized Play",
     description: "Derives exact indifference probabilities to keep rivals unpredictable in zero-sum and entry games.",
     emblem: "equilibrium-wave",
@@ -451,7 +452,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 5,
     id: "week-5-commitment-architect",
     title: "Credible Commitment Architect",
-    shortTitle: "W5 Commitment",
+    shortTitle: "C6 Commitment",
     topic: "Strategic Moves, Threats & Promises",
     description: "Designs irreversible commitments, capacity burns, and hostages that alter rival incentives.",
     emblem: "branch-tree",
@@ -461,7 +462,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 6,
     id: "week-6-folk-negotiator",
     title: "Folk Theorem Negotiator",
-    shortTitle: "W6 Repeated",
+    shortTitle: "C7 Repeated",
     topic: "Repeated Games & Tacit Collusion",
     description: "Calculates critical discount factors (δ*) sustaining cooperation under Grim Trigger and Tit-for-Tat.",
     emblem: "equilibrium-wave",
@@ -471,7 +472,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 7,
     id: "week-7-auction-specialist",
     title: "Revenue Equivalence Specialist",
-    shortTitle: "W7 Auctions",
+    shortTitle: "C8 Auctions",
     topic: "Auction Theory & Optimal Bidding",
     description: "Applies Vickrey truthful bidding, first-price bid shading, and Winner's Curse adjustments.",
     emblem: "gavel-grid",
@@ -481,7 +482,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 8,
     id: "week-8-mechanism-architect",
     title: "VCG & Incentive Designer",
-    shortTitle: "W8 Mechanisms",
+    shortTitle: "C9 Mechanisms",
     topic: "Mechanism Design & Revelation Principle",
     description: "Constructs IC/IR screening menus and Vickrey-Clarke-Groves externality pricing rules.",
     emblem: "gavel-grid",
@@ -491,7 +492,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 9,
     id: "week-9-rubinstein-maximizer",
     title: "Rubinstein Surplus Maximizer",
-    shortTitle: "W9 Bargaining",
+    shortTitle: "C10 Bargaining",
     topic: "Bargaining, BATNA & Logrolling",
     description: "Quantifies patience leverage, outside options, and integrative multi-issue surplus trades.",
     emblem: "scales",
@@ -501,7 +502,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 10,
     id: "week-10-signaling-auditor",
     title: "Spence Signaling & Lemons Auditor",
-    shortTitle: "W10 Signaling",
+    shortTitle: "C11 Signaling",
     topic: "Asymmetric Information & Moral Hazard",
     description: "Separates adverse selection from moral hazard using single-crossing signals and screening.",
     emblem: "signal-prism",
@@ -511,7 +512,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
     weekId: 11,
     id: "week-11-synthesis-fellow",
     title: "Capstone Synthesis Fellow",
-    shortTitle: "W11 Capstone",
+    shortTitle: "C12 Capstone",
     topic: "Executive Strategy Synthesis",
     description: "Integrates all eleven weeks into a unified boardroom diagnostic protocol.",
     emblem: "laurel-star",
@@ -522,7 +523,7 @@ const WEEKLY_MILESTONE_SPECS: Array<{
 /**
  * Evaluates the full 40-badge Strategic Competency catalog for the Strategic Leaderboard modal:
  * - 8 Core Pillars (also featured in the compact sidebar medallion grid)
- * - 12 Weekly Curriculum Milestones (Weeks 0–11)
+ * - 12 Weekly Curriculum Milestones (Classes 1–12)
  * - 12 Quiz Accuracy & Volume Milestones
  * - 8 Exam & Phase Honors
  */
@@ -567,19 +568,19 @@ export function evaluateAllLeaderboardBadges(
     const weekQuiz = statsForWeeks([spec.weekId]);
     const hasWeekQuiz = weekQuiz.total > 0;
     const quizMastered = hasWeekQuiz ? weekQuiz.scorePct >= 80 : isDone;
-    const requirement = `Complete Week ${spec.weekId} Milestone: ${spec.topic}`;
+    const requirement = `Complete ${formatClassLabel(spec.weekId)} Milestone: ${spec.topic}`;
 
     return {
       id: spec.id,
       title: spec.title,
       shortTitle: spec.shortTitle,
-      domain: `Week ${spec.weekId} · Curriculum`,
-      category: "Weekly Milestones",
+      domain: `${formatClassLabel(spec.weekId)} · Curriculum`,
+      category: "Class Milestones",
       description: spec.description,
       emblem: spec.emblem,
       accent: spec.accent,
       requiredWeeks: [spec.weekId],
-      ctaTarget: { type: "week", weekId: spec.weekId, label: `Open Week ${spec.weekId}` },
+      ctaTarget: { type: "week", weekId: spec.weekId, label: `Open ${formatClassLabel(spec.weekId)}` },
       earned: isDone,
       mastered: isDone && quizMastered,
       weeksMet: isDone,
@@ -591,16 +592,16 @@ export function evaluateAllLeaderboardBadges(
       quizCorrectCount: weekQuiz.correct,
       quizRequiredCount: hasWeekQuiz ? Math.ceil(weekQuiz.total * 0.8) : 0,
       examMet: false,
-      moduleMilestoneText: `Complete Week ${spec.weekId} Milestone (${isDone ? 1 : 0}/1)`,
+      moduleMilestoneText: `Complete ${formatClassLabel(spec.weekId)} Milestone (${isDone ? 1 : 0}/1)`,
       quizMilestoneText: hasWeekQuiz
-        ? `Week ${spec.weekId} Quiz Mastery ≥80% (${weekQuiz.correct}/${weekQuiz.total} · ${weekQuiz.scorePct}%)`
+        ? `${formatClassLabel(spec.weekId)} Quiz Mastery ≥80% (${weekQuiz.correct}/${weekQuiz.total} · ${weekQuiz.scorePct}%)`
         : "",
       achievementRequirement: requirement,
       liveProgressDetail: isDone
-        ? `Week ${spec.weekId} completed${hasWeekQuiz ? ` · W${spec.weekId} Quiz ${weekQuiz.scorePct}%` : ""}`
-        : `Week ${spec.weekId} not yet marked complete`,
+        ? `${formatClassLabel(spec.weekId)} completed${hasWeekQuiz ? ` · ${formatClassShort(spec.weekId)} Quiz ${weekQuiz.scorePct}%` : ""}`
+        : `${formatClassLabel(spec.weekId)} not yet marked complete`,
       requirementLine: requirement,
-      nextStepLabel: isDone ? `Review Week ${spec.weekId} →` : `Complete Week ${spec.weekId} →`,
+      nextStepLabel: isDone ? `Review ${formatClassLabel(spec.weekId)} →` : `Complete ${formatClassLabel(spec.weekId)} →`,
       nextStepAction: { type: "week", weekId: spec.weekId },
     };
   });
@@ -839,17 +840,17 @@ export function evaluateAllLeaderboardBadges(
       id: "quiz-auctions-ace",
       title: "Auction Bidding Ace",
       shortTitle: "Auction Ace",
-      domain: "Week 7 · Quiz Specialist",
+      domain: "Class 8 · Quiz Specialist",
       category: "Quiz Mastery",
-      description: "Scores 80% or higher across the entire Week 7 Auctions & Bid Shading question set.",
+      description: "Scores 80% or higher across the entire Class 8 Auctions & Bid Shading question set.",
       emblem: "gavel-grid",
       accent: "amber",
       earned: w7Quiz.total > 0 && w7Quiz.scorePct >= 80,
       progressPct: (w7Quiz.scorePct / 80) * 100,
-      achievementRequirement: "Quiz Milestone: 80% score on Week 7 Auction quizzes",
-      liveProgressDetail: `Week 7 score: ${w7Quiz.scorePct}% (${w7Quiz.correct}/${w7Quiz.total})`,
+      achievementRequirement: "Quiz Milestone: 80% score on Class 8 Auction quizzes",
+      liveProgressDetail: `Class 8 score: ${w7Quiz.scorePct}% (${w7Quiz.correct}/${w7Quiz.total})`,
       moduleMilestoneText: "",
-      quizMilestoneText: `W7 Auctions: ${w7Quiz.correct}/${w7Quiz.total} (${w7Quiz.scorePct}% / 80% target)`,
+      quizMilestoneText: `C8 Auctions: ${w7Quiz.correct}/${w7Quiz.total} (${w7Quiz.scorePct}% / 80% target)`,
       quizMet: w7Quiz.total > 0 && w7Quiz.scorePct >= 80,
       nextStepLabel: "Practice Auction Quizzes →",
       nextStepAction: { type: "quiz" },
@@ -858,19 +859,19 @@ export function evaluateAllLeaderboardBadges(
       id: "quiz-phase3-specialist",
       title: "Advanced Incentives Ace",
       shortTitle: "Incentives Ace",
-      domain: "Weeks 8–10 · Quiz Specialist",
+      domain: "Classes 9–11 · Quiz Specialist",
       category: "Quiz Mastery",
       description: "Scores 80% or higher across Mechanism Design, Bargaining, and Signaling quizzes.",
       emblem: "scales",
       accent: "indigo",
       earned: phase3Quiz.total > 0 && phase3Quiz.scorePct >= 80,
       progressPct: (phase3Quiz.scorePct / 80) * 100,
-      achievementRequirement: "Quiz Milestone: 80% score across Weeks 8–10 quizzes",
-      liveProgressDetail: `Weeks 8–10 score: ${phase3Quiz.scorePct}% (${phase3Quiz.correct}/${phase3Quiz.total})`,
+      achievementRequirement: "Quiz Milestone: 80% score across Classes 9–11 quizzes",
+      liveProgressDetail: `Classes 9–11 score: ${phase3Quiz.scorePct}% (${phase3Quiz.correct}/${phase3Quiz.total})`,
       moduleMilestoneText: "",
-      quizMilestoneText: `W8–W10 Quizzes: ${phase3Quiz.correct}/${phase3Quiz.total} (${phase3Quiz.scorePct}% / 80% target)`,
+      quizMilestoneText: `C9–C11 Quizzes: ${phase3Quiz.correct}/${phase3Quiz.total} (${phase3Quiz.scorePct}% / 80% target)`,
       quizMet: phase3Quiz.total > 0 && phase3Quiz.scorePct >= 80,
-      nextStepLabel: "Practice W8–W10 Quizzes →",
+      nextStepLabel: "Practice C9–C11 Quizzes →",
       nextStepAction: { type: "quiz" },
     }),
   ];
@@ -891,45 +892,45 @@ export function evaluateAllLeaderboardBadges(
       id: "phase-1-static-honor",
       title: "Phase I Static Games Honor",
       shortTitle: "Phase I Honor",
-      domain: "Phase I · W0–W3",
+      domain: "Phase I · C1–C4",
       weeks: [0, 1, 2, 3],
-      description: "Completes the entire Foundations & Static Competition block (Weeks 0 through 3).",
+      description: "Completes the entire Foundations & Static Competition block (Classes 1 through 3).",
       emblem: "crown-matrix",
       accent: "blue",
-      requirement: "Complete Phase I Milestone: Weeks 0, 1, 2 & 3",
+      requirement: "Complete Phase I Milestone: Classes 1, 2, 3 & 4",
     },
     {
       id: "phase-2-dynamic-honor",
       title: "Phase II Dynamic Strategy Honor",
       shortTitle: "Phase II Honor",
-      domain: "Phase II · W4–W6",
+      domain: "Phase II · C5–C7",
       weeks: [4, 5, 6],
-      description: "Completes Mixing, Credible Commitments, and Repeated Competition (Weeks 4 through 6).",
+      description: "Completes Mixing, Credible Commitments, and Repeated Competition (Classes 5 through 6).",
       emblem: "equilibrium-wave",
       accent: "emerald",
-      requirement: "Complete Phase II Milestone: Weeks 4, 5 & 6",
+      requirement: "Complete Phase II Milestone: Classes 5, 6 & 7",
     },
     {
       id: "phase-3-info-honor",
       title: "Phase III Information & Design Honor",
       shortTitle: "Phase III Honor",
-      domain: "Phase III · W7–W10",
+      domain: "Phase III · C8–C11",
       weeks: [7, 8, 9, 10],
-      description: "Completes Auctions, Mechanism Design, Bargaining, and Asymmetric Information (Weeks 7–10).",
+      description: "Completes Auctions, Mechanism Design, Bargaining, and Asymmetric Information (Classes 8–11).",
       emblem: "signal-prism",
       accent: "indigo",
-      requirement: "Complete Phase III Milestone: Weeks 7, 8, 9 & 10",
+      requirement: "Complete Phase III Milestone: Classes 8, 9, 10 & 11",
     },
     {
       id: "full-curriculum-scholar",
       title: "Full 12-Module Syllabus Scholar",
       shortTitle: "Full Syllabus",
-      domain: "Complete Course · W0–W11",
+      domain: "Complete Course · C1–C12",
       weeks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-      description: "Completes every single module across all twelve weeks of Strategic Game Theory.",
+      description: "Completes every single module across all twelve classes of Strategic Game Theory.",
       emblem: "laurel-star",
       accent: "amber",
-      requirement: "Complete All 12 Weekly Milestones (Weeks 0–11)",
+      requirement: "Complete All 12 Class Milestones (Classes 1–12)",
     },
   ];
 
@@ -955,7 +956,7 @@ export function evaluateAllLeaderboardBadges(
       weeksMet: earned,
       quizMet: false,
       requiredWeeks: spec.weeks,
-      nextStepLabel: earned ? `Revisit Week ${spec.weeks[0]} →` : `Study Week ${nextMissing} →`,
+      nextStepLabel: earned ? `Revisit ${formatClassLabel(spec.weeks[0])} →` : `Study ${formatClassLabel(nextMissing)} →`,
       nextStepAction: { type: "week", weekId: nextMissing },
     });
   });
@@ -1097,42 +1098,42 @@ const RADAR_DOMAIN_SPECS: Array<{
     label: "Equilibrium Analysis",
     shortLabel: "Equilibrium",
     weekIds: [1, 3, 4],
-    summary: "Dominance, IESDS, Pure Nash, Cournot/Bertrand oligopoly, and mixed strategies (W1, W3, W4).",
+    summary: "Dominance, IESDS, Pure Nash, Cournot/Bertrand oligopoly, and mixed strategies (C2, C4, C5).",
   },
   {
     id: "sequential-strategy",
     label: "Sequential & Moves",
     shortLabel: "Sequential",
     weekIds: [0, 2, 5],
-    summary: "Strategic framing, extensive-form trees, backward induction, and credible commitments (W0, W2, W5).",
+    summary: "Strategic framing, extensive-form trees, backward induction, and credible commitments (C1, C3, C6).",
   },
   {
     id: "repeated-synthesis",
     label: "Repeated & Synthesis",
     shortLabel: "Dynamics",
     weekIds: [6, 11],
-    summary: "Repeated games, Folk Theorem collusion thresholds, and executive capstone synthesis (W6, W11).",
+    summary: "Repeated games, Folk Theorem collusion thresholds, and executive capstone synthesis (C7, C12).",
   },
   {
     id: "mechanism-design",
     label: "Mechanism Design",
     shortLabel: "Mechanism",
     weekIds: [7, 8],
-    summary: "Auction theory, optimal bid shading, screening menus, and VCG incentive mechanisms (W7, W8).",
+    summary: "Auction theory, optimal bid shading, screening menus, and VCG incentive mechanisms (C8, C9).",
   },
   {
     id: "bargaining",
     label: "Bargaining",
     shortLabel: "Bargaining",
     weekIds: [9],
-    summary: "Rubinstein alternating offers, BATNA leverage, and multi-issue logrolling surplus (W9).",
+    summary: "Rubinstein alternating offers, BATNA leverage, and multi-issue logrolling surplus (C10).",
   },
   {
     id: "asymmetric-info",
     label: "Asymmetric Information",
     shortLabel: "Signaling",
     weekIds: [10],
-    summary: "Adverse selection, Spence signaling, screening contracts, and moral hazard (W10).",
+    summary: "Adverse selection, Spence signaling, screening contracts, and moral hazard (C11).",
   },
 ];
 
@@ -1158,7 +1159,7 @@ export function computeStrategicRadarProfile(params: {
       (q) => quizAnswers[q.id] === q.correctIndex
     ).length;
 
-    // Week 0 has no quiz items (100% on completion); Weeks 1-11 blend 50% module completion + 50% quiz mastery
+    // Class 1 has no quiz items (100% on completion); Classes 2-12 blend 50% module completion + 50% quiz mastery
     const scorePct =
       quizTotal === 0
         ? completed
@@ -1168,7 +1169,7 @@ export function computeStrategicRadarProfile(params: {
 
     return {
       weekId: spec.weekId,
-      shortLabel: `W${spec.weekId}`,
+      shortLabel: formatClassShort(spec.weekId),
       title: spec.topic,
       domainId: domainByWeek.get(spec.weekId) ?? "equilibrium-analysis",
       completed,

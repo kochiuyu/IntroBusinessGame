@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { formatClassLabel, formatClassShort } from "../utils/classLabeling";
 import {
   Award,
   BookOpen,
@@ -72,7 +73,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
     shortTitle: "Entry & Equilibrium",
     milestoneTitle: "Foundations & Competitive Mapping",
     requiredWeeks: [0, 1, 2, 3],
-    requiredRangeLabel: "W0–W3",
+    requiredRangeLabel: "C1–C4",
     relatedLabWeekId: 2,
     sector: "Civil Aviation · Regional Duopoly",
     caseTitle: "AeroAsia vs. Pacific Air: Preemptive Route Deterrence",
@@ -92,7 +93,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
         yourPayoff: "$24M (or $10M if fought)",
         rivalResponse: "Pacific Air calls the bluff and Enters",
         analysis:
-          "By backward induction (Week 2), once Pacific Air enters, fighting yields $10M vs. $24M from accommodating. Because cheap talk does not alter your second-stage payoffs, Pacific Air anticipates accommodation and enters anyway.",
+          "By backward induction (Class 3), once Pacific Air enters, fighting yields $10M vs. $24M from accommodating. Because cheap talk does not alter your second-stage payoffs, Pacific Air anticipates accommodation and enters anyway.",
       },
       {
         id: "accommodate",
@@ -103,7 +104,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
         yourPayoff: "$24M",
         rivalResponse: "Pacific Air Enters peacefully ($12M)",
         analysis:
-          "Accommodating avoids a destructive Prisoner's Dilemma price war (Week 1) and reaches a clean Nash equilibrium ($24M, $12M), but surrenders $14M of monopoly surplus that credible structural commitment could defend.",
+          "Accommodating avoids a destructive Prisoner's Dilemma price war (Class 2) and reaches a clean Nash equilibrium ($24M, $12M), but surrenders $14M of monopoly surplus that credible structural commitment could defend.",
       },
       {
         id: "preempt",
@@ -161,7 +162,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
     shortTitle: "Dynamic Leverage",
     milestoneTitle: "Mixed Moves, Commitment & Repeated Truces",
     requiredWeeks: [4, 5, 6],
-    requiredRangeLabel: "W4–W6",
+    requiredRangeLabel: "C5–C7",
     relatedLabWeekId: 6,
     sector: "Enterprise Cloud · GPU Infrastructure",
     caseTitle: "CloudScale vs. Nimbus: Multi-Quarter Pricing Truce",
@@ -181,7 +182,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
         yourPayoff: "$34M/qtr (Price War)",
         rivalResponse: "Nimbus anticipates dates and preemptively matches",
         analysis:
-          "Predictable promotions violate Week 4 mixed-strategy principles — rivals time counter-offers precisely, customers defer full-price orders, and repeated cooperation collapses into the $34M punishment equilibrium.",
+          "Predictable promotions violate Class 5 mixed-strategy principles — rivals time counter-offers precisely, customers defer full-price orders, and repeated cooperation collapses into the $34M punishment equilibrium.",
       },
       {
         id: "secret_cut",
@@ -192,7 +193,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
         yourPayoff: "$74M once, then $34M/qtr",
         rivalResponse: "Nimbus detects churn and switches to permanent low pricing",
         analysis:
-          "When continuation patience δ > 0.60, the $24M one-quarter gain is outweighed by losing $16M every quarter thereafter. Secret discounting also adds monitoring noise that triggers accidental retaliation cycles (Week 6).",
+          "When continuation patience δ > 0.60, the $24M one-quarter gain is outweighed by losing $16M every quarter thereafter. Secret discounting also adds monitoring noise that triggers accidental retaliation cycles (Class 7).",
       },
       {
         id: "transparent_tft",
@@ -203,7 +204,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
         yourPayoff: "$50M/qtr sustained",
         rivalResponse: "Nimbus maintains disciplined pricing ($50M/qtr)",
         analysis:
-          "Combining a transparent Most-Favored-Customer / match commitment (Week 5) with forgiving Tit-for-Tat reciprocity (Week 6) removes temptation gains while containing monitoring noise whenever δ ≥ 0.60.",
+          "Combining a transparent Most-Favored-Customer / match commitment (Class 6) with forgiving Tit-for-Tat reciprocity (Class 7) removes temptation gains while containing monitoring noise whenever δ ≥ 0.60.",
       },
     ],
     sensitivity: {
@@ -242,14 +243,14 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
     shortTitle: "Deals & Information",
     milestoneTitle: "Auctions, Bargaining & Asymmetric Information",
     requiredWeeks: [7, 8, 9, 10],
-    requiredRangeLabel: "W7–W10",
+    requiredRangeLabel: "C8–C11",
     relatedLabWeekId: 9,
     sector: "Fintech & Telecom · Licensing & Tenders",
     caseTitle: "PayBridge Fintech: Runway Bargaining & Quality Signalling",
     teaserHook:
       "A high-reliability payment startup with 4 months of cash runway negotiates a $100M distribution license with a patient regional bank skeptical of unproven tech.",
     scenario:
-      "PayBridge's settlement engine has a verified 99.98% uptime (High Type), generating $100M in joint value with Apex Bank. Two frictions threaten the deal: (1) PayBridge has low patience (δ₁ = 0.55) while Apex Bank is patient (δ₂ = 0.92), compressing PayBridge's Rubinstein share; (2) Apex fears hidden integration defects (Lemons problem, Week 10) and demands a steep valuation haircut.",
+      "PayBridge's settlement engine has a verified 99.98% uptime (High Type), generating $100M in joint value with Apex Bank. Two frictions threaten the deal: (1) PayBridge has low patience (δ₁ = 0.55) while Apex Bank is patient (δ₂ = 0.92), compressing PayBridge's Rubinstein share; (2) Apex fears hidden integration defects (Lemons problem, Class 11) and demands a steep valuation haircut.",
     boardroomPrompt:
       "How should PayBridge restructure both its bargaining leverage and its quality credibility before table offers begin?",
     options: [
@@ -262,7 +263,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
         yourPayoff: "~$16M (16% share)",
         rivalResponse: "Bank drags diligence and anchors near low-type price",
         analysis:
-          "Under Rubinstein bargaining (Week 9), x₁* = (1 − 0.92) / (1 − 0.55 × 0.92) ≈ 16.2%. Showing cash urgency lets the patient bank extract 84% of surplus while pricing in adverse-selection risk.",
+          "Under Rubinstein bargaining (Class 10), x₁* = (1 − 0.92) / (1 − 0.55 × 0.92) ≈ 16.2%. Showing cash urgency lets the patient bank extract 84% of surplus while pricing in adverse-selection risk.",
       },
       {
         id: "cheap_deck",
@@ -273,7 +274,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
         yourPayoff: "~$22M (Discounted Pool)",
         rivalResponse: "Bank treats claims as cheap talk and applies pooling discount",
         analysis:
-          "Any low-reliability vendor can copy slide decks at zero cost. Without a single-crossing costly signal (Week 10) that is cheap for High Types but prohibitive for Low Types, pooling persists.",
+          "Any low-reliability vendor can copy slide decks at zero cost. Without a single-crossing costly signal (Class 11) that is cheap for High Types but prohibitive for Low Types, pooling persists.",
       },
       {
         id: "bridge_earnout",
@@ -284,7 +285,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
         yourPayoff: "~$42M+ (42% expanded pie)",
         rivalResponse: "Bank recognizes High Type and agrees to balanced multi-issue split",
         analysis:
-          "Raising δ₁ from 0.55 to 0.88 lifts Rubinstein share from 16% to ~42%. Meanwhile, an SLA uptime escrow is low-cost for a 99.98% High Type but ruinous for a Low Type — achieving clean separation (Week 10) while expanding total ZOPA.",
+          "Raising δ₁ from 0.55 to 0.88 lifts Rubinstein share from 16% to ~42%. Meanwhile, an SLA uptime escrow is low-cost for a 99.98% High Type but ruinous for a Low Type — achieving clean separation (Class 11) while expanding total ZOPA.",
       },
     ],
     sensitivity: {
@@ -330,9 +331,9 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
     id: "milestone-capstone-synthesis",
     index: "04",
     shortTitle: "Capstone Synthesis",
-    milestoneTitle: "Full 12-Week Executive Mastery",
+    milestoneTitle: "Full 12-Class Executive Mastery",
     requiredWeeks: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-    requiredRangeLabel: "All 12 (W0–W11)",
+    requiredRangeLabel: "All 12 (C1–C12)",
     relatedLabWeekId: 11,
     sector: "Global EV Mobility · Full-Stack Strategy",
     caseTitle: "VoltGrid Motors: Multi-Stage Charging Standard & Supply Chain Launch",
@@ -352,7 +353,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
         yourPayoff: "Fragmented Standard & High Resale Haircut",
         rivalResponse: "Rivals coalesce on rival plug; suppliers coordinate bids; buyers discount used EVs",
         analysis:
-          "Open auctions allow bidding rings to observe and punish defectors (Week 8), proprietary plugs strand network effects (Week 3), and uncertified batteries trigger Lemons unraveling (Week 10).",
+          "Open auctions allow bidding rings to observe and punish defectors (Class 9), proprietary plugs strand network effects (Class 4), and uncertified batteries trigger Lemons unraveling (Class 11).",
       },
       {
         id: "partial",
@@ -361,9 +362,9 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
         verdict: "suboptimal",
         verdictLabel: "Hold-Up & Hidden Quality Exposure",
         yourPayoff: "Strong Adoption, Weak Margin Protection",
-        rivalResponse: "Sole supplier exploits bargaining leverage (Week 9) at renewal",
+        rivalResponse: "Sole supplier exploits bargaining leverage (Class 10) at renewal",
         analysis:
-          "Sole-sourcing destroys your BATNA in future contract renewals (Week 9), while unbacked battery health claims fail to separate high-durability cells from degraded packs.",
+          "Sole-sourcing destroys your BATNA in future contract renewals (Class 10), while unbacked battery health claims fail to separate high-durability cells from degraded packs.",
       },
       {
         id: "integrated",
@@ -374,7 +375,7 @@ const STRATEGIC_MILESTONE_CASES: StrategicMilestoneCase[] = [
         yourPayoff: "Dominant Ecosystem + Competitive Supply + Resale Premium",
         rivalResponse: "Rivals adopt standard; suppliers bid competitively; used EV values hold",
         analysis:
-          "Synthesizing the full curriculum: credible open-standard commitment locks in network coordination (W2–W5), sealed-bid tenders with reserve caps destabilize supplier cartels (W7–W8), and transferable warranties act as a separating signal (W10).",
+          "Synthesizing the full curriculum: credible open-standard commitment locks in network coordination (C3–C6), sealed-bid tenders with reserve caps destabilize supplier cartels (C8–C9), and transferable warranties act as a separating signal (C11).",
       },
     ],
     sensitivity: {
@@ -926,7 +927,7 @@ export const StrategicMilestonesBar: React.FC<StrategicMilestonesBarProps> = ({
                                 : "text-slate-500 dark:text-slate-400"
                             }`}
                           >
-                            {isDone ? "✓" : "○"} W{weekId}
+                            {isDone ? "✓" : "○"} {formatClassShort(weekId)}
                           </span>
                           <span
                             className={`truncate ${
@@ -935,7 +936,7 @@ export const StrategicMilestonesBar: React.FC<StrategicMilestonesBarProps> = ({
                                 : "text-slate-800 dark:text-slate-200 font-medium"
                             }`}
                           >
-                            {weekMeta?.title ?? `Week ${weekId}`}
+                            {weekMeta?.title ?? formatClassLabel(weekId)}
                           </span>
                         </div>
 
@@ -974,7 +975,7 @@ export const StrategicMilestonesBar: React.FC<StrategicMilestonesBarProps> = ({
                     className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[38px] text-xs font-semibold bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                    Continue Next Required: Week {activeState.missingWeeks[0]}
+                    Continue Next Required: {formatClassLabel(activeState.missingWeeks[0])}
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 )}
@@ -1019,7 +1020,7 @@ export const StrategicMilestonesBar: React.FC<StrategicMilestonesBarProps> = ({
                     className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[36px] text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-700 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <FlaskConical className="w-3.5 h-3.5" aria-hidden="true" />
-                    Week {activeCase.relatedLabWeekId} Lab
+                    {formatClassLabel(activeCase.relatedLabWeekId)} Lab
                   </button>
                   <button
                     type="button"
