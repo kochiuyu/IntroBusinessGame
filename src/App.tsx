@@ -36,6 +36,11 @@ import { QUIZ_QUESTIONS } from "./data/quizQuestions";
 import { PayoffMatrixSolver } from "./components/PayoffMatrixSolver";
 import { GameTikzStudio } from "./components/GameTikzStudio";
 import type { TikzExportPayload } from "./utils/tikzExport";
+import {
+  SidebarThemeToggle,
+  type ResolvedTheme,
+  type ThemePreference,
+} from "./components/SidebarThemeToggle";
 
 // --- Clean Inline Lucide Icons ---
     const Icon = ({ name, className = "w-5 h-5", ...props }) => {
@@ -1946,18 +1951,22 @@ import type { TikzExportPayload } from "./utils/tikzExport";
         }));
         setPresentingWeekId(weekId);
       };
-      const [theme, setTheme] = useState<"light" | "dark">(() => {
-        if (typeof window === "undefined") return "light";
+      const [themePreference, setThemePreference] = useState<ThemePreference>(() => {
+        if (typeof window === "undefined") return "system";
         try {
           const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
           if (saved === "dark" || saved === "light") return saved;
         } catch {
           // ignore
         }
-        return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
+        return "system";
       });
+      const [systemTheme, setSystemTheme] = useState<ResolvedTheme>(() => {
+        if (typeof window === "undefined" || !window.matchMedia) return "light";
+        return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      });
+      const theme: ResolvedTheme =
+        themePreference === "system" ? systemTheme : themePreference;
       const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>(() => {
         try {
           const raw = window.localStorage.getItem(QUIZ_ANSWERS_STORAGE_KEY);
@@ -2026,23 +2035,64 @@ import type { TikzExportPayload } from "./utils/tikzExport";
         return CURRICULUM_DATA.find(w => w.id === selectedWeekId) || CURRICULUM_DATA[4];
       }, [selectedWeekId]);
 
+      // Track live OS prefers-color-scheme changes (only takes effect when user hasn't manually overridden)
+      useEffect(() => {
+        if (typeof window === "undefined" || !window.matchMedia) return;
+        const mql = window.matchMedia("(prefers-color-scheme: dark)");
+        const handleSystemChange = (event: MediaQueryListEvent) => {
+          setSystemTheme(event.matches ? "dark" : "light");
+        };
+        setSystemTheme(mql.matches ? "dark" : "light");
+        if (typeof mql.addEventListener === "function") {
+          mql.addEventListener("change", handleSystemChange);
+          return () => mql.removeEventListener("change", handleSystemChange);
+        }
+        mql.addListener(handleSystemChange);
+        return () => mql.removeListener(handleSystemChange);
+      }, []);
+
+      // Sync manual theme override across open tabs
+      useEffect(() => {
+        const handleStorage = (event: StorageEvent) => {
+          if (event.key !== THEME_STORAGE_KEY) return;
+          if (event.newValue === "light" || event.newValue === "dark") {
+            setThemePreference(event.newValue);
+          } else {
+            setThemePreference("system");
+          }
+        };
+        window.addEventListener("storage", handleStorage);
+        return () => window.removeEventListener("storage", handleStorage);
+      }, []);
+
+      // Apply resolved theme to document root & persist only explicit manual overrides
       useEffect(() => {
         const root = document.documentElement;
         root.classList.toggle("dark", theme === "dark");
         root.style.colorScheme = theme;
         try {
-          window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+          if (themePreference === "system") {
+            window.localStorage.removeItem(THEME_STORAGE_KEY);
+          } else {
+            window.localStorage.setItem(THEME_STORAGE_KEY, themePreference);
+          }
         } catch {
           // ignore storage errors
         }
-      }, [theme]);
+      }, [theme, themePreference]);
+
+      const selectThemePreference = (next: ThemePreference) => {
+        setThemePreference(next);
+        if (next === "system") {
+          setProgressAnnouncement(`Theme synced with system preference (${systemTheme} mode).`);
+        } else {
+          setProgressAnnouncement(`Switched to ${next} appearance (overriding system preference).`);
+        }
+      };
 
       const toggleTheme = () => {
-        setTheme((prev) => {
-          const next = prev === "dark" ? "light" : "dark";
-          setProgressAnnouncement(`Switched to ${next} appearance.`);
-          return next;
-        });
+        const next: ResolvedTheme = theme === "dark" ? "light" : "dark";
+        selectThemePreference(next);
       };
 
       useEffect(() => {
@@ -2469,7 +2519,7 @@ import type { TikzExportPayload } from "./utils/tikzExport";
         <div className="space-y-4">
           {isDesktop && (
             <div className="flex items-center justify-between gap-2 pb-1">
-              <span className="text-[11px] font-semibold tracking-wider uppercase text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                 Course Syllabus
               </span>
               <button
@@ -2492,65 +2542,44 @@ import type { TikzExportPayload } from "./utils/tikzExport";
             </div>
           )}
 
-          {/* Global Search Trigger + Compact Utilities */}
-          <div className="space-y-2">
+          {/* Global Search Trigger & Share Utility */}
+          <div className="space-y-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileRailOpen(false);
+                  setSearchOpen(true);
+                }}
+                className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:border-stone-300 dark:hover:border-slate-700 text-left text-xs text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                aria-label="Search course concepts, weeks, and business cases (Ctrl+K)"
+              >
+                <span className="flex items-center gap-2 truncate">
+                  <svg
+                    className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path strokeLinecap="round" d="m21 21-4.3-4.3" />
+                  </svg>
+                  <span className="truncate font-medium">Search course...</span>
+                </span>
+                <kbd className="font-mono text-[10.5px] text-slate-500 dark:text-slate-400 bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-1.5 py-0.5 rounded shrink-0">
+                  ⌘K
+                </kbd>
+              </button>
+
             <button
               type="button"
-              onClick={() => {
-                setMobileRailOpen(false);
-                setSearchOpen(true);
-              }}
-              className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:border-stone-300 dark:hover:border-slate-700 text-left text-xs text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 transition-colors cursor-pointer"
-              aria-label="Search course concepts, weeks, and business cases (Ctrl+K)"
+              onClick={copyShareableLink}
+              aria-label="Copy shareable link to current view"
+              className="w-full px-3 py-1.5 min-h-[34px] rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
             >
-              <span className="flex items-center gap-2 truncate">
-                <svg
-                  className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="8" />
-                  <path strokeLinecap="round" d="m21 21-4.3-4.3" />
-                </svg>
-                <span className="truncate font-medium">Search course...</span>
-              </span>
-              <kbd className="font-mono text-[10.5px] text-slate-500 dark:text-slate-400 bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-1.5 py-0.5 rounded shrink-0">
-                ⌘K
-              </kbd>
+              <span>{copiedLink ? "✓ Link Copied" : "Copy Shareable Link"}</span>
             </button>
-
-            <div className="grid grid-cols-2 gap-1.5">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-pressed={theme === "dark"}
-                aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-                className="px-2.5 py-1.5 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-              >
-                {theme === "dark" ? (
-                  <svg className="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                    <circle cx="12" cy="12" r="4" />
-                    <path strokeLinecap="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                  </svg>
-                ) : (
-                  <svg className="w-3.5 h-3.5 text-slate-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                  </svg>
-                )}
-                <span>{theme === "dark" ? "Light" : "Dark"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={copyShareableLink}
-                aria-label="Copy shareable link to current view"
-                className="px-2.5 py-1.5 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white/80 dark:bg-slate-900/70 hover:bg-white dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <span>{copiedLink ? "✓ Copied" : "Copy Link"}</span>
-              </button>
-            </div>
           </div>
 
           {/* Hairline-Separated Local Study Progress & Competency Summary */}
@@ -2635,6 +2664,19 @@ import type { TikzExportPayload } from "./utils/tikzExport";
               </div>
             ))}
           </nav>
+
+          {/* Persistent Sticky Sidebar Appearance Toggle */}
+          <div
+            className={`sticky bottom-0 z-10 pt-3 border-t border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5]/95 dark:bg-[#0B1120]/95 backdrop-blur-sm ${
+              isDesktop ? "pb-1" : "-mx-5 px-5 -mb-5 pb-5"
+            }`}
+          >
+            <SidebarThemeToggle
+              preference={themePreference}
+              resolvedTheme={theme}
+              onSelectTheme={selectThemePreference}
+            />
+          </div>
         </div>
       );
 
