@@ -1138,6 +1138,12 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
             "A subgame cannot cut through an information set.",
           ],
         },
+        {
+          kind: "tikz-diagram",
+          diagramId: "app-subgame-boxes",
+          compact: true,
+          caption: "Dashed boxes isolate the two valid subgames of the Entry Game: the whole game (root E) and the proper subgame (node I).",
+        },
       ],
       speakerNotes: {
         talkingPoints: [

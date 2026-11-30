@@ -1175,6 +1175,12 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
             "Every pure action is a best response, so the player is willing to mix.",
           ],
         },
+        {
+          kind: "tikz-diagram",
+          diagramId: "app-rps-cycle",
+          compact: true,
+          caption: "Because pure best responses cycle endlessly, symmetry pins the unique mixed equilibrium at (1/3, 1/3, 1/3) with expected payoff 0.",
+        },
       ],
       speakerNotes: {
         talkingPoints: [

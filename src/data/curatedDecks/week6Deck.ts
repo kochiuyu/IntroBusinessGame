@@ -1279,6 +1279,12 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
             ],
           ],
         },
+        {
+          kind: "tikz-diagram",
+          diagramId: "app-grim-vs-tft",
+          compact: true,
+          caption: "After a single-period deviation at t = 2, Grim Trigger punishes permanently whereas Tit for Tat retaliates once and restores cooperation.",
+        },
       ],
       speakerNotes: {
         talkingPoints: [

@@ -1320,6 +1320,12 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "app-rubinstein-patience",
+          compact: true,
+          caption: "Player 1's Round-1 share x₁ rises smoothly with own patience δ₁ and shifts upward whenever the responder is less patient (lower δ₂).",
+        },
+        {
           kind: "block",
           title: "Scope",
           tone: "alert",

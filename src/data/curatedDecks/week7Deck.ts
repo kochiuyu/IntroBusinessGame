@@ -1429,6 +1429,12 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "app-vickrey-dominance",
+          compact: true,
+          caption: "Comparing payoffs against any rival bid r shows b = v captures surplus whenever r < v and avoids losses whenever r > v.",
+        },
+        {
           kind: "block",
           title: "Conclusion",
           tone: "alert",

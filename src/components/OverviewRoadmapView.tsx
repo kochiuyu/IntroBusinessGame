@@ -40,6 +40,12 @@ const LazyQuizProgressWidget = lazy(() =>
   }))
 );
 
+const LazyAppendixVisuals = lazy(() =>
+  import("./AppendixVisuals").then((m) => ({
+    default: m.AppendixVisuals,
+  }))
+);
+
 export interface OverviewWeekItem {
   id: number;
   title: string;
@@ -64,6 +70,12 @@ interface OverviewRoadmapViewProps {
   onPresentWeek: (weekId: number) => void;
   onOpenTool: (tool: "matrix" | "oligopoly" | "tikz") => void;
   onOpenQuizMode: (mode: "practice" | "exam" | "mistakes", weekFilter?: number | "all") => void;
+  onPresentSlide?: (
+    weekId: number,
+    opts: { section: "main" | "appendix"; slideIndex: number }
+  ) => void;
+  onOpenVisualLibrary?: () => void;
+  onAnnouncement?: (msg: string) => void;
   quizModuleBreakdown?: QuizModuleBreakdownItem[];
   competencyBadges?: EvaluatedCompetencyBadge[];
   onTriggerCompetencyAction?: (action: { type: "week" | "quiz" | "exam"; weekId?: number }) => void;
@@ -140,6 +152,9 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
   onPresentWeek,
   onOpenTool,
   onOpenQuizMode,
+  onPresentSlide,
+  onOpenVisualLibrary,
+  onAnnouncement,
   quizModuleBreakdown = [],
   competencyBadges = [],
   onTriggerCompetencyAction,
@@ -955,6 +970,36 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
           </p>
         </button>
       </section>
+
+      {/* ================================================================ */}
+      {/* SECTION 6: SEARCHABLE VISUAL REFERENCE APPENDIX (ALL 31 SVGS)    */}
+      {/* ================================================================ */}
+      <ViewportDeferredSection
+        sectionId="appendix-visuals"
+        variant="default"
+        minHeightClass="min-h-[380px]"
+        rootMargin="200px 0px"
+        title="Equilibrium Curves & Model Logic Library"
+      >
+        <LazyChunkBoundary
+          variant="workspace"
+          fallback={
+            <DeferredSectionPlaceholder
+              variant="default"
+              minHeightClass="min-h-[380px]"
+              title="Loading Visual Reference Appendix..."
+            />
+          }
+        >
+          <LazyAppendixVisuals
+            embedded
+            onOpenWeek={onOpenWeek}
+            onPresentSlide={onPresentSlide}
+            onOpenFullLibrary={onOpenVisualLibrary}
+            onAnnouncement={onAnnouncement}
+          />
+        </LazyChunkBoundary>
+      </ViewportDeferredSection>
     </div>
   );
 };

@@ -833,6 +833,12 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "app-timing-diagnostic",
+          compact: true,
+          caption: "Use information flow—whether a player observes the rival's move first—to choose Matrix, Tree, or Commitment analysis.",
+        },
+        {
           kind: "block",
           title: "Key Distinction",
           tone: "alert",

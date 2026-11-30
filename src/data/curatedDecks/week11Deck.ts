@@ -1057,6 +1057,12 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "app-patience-unifier",
+          compact: true,
+          caption: "The same discount factor δ governs both self-enforcing cooperation thresholds (Class 7) and Round-1 bargaining shares (Class 10).",
+        },
+        {
           kind: "callout-line",
           text: "Cash runway, financing access, and cost of delay quietly dictate power in both market rivalry and deal rooms.",
           size: "lg",

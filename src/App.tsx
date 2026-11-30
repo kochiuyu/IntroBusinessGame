@@ -115,6 +115,9 @@ const PresenterModeModal = lazy(() =>
 const ProgressBackupModal = lazy(() =>
   import("./components/ProgressBackupModal").then((m) => ({ default: m.ProgressBackupModal }))
 );
+const AppendixVisuals = lazy(() =>
+  import("./components/AppendixVisuals").then((m) => ({ default: m.AppendixVisuals }))
+);
 
 const SidebarGlossaryTrigger: React.FC<{ onBeforeOpen?: () => void }> = ({ onBeforeOpen }) => {
   const glossary = useGlossaryDictionary();
@@ -1983,7 +1986,7 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const THEME_STORAGE_KEY = "stgt_theme_v1";
     const BADGE_HISTORY_STORAGE_KEY = "stgt_badge_history_v1";
 
-    type MainTab = "overview" | "modules" | "tools" | "quizzes";
+    type MainTab = "overview" | "modules" | "tools" | "quizzes" | "visuals";
     type WeekSubTab = "notes" | "simulator" | "exercise";
     type ToolsSubTab = "matrix" | "oligopoly" | "tikz";
 
@@ -2007,6 +2010,9 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       const head = segments[0].toLowerCase();
       if (head === "overview") {
         return { activeTab: "overview", presentOnLoad: false };
+      }
+      if (head === "visuals" || head === "appendix-visuals") {
+        return { activeTab: "visuals", presentOnLoad: false };
       }
       if (head === "week" || head === "modules") {
         const parsedWeek = Number(segments[1]);
@@ -2077,6 +2083,7 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         return `#/week/${state.presentingWeekId}/present`;
       }
       if (state.activeTab === "overview") return "#/overview";
+      if (state.activeTab === "visuals") return "#/visuals";
       if (state.activeTab === "modules") return `#/week/${state.selectedWeekId}/${state.weekSubTab}`;
       if (state.activeTab === "tools") return `#/tools/${state.toolsSubTab}`;
       if (state.quizMode === "practice" && state.quizWeekFilter !== "all") {
@@ -2488,6 +2495,12 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
             sliceOffsetPct = Math.round(((qClassNum - 1) / totalClasses) * 1000) / 10;
             coverageLabel = `${singleClassPct}% of Course · Class ${qClassNum}/${totalClasses} (${Math.round(cumulativePct)}% cumulative)`;
           }
+        } else if (activeTab === "visuals") {
+          pageLabel = "Appendix Visuals · Diagram Reference Library";
+          documentCoveragePct = 100;
+          cumulativePct = 100;
+          sliceOffsetPct = 0;
+          coverageLabel = `100% of Course (${totalClasses}/${totalClasses} Classes)`;
         }
 
         const hash = buildHashRoute({
@@ -3183,6 +3196,40 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
                 </div>
               </div>
             ))}
+            <div className="pt-3 border-t border-stone-200/80 dark:border-slate-800 space-y-1">
+              <div className="px-2 text-[11px] font-semibold text-stone-500 dark:text-slate-400">
+                Reference
+              </div>
+              <button
+                type="button"
+                aria-current={activeTab === "visuals" ? "page" : undefined}
+                onClick={() => {
+                  setActiveTab("visuals");
+                  setMobileRailOpen(false);
+                }}
+                className={`w-full min-h-[38px] px-2.5 py-2 rounded-lg text-left text-[13px] transition-colors flex items-center justify-between gap-2 whitespace-nowrap cursor-pointer ${
+                  activeTab === "visuals"
+                    ? "bg-stone-200/70 dark:bg-slate-800/90 text-slate-950 dark:text-white font-semibold"
+                    : "text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-slate-50 hover:bg-stone-200/40 dark:hover:bg-slate-800/50 font-medium"
+                }`}
+              >
+                <span className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`font-mono tabular-nums text-xs w-7 shrink-0 ${
+                      activeTab === "visuals"
+                        ? "text-blue-800 dark:text-blue-400 font-semibold"
+                        : "text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    FIG
+                  </span>
+                  <span className="truncate">Visual Library</span>
+                </span>
+                <span className="font-mono tabular-nums text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
+                  31
+                </span>
+              </button>
+            </div>
           </nav>
 
           {/* Persistent Sticky Sidebar Appearance Toggle */}
@@ -3252,6 +3299,7 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
                     { id: "modules", label: "Classes" },
                     { id: "tools", label: "Tools & Solvers" },
                     { id: "quizzes", label: "Quizzes" },
+                    { id: "visuals", label: "Visuals" },
                   ] as const
                 ).map((navItem) => {
                   const active = activeTab === navItem.id;
@@ -3307,6 +3355,7 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
                   { id: "modules", label: formatClassLabel(selectedWeekId) },
                   { id: "tools", label: "Solvers" },
                   { id: "quizzes", label: "Quizzes" },
+                  { id: "visuals", label: "Visuals" },
                 ] as const
               ).map((navItem) => (
                 <button
@@ -3477,6 +3526,12 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
                       setQuizWeekFilter(weekFilter);
                     }
                   }}
+                  onPresentSlide={(weekId, opts) => {
+                    setSelectedWeekId(weekId);
+                    openPresenterAt(weekId, opts);
+                  }}
+                  onOpenVisualLibrary={() => setActiveTab("visuals")}
+                  onAnnouncement={(msg) => setProgressAnnouncement(msg)}
                   quizModuleBreakdown={quizModuleBreakdown}
                   competencyBadges={competencyBadges}
                   onTriggerCompetencyAction={handleCompetencyAction}
@@ -4112,6 +4167,24 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
                     onAnnouncement={(msg) => setProgressAnnouncement(msg)}
                     flashcardProgress={flashcardProgress}
                     onUpdateFlashcardProgress={setFlashcardProgress}
+                  />
+                </LazyChunkBoundary>
+              )}
+
+              {/* VIEW 5: APPENDIX VISUALS — SEARCHABLE TIKZ DIAGRAM LIBRARY */}
+              {activeTab === "visuals" && (
+                <LazyChunkBoundary variant="workspace" label="Loading Visual Reference Library...">
+                  <AppendixVisuals
+                    onOpenWeek={(wId, subTab) => {
+                      setSelectedWeekId(wId);
+                      setActiveTab("modules");
+                      setWeekSubTab(subTab ?? "notes");
+                    }}
+                    onPresentSlide={(wId, opts) => {
+                      setSelectedWeekId(wId);
+                      openPresenterAt(wId, opts);
+                    }}
+                    onAnnouncement={(msg) => setProgressAnnouncement(msg)}
                   />
                 </LazyChunkBoundary>
               )}

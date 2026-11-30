@@ -198,7 +198,19 @@ export type TikzDiagramId =
   | "asymmetric-info-timeline"
   | "spence-signaling"
   | "three-phase-architecture"
-  | "five-gate-tree";
+  | "five-gate-tree"
+  | "app-timing-diagnostic"
+  | "app-dominance-comparison"
+  | "app-subgame-boxes"
+  | "app-capacity-br-flow"
+  | "app-rps-cycle"
+  | "app-sunk-cost-shift"
+  | "app-grim-vs-tft"
+  | "app-vickrey-dominance"
+  | "app-multi-unit-clearing"
+  | "app-rubinstein-patience"
+  | "app-continuous-lemons"
+  | "app-patience-unifier";
 
 export interface BeamerRevealStage {
   label: string;

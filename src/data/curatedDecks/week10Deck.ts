@@ -1052,6 +1052,12 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "app-continuous-lemons",
+          compact: true,
+          caption: "Each average-quality offer drives out the upper half of remaining sellers, halving the surviving quality pool (100 → 50 → 25 → 12.5 → 0).",
+        },
+        {
           kind: "block",
           title: "Teaching Point",
           tone: "alert",

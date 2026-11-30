@@ -1,4 +1,5 @@
 import type { TikzDiagramId } from "../data/curatedDecks/types";
+import { getAppendixTikzDiagramScene } from "./tikzAppendixDiagrams";
 
 export type TikzTone =
   | "ink"
@@ -4175,6 +4176,8 @@ export function getTikzDiagramScene(diagramId: TikzDiagramId): TikzSceneSpec {
       return buildThreePhaseArchitectureScene();
     case "five-gate-tree":
       return buildFiveGateTreeScene();
+    default:
+      return getAppendixTikzDiagramScene(diagramId);
   }
 }
 

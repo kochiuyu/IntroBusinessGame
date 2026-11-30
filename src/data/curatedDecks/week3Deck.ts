@@ -1430,6 +1430,12 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "app-capacity-br-flow",
+          compact: true,
+          caption: "Visualizing all four conditional inequalities: Row (blue) and Column (rose) best-response arrows converge uniquely at (High, High).",
+        },
+        {
           kind: "callout-line",
           text: "The same strategy wins every conditional comparison, so High is strictly dominant for both players.",
           size: "lg",

@@ -1335,6 +1335,12 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
           revealAtStep: 1,
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "app-sunk-cost-shift",
+          compact: true,
+          caption: "Subtracting a common sunk cost K lowers both Accommodate and Fight equally, leaving their payoff gap Δ unchanged.",
+        },
+        {
           kind: "block",
           title: "Result",
           tone: "alert",

@@ -17,6 +17,7 @@ interface BeamerTikzDiagramProps {
   compact?: boolean;
   effectiveStep?: number;
   isPrintMode?: boolean;
+  modalFooter?: React.ReactNode;
 }
 
 const STROKE_CLASSES: Record<TikzTone, string> = {
@@ -74,6 +75,7 @@ export const BeamerTikzDiagram: React.FC<BeamerTikzDiagramProps> = ({
   compact = false,
   effectiveStep,
   isPrintMode = false,
+  modalFooter,
 }) => {
   const rawId = useId();
   const basePrefix = `tikz-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -398,6 +400,7 @@ export const BeamerTikzDiagram: React.FC<BeamerTikzDiagramProps> = ({
           onClose={() => setIsExpanded(false)}
           title={scene.ariaLabel}
           caption={caption}
+          footer={modalFooter}
         >
           {renderSvg(`${basePrefix}-modal`, true)}
         </SvgLightboxModal>

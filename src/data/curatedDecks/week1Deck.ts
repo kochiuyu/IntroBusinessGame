@@ -962,6 +962,12 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "app-dominance-comparison",
+          compact: true,
+          caption: "Strict dominance stays strictly above across all columns; weak dominance ties at least once; crossing lines mean no dominance.",
+        },
+        {
           kind: "block",
           tone: "alert",
           title: "Common Error",

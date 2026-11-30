@@ -6,6 +6,7 @@ interface SvgLightboxModalProps {
   onClose: () => void;
   title: string;
   caption?: string;
+  footer?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -20,6 +21,7 @@ export const SvgLightboxModal: React.FC<SvgLightboxModalProps> = ({
   onClose,
   title,
   caption,
+  footer,
   children,
 }) => {
   const [zoomIdx, setZoomIdx] = useState(0);
@@ -150,6 +152,11 @@ export const SvgLightboxModal: React.FC<SvgLightboxModalProps> = ({
         {caption && (
           <div className="px-5 py-2.5 border-t border-stone-200/80 dark:border-slate-800 bg-[#FBF9F5]/80 dark:bg-slate-950/60 text-xs text-slate-500 dark:text-slate-400 text-center italic">
             {caption}
+          </div>
+        )}
+        {footer && (
+          <div className="max-h-[34vh] overflow-y-auto px-5 sm:px-6 pb-4 bg-[#FBF9F5]/90 dark:bg-slate-950/75">
+            {footer}
           </div>
         )}
       </div>

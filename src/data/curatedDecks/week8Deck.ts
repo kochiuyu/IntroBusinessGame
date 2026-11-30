@@ -1218,6 +1218,12 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "app-multi-unit-clearing",
+          compact: true,
+          caption: "With 2 units and bids 10, 9, and 8, Uniform Price clears at 8 (highest losing bid), while Discriminatory charges each winner's own bid.",
+        },
+        {
           kind: "block",
           title: "Scope",
           tone: "alert",
