@@ -1,6 +1,14 @@
 import type { ExamAttemptRecord, MistakeEntry } from "../components/ExamAndMistakeWorkbench";
 import type { BadgeHistoryRecord } from "../data/competencyBadges";
 import type { ThemePreference } from "../components/SidebarThemeToggle";
+import {
+  DEFAULT_READING_PREFERENCES,
+  mergeFlashcardProgressMaps,
+  sanitizeFlashcardProgress,
+  sanitizeReadingPreferences,
+  type FlashcardProgressRecord,
+  type ReadingPreferences,
+} from "./studyToolsStorage";
 
 export const PROGRESS_BACKUP_SCHEMA_VERSION = 1 as const;
 export const PROGRESS_BACKUP_APP_ID = "strategic-thinking-game-theory" as const;
@@ -25,6 +33,8 @@ export interface ProgressSnapshotData {
   solvedMilestoneCases: Record<string, string>;
   certificateProfile: CertificateProfileSnapshot;
   themePreference: ThemePreference;
+  flashcardProgress?: Record<string, FlashcardProgressRecord>;
+  readingPreferences?: ReadingPreferences;
 }
 
 export interface ProgressBackupEnvelope {
@@ -111,12 +121,19 @@ function sanitizeMistakeBank(value: unknown): Record<string, MistakeEntry> {
     const flagged = Boolean(raw.flagged);
     const resolved = Boolean(raw.resolved);
     const updatedAt = typeof raw.updatedAt === "string" ? raw.updatedAt : new Date().toISOString();
+    const reviewNote =
+      typeof raw.reviewNote === "string" && raw.reviewNote.trim().length > 0
+        ? raw.reviewNote.slice(0, 280)
+        : undefined;
+    const flaggedAt = typeof raw.flaggedAt === "string" ? raw.flaggedAt : undefined;
     result[questionId] = {
       questionId,
       missedCount,
       flagged,
       resolved,
       ...(lastWrongIndex !== undefined ? { lastWrongIndex } : {}),
+      ...(reviewNote !== undefined ? { reviewNote } : {}),
+      ...(flaggedAt !== undefined ? { flaggedAt } : {}),
       updatedAt,
     };
   }
@@ -374,6 +391,8 @@ export function parseProgressBackupJson(rawText: string): ParseBackupResult {
     solvedMilestoneCases: sanitizeSolvedMilestoneCases(rawData.solvedMilestoneCases),
     certificateProfile: sanitizeCertificateProfile(rawData.certificateProfile),
     themePreference: sanitizeThemePreference(rawData.themePreference),
+    flashcardProgress: sanitizeFlashcardProgress(rawData.flashcardProgress),
+    readingPreferences: sanitizeReadingPreferences(rawData.readingPreferences),
   };
 
   const exportedAt =
@@ -421,6 +440,8 @@ export function mergeProgressSnapshots(
         ...newer,
         missedCount: Math.max(existing.missedCount, entry.missedCount),
         flagged: existing.flagged || entry.flagged,
+        reviewNote: newer.reviewNote ?? existing.reviewNote ?? entry.reviewNote,
+        flaggedAt: newer.flaggedAt ?? existing.flaggedAt ?? entry.flaggedAt,
       };
     }
   }
@@ -467,6 +488,14 @@ export function mergeProgressSnapshots(
       incoming.certificateProfile.recipientRole.trim() || current.certificateProfile.recipientRole,
   };
 
+  const flashcardProgress = mergeFlashcardProgressMaps(
+    current.flashcardProgress ?? {},
+    incoming.flashcardProgress ?? {}
+  );
+
+  const readingPreferences =
+    incoming.readingPreferences ?? current.readingPreferences ?? { ...DEFAULT_READING_PREFERENCES };
+
   return {
     completedWeeks,
     quizAnswers,
@@ -477,6 +506,8 @@ export function mergeProgressSnapshots(
     certificateProfile,
     themePreference:
       incoming.themePreference !== "system" ? incoming.themePreference : current.themePreference,
+    flashcardProgress,
+    readingPreferences,
   };
 }
 

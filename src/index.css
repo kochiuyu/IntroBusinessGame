@@ -58,6 +58,36 @@
   letter-spacing: 0.005em;
 }
 
+/* Reading Ergonomics Custom Properties (Screen Only — Print Uses Fixed Academic Pt Scale) */
+:root {
+  --reading-font-size: 0.9375rem;
+  --reading-slide-size: 1rem;
+  --reading-line-height: 1.72;
+  --reading-slide-leading: 1.65;
+  --reading-measure: 68ch;
+  --reading-recap-measure: 72ch;
+}
+
+html[data-reading-scale="compact"] {
+  --reading-font-size: 0.875rem;
+  --reading-slide-size: 0.9375rem;
+}
+
+html[data-reading-scale="comfortable"] {
+  --reading-font-size: 1.03125rem;
+  --reading-slide-size: 1.09375rem;
+}
+
+html[data-reading-leading="relaxed"] {
+  --reading-line-height: 1.9;
+  --reading-slide-leading: 1.82;
+}
+
+html[data-reading-measure="wide"] {
+  --reading-measure: 88ch;
+  --reading-recap-measure: 92ch;
+}
+
 /* Respect user reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -147,6 +177,68 @@
 
 .animate-badge-seal {
   animation: badgeSealPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+/* Auto-highlighted game theory terms inside Markdown recaps */
+.glossary-md-term {
+  display: inline;
+  padding: 0 2px;
+  margin: 0 -2px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: rgba(29, 78, 216, 0.65);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, text-decoration-color 140ms ease;
+}
+
+.glossary-md-term:hover {
+  background-color: rgba(239, 246, 255, 0.85);
+  color: #1e3a8a;
+  text-decoration-style: solid;
+  text-decoration-color: #1d4ed8;
+}
+
+.glossary-md-term:focus-visible {
+  outline: 2px solid #1d4ed8;
+  outline-offset: 2px;
+}
+
+.dark .glossary-md-term {
+  text-decoration-color: rgba(96, 165, 250, 0.7);
+}
+
+.dark .glossary-md-term:hover {
+  background-color: rgba(23, 37, 84, 0.55);
+  color: #bfdbfe;
+  text-decoration-color: #60a5fa;
+}
+
+.dark .glossary-md-term:focus-visible {
+  outline-color: #60a5fa;
+}
+
+/* TikZ-Style SVG Diagram Wrapper & Textbox Overflow Constraints */
+.beamer-tikz-wrapper,
+.beamer-tikz-frame {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.beamer-tikz-caption {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  text-overflow: ellipsis;
 }
 
 /* Editorial Academic Callout Boxes */
@@ -581,6 +673,30 @@
   color: #cbd5e1;
 }
 
+/* Screen-only Reading Ergonomics Cascade Overrides */
+@media screen {
+  .prose-recap {
+    font-size: var(--reading-font-size);
+    line-height: var(--reading-line-height);
+    max-width: var(--reading-recap-measure);
+  }
+
+  .editorial-prose-body {
+    font-size: var(--reading-font-size);
+    line-height: var(--reading-line-height);
+  }
+
+  .editorial-prose-body > p,
+  .editorial-prose-body > div > p {
+    max-width: var(--reading-measure);
+  }
+
+  .prose-slide {
+    font-size: var(--reading-slide-size);
+    line-height: var(--reading-slide-leading);
+  }
+}
+
 /* Off-screen measurement pass before window.print() to compute exact auto-fit scale per slide */
 body.preparing-print-slides .presenter-print-deck {
   display: block !important;
@@ -621,16 +737,73 @@ body.preparing-print-slides .print-slide-body img {
   margin-right: auto;
 }
 
+/* Progressive Blur-Up Loading Effect for Optimized WebP Images */
+.webp-lqip-backdrop {
+  filter: blur(18px);
+  transform: scale(1.08);
+  will-change: opacity;
+}
+
+img.webp-blur-up {
+  will-change: filter, transform, opacity;
+  transition:
+    filter 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 360ms ease-out;
+}
+
+img.webp-blur-up[data-blur-up="loading"] {
+  filter: blur(14px);
+  transform: scale(1.04);
+  opacity: 0.82;
+}
+
+img.webp-blur-up[data-blur-up="loaded"] {
+  filter: blur(0);
+  transform: scale(1);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .webp-lqip-backdrop,
+  img.webp-blur-up {
+    transition: none !important;
+  }
+
+  img.webp-blur-up[data-blur-up="loading"] {
+    filter: blur(6px);
+    transform: none;
+  }
+}
+
+/* Print-only running 'Course Page' footer (hidden on screen) */
+.print-course-page-footer {
+  display: none;
+}
+
 /* Default Document Print Page Setup (LectureNotesView physical printouts) */
 @page {
   size: auto;
-  margin: 0.55in 0.6in;
+  margin: 0.55in 0.6in 0.72in;
+
+  @bottom-right {
+    content: "Page " counter(page) " of " counter(pages);
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 7.5pt;
+    color: #64748b;
+    vertical-align: top;
+    padding-top: 4pt;
+  }
 }
 
 /* Dedicated Landscape Page Setup for Presenter Mode / Print-to-PDF Slide Decks */
 @page presenter-landscape {
   size: landscape;
   margin: 0.35in;
+
+  @bottom-right {
+    content: none;
+  }
 }
 
 @media print {
@@ -760,21 +933,40 @@ body.preparing-print-slides .print-slide-body img {
    * Presenter Mode / Print-to-PDF slide exports remain untouched.
    * -------------------------------------------------------------------------- */
 
-  /* Hide app chrome, sidebars, navigation bars, toolbars, modals, and interactive buttons */
+  /* Hide app chrome, sidebars, navigation components, toolbars, modals, and interactive simulation buttons/controls */
   body:not(.printing-slides):not(.presenter-mode-active) .print-hide,
+  body:not(.printing-slides):not(.presenter-mode-active) [data-print-hide="true"],
+  body:not(.printing-slides):not(.presenter-mode-active) .simulation-controls,
   body:not(.printing-slides):not(.presenter-mode-active) .skip-link,
   body:not(.printing-slides):not(.presenter-mode-active) header,
   body:not(.printing-slides):not(.presenter-mode-active) nav,
   body:not(.printing-slides):not(.presenter-mode-active) aside:not(.print-preserve-notes),
-  body:not(.printing-slides):not(.presenter-mode-active) footer,
+  body:not(.printing-slides):not(.presenter-mode-active) footer:not(.print-course-page-footer),
   body:not(.printing-slides):not(.presenter-mode-active) [role="tablist"],
+  body:not(.printing-slides):not(.presenter-mode-active) [role="toolbar"],
   body:not(.printing-slides):not(.presenter-mode-active) [role="tooltip"],
   body:not(.printing-slides):not(.presenter-mode-active) [role="dialog"],
+  body:not(.printing-slides):not(.presenter-mode-active) [role="slider"],
+  body:not(.printing-slides):not(.presenter-mode-active) [role="switch"],
+  body:not(.printing-slides):not(.presenter-mode-active) [role="spinbutton"],
+  body:not(.printing-slides):not(.presenter-mode-active) [role="radiogroup"],
+  body:not(.printing-slides):not(.presenter-mode-active) [role="button"]:not(.print-preserve-heading):not(.print-inline-term),
   body:not(.printing-slides):not(.presenter-mode-active) input,
   body:not(.printing-slides):not(.presenter-mode-active) select,
   body:not(.printing-slides):not(.presenter-mode-active) textarea,
-  body:not(.printing-slides):not(.presenter-mode-active) button:not(.print-preserve-heading):not(.print-inline-term) {
+  body:not(.printing-slides):not(.presenter-mode-active) button:not(.print-preserve-heading):not(.print-inline-term),
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable [role="group"] button,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable button:not(.print-preserve-heading):not(.print-inline-term),
+  body:not(.printing-slides):not(.presenter-mode-active) .webp-lqip-backdrop {
     display: none !important;
+  }
+
+  /* Ensure progressive blur-up WebP images print at full sharpness with zero blur or backdrop */
+  body:not(.printing-slides):not(.presenter-mode-active) img.webp-blur-up {
+    filter: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+    background-image: none !important;
   }
 
   /* Preserve semantic headings and inline glossary words rendered as <button> */
@@ -792,7 +984,8 @@ body.preparing-print-slides .print-slide-body img {
     page-break-after: avoid;
   }
 
-  body:not(.printing-slides):not(.presenter-mode-active) .print-inline-term {
+  body:not(.printing-slides):not(.presenter-mode-active) .print-inline-term,
+  body:not(.printing-slides):not(.presenter-mode-active) .glossary-md-term {
     display: inline !important;
     padding: 0 !important;
     margin: 0 !important;
@@ -834,8 +1027,14 @@ body.preparing-print-slides .print-slide-body img {
   }
 
   body:not(.printing-slides):not(.presenter-mode-active) .sticky,
-  body:not(.printing-slides):not(.presenter-mode-active) .fixed {
+  body:not(.printing-slides):not(.presenter-mode-active) .fixed:not(.print-course-page-footer) {
     position: static !important;
+  }
+
+  /* Reserve bottom clearance above the running 'Course Page' print footer & progress bar */
+  body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet,
+  body:not(.printing-slides):not(.presenter-mode-active) .lecture-notes-printable {
+    padding-bottom: 38pt !important;
   }
 
   /* Crisp, readable physical print typography for LectureNotesView */
@@ -1011,6 +1210,334 @@ body.preparing-print-slides .print-slide-body img {
 
   html.dark body:not(.printing-slides):not(.presenter-mode-active) .app-module-sheet a {
     color: #1d4ed8 !important;
+  }
+
+  /* Crisp light-paper vector ink for TikZ slide diagrams when printing from Dark Mode */
+  html.dark .beamer-tikz-svg .dark\:stroke-slate-100 { stroke: #0f172a !important; }
+  html.dark .beamer-tikz-svg .dark\:stroke-slate-300 { stroke: #334155 !important; }
+  html.dark .beamer-tikz-svg .dark\:stroke-slate-400 { stroke: #64748b !important; }
+  html.dark .beamer-tikz-svg .dark\:stroke-slate-600 { stroke: #cbd5e1 !important; }
+  html.dark .beamer-tikz-svg .dark\:stroke-blue-400 { stroke: #1d4ed8 !important; }
+  html.dark .beamer-tikz-svg .dark\:stroke-rose-400 { stroke: #be123c !important; }
+  html.dark .beamer-tikz-svg .dark\:stroke-emerald-400 { stroke: #047857 !important; }
+  html.dark .beamer-tikz-svg .dark\:stroke-amber-400 { stroke: #b45309 !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-slate-100 { fill: #0f172a !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-slate-300 { fill: #334155 !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-slate-400 { fill: #64748b !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-slate-900 { fill: #ffffff !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-slate-800\/80 { fill: #f8fafc !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-blue-400 { fill: #1d4ed8 !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-blue-950\/70 { fill: #dbeafe !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-rose-400 { fill: #be123c !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-rose-950\/65 { fill: #ffe4e6 !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-emerald-400 { fill: #047857 !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-emerald-950\/65 { fill: #d1fae5 !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-amber-400 { fill: #b45309 !important; }
+  html.dark .beamer-tikz-svg .dark\:fill-amber-950\/60 { fill: #fef3c7 !important; }
+
+  /* Print-specific CSS keyframe animations for the 'Course Page' material coverage progress bar */
+  @keyframes printCourseProgressReachReveal {
+    0% {
+      transform: scaleX(0);
+      opacity: 0.45;
+    }
+    100% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes printCourseProgressReveal {
+    0% {
+      transform: scaleX(0);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes printCourseProgressSheen {
+    0% {
+      transform: translateX(-100%);
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+  }
+
+  /* Running 'Course Page' Footer repeated at the bottom of each physical print page */
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-page-footer {
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    gap: 3.5pt;
+    padding: 4.5pt 0 2pt !important;
+    border-top: 0.75pt solid #cbd5e1 !important;
+    background: #ffffff !important;
+    color: #475569 !important;
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    font-size: 7.75pt !important;
+    line-height: 1.25 !important;
+    z-index: 9999;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7pt !important;
+    width: 100% !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-label {
+    font-size: 6.75pt !important;
+    font-weight: 600 !important;
+    color: #334155 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-track {
+    position: relative !important;
+    flex: 1 1 auto !important;
+    height: 4pt !important;
+    border-radius: 999px !important;
+    border: 0.5pt solid #cbd5e1 !important;
+    background-color: #f1f5f9 !important;
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent calc(8.3333% - 0.5pt),
+      rgba(148, 163, 184, 0.55) calc(8.3333% - 0.5pt),
+      rgba(148, 163, 184, 0.55) 8.3333%
+    ) !important;
+    overflow: hidden !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-reach {
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    width: var(--print-syllabus-reach, 8.3%) !important;
+    background-color: #dbeafe !important;
+    transform-origin: left center !important;
+    animation: printCourseProgressReachReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-fill {
+    position: absolute !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    left: var(--print-doc-offset, 0%) !important;
+    width: var(--print-doc-coverage, 8.3%) !important;
+    min-width: 6pt !important;
+    border-radius: 999px !important;
+    background-color: #1d4ed8 !important;
+    transform-origin: left center !important;
+    animation: printCourseProgressReveal 650ms cubic-bezier(0.16, 1, 0.3, 1) both !important;
+    overflow: hidden !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-fill::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.55) 50%,
+      transparent 100%
+    ) !important;
+    animation: printCourseProgressSheen 750ms cubic-bezier(0.16, 1, 0.3, 1) 180ms 1 forwards !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-value {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 6.75pt !important;
+    font-weight: 600 !important;
+    color: #1e3a8a !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-page-footer-row {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 12pt !important;
+    width: 100% !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-page-footer-brand {
+    font-weight: 600;
+    color: #0f172a !important;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-page-footer-brand::before {
+    content: "Course Page · ";
+    font-weight: 700;
+    color: #1e3a8a !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-page-footer-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 5pt;
+    min-width: 0;
+    overflow: hidden;
+    text-align: right;
+    color: #475569 !important;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-page-footer-page {
+    font-weight: 500;
+    color: #334155 !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 46%;
+  }
+
+  body:not(.printing-slides):not(.presenter-mode-active) .print-course-page-footer-url {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    font-size: 7pt !important;
+    color: #64748b !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .print-course-page-footer {
+    background-color: #ffffff !important;
+    border-top-color: #cbd5e1 !important;
+    color: #475569 !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-label {
+    color: #334155 !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-track {
+    background-color: #f1f5f9 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-reach {
+    background-color: #dbeafe !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-fill {
+    background-color: #1d4ed8 !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-value {
+    color: #1e3a8a !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .print-course-page-footer-brand {
+    color: #0f172a !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .print-course-page-footer-page {
+    color: #334155 !important;
+  }
+
+  html.dark body:not(.printing-slides):not(.presenter-mode-active) .print-course-page-footer-url {
+    color: #64748b !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-reach,
+    body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-fill,
+    body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-fill::after {
+      animation: none !important;
+      transform: scaleX(1) !important;
+      opacity: 1 !important;
+    }
+
+    body:not(.printing-slides):not(.presenter-mode-active) .print-course-progress-fill::after {
+      display: none !important;
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+   * 3. PRINTABLE FORMULA CHEAT SHEET RULES (body.printing-formula-sheet)
+   * Keeps vector KaTeX formulas crisp in 2-col or 1-col exam-ready layout.
+   * -------------------------------------------------------------------------- */
+  body.printing-formula-sheet .exam-workbench-chrome {
+    display: none !important;
+  }
+
+  body.printing-formula-sheet .formula-cheat-sheet-printable {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 0 38pt !important;
+    color: #0f172a !important;
+    background: #ffffff !important;
+  }
+
+  body.printing-formula-sheet .formula-cheat-sheet-printable h2 {
+    font-size: 13pt !important;
+    line-height: 1.2 !important;
+    color: #0f172a !important;
+  }
+
+  body.printing-formula-sheet .formula-cheat-sheet-printable h3 {
+    font-size: 9.5pt !important;
+    color: #1e3a8a !important;
+    border-bottom-color: #cbd5e1 !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  body.printing-formula-sheet .formula-sheet-2col .formula-sheet-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8pt !important;
+  }
+
+  body.printing-formula-sheet .formula-sheet-1col .formula-sheet-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 8pt !important;
+  }
+
+  body.printing-formula-sheet .formula-sheet-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    padding: 7pt 9pt !important;
+    border: 0.75pt solid #cbd5e1 !important;
+    border-radius: 6pt !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 8.5pt !important;
+    line-height: 1.38 !important;
+  }
+
+  body.printing-formula-sheet .formula-sheet-card .katex-display {
+    margin: 2pt 0 !important;
+    overflow: visible !important;
   }
 }
 

@@ -439,6 +439,11 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
       kind: "beamer-frame",
       sectionTag: "Section 3 · Bidding Incentives",
       title: "Second-Price Auction: Bid Your Value",
+      revealStages: [
+        { label: "True Value Anchor", hint: "Show why truthful bidding bᵢ = vᵢ = 100 wins whenever profitable" },
+        { label: "Underbidding Risk", hint: "Reveal the amber zone where bidding 70 misses a profitable win at rival bid 80" },
+        { label: "Overbidding Danger", hint: "Reveal the crimson zone where bidding 120 wins at a loss when rival bids 110" },
+      ],
       blocks: [
         {
           kind: "block",
@@ -477,6 +482,12 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
               },
             },
           ],
+        },
+        {
+          kind: "tikz-diagram",
+          diagramId: "second-price-regions",
+          compact: true,
+          caption: "Deviating below vᵢ = 100 sacrifices profitable wins; deviating above vᵢ risks winning at a negative surplus.",
         },
       ],
       speakerNotes: {
@@ -585,8 +596,9 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
       sectionTag: "Section 3 · Bidding Incentives",
       title: "First-Price Auction: The Bid-Shading Trade-off",
       revealStages: [
-        { label: "Bid Higher vs. Bid Lower", hint: "Compare winning probability against conditional surplus" },
-        { label: "Bid Shading Rule", hint: "Explain why full-value bidding leaves zero surplus upon winning" },
+        { label: "Margin vs. Win Probability", hint: "Compare conditional margin (vᵢ − b) against rising win probability P(win | b)" },
+        { label: "Expected Surplus Curve", hint: "Multiply margin by win probability to trace expected surplus E[π(b)]" },
+        { label: "Optimal Bid Shade b*", hint: "Reveal the optimal shaded bid b* < vᵢ and the Bid Shading rule" },
       ],
       blocks: [
         {
@@ -603,8 +615,6 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
                 ],
               },
             },
-          ],
-          right: [
             {
               kind: "block",
               title: "Bid Lower",
@@ -616,16 +626,23 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
                 ],
               },
             },
+            {
+              kind: "block",
+              title: "Bid Shading",
+              tone: "alert",
+              paragraphs: [
+                "A bidder normally submits less than its value because bidding the full value leaves no surplus when it wins.",
+              ],
+              revealAtStep: 2,
+            },
           ],
-        },
-        {
-          kind: "block",
-          title: "Bid Shading",
-          tone: "alert",
-          paragraphs: [
-            "A bidder normally submits less than its value because bidding the full value leaves no surplus when it wins.",
+          right: [
+            {
+              kind: "tikz-diagram",
+              diagramId: "first-price-shading",
+              caption: "Expected surplus E[π(b)] = (vᵢ − b)·P(win) peaks strictly below true value vᵢ, creating an optimal bid shade.",
+            },
           ],
-          revealAtStep: 1,
         },
       ],
       speakerNotes: {

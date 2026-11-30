@@ -8,7 +8,13 @@
   <meta property="og:title" content="Strategic Thinking: Game Theory for Business Strategy" />
   <meta property="og:description" content="Executive education platform covering 10 core modules plus a Capstone Course Synthesis on applied game theory in business strategy, pricing, auctions, bargaining, and asymmetric information." />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231E3A8A'/%3E%3Cpath d='M16 44L32 18L48 44' fill='none' stroke='%23FBF9F5' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='18' r='4.5' fill='%2334D399'/%3E%3Ccircle cx='16' cy='44' r='4' fill='%23FBF9F5'/%3E%3Ccircle cx='48' cy='44' r='4' fill='%23FBF9F5'/%3E%3Cline x1='22' y1='35' x2='42' y2='35' stroke='%2393C5FD' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#1E3A8A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="GameTheory" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -24,6 +30,21 @@
         } else {
           document.documentElement.classList.remove("dark");
           document.documentElement.style.colorScheme = "light";
+        }
+        var rawRead = localStorage.getItem("stgt_reading_prefs_v1");
+        if (rawRead) {
+          var prefs = JSON.parse(rawRead);
+          if (prefs && typeof prefs === "object") {
+            if (prefs.fontScale === "compact" || prefs.fontScale === "standard" || prefs.fontScale === "comfortable") {
+              document.documentElement.dataset.readingScale = prefs.fontScale;
+            }
+            if (prefs.lineSpacing === "standard" || prefs.lineSpacing === "relaxed") {
+              document.documentElement.dataset.readingLeading = prefs.lineSpacing;
+            }
+            if (prefs.measure === "focused" || prefs.measure === "wide") {
+              document.documentElement.dataset.readingMeasure = prefs.measure;
+            }
+          }
         }
       } catch (e) {}
     })();

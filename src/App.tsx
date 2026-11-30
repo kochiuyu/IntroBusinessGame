@@ -41,6 +41,24 @@ import {
   type ProgressSnapshotData,
 } from "./utils/progressBackup";
 import type { ProgressRestoreMode } from "./components/ProgressBackupModal";
+import { PWAInstallButton, OfflineIndicator } from "./components/PWAInstallControls";
+import { ReadingErgonomicsControl } from "./components/ReadingErgonomicsControl";
+import { KeyboardShortcutsModal } from "./components/KeyboardShortcutsModal";
+import {
+  applyReadingPreferencesToDom,
+  DEFAULT_READING_PREFERENCES,
+  readFlashcardProgress,
+  readReadingPreferences,
+  writeFlashcardProgress,
+  writeReadingPreferences,
+  type FlashcardProgressRecord,
+  type ReadingPreferences,
+} from "./utils/studyToolsStorage";
+import {
+  GlossaryDictionaryProvider,
+  useGlossaryDictionary,
+} from "./contexts/GlossaryDictionaryContext";
+import { GlossaryDictionaryOverlay } from "./components/GlossaryDictionaryOverlay";
 
 // Deferred view, simulator, and modal chunks — keeps initial GitHub Pages Overview fast
 const LectureNotesView = lazy(() =>
@@ -97,6 +115,76 @@ const PresenterModeModal = lazy(() =>
 const ProgressBackupModal = lazy(() =>
   import("./components/ProgressBackupModal").then((m) => ({ default: m.ProgressBackupModal }))
 );
+
+const SidebarGlossaryTrigger: React.FC<{ onBeforeOpen?: () => void }> = ({ onBeforeOpen }) => {
+  const glossary = useGlossaryDictionary();
+  if (!glossary) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onBeforeOpen?.();
+        glossary.openDictionary();
+      }}
+      className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:border-blue-300 dark:hover:border-blue-700/80 text-left text-xs text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+      aria-label="Open interactive glossary and term dictionary (G)"
+      aria-haspopup="dialog"
+    >
+      <span className="flex items-center gap-2 truncate">
+        <svg
+          className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          strokeWidth={2}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          <path d="M8 7h6" />
+          <path d="M8 11h8" />
+        </svg>
+        <span className="truncate font-medium">Term Dictionary</span>
+      </span>
+      <kbd className="font-mono text-[10.5px] text-slate-500 dark:text-slate-400 bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-1.5 py-0.5 rounded shrink-0">
+        G
+      </kbd>
+    </button>
+  );
+};
+
+const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) => {
+  const glossary = useGlossaryDictionary();
+  useEffect(() => {
+    if (!glossary) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (disabled) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key.toLowerCase() === "g") {
+        e.preventDefault();
+        if (glossary.isOpen) {
+          glossary.closeOverlay();
+        } else {
+          glossary.openDictionary();
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [disabled, glossary]);
+  return null;
+};
 
 // --- Clean Inline Lucide Icons ---
     const Icon = ({ name, className = "w-5 h-5", ...props }) => {
@@ -192,8 +280,8 @@ const ProgressBackupModal = lazy(() =>
       markdownPath: "./recaps/week00-recap.md",
       academicTakeaway: "Make better decisions when other decision-makers are thinking too: diagnose the problem, define the players and payoffs, and choose the representation that matches reality.",
       chineseTakeaway: "當其他決策者也在深謀遠慮時，做出更優決策：先診斷策略問題，釐清參與者與回報，再選用符合真實時序與資訊結構的博弈模型。",
-      readTime: "14 Core Slides + 6 Supplementary",
-      intro: "Class 1 establishes the guiding mental model and 5-Step Strategic Diagnosis Framework applied across the entire executive course (Classes 2–11 core modules plus Class 12 Course Conclusion & Executive Synthesis) in the exact unified web-notes and presentation format. Across four core sections—Strategic Mindset, The Diagnostic Framework, Course Roadmap & Standards, and Consolidate—students learn what game theory is and is not, match matrices vs. trees to timing, review the 40/20/40 assessment and AI policy, and access 6 shared Optional Supplementary slides.",
+      readTime: "10 min read • Expanded MBA Foundations",
+      intro: "Class 1 establishes the guiding mental model and 5-Step Strategic Diagnosis Framework applied across the entire executive course (Classes 2–11 core modules plus Class 12 Course Conclusion & Executive Synthesis). Alongside core philosophy, matrix-vs.-tree timing rules, and course standards, this expanded study guide adds a worked 5-step quantitative diagnosis walkthrough (static NPV vs. sequential game tree), an ordinal-vs.-cardinal payoff audit guide, a common modeling pitfalls reference, and a 5-item diagnostic self-check.",
       sections: [
         {
           id: "w0-core-philosophy",
@@ -223,6 +311,15 @@ const ProgressBackupModal = lazy(() =>
           comparison: [
             { form: "Payoff Matrix (Normal Form)", use: "Simultaneous moves: players act without knowing rivals' current choices (e.g. price competition, ad budgets, AI capex). Formalized in Class 2." },
             { form: "Game Tree (Extensive Form)", use: "Sequential moves: decisions occur in order, and later movers observe earlier actions (e.g. market entry, product launches, preemptive capacity). Formalized in Class 3." }
+          ]
+        },
+        {
+          id: "w0-payoff-audit",
+          title: "Worked NPV vs. Game-Tree Diagnosis & Payoff Audit",
+          chineseTitle: "淨現值與博弈樹對照演練及報酬審計",
+          content: [
+            "Static DCF Trap: A regional coffee chain sees +$4M NPV from a unilateral price cut assuming the rival holds price—yet once modeled sequentially, the rival's rational match drops profit to -$3M, requiring an unrealistic >42.9% passivity belief just to break even.",
+            "Ordinal vs. Cardinal Discipline: Pure-strategy dominance and backward induction require only ordinal rankings, whereas mixed strategies, commitment costs K, repeated-game discount thresholds δ*, and bargaining splits require cardinal cash-flow payoffs."
           ]
         }
       ]
@@ -1086,15 +1183,15 @@ const ProgressBackupModal = lazy(() =>
       markdownPath: "./recaps/week11-recap.md",
       academicTakeaway: "Diagnose the strategic architecture before selecting the model—and audit how every remedy shifts secondary incentives.",
       chineseTakeaway: "先精準診斷局勢的時序、重複度與資訊結構，再挑選對應模型；並始終檢驗方案是否引發次生激勵扭曲。",
-      readTime: "16 Core Slides + 8 Supplementary",
-      intro: "Class 12 concludes Strategic Thinking in the exact unified web-notes and presentation architecture of Classes 2–11. Across four core sections—The Three-Phase Architecture (Map, Shape, Design), the Five-Gate Master Diagnostic Framework & Second-Order Incentive Audit, Multi-Stage Capstone Integration, and Course Consolidation—executives unify Classes 2–11 into one operational playbook, supported by 8 shared Optional Supplementary slides assembling the complete 10-class formula ledger, cross-model bridges, recurring strategic errors, and master key terms.",
+      readTime: "12 min read • Expanded Capstone Synthesis",
+      intro: "Class 12 unifies Classes 1–11 into a single boardroom operating system. Alongside the Three-Phase Architecture (Map, Shape, Design) and the Five-Gate Master Diagnostic Checklist, this expanded synthesis recap includes a complete 12-class formula and assumption-reversal ledger, a worked multi-stage Enterprise AI Capstone (integrating Spence SLA signalling, repeated-game collusion thresholds, and buyer moral-hazard deductibles), a PARTS Value-Net redesign guide, and an open-book exam execution playbook.",
       sections: [
         {
           id: "w11-three-phases",
-          title: "The Three-Phase Executive Architecture (Classes 2–11)",
-          chineseTitle: "三大階段全局架構（第2至11課）",
+          title: "The Three-Phase Executive Architecture (Classes 1–12)",
+          chineseTitle: "三大階段全局架構（第1至12課）",
           content: [
-            "Phase I — Map the Game (Classes 2–4): Identify players, actions, payoffs, timing, dominant strategies, IESDS, Cournot vs. Bertrand oligopoly, and backward induction.",
+            "Phase I — Map the Game (Classes 1–4): Diagnose players, timing, and payoffs; solve dominant strategies, sequential backward induction, IESDS, Nash equilibria, and Cournot vs. Bertrand oligopoly.",
             "Phase II — Shape Behavior (Classes 5–7): Deploy Indifference-principle mixing when pure strategies cycle, irreversible sunk capital K to establish credible threats, and discount-factor cooperation with calibrated forgiveness.",
             "Phase III — Design Deals & Information (Classes 8–11): Select optimal auction formats, Myerson reserves, and SMRA rules; negotiate net cooperative surplus via BATNA and Rubinstein patience; solve hidden types (Adverse Selection) and hidden actions (Moral Hazard)."
           ]
@@ -1105,10 +1202,19 @@ const ProgressBackupModal = lazy(() =>
           chineseTitle: "五道關卡實戰模型診斷樹",
           content: [
             "1. Timing: Are choices simultaneous (Normal Form Matrix) or observed in sequence (Extensive Form Tree)?",
-            "2. Horizon: Is the encounter one-shot or ongoing with future retaliation power (Discount Factor delta)?",
+            "2. Horizon: Is the encounter one-shot or ongoing with future retaliation power (Discount Factor δ)?",
             "3. Stability: Does IESDS or pure Nash settle the game, or do cyclic best responses require Indifference randomization?",
             "4. Allocation vs. Split: Are multiple rivals bidding via auction rules (FPA, Vickrey, GSP, SMRA) or are two parties dividing bilateral surplus (Nash / Rubinstein)?",
             "5. Information: Do parties share key facts, or is type hidden before signing (Signalling/Screening) vs. effort hidden after signing (Monitoring/Output Pay)?"
+          ]
+        },
+        {
+          id: "w11-reversal-exam",
+          title: "Assumption-Reversal Ledger & Open-Book Exam Playbook",
+          chineseTitle: "假設反轉總表與開卷考試執行手冊",
+          content: [
+            "Every Strategic Conclusion Has a Flip Condition: Capacity ceilings break Bertrand; detection lags raise δ* from 1/3 to √(1/3); risk aversion breaks Revenue Equivalence; cash burn collapses Rubinstein share; zero-deductible warranties invite buyer carelessness.",
+            "Exam Execution Cadence: Run the 60-second Five-Gate triage first, derive the equilibrium with algebraic verification checks (indifference check, IC bounds, net-of-K check), and close every answer with a one-sentence executive recommendation plus its binding boundary condition."
           ]
         }
       ]
@@ -1147,14 +1253,14 @@ const ProgressBackupModal = lazy(() =>
           "Course Roadmap & Active Mastery: Build matrices and trees yourself, stress-test one assumption to find boundary conditions, and follow Approach 1 independent reasoning standards."
         ],
         caseAnalysis: {
-          title: "Executive Strategic Diagnosis: Launching in a Duopoly",
-          subtitle: "Applying the 5-Step Diagnosis Framework to Market Positioning",
-          scenario: "You are the Chief Strategy Officer of a mid-sized enterprise software provider. A well-capitalized incumbent dominates the high-end enterprise segment with high switching costs, while a venture-backed startup is aggressively discounting in the SMB market. You must allocate $20M in R&D and go-to-market capital. Using Class 1's 5-Step Strategic Diagnosis Framework, map the players, timing, and payoffs before committing resources.",
-          prompt: "How does framing this strategic problem as an interactive game alter your capital allocation compared to an isolated SWOT or financial DCF analysis?",
+          title: "Executive Strategic Diagnosis: Allocating $20M R&D in a Software Duopoly",
+          subtitle: "3-Part MBA Exam Problem • 5-Step Diagnosis Framework, Static DCF Trap & Break-Even Beliefs",
+          scenario: "You are the Chief Strategy Officer of a mid-sized enterprise software provider allocating $20M in R&D and go-to-market capital across three mutually exclusive tracks: (1) Attack Enterprise against a well-capitalized incumbent (standalone DCF = +$14M NPV if incumbent accommodates, but −$8M NPV if incumbent launches a defensive bundle; incumbent nets $50M by retaliating vs. $32M by accommodating), (2) Race SMB against a venture-backed discounter (+$9M NPV if startup holds price, −$5M NPV if startup matches; startup prefers matching at −$2M vs. −$6M), or (3) Differentiate into Mid-Market Workflow Automation (+$11M NPV uncontested; neither rival pivots because a $15M re-architecture would lower incumbent profit to $42M < $50M and startup profit to $3M < $6M).",
+          prompt: "Part A — Model Diagnosis: Apply the 5-Step Strategic Diagnosis Framework to identify why a sequential game tree (not an isolated DCF or simultaneous matrix) governs this $20M capital decision.\nPart B — Quantitative Equilibrium Calculation: Compute each rival's rational response and solve for the minimum belief probability p* of incumbent passivity required to prefer Attack Enterprise over Mid-Market Workflow.\nPart C — Sensitivity & Boundary-Condition Audit: Identify the exact structural or regulatory shock that would reverse your capital allocation recommendation.",
           solution: {
-            equilibrium: "Diagnosis Outcome: Differentiate into Mid-Market Workflow Automation",
-            breakdown: "A traditional DCF assumes pricing power remains static. Game-theoretic diagnosis shows that attacking the incumbent triggers a retaliatory bundle (incumbent's dominant response), while racing the startup to the bottom leads to a Bertrand price war trap. The stable niche is mid-market integration where neither rival possesses a dominant response to match.",
-            managerialTakeaway: "Do not evaluate capital investments in a vacuum. Always backward induct the rival's best response to your entry."
+            equilibrium: "Optimal Allocation: Mid-Market Workflow Automation (+$11M NPV). Attacking Enterprise requires an unrealistic p* ≥ 19/22 ≈ 86.4% probability of incumbent passivity (rational p = 0%).",
+            breakdown: "Part A (5-Step Diagnosis): Decision = allocate $20M across three tracks; Players = Your Firm, Enterprise Incumbent, SMB Startup; Structure = sequential (rivals observe your public launch and R&D roadmap before responding); Representation = Extensive-Form Game Tree.\nPart B (Quantitative Proof): Static DCF naively ranks Attack Enterprise (+$14M) > Mid-Market (+$11M) > SMB (+$9M). Solving rival nodes backward: Incumbent strictly prefers Retaliate ($50M > $32M), collapsing Attack Enterprise to −$8M; Startup strictly prefers Match (−$2M > −$6M), collapsing Race SMB to −$5M; neither rival profitably enters Mid-Market ($42M < $50M; $3M < $6M), preserving +$11M. Break-even passivity belief p* solves 14p + (−8)(1 − p) ≥ 11 ⟹ 22p ≥ 19 ⟹ p* = 19/22 ≈ 86.4%. Because rational passivity is 0% ≪ 86.4%, Mid-Market strictly dominates.\nPart C (Boundary Condition): The recommendation reverses only if antitrust anti-bundling enforcement or open-API data portability cuts the incumbent's retaliation payoff below accommodation ($32M), or raises your post-retaliation enterprise NPV above +$11M.",
+            managerialTakeaway: "Static DCF treats rivals as passive scenery. Always fold rival best responses backward into your cash-flow forecast, and quantify the break-even belief p* to expose hidden wishful thinking."
           }
         }
       },
@@ -1201,11 +1307,11 @@ const ProgressBackupModal = lazy(() =>
               [["$4.5B", "$2.0B"], ["$2.5B", "$2.5B"]]
             ]
           },
-          prompt: "As the Chief Strategy Officer, explain why both beverage giants inevitably spend billions on ads despite mutual recognition that both would be wealthier with a restrained ad budget. What mechanism can credibly de-escalate this race?",
+          prompt: "Part A — Model Diagnosis: Classify this annual advertising interaction by timing, information structure, and game archetype.\nPart B — Quantitative Equilibrium Calculation: Derive both firms' best-response functions, prove strict dominance, and calculate the exact annual industry profit destroyed relative to mutual restraint.\nPart C — Sensitivity & Boundary-Condition Audit: Calculate the minimum media-cost surge or advertising surcharge Δc above $2.5B on the Blitz tier that flips (Normal, Normal) into a self-enforcing Nash equilibrium.",
           solution: {
-            equilibrium: "Nash Equilibrium in Strictly Dominant Strategies: [Aggressive Blitz, Aggressive Blitz]",
-            breakdown: "Regardless of whether Pepsi chooses Normal or Aggressive spend, Coca-Cola's strictly dominant move is Aggressive ($4.5B > $4.0B if Pepsi is Normal; $2.5B > $2.0B if Pepsi is Aggressive). Symmetric logic applies to Pepsi. Individual rationality forces both into the lower right quadrant ($2.5B, $2.5B), destroying $3.0B in cumulative industry surplus compared to the cooperative outcome ($4.0B, $4.0B).",
-            managerialTakeaway: "To escape this trap, leading brands pivot from raw advertising share of voice to non-price competition: proprietary distribution exclusivity (fountain dispenser contracts at restaurant chains), high-barrier SKU innovations (RTD coffee, electrolyte water), and tacit territorial specialization."
+            equilibrium: "Unique Nash Equilibrium in Strictly Dominant Strategies: [Aggressive Blitz, Aggressive Blitz] = ($2.5B, $2.5B); $3.0B/yr joint profit destroyed. Reversal threshold: Δc > $0.5B (Blitz spend > $3.0B).",
+            breakdown: "Part A (Diagnosis): One-shot simultaneous 2×2 game (ad upfronts are locked before observing rival campaigns) displaying a symmetric Prisoner's Dilemma ranking: T ($4.5B) > R ($4.0B) > P ($2.5B) > S ($2.0B).\nPart B (Best Responses & Surplus Loss): Hold Pepsi fixed: if Pepsi plays Normal, Coke compares $4.5B (Blitz) > $4.0B (Normal) → BR = Blitz; if Pepsi plays Blitz, Coke compares $2.5B (Blitz) > $2.0B (Normal) → BR = Blitz. By symmetry, Blitz is strictly dominant for both firms, yielding ($2.5B, $2.5B). Joint profit falls from $4.0B + $4.0B = $8.0B to $2.5B + $2.5B = $5.0B, destroying exactly $3.0B in annual industry surplus.\nPart C (Sensitivity Threshold): If media inflation or an ad-spend tax adds cost Δc to the Blitz strategy, unilateral Blitz yields $4.5B − Δc and mutual Blitz yields $2.5B − Δc. Normal beats Blitz against Normal when $4.0B > $4.5B − Δc ⟹ Δc > $0.5B, and beats Blitz against Blitz when $2.0B > $2.5B − Δc ⟹ Δc > $0.5B. Thus any incremental Blitz cost above $0.5B (pushing Blitz spend past $3.0B) flips Normal into a strictly dominant strategy.",
+            managerialTakeaway: "In mature duopolies, pure share-of-voice ad arms races are negative-sum. Leading brands escape by shifting spend toward market-expanding SKU innovation, exclusive foodservice contracts, or repeated-horizon restraint."
           }
         }
       },
@@ -1245,11 +1351,11 @@ const ProgressBackupModal = lazy(() =>
           subtitle: "Analyzing Strategic Inertia & Sunk Asset Attachment",
           scenario: "In the early 2000s, Netflix launched unlimited DVD mail subscriptions with no late fees. Blockbuster generated over $800M annually (nearly 16% of total revenue) from retail late fees. Netflix moved first by introducing a subscription model. Blockbuster faced a sequential choice at its decision node: (1) Ignore/Dismiss Netflix as a niche mailing service, (2) Launch a competing online subscription and eliminate in-store late fees (Blockbuster Total Access), cannibalizing its own high-margin core profit engine.",
           treeDescription: "Node 1 (Netflix): [Launch Mail Subscription]. Node 2 (Blockbuster): [Cannibalize Core & Eliminate Late Fees] vs. [Preserve In-Store Cash Flow]. Terminal Payoffs: If Blockbuster cannibalizes early: Blockbuster survives with $500M valuation, Netflix captured at $100M buyout. If Blockbuster delays and defends cash flow: Netflix scales network effects, Blockbuster enters Chapter 11 bankruptcy ($0M), Netflix dominates ($100B+ market cap).",
-          prompt: "Apply backward induction: Why did Blockbuster's rational short-term incentive to defend immediate EBITDA lead to its long-term strategic collapse? How did Netflix anticipate Blockbuster's dilemma?",
+          prompt: "Part A — Model Diagnosis: Map this rivalry as an extensive-form game tree and explain the difference between Blockbuster's complete contingent strategy and its observed action.\nPart B — Quantitative Equilibrium Calculation: Solve the tree via backward induction under long-term shareholder payoffs ($500M vs. $0M), then calculate the critical management horizon weight w* if executives weigh long-term equity value ($500M) against preserving $400M in near-term franchisee/EBITDA late-fee bonuses.\nPart C — Sensitivity & Boundary-Condition Audit: Identify the governance restructuring or M&A move that would have reversed Blockbuster's optimal response at Node 2.",
           solution: {
-            equilibrium: "Subgame-Perfect Dynamic: Delayed Response Due to Incumbent Sunk-Cost Asymmetry",
-            breakdown: "Reed Hastings anticipated that Blockbuster's executive compensation and franchise store owners would treat retail store infrastructure as an un-abandonable asset. By pricing subscriptions below the replacement cost of retail distribution and abolishing late fees, Netflix chose a vector that Blockbuster could not counter without destroying its immediate quarterly earnings.",
-            managerialTakeaway: "When entering against a dominant incumbent, design your business model so that the incumbent's optimal game-tree response requires them to destroy their most lucrative cash cow. Their internal governance and investor pressures will almost always induce strategic delay."
+            equilibrium: "Shareholder SPE: Blockbuster Cannibalizes ($500M > $0M). Actual Agency SPE: Blockbuster Delays whenever management weight w < w* = 0.80, enabling Netflix's $100B+ dominance.",
+            breakdown: "Part A (Sequential Structure): Node 1 (Netflix: Launch No-Late-Fee Subscription vs. Stay Out) → Node 2 (Blockbuster: Cannibalize Core vs. Defend Late Fees). A complete strategy for Blockbuster must specify its response even off the equilibrium path so Netflix can evaluate whether entry will be punished.\nPart B (Backward Induction & Agency Wedge): Under true shareholder NPV, at Node 2 Blockbuster compares Cannibalize ($500M) > Defend ($0M), which would cap Netflix at a $100M exit. However, because Blockbuster's executives and franchisees weighted near-term late-fee preservation ($400M over two bonus cycles) against long-term equity value ($500M) with horizon weight w, Blockbuster rationally chooses Cannibalize only if 500w > 400 ⟹ w > 400/500 = 0.80. With short-term governance (w < 0.80), Defend becomes Blockbuster's subgame-perfect choice at Node 2; anticipating this, Netflix launches and scales unchecked.\nPart C (Reversal Condition): Separating digital into an autonomous subsidiary with 5-year equity-only incentives (pushing w > 0.80), or acquiring Netflix for $50M in 2000 (locking in $500M − $50M = $450M net value > $0M), would have reversed Node 2 and foreclosed the disruptor.",
+            managerialTakeaway: "When attacking an entrenched leader, design your business model so the incumbent's rational defense requires destroying its highest-margin cash cow—agency friction and franchise politics will turn their threat to fight into non-credible delay."
           }
         }
       },
@@ -1311,11 +1417,11 @@ const ProgressBackupModal = lazy(() =>
               "[High, High] — Nash Equilibrium in Strictly Dominant Strategies ($4.0B, $4.0B): High Capacity is a strictly dominant strategy for both Airbus and Boeing ($10B > $8B; $4B > $2B). The commercial market becomes saturated with 160 aircraft, cutting profit in half and destroying $8.0B in cumulative industry surplus."
             ]
           ],
-          prompt: "As Senior Vice President of Strategic Planning at Airbus, explain why High Capacity is your strictly dominant strategy, and what contractual or signaling mechanisms could credibly prevent mutual overcapacity in global aerospace.",
+          prompt: "Part A — Model Diagnosis: Classify this wide-body build-rate game, verify whether IESDS solves it uniquely, and explain why strategic stability diverges from joint profit maximization.\nPart B — Quantitative Equilibrium Calculation: Solve for the unique Nash equilibrium, quantify total industry surplus destroyed, and compute the minimum repeated-game discount factor δ* needed to sustain (Moderate, Moderate).\nPart C — Sensitivity & Boundary-Condition Audit: Calculate the minimum overtime/engine-bottleneck surcharge ΔC on units 61–80 that eliminates the temptation to expand and restores Moderate Capacity in a one-shot game.",
           solution: {
-            equilibrium: "Nash Equilibrium in Strictly Dominant Strategies: [High Capacity, High Capacity] ($4.0B, $4.0B)",
-            breakdown: "Regardless of whether Boeing selects Moderate or High capacity, Airbus earns strictly higher profit with High ($10.0B > $8.0B if Boeing is Moderate; $4.0B > $2.0B if Boeing is High). High Capacity is strictly dominant for both firms. Individual rationality forces the duopoly into [High, High], destroying $8.0B in joint industry surplus compared to the collusive outcome ($8.0B, $8.0B).",
-            managerialTakeaway: "To escape destructive capacity flooding, leading aerospace duopolists utilize long-term customer purchase commitments with severe cancellation penalties, transparent multi-year order backlogs, and multi-sourced component bottlenecks (e.g. CFM International and Rolls-Royce jet engines) that act as natural capacity governors."
+            equilibrium: "Unique Pure-Strategy Nash Equilibrium (IESDS): [High Capacity, High Capacity] = ($4.0B, $4.0B); $8.0B surplus destroyed. Escape thresholds: repeated δ* = 1/3 ≈ 0.333 or one-shot surcharge ΔC > $2.0B.",
+            breakdown: "Part A (Diagnosis & IESDS): Simultaneous quantity/capacity game (strategic substitutes in Cournot framing). Moderate Capacity is strictly dominated by High Capacity for both players ($10.0B > $8.0B; $4.0B > $2.0B). Round 1 of IESDS eliminates Moderate for both firms, leaving a dominance-solvable unique Nash equilibrium at [High, High].\nPart B (Equilibrium & Dynamic Escape): Mutual High Capacity yields ($4.0B, $4.0B) = $8.0B total versus $16.0B at [Moderate, Moderate], destroying $8.0B in industry surplus. If firms compete repeatedly over delivery cycles, Grim Trigger sustains Moderate whenever δ ≥ (T − R)/(T − P) = (10 − 8)/(10 − 4) = 2/6 = 1/3 ≈ 0.333.\nPart C (One-Shot Cost Reversal): To make Moderate Capacity strictly dominant without repetition, an overtime or engine-allocation surcharge ΔC on the incremental 20-aircraft expansion must satisfy both 10 − ΔC < 8 and 4 − ΔC < 2 ⟹ ΔC > $2.0B. Shared Tier-1 engine bottlenecks (CFM, Rolls-Royce) and steep liquidated-damages clauses act as structural governors that push effective expansion cost above $2.0B.",
+            managerialTakeaway: "Capacity discipline fails when unilateral expansion is cheap. Aerospace duopolists preserve margins through multi-year non-cancellable order backlogs and shared upstream bottlenecks that raise marginal expansion costs above the unilateral temptation gain."
           }
         }
       },
@@ -1377,11 +1483,11 @@ const ProgressBackupModal = lazy(() =>
               "[Promote Wed, Prepare Wed] — Wednesday Defense Active (3, 2): The rival anticipates Wednesday promotion, capping chain payoff at 3 and rival payoff at 2."
             ]
           ],
-          prompt: "As Head of Strategic Marketing for the Coffee Chain, calculate your equilibrium promotion mix p* and the rival's defensive preparation mix q*. Explain why you promote more often on Wednesday despite Monday having larger customer traffic.",
+          prompt: "Part A — Model Diagnosis: Prove via best-response cycling that no pure-strategy Nash equilibrium exists and state why cardinal payoffs (not merely ordinal rankings) are mandatory here.\nPart B — Quantitative Equilibrium Calculation: Using the Cross-Player Indifference Principle, derive the exact equilibrium mixes p* (Chain) and q* (Rival) plus both firms' expected payoffs.\nPart C — Sensitivity & Boundary-Condition Audit: Suppose an office return-to-work surge lifts the Chain's undefended Monday payoff from 6 to 8 (all other payoffs unchanged). Recalculate p*, q*, and E[Chain], and explain the counter-intuitive comparative static.",
           solution: {
-            equilibrium: "Mixed Strategy Nash Equilibrium: Coffee Chain promotes Mon with p* = 0.25, Wed with 0.75. Rival prepares Mon with q* = 0.60, Wed with 0.40. Expected Payoffs: E[Chain] = 4.2, E[Rival] = 1.5.",
-            breakdown: "Step 1 (Find Chain's mix p by equalising Rival's payoffs): E[Rival(Prepare Mon)] = 3p + 1(1-p) = 1 + 2p; E[Rival(Prepare Wed)] = 0p + 2(1-p) = 2 - 2p. Setting equal: 1 + 2p = 2 - 2p => 4p = 1 => p* = 0.25 (Promote Mon 25%, Wed 75%). Step 2 (Find Rival's mix q by equalising Chain's payoffs): E[Chain(Promote Mon)] = 3q + 6(1-q) = 6 - 3q; E[Chain(Promote Wed)] = 5q + 3(1-q) = 3 + 2q. Setting equal: 6 - 3q = 3 + 2q => 5q = 3 => q* = 0.60 (Prepare Mon 60%, Wed 40%). Step 3 (Expected Payoffs): E[Chain] = 6 - 3(0.60) = 4.2; E[Rival] = 1 + 2(0.25) = 1.5.",
-            managerialTakeaway: "Strategic Counter-Intuition (Slide 13): Monday offers the larger market opportunity, so the rival defends Monday more heavily (q* = 0.60). Anticipating this heavier defensive wall, the rational coffee chain actually promotes more frequently on Wednesday (75% vs. 25%) to harvest unguarded demand."
+            equilibrium: "Baseline MSNE: p* = 0.25 (Mon) / 0.75 (Wed), q* = 0.60 (Mon) / 0.40 (Wed); E[Chain] = 4.2, E[Rival] = 1.5. Sensitivity (Mon payoff 6 → 8): p* stays 0.25; q* rises to 5/7 ≈ 71.4%; E[Chain] rises to 31/7 ≈ 4.43.",
+            breakdown: "Part A (Cycling & Cardinality): Best responses cycle endlessly: (Mon, Mon) → (Wed, Mon) → (Wed, Wed) → (Mon, Wed) → (Mon, Mon). Because expected payoffs weight exact numeric gaps, only cardinal profit numbers determine valid mixing probabilities.\nPart B (Baseline Derivation): Equalise Rival's payoffs to find Chain's p*: 3p + 1(1 − p) = 0p + 2(1 − p) ⟹ 1 + 2p = 2 − 2p ⟹ 4p = 1 ⟹ p* = 0.25 (25% Mon, 75% Wed); E[Rival] = 1 + 2(0.25) = 1.5. Equalise Chain's payoffs to find Rival's q*: 3q + 6(1 − q) = 5q + 3(1 − q) ⟹ 6 − 3q = 3 + 2q ⟹ 5q = 3 ⟹ q* = 0.60 (60% Mon, 40% Wed); E[Chain] = 6 − 3(0.60) = 4.2.\nPart C (Comparative Static Shock): Raising Chain's (Mon, Wed) payoff from 6 to 8 leaves Rival's payoffs untouched, so Chain's optimal mix p* remains UNCHANGED at 0.25! Instead, Rival must defend Monday more aggressively to restore Chain's indifference: 3q + 8(1 − q) = 5q + 3(1 − q) ⟹ 8 − 5q = 3 + 2q ⟹ 7q = 5 ⟹ q* = 5/7 ≈ 71.4%, and E[Chain] = 3 + 2(5/7) = 31/7 ≈ 4.43.",
+            managerialTakeaway: "Cross-Player Comparative Static Axiom: Making your own Monday promotion more lucrative does NOT make you promote more on Monday in equilibrium—it forces your rival to guard Monday harder (60% → 71.4%), while your profit rises via higher expected Wednesday and Monday returns."
           }
         }
       },
@@ -1443,11 +1549,11 @@ const ProgressBackupModal = lazy(() =>
               "[Stay Out, Baseline] — Entry Deterred (0, 4): Baseline deterrent state yielding 4 to incumbent and 0 to entrant."
             ]
           ],
-          prompt: "Analyze the entry deterrence game with and without strategic commitment. Show why the threat to fight is non-credible in the baseline game, and demonstrate how paying K = 1 upfront for dedicated capacity changes backward induction to deter entry and increase net incumbent profit from 2 to 4.",
+          prompt: "Part A — Model Diagnosis: Distinguish a pure sunk cost from a payoff-relevant strategic commitment, and state the four credibility pillars required to turn an empty Fight threat into deterrence.\nPart B — Quantitative Equilibrium Calculation: Solve both the baseline subgame (without K) and the post-commitment subgame (with K = 1) via backward induction, proving why net incumbent profit doubles from 2 to 4.\nPart C — Sensitivity & Boundary-Condition Audit: Find (i) the maximum upfront commitment cost K_max that remains strictly profitable, and (ii) the maximum irrational entry-mistake probability ε_max (at K = 1) before inflexible commitment underperforms baseline accommodation.",
           solution: {
-            equilibrium: "Baseline Subgame Perfect Equilibrium: Entrant Enters, Incumbent Accommodates (2, 2). With Commitment (K = 1): Incumbent commits upfront -> Entrant Stays Out -> Incumbent earns 5 - 1 = 4.",
-            breakdown: "1. Baseline Game (Without Commitment): If entry occurs, Incumbent compares Accommodate (2) vs Fight (-1). Because 2 > -1, the incumbent accommodates. Entrant looks ahead, anticipates accommodation, and enters (2 > 0). Incumbent threat to fight is empty cheap talk. 2. Post-Commitment Subgame (With K = 1): Dedicated capacity lowers marginal production cost, making Fight yield net 0 (1 - 1) and Accommodate yield net -1 (0 - 1). Faced with entry, Incumbent now strictly prefers Fight (0 > -1). Fighting is now credible! Foreseeing this, Entrant chooses Stay Out (0 > -1). 3. Optimal Commitment Decision: Incumbent compares payoff with commitment (5 - 1 = 4) against baseline accommodated duopoly (2). Since 4 > 2, investing in the strategic commitment device is strictly optimal.",
-            managerialTakeaway: "Strategic Moves Axiom (Slide 5 & 26): A strategic commitment is an observable earlier action that changes future incentives or feasible choices, altering how rivals respond. By deliberately constraining its own options and making aggressive defense rational in the future, the firm forces the competitor into a retreat that preserves a high-margin monopoly position."
+            equilibrium: "Baseline SPE: (Enter, Accommodate) = (2, 2). Post-Commitment SPE (K = 1): (Commit, Stay Out) = (4, 0). Bounds: K_max < 3; irrational entry tolerance ε_max < 50%.",
+            breakdown: "Part A (Credibility vs. Sunk Cost): A pure sunk cost subtracts K identically from every post-entry branch and cannot alter future decisions. A true commitment must be prior, observable, costly to reverse, and asymmetric across continuation branches (lowering marginal fighting cost relative to accommodation).\nPart B (Two-Stage Backward Induction): Baseline: at post-entry node, Incumbent prefers Accommodate (2 > −1), so threat to Fight is cheap talk; Entrant enters (2 > 0) → outcome (2, 2). With K = 1: dedicated capacity lifts post-entry Fight to net 1 − 1 = 0 while Accommodate falls to 0 − 1 = −1. Now Fight is strictly optimal (0 > −1); foreseeing −1 < 0, Entrant chooses Stay Out, giving Incumbent net monopoly payoff 5 − 1 = 4 > 2.\nPart C (Boundary Conditions): (i) Because K cancels out of (1 − K) > (0 − K), deterrence stays credible for all K, and remains net-profitable iff 5 − K > 2 ⟹ K < 3 (K_max = 3). (ii) If a misinformed rival enters anyway with probability ε (at K = 1), Incumbent's expected payoff under commitment is (1 − ε)(4) + ε(0) = 4(1 − ε), which beats baseline accommodation (2) only if 4(1 − ε) > 2 ⟹ ε < 50%.",
+            managerialTakeaway: "Commitment trades flexibility for deterrence. Always verify that the upfront cost K stays below the deterrence surplus (K < π_M − π_D) and stress-test against demand downturns or irrational entrants who might trigger the costly war anyway."
           }
         }
       },
@@ -1508,11 +1614,11 @@ const ProgressBackupModal = lazy(() =>
               "[Discount, Discount] — Punished Equilibrium (2, 2): Both firms fight a margin-destroying price war."
             ]
           ],
-          prompt: "Using geometric-series continuation values, calculate the present value of cooperating forever (V_C) versus deviating once under Grim Trigger (V_D). Solve for the minimum discount factor delta* required to sustain mutual cooperation.",
+          prompt: "Part A — Model Diagnosis: Explain why an indefinite horizon (δ < 1) avoids finite-horizon backward-induction unraveling, and verify why Grim Trigger is subgame-perfect in this stage game.\nPart B — Quantitative Equilibrium Calculation: Using geometric-series continuation values V_C and V_D, solve for the minimum discount factor δ* required to sustain (Maintain, Maintain) under immediate detection.\nPart C — Sensitivity & Boundary-Condition Audit: Suppose secret B2B rebates create a 1-period detection lag so a defector enjoys T = 5 for TWO consecutive periods before Grim Trigger fires. Derive the new minimum discount factor δ_lag* and quantify the governance impact.",
           solution: {
-            equilibrium: "Cooperation is self-enforcing under Grim Trigger if and only if delta >= (T - R) / (T - P) = (5 - 4) / (5 - 2) = 1/3 ≈ 0.333.",
-            breakdown: "1. Value of Cooperating Forever: V_C = 4 + 4*delta + 4*delta^2 + ... = 4 / (1 - delta). 2. Value of Deviating Once: V_D = 5 + 2*delta + 2*delta^2 + ... = 5 + 2*delta / (1 - delta). 3. No-Deviation Condition: 4 / (1 - delta) >= 5 + 2*delta / (1 - delta) <=> 4 >= 5 - 3*delta <=> 3*delta >= 1 <=> delta >= 1/3. 4. Economic Interpretation: As long as firms discount future earnings by less than 66.7% per period, the ongoing surplus loss (4 - 2 = 2 per period forever) heavily outweighs the one-period temptation gain (5 - 4 = 1).",
-            managerialTakeaway: "Repeated Games Axiom: Cooperation does not require altruism or legal cartels. It requires patience (delta >= delta*), high visibility of competitor actions, and a credible retaliatory trigger that disciplines the present with the shadow of the future."
+            equilibrium: "Immediate Detection: δ* = (5 − 4)/(5 − 2) = 1/3 ≈ 0.333. With 1-Period Detection Lag: δ_lag* = √(1/3) ≈ 0.577 (+73% higher patience required).",
+            breakdown: "Part A (Horizon & Subgame Perfection): In a known T-period game, both firms defect in period T and cooperation unravels back to period 1. Under an indefinite horizon with continuation factor δ, Grim Trigger is subgame-perfect because permanent (Discount, Discount) = (2, 2) is itself a stage-game Nash equilibrium—no firm regrets carrying out punishment.\nPart B (Baseline Derivation): V_C = 4/(1 − δ) and V_D = 5 + 2δ/(1 − δ). Cooperation holds iff 4/(1 − δ) ≥ 5 + 2δ/(1 − δ) ⟹ 4 ≥ 5(1 − δ) + 2δ = 5 − 3δ ⟹ 3δ ≥ 1 ⟹ δ ≥ 1/3 ≈ 0.333.\nPart C (1-Period Detection Lag): With a 1-period reporting lag, a cheater captures T = 5 in both t = 0 and t = 1 before punishment starts at t = 2: V_D(lag) = 5 + 5δ + 2δ²/(1 − δ). Setting V_C ≥ V_D(lag) and multiplying by (1 − δ): 4 ≥ (5 + 5δ)(1 − δ) + 2δ² = 5 − 5δ² + 2δ² = 5 − 3δ² ⟹ 3δ² ≥ 1 ⟹ δ ≥ √(1/3) ≈ 0.577. Slow market transparency nearly doubles the patience required to deter secret discounting.",
+            managerialTakeaway: "Tacit discipline depends as much on observability speed as on patience. Reducing price-reporting lags (public rate cards, frequent indexation) lowers δ* dramatically, whereas noisy markets require forgiving finite punishments to avoid accidental permanent wars."
           }
         }
       },
@@ -1551,11 +1657,11 @@ const ProgressBackupModal = lazy(() =>
           title: "The Commercial License Allocation: Rule A (First-Price) vs. Rule B (Second-Price)",
           subtitle: "Strategic Bid Shading vs. Truthful Revelation in Government Concessions",
           scenario: "A municipal transport authority allocates one exclusive commercial operating license. Your firm values the license at HK$100,000 based on projected operational cash flows. A competing rival values the license based on their own proprietary fleet costs. Valuations are private and independently distributed over [HK$0, HK$100,000]. The authority considers two mechanism rules: Rule A (First-Price Sealed Bid, where the highest bid wins and pays their own bid) and Rule B (Second-Price Sealed Bid, where the highest bid wins and pays the highest losing bid).",
-          prompt: "Analyze the optimal bidding strategy under Rule A versus Rule B. Explain why bidding HK$100,000 under Rule A is a strategic mistake, while bidding HK$100,000 under Rule B is weakly dominant.",
+          prompt: "Part A — Model Diagnosis: Classify the valuation environment (IPV vs. common value) and explain how separating allocation from payment drives truthful weak dominance under Rule B.\nPart B — Quantitative Equilibrium Calculation: For n = 2 symmetric risk-neutral bidders on U[0, HK$100k] with your valuation v = HK$100,000, derive the optimal bid and expected bidder surplus under Rule A (FPA) vs. Rule B (SPA), confirming Revenue Equivalence.\nPart C — Sensitivity & Boundary-Condition Audit: Recalculate optimal bids and expected surplus if competition increases from n = 2 to n = 5 bidders, and state which assumption reversal makes Rule A generate strictly higher seller revenue than Rule B.",
           solution: {
-            equilibrium: "Rule A (First-Price): Optimal bid is b*(v) = [(2-1)/2] · HK$100,000 = HK$50,000. Rule B (Second-Price): Optimal bid is b*(v) = HK$100,000 (weakly dominant).",
-            breakdown: "1. Under Rule A: If you bid HK$100,000 and win, your profit is exactly HK$100,000 - HK$100,000 = HK$0. By shading your bid to HK$50,000, you balance a 50% probability of winning against a 50% profit margin, earning expected surplus of (HK$100k - HK$50k) · 0.50 = HK$25,000. 2. Under Rule B: Your submitted bid determines only whether you win, but NOT what you pay. If the rival bids r < HK$100k, bidding HK$100k wins and pays r, capturing positive surplus HK$100k - r. Bidding less than HK$100k does not lower your payment, but risks losing the license when the rival bids between your underbid and HK$100k! Overbidding above HK$100k risks winning when r > HK$100k, creating a catastrophic loss (HK$100k - r < 0).",
-            managerialTakeaway: "Mechanism Design Axiom: In second-price auctions, never shade your bid—bid your exact valuation. In first-price auctions, never bid your full valuation—shade strategically based on the intensity of rival competition and your corporate risk tolerance."
+            equilibrium: "n = 2: Rule A b* = HK$50,000 (surplus HK$50,000); Rule B b* = HK$100,000 (expected payment HK$50,000, surplus HK$50,000). n = 5: Rule A b* = HK$80,000, Rule B b* = HK$100,000 (expected surplus HK$20,000 each).",
+            breakdown: "Part A (Mechanism Anatomy): Independent Private Values (fleet costs are firm-specific). Under Rule B (Vickrey/SPA), your bid affects only whether you win, never what you pay—underbidding risks losing profitable outcomes, while overbidding risks paying above HK$100k. Thus b*(v) = v is weakly dominant.\nPart B (Bayes-Nash & Revenue Equivalence at n = 2): Under Rule A (FPA) with symmetric rival shading b_2(v_2) = [(n − 1)/n]v_2 = v_2/2, your optimal bid is b*(100k) = (1/2)(HK$100,000) = HK$50,000. Because rival's equilibrium bid is at most HK$50,000, bidding HK$50,000 wins with 100% probability and nets HK$100,000 − HK$50,000 = HK$50,000 surplus. Under Rule B (SPA), bidding HK$100,000 wins with 100% probability and pays E[v_2] = HK$50,000, also netting HK$50,000 surplus—directly confirming Revenue Equivalence.\nPart C (Competition & Risk-Aversion Reversal): At n = 5, Rule A shading shrinks to b*(100k) = (4/5)(HK$100k) = HK$80,000 (netting HK$20,000 surplus); Rule B bid stays HK$100,000 while expected second-highest valuation rises to (4/5)(HK$100k) = HK$80,000 (also HK$20,000 surplus). If bidders are risk-averse instead of risk-neutral, bidders in Rule A bid more aggressively than [(n − 1)/n]v to insure against losing, while Rule B truthful bidding is unchanged—making Rule A strictly higher-revenue for the authority.",
+            managerialTakeaway: "Never apply first-price shading instincts inside a second-price auction, and never bid full valuation in a first-price tender. As bidder count n grows, optimal shading shrinks rapidly toward (n − 1)/n."
           }
         }
       },
@@ -1593,11 +1699,11 @@ const ProgressBackupModal = lazy(() =>
           title: "Digital Search Keyword Advertising: Generalized Second Price (GSP)",
           subtitle: "Position Auctions, Click-Through Rates & Bid Saliency",
           scenario: "Three advertisers bid for two top search ad positions. Position 1 generates 200 clicks/hour; Position 2 generates 120 clicks/hour. Advertiser A values clicks at $10, Advertiser B at $8, and Advertiser C at $4. Under GSP, the winner of Slot 1 pays the per-click bid of Slot 2, and the winner of Slot 2 pays the bid of Slot 3.",
-          prompt: "Explain why truthful bidding (b_i = v_i) is NOT always a dominant strategy in Generalized Second Price (GSP) multi-slot auctions, unlike single-item Vickrey auctions.",
+          prompt: "Part A — Model Diagnosis: Explain why Generalized Second Price (GSP) multi-slot auctions break the dominant-strategy truthfulness of single-item Vickrey auctions.\nPart B — Quantitative Equilibrium Calculation: Prove numerically why Advertiser A deviates from truthful bidding ($10, $8, $4), then derive the exact locally envy-free equilibrium band for Slot 2's bid b_2 (holding b_3 = $4) and verify that the lower bound matches the VCG externality payment.\nPart C — Sensitivity & Boundary-Condition Audit: Suppose mobile layout changes compress Slot 1's click volume from 200 to 150 clicks/hr (Slot 2 remains 120 clicks/hr). Compute the new envy-free band for b_2 and explain the platform revenue impact.",
           solution: {
-            equilibrium: "Truthful bidding is not dominant in GSP because an advertiser can intentionally shade their bid to fall into Slot 2 at a substantially lower per-click clearing price, yielding higher net surplus.",
-            breakdown: "1. If Advertiser A bids truthfully ($10) while B bids $8 and C bids $4: A wins Slot 1 and pays B's bid ($8/click), earning (200 clicks) · ($10 - $8) = $400/hour. 2. If Advertiser A strategically shades their bid to $7 (below B's $8): B wins Slot 1 and pays $7/click, while A wins Slot 2 and pays C's bid ($4/click), earning (120 clicks) · ($10 - $4) = $720/hour! Since $720 > $400, Advertiser A nearly doubles its hourly surplus by conceding Slot 1.",
-            managerialTakeaway: "In multi-unit position auctions, bidding your value can leave massive money on the table; equilibrium bidding requires factoring in position decay and competitor bid spreads."
+            equilibrium: "Truthful bidding fails: A jumps from $400/hr (Slot 1) to $720/hr (Slot 2) by shading to $7. Locally envy-free band: b_2 ∈ [$5.60, $6.40] (lower bound $5.60 × 200 = $1,120/hr = exact VCG payment). Mobile shock band: b_2 ∈ [$4.80, $5.20].",
+            breakdown: "Part A (Mechanism Failure): Unlike single-slot Vickrey, GSP links slot assignment and per-click price across multiple tiers—bidding lower can intentionally move you into a cheaper lower slot whose wider margin per click outweighs the click-volume drop.\nPart B (Deviation & Envy-Free Equilibrium): Under truthful bids ($10, $8, $4), A wins Slot 1 at $8/click → 200($10 − $8) = $400/hr; shading to $7 drops A to Slot 2 at $4/click → 120($10 − $4) = $720/hr > $400/hr. Locally envy-free conditions (with b_3 = $4): A does not envy Slot 2 iff 200(10 − b_2) ≥ 120(10 − 4) = 720 ⟹ b_2 ≤ $6.40; B does not envy Slot 1 iff 120(8 − 4) = 480 ≥ 200(8 − b_2) ⟹ b_2 ≥ $5.60. Check VCG externality imposed by A: without A, B gains 80 clicks ($640) and C gains 120 clicks ($480) = $1,120/hr = 200 × $5.60/click.\nPart C (Mobile CTR Compression): At 150 clicks/hr for Slot 1, B's no-envy floor falls to 480 ≥ 150(8 − b_2) ⟹ b_2 ≥ $4.80, and A's no-envy ceiling falls to 150(10 − b_2) ≥ 720 ⟹ b_2 ≤ $5.20. Flatter position decay intensifies bid shading and compresses platform CPC revenue.",
+            managerialTakeaway: "In GSP ad auctions, naive truthful bidding destroys advertiser ROI. Both bidders and platform designers must model position click-decay ratios and rival bid spreads to locate the envy-free clearing band."
           }
         }
       },
@@ -1637,11 +1743,11 @@ const ProgressBackupModal = lazy(() =>
           title: "Fintech Startup vs. Regional Bank: Runway Impatience & Surplus Division",
           subtitle: "Rubinstein Alternating Offers, Cash Runways & Package Restructuring",
           scenario: "A Hong Kong fintech developer with an innovative AI risk-scoring engine negotiates a strategic equity and licensing deal with a commercial bank. Joint collaboration unlocks HK$100M in incremental surplus (F = HK$100M). If talks fail, both receive zero. However, the startup has only 3 months of operating cash runway remaining (δ_startup = 0.50), while the well-capitalized bank faces no liquidity pressure (δ_bank = 0.95).",
-          prompt: "Under Rubinstein alternating offers, what share of the HK$100M surplus does the cash-strapped startup capture if it proposes first, and how can the founder restructure the deal package to avoid massive value destruction?",
+          prompt: "Part A — Model Diagnosis: Diagnose why static 50–50 Nash Bargaining fails to predict this negotiation outcome and identify which structural force governs surplus capture.\nPart B — Quantitative Equilibrium Calculation: Under Rubinstein alternating offers (δ_startup = 0.50, δ_bank = 0.95, F = HK$100M), calculate the startup's equilibrium payout if (i) the startup proposes first and (ii) the bank proposes first.\nPart C — Sensitivity & Boundary-Condition Audit: Quantify the exact dollar uplift if a HK$10M bridge loan extends startup runway to δ_startup = 0.90, and determine the minimum rival-bank outside offer (BATNA) required to bind and override the baseline Rubinstein outcome.",
           solution: {
-            equilibrium: "Under standard Rubinstein alternating offers, the startup captures only x_1* = (1 - 0.95) / [1 - (0.50 × 0.95)] = 0.05 / 0.525 ≈ 9.52% (HK$9.52M), while the bank extracts 90.48% (HK$90.48M) due to its patience advantage.",
-            breakdown: "1. Because the startup cannot afford prolonged delays (δ_1 = 0.50), the bank can credibly threaten to reject low offers and wait for Round 2, where the startup's desperate need for cash forces drastic concessions. 2. To escape this trap, the founder must NOT negotiate common equity valuation under immediate runway pressure. Instead, the founder proposes a multi-issue package deal: a HK$10M convertible bridge loan with warrants (extending the startup's cash runway to δ_1 = 0.90), paired with performance earnout milestones and non-exclusive overseas IP licensing.",
-            managerialTakeaway: "Never negotiate a single valuation under extreme time pressure or visible cash burn. Use structured deal elements (milestone debt, staging, non-price commercial terms) to artificially bolster your patience (δ) before locking in core equity division."
+            equilibrium: "Baseline Rubinstein: Startup captures HK$9.52M (9.52%) proposing first, or HK$4.76M (4.76%) proposing second. Bridge loan (δ_1 → 0.90) lifts first-mover payout to HK$34.48M (+HK$24.96M). Binding BATNA threshold: d_1 > HK$9.52M.",
+            breakdown: "Part A (Diagnosis): Static symmetric Nash ignores delay costs and predicts HK$50M each. Because talks unfold in alternating rounds under severe asymmetric cash burn, Rubinstein's sequential patience model governs equilibrium shares.\nPart B (Rubinstein Shares): (i) Startup proposes first: x_1* = (1 − δ_2)/(1 − δ_1·δ_2) = (1 − 0.95)/(1 − 0.50 × 0.95) = 0.05/0.525 ≈ 9.52% (HK$9.52M), leaving Bank HK$90.48M. (ii) Bank proposes first: Bank captures (1 − 0.50)/0.525 ≈ 95.24% (HK$95.24M), leaving Startup just δ_1 × 9.52% = 4.76% (HK$4.76M).\nPart C (Runway Extension & Outside-Option Principle): Raising δ_1 from 0.50 to 0.90 via a HK$10M convertible bridge pushes Startup's first-mover share to (1 − 0.95)/(1 − 0.90 × 0.95) = 0.05/0.145 ≈ 34.48% (HK$34.48M)—an incremental gain of +HK$24.96M (2.5× ROI on the bridge). Alternatively, under the Outside-Option Principle, an outside offer binds only when it exceeds the endogenous Rubinstein share: any credible competing term sheet above HK$9.52M immediately establishes a higher payout floor.",
+            managerialTakeaway: "Visible cash burn destroys bargaining leverage faster than weak technology. Lengthen runway or secure a binding outside option BEFORE entering core equity valuation talks, and bundle milestone earnouts to expand total surplus."
           }
         }
       },
@@ -1681,11 +1787,11 @@ const ProgressBackupModal = lazy(() =>
           title: "Rebuild Trust in the HK Phone: Costly Signalling Under Skeptical Buyers",
           subtitle: "Overcoming Legacy Quality Doubts Without Triggering Buyer Moral Hazard",
           scenario: "HK Phone has completely overhauled its engineering and manufacturing, raising true reliability so that hardware failure rates fell from 40% to just 5%. However, customers remember past defects and cannot observe current internal build quality before purchasing. High-quality phones are worth HK$6,000 to informed buyers, while low-reliability units are worth only HK$2,500. Without proof, buyers treat HK Phone as low-quality and refuse to pay premium prices.",
-          prompt: "Using the 6-Step Information-Problem Canvas, diagnose the exact asymmetric information failure, design a credible separating signal, prove why a low-quality rival (40% defect rate) cannot cheaply imitate it, and identify one unintended post-purchase consequence along with its contractual fix.",
+          prompt: "Part A — Model Diagnosis: Apply the 6-Step Information-Problem Canvas to distinguish the primary pre-purchase friction from the secondary post-purchase risk.\nPart B — Quantitative Equilibrium Calculation: Given ΔP = HK$6,000 − HK$2,500 = HK$3,500 and failure rates q_H = 5% vs. q_L = 40%, prove mathematically why a bare HK$4,000 replacement warranty FAILS to separate types, and solve for the minimum total failure liability W_eff* (replacement + express loaner + downtime credit) required to satisfy the Spence separating IC condition c_H ≤ ΔP ≤ c_L.\nPart C — Sensitivity & Boundary-Condition Audit: If zero-deductible coverage triggers buyer carelessness that raises HK Phone's claim rate from 5% to 20%, quantify the profit erosion and verify that pairing W_eff = HK$10,000 with a HK$500 deductible + impact exclusion preserves separation.",
           solution: {
-            equilibrium: "Separating Equilibrium via a Costly 2-Year Comprehensive Replacement Warranty (+ Independent Lab Certification)",
-            breakdown: "1. Diagnosis: Ex-ante Adverse Selection (buyers cannot observe current true reliability prior to purchase; note that Bayes' rule is not needed to verify separation). 2. Mechanism: Offer a binding 2-Year Free Replacement Warranty worth W = HK$4,000 per claim, backed by escrow or third-party certification. 3. Why Imitation Fails: For HK Phone (5% failure rate), expected warranty liability is 0.05 × HK$4,000 = HK$200/unit—easily absorbed by the HK$3,500 price premium. For a low-quality rival (40% failure rate), expected claim liability is 0.40 × HK$4,000 = HK$1,600/unit (8× higher!), wiping out imitation gains once production cost margins are accounted for (satisfying U_L(n) ≥ U_L(s)).",
-            managerialTakeaway: "Unintended Consequence Check: A no-questions-asked free replacement policy creates Ex-Post Buyer Moral Hazard (careless handling, cracked screens, or intentional damage near month 24). Pair the warranty signal with liquid/impact exclusion clauses or a modest service deductible so the reliability signal separates quality without subsidizing consumer negligence."
+            equilibrium: "Bare HK$4,000 warranty fails (c_L = HK$1,600 < HK$3,500). Separating threshold: W_eff* ≥ HK$8,750. With W_eff = HK$10,000 + HK$500 deductible: c_H = HK$475 ≤ HK$3,500 ≤ c_L = HK$3,800.",
+            breakdown: "Part A (Timing Diagnosis): Primary failure is Ex-Ante Adverse Selection (unobservable reliability before purchase causes pooling at HK$2,500). Secondary risk is Ex-Post Buyer Moral Hazard (generous replacement induces careless handling after purchase).\nPart B (Spence Single-Crossing Proof): For separation, low-quality clones must find imitation unprofitable (0.40·W_eff ≥ HK$3,500) while HK Phone profits (0.05·W_eff ≤ HK$3,500). A bare HK$4,000 replacement gives c_L = 0.40 × HK$4,000 = HK$1,600 < HK$3,500—so clones happily copy the warranty and pooling persists! Solving 0.40·W_eff ≥ HK$3,500 yields W_eff* ≥ HK$8,750 (and upper bound W_eff ≤ HK$70,000). Backing a 2-year replacement with an express loaner and downtime rebate totaling W_eff = HK$10,000 makes c_H = HK$500 ≪ HK$3,500 < c_L = HK$4,000, cleanly locking in separation.\nPart C (Moral-Hazard Audit): If careless usage lifts claims from 5% to 20% at W_eff = HK$10,000, HK Phone's warranty cost quadruples from HK$500 to HK$2,000 (wiping out half its net signalling gain). Adding a HK$500 deductible + liquid/drop exclusion restores buyer care while keeping net claim liability at HK$9,500: c_H = 0.05 × HK$9,500 = HK$475 ≤ HK$3,500 ≤ c_L = 0.40 × HK$9,500 = HK$3,800.",
+            managerialTakeaway: "An expensive warranty is NOT automatically a separating signal—always check the imitator's inequality c_L ≥ ΔP, and always pair signalling guarantees with deductibles or diagnostic exclusions to block ex-post buyer moral hazard."
           }
         }
       },
@@ -1724,17 +1830,17 @@ const ProgressBackupModal = lazy(() =>
           title: "Capstone Cross-Course Integration: Multi-Stage Telecom Spectrum, OEM Trust & Supply Bargaining",
           subtitle: "Synthesizing Auctions (C9), Asymmetric Information (C11), Bargaining (C10) & Repeated Competition (C6–C7)",
           scenario: "After winning regional 5G licenses in a Simultaneous Multi-Round Ascending (SMRA) spectrum auction, carrier ApexTel negotiates hardware supply with verified OEM CoreEquip. CoreEquip cut internal defect rates to 5% (vs. 40% among discount clones), yet skeptical buyers suspect legacy defects. Meanwhile, ApexTel holds strong financing runway (δ = 0.94 vs. CoreEquip's δ = 0.65) and enters a duopoly retail corridor with uncertain churn shocks afterward.",
-          prompt: "Design a four-part executive playbook resolving spectrum exposure, warranty separation, bilateral surplus division, and noisy post-launch retail competition without triggering secondary distortions.",
+          prompt: "Part A — Model Diagnosis: Map all four stages (spectrum assembly, OEM trust, supply bargaining, noisy retail duopoly) through the Five-Gate Master Diagnostic Checklist.\nPart B — Quantitative Equilibrium Calculation: Verify the three binding numerical thresholds: (i) minimum SLA penalty W* if CoreEquip seeks a $10M contract premium (5% vs. 40% failure rates), (ii) CoreEquip's first-mover Rubinstein share at δ_Core = 0.65 vs. after a milestone advance lifts δ_Core = 0.90 (against δ_Apex = 0.94), and (iii) the minimum δ for a forgiving 2-quarter price war (L = 2) when retail payoffs are R = 30, T = 44, P = 16.\nPart C — Sensitivity & Boundary-Condition Audit: Run a Second-Order Incentive Audit naming one unintended distortion and its contractual safeguard for each of the four stages.",
           solution: {
-            equilibrium: "Integrated Multi-Stage Equilibrium: SMRA Bundle Assembly + Warranty Signal (with Abuse Exclusions) + Multi-Issue Package + Forgiving Trigger Duopoly",
-            breakdown: "1. Spectrum Tender (C9): SMRA simultaneous rounds with activity rules mitigate regional exposure risk. 2. Hardware Trust (C11): Offering a 2-year free replacement warranty costs CoreEquip 8× less per claim (0.05W vs. 0.40W) than a 40%-defect clone—establishing clean separation when paired with physical-abuse exclusions to block ex-post buyer carelessness. 3. Bilateral Deal (C10): To offset impatient seller concessions under Rubinstein (δ = 0.65), structure multi-issue trades (upfront milestone cash + volume commitments) expanding cooperative surplus F. 4. Retail Duopoly (C7): Use bounded punishment/calibrated forgiveness rather than eternal Grim Trigger so noisy churn fluctuations do not ignite irreversible price wars.",
-            managerialTakeaway: "Mastering business game theory means diagnosing which model governs each stage—timing, horizon, bidding rules, patience, and hidden facts—and verifying that solving one strategic failure does not create a secondary distortion."
+            equilibrium: "Thresholds: (i) SLA W* ≥ $25M; (ii) CoreEquip share rises from 15.4% → 39.0%; (iii) 2-quarter forgiving punishment holds for δ ≥ 0.618 (easily met at δ_Apex = 0.94).",
+            breakdown: "Part A (Five-Gate Triage): Stage 1 = Multi-unit complementary auction → SMRA (C9); Stage 2 = Ex-ante hidden hardware type → Spence SLA Signalling (C11); Stage 3 = Bilateral surplus split under asymmetric liquidity → Rubinstein + Multi-Issue Package (C10); Stage 4 = Infinitely repeated retail pricing with churn noise → Forgiving Finite-Trigger Duopoly (C7).\nPart B (Cross-Course Calculations): (i) CoreEquip Separation (C11): 0.40W ≥ $10M ⟹ W* ≥ $25M (at W = $28M, c_H = $1.4M < $10M < c_L = $11.2M). (ii) Rubinstein Bargain (C10): At δ_Core = 0.65, CoreEquip first-mover share = (1 − 0.94)/(1 − 0.65 × 0.94) = 0.06/0.389 ≈ 15.4%; lifting δ_Core to 0.90 via milestone financing raises share to 0.06/(1 − 0.90 × 0.94) = 0.06/0.154 ≈ 39.0%. (iii) Forgiving Duopoly (C7): Standard Grim Trigger requires δ ≥ (44 − 30)/(44 − 16) = 0.50. A 2-quarter finite punishment (L = 2) deters defection iff T − R ≤ (δ + δ²)(R − P) ⟹ 14 ≤ 14(δ + δ²) ⟹ δ² + δ − 1 ≥ 0 ⟹ δ ≥ (√5 − 1)/2 ≈ 0.618, easily satisfied by ApexTel's δ = 0.94.\nPart C (Second-Order Audit): (1) SMRA click-box bid signalling → enforce anonymous rounds + activity rules; (2) $28M SLA triggers field-mishandling claims → restrict payouts to telemetry-verified hardware faults; (3) Upfront milestone cash induces vendor shirking → tie escrow tranches to independent lab acceptance; (4) Forgiving 2-quarter trigger invites stealth rival probing → audit market churn via third-party telecom indices.",
+            managerialTakeaway: "Executive mastery is never isolated algebra—it is diagnosing which model governs each connected stage, verifying every binding inequality, and installing safeguards before second-order incentive distortions emerge."
           }
         }
       }
     ];
 
-    // QUIZ_QUESTIONS imported from ./data/quizQuestions (55 illustrated cases, 5 per week C2-C12)
+    // QUIZ_QUESTIONS imported from ./data/quizQuestions (96 illustrated cases, 8 per class C1-C12)
 
     // --- Strategic Competencies Checklist ---
     const STRATEGIC_COMPETENCIES = [
@@ -1936,7 +2042,11 @@ const ProgressBackupModal = lazy(() =>
       if (head === "quizzes") {
         const rawMode = (segments[1] || "").toLowerCase();
         const validMode: QuizMode =
-          rawMode === "exam" || rawMode === "mistakes" || rawMode === "practice"
+          rawMode === "exam" ||
+          rawMode === "mistakes" ||
+          rawMode === "practice" ||
+          rawMode === "flashcards" ||
+          rawMode === "formulas"
             ? (rawMode as QuizMode)
             : "practice";
         let weekFilter: number | "all" = "all";
@@ -1945,7 +2055,7 @@ const ProgressBackupModal = lazy(() =>
           const wParam = params.get("week");
           if (wParam && wParam !== "all") {
             const wNum = Number(wParam);
-            if (Number.isInteger(wNum) && wNum >= 1 && wNum <= 11) {
+            if (Number.isInteger(wNum) && wNum >= 0 && wNum <= 11) {
               weekFilter = wNum;
             }
           }
@@ -2080,6 +2190,13 @@ const ProgressBackupModal = lazy(() =>
           return false;
         }
       });
+      const [flashcardProgress, setFlashcardProgress] = useState<
+        Record<string, FlashcardProgressRecord>
+      >(() => readFlashcardProgress());
+      const [readingPreferences, setReadingPreferences] = useState<ReadingPreferences>(() =>
+        readReadingPreferences()
+      );
+      const [shortcutsModalOpen, setShortcutsModalOpen] = useState<boolean>(false);
       const [searchOpen, setSearchOpen] = useState<boolean>(false);
       const [backupModalOpen, setBackupModalOpen] = useState<boolean>(false);
       const [progressAnnouncement, setProgressAnnouncement] = useState<string>("");
@@ -2170,6 +2287,8 @@ const ProgressBackupModal = lazy(() =>
           solvedMilestoneCases: aux.solvedMilestoneCases,
           certificateProfile: aux.certificateProfile,
           themePreference,
+          flashcardProgress,
+          readingPreferences,
         };
       };
 
@@ -2194,6 +2313,16 @@ const ProgressBackupModal = lazy(() =>
         setExamHistory(nextSnapshot.examHistory);
         setBadgeHistory(nextSnapshot.badgeHistory);
         setThemePreference(nextSnapshot.themePreference);
+        if (nextSnapshot.flashcardProgress) {
+          setFlashcardProgress(nextSnapshot.flashcardProgress);
+        } else if (mode === "replace") {
+          setFlashcardProgress({});
+        }
+        if (nextSnapshot.readingPreferences) {
+          setReadingPreferences(nextSnapshot.readingPreferences);
+        } else if (mode === "replace") {
+          setReadingPreferences({ ...DEFAULT_READING_PREFERENCES });
+        }
         writeAuxiliaryLocalProgress(
           nextSnapshot.solvedMilestoneCases,
           nextSnapshot.certificateProfile
@@ -2247,6 +2376,15 @@ const ProgressBackupModal = lazy(() =>
       }, [badgeHistory]);
 
       useEffect(() => {
+        writeFlashcardProgress(flashcardProgress);
+      }, [flashcardProgress]);
+
+      useEffect(() => {
+        applyReadingPreferencesToDom(readingPreferences);
+        writeReadingPreferences(readingPreferences);
+      }, [readingPreferences]);
+
+      useEffect(() => {
         setShowExerciseSolution(false);
       }, [selectedWeekId]);
 
@@ -2285,6 +2423,120 @@ const ProgressBackupModal = lazy(() =>
         return () => window.removeEventListener("hashchange", onHashChange);
       }, []);
 
+      // Live page context, deep-link URL, and course-material coverage for the physical print 'Course Page' footer
+      const printCoursePageInfo = useMemo(() => {
+        const totalClasses = CURRICULUM_DATA.length;
+        const singleClassPct = Math.round((1 / totalClasses) * 1000) / 10;
+
+        const subTabLabel =
+          weekSubTab === "notes"
+            ? "Lecture Notes"
+            : weekSubTab === "simulator"
+              ? "Interactive Lab"
+              : "Problem Set";
+
+        const toolsLabel =
+          toolsSubTab === "matrix"
+            ? "Payoff Matrix Solver"
+            : toolsSubTab === "oligopoly"
+              ? "Oligopoly Simulator"
+              : "Game Tree Studio";
+
+        let pageLabel = "Course Overview";
+        let documentCoveragePct = 100;
+        let cumulativePct = 100;
+        let sliceOffsetPct = 0;
+        let coverageLabel = `100% of Course (${totalClasses}/${totalClasses} Classes)`;
+
+        if (activeTab === "modules") {
+          const classNum = getClassNumber(selectedWeek.id);
+          pageLabel = `${formatClassLabel(selectedWeek.id)} · ${subTabLabel}`;
+          documentCoveragePct = singleClassPct;
+          cumulativePct = Math.round((classNum / totalClasses) * 1000) / 10;
+          sliceOffsetPct = Math.round(((classNum - 1) / totalClasses) * 1000) / 10;
+          coverageLabel = `${singleClassPct}% of Course · Class ${classNum}/${totalClasses} (${Math.round(cumulativePct)}% cumulative)`;
+        } else if (activeTab === "tools") {
+          pageLabel = `Strategy Labs · ${toolsLabel}`;
+          documentCoveragePct = 33.3;
+          cumulativePct = 33.3;
+          sliceOffsetPct = 0;
+          coverageLabel = "33.3% of Strategy Labs (1/3 Models)";
+        } else if (activeTab === "quizzes") {
+          if (quizMode === "flashcards") {
+            pageLabel = "Exam Prep · Flashcards";
+            documentCoveragePct = 100;
+            cumulativePct = 100;
+            sliceOffsetPct = 0;
+            coverageLabel = `100% of Course (${totalClasses}/${totalClasses} Classes)`;
+          } else if (quizMode === "formulas") {
+            pageLabel = "Exam Prep · Formula Cheat Sheet";
+            documentCoveragePct = 100;
+            cumulativePct = 100;
+            sliceOffsetPct = 0;
+            coverageLabel = `100% of Course (${totalClasses}/${totalClasses} Classes)`;
+          } else if (quizWeekFilter === "all") {
+            pageLabel = "Quizzes & Practice Exams";
+            documentCoveragePct = 100;
+            cumulativePct = 100;
+            sliceOffsetPct = 0;
+            coverageLabel = `100% of Course (${totalClasses}/${totalClasses} Classes)`;
+          } else {
+            const qClassNum = getClassNumber(quizWeekFilter);
+            pageLabel = `Quizzes · ${formatClassLabel(quizWeekFilter)}`;
+            documentCoveragePct = singleClassPct;
+            cumulativePct = Math.round((qClassNum / totalClasses) * 1000) / 10;
+            sliceOffsetPct = Math.round(((qClassNum - 1) / totalClasses) * 1000) / 10;
+            coverageLabel = `${singleClassPct}% of Course · Class ${qClassNum}/${totalClasses} (${Math.round(cumulativePct)}% cumulative)`;
+          }
+        }
+
+        const hash = buildHashRoute({
+          activeTab,
+          selectedWeekId,
+          weekSubTab,
+          toolsSubTab,
+          quizMode,
+          quizWeekFilter,
+          presentingWeekId,
+        });
+
+        let url = hash;
+        if (typeof window !== "undefined" && window.location) {
+          url = `${window.location.origin}${window.location.pathname}${window.location.search}${hash}`;
+        }
+
+        return {
+          pageLabel,
+          url,
+          documentCoveragePct,
+          cumulativePct,
+          sliceOffsetPct,
+          coverageLabel,
+        };
+      }, [
+        activeTab,
+        selectedWeek.id,
+        selectedWeekId,
+        weekSubTab,
+        toolsSubTab,
+        quizMode,
+        quizWeekFilter,
+        presentingWeekId,
+      ]);
+
+      // Sync print progress bar CSS custom properties on root for @media print animation
+      useEffect(() => {
+        if (typeof document === "undefined") return;
+        const root = document.documentElement;
+        root.style.setProperty("--print-doc-coverage", `${printCoursePageInfo.documentCoveragePct}%`);
+        root.style.setProperty("--print-syllabus-reach", `${printCoursePageInfo.cumulativePct}%`);
+        root.style.setProperty("--print-doc-offset", `${printCoursePageInfo.sliceOffsetPct}%`);
+      }, [
+        printCoursePageInfo.documentCoveragePct,
+        printCoursePageInfo.cumulativePct,
+        printCoursePageInfo.sliceOffsetPct,
+      ]);
+
       const copyShareableLink = async () => {
         const url = window.location.href;
         try {
@@ -2309,21 +2561,82 @@ const ProgressBackupModal = lazy(() =>
         window.setTimeout(() => setCopiedLink(false), 2000);
       };
 
-      // Global Cmd/Ctrl+K search shortcut & Escape handler for drawers
+      // Global keyboard shortcuts: Cmd/Ctrl+K or / search, ? shortcuts panel, [ / ] class step, Esc
       useEffect(() => {
         const onGlobalKeyDown = (e: KeyboardEvent) => {
+          const target = e.target as HTMLElement | null;
+          const isTypingTarget =
+            target &&
+            (target.tagName === "INPUT" ||
+              target.tagName === "TEXTAREA" ||
+              target.tagName === "SELECT" ||
+              target.isContentEditable);
+
           if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
             e.preventDefault();
             setSearchOpen(prev => !prev);
-          } else if (e.key === "Escape") {
-            if (mobileRailOpen) {
+            return;
+          }
+
+          if (e.key === "Escape") {
+            if (shortcutsModalOpen) {
+              setShortcutsModalOpen(false);
+            } else if (mobileRailOpen) {
               setMobileRailOpen(false);
+            }
+            return;
+          }
+
+          if (
+            isTypingTarget ||
+            e.metaKey ||
+            e.ctrlKey ||
+            e.altKey ||
+            presentingWeekId !== null ||
+            Boolean(document.querySelector('[data-glossary-overlay="true"]'))
+          ) {
+            return;
+          }
+
+          if (e.key === "?" && !searchOpen && !backupModalOpen) {
+            e.preventDefault();
+            setShortcutsModalOpen(prev => !prev);
+            return;
+          }
+
+          if (e.key === "/" && !searchOpen && !backupModalOpen && !shortcutsModalOpen) {
+            e.preventDefault();
+            setSearchOpen(true);
+            return;
+          }
+
+          if (
+            (e.key === "[" || e.key === "]") &&
+            !searchOpen &&
+            !backupModalOpen &&
+            !shortcutsModalOpen
+          ) {
+            e.preventDefault();
+            const delta = e.key === "[" ? -1 : 1;
+            const nextId = Math.max(0, Math.min(CURRICULUM_DATA.length - 1, selectedWeekId + delta));
+            if (nextId !== selectedWeekId || activeTab !== "modules") {
+              setSelectedWeekId(nextId);
+              setActiveTab("modules");
+              setProgressAnnouncement(`Navigated to ${formatClassLabel(nextId)}.`);
             }
           }
         };
         window.addEventListener("keydown", onGlobalKeyDown);
         return () => window.removeEventListener("keydown", onGlobalKeyDown);
-      }, [mobileRailOpen]);
+      }, [
+        mobileRailOpen,
+        shortcutsModalOpen,
+        searchOpen,
+        backupModalOpen,
+        presentingWeekId,
+        selectedWeekId,
+        activeTab,
+      ]);
 
       useEffect(() => {
         if (mobileRailOpen) {
@@ -2368,9 +2681,12 @@ const ProgressBackupModal = lazy(() =>
       };
 
       const toggleQuestionFlag = (questionId: string) => {
+        const now = new Date().toISOString();
+        let nextFlagState = false;
         setMistakeBank(prev => {
           const existing = prev[questionId];
           const nextFlagged = !(existing?.flagged ?? false);
+          nextFlagState = nextFlagged;
           if (!nextFlagged && (existing?.missedCount ?? 0) === 0) {
             const copy = { ...prev };
             delete copy[questionId];
@@ -2384,10 +2700,66 @@ const ProgressBackupModal = lazy(() =>
               flagged: nextFlagged,
               resolved: nextFlagged ? false : (existing?.resolved ?? false),
               lastWrongIndex: existing?.lastWrongIndex,
-              updatedAt: new Date().toISOString(),
+              reviewNote: existing?.reviewNote,
+              flaggedAt: nextFlagged ? now : existing?.flaggedAt,
+              updatedAt: now,
             },
           };
         });
+        setProgressAnnouncement(
+          nextFlagState
+            ? "Question added to your Review Later list."
+            : "Question removed from your Review Later list."
+        );
+      };
+
+      const updateQuestionReviewNote = (questionId: string, note: string) => {
+        const trimmed = note.slice(0, 280);
+        const now = new Date().toISOString();
+        setMistakeBank(prev => {
+          const existing = prev[questionId];
+          return {
+            ...prev,
+            [questionId]: {
+              questionId,
+              missedCount: existing?.missedCount ?? 0,
+              flagged: true,
+              resolved: false,
+              lastWrongIndex: existing?.lastWrongIndex,
+              reviewNote: trimmed,
+              flaggedAt: existing?.flaggedAt ?? now,
+              updatedAt: now,
+            },
+          };
+        });
+      };
+
+      const clearReviewLaterFlags = () => {
+        const now = new Date().toISOString();
+        setMistakeBank(prev => {
+          const next: Record<string, MistakeEntry> = {};
+          for (const [id, entry] of Object.entries(prev) as Array<[string, MistakeEntry]>) {
+            if (entry.missedCount > 0) {
+              next[id] = {
+                ...entry,
+                flagged: false,
+                updatedAt: now,
+              };
+            }
+          }
+          return next;
+        });
+        setProgressAnnouncement("Review Later list cleared.");
+      };
+
+      const clearSinglePracticeAnswer = (questionId: string) => {
+        setQuizAnswers(prev => {
+          if (!(questionId in prev)) return prev;
+          const copy = { ...prev };
+          delete copy[questionId];
+          return copy;
+        });
+        setProgressAnnouncement("Question answer cleared for retry.");
       };
 
       const resolveMistake = (questionId: string) => {
@@ -2683,6 +3055,8 @@ const ProgressBackupModal = lazy(() =>
                 </kbd>
               </button>
 
+            <SidebarGlossaryTrigger onBeforeOpen={() => setMobileRailOpen(false)} />
+
             <button
               type="button"
               onClick={copyShareableLink}
@@ -2747,6 +3121,18 @@ const ProgressBackupModal = lazy(() =>
                 <span>Import</span>
               </button>
             </div>
+            <ReadingErgonomicsControl
+              preferences={readingPreferences}
+              onChange={(next) => {
+                setReadingPreferences(next);
+                setProgressAnnouncement("Updated reading ergonomics.");
+              }}
+              onOpenShortcuts={() => {
+                setMobileRailOpen(false);
+                setShortcutsModalOpen(true);
+              }}
+            />
+            <PWAInstallButton />
           </div>
 
           {/* Hairline-Separated Grouped Syllabus Navigation */}
@@ -2815,6 +3201,15 @@ const ProgressBackupModal = lazy(() =>
       );
 
       return (
+        <GlossaryDictionaryProvider
+          onNavigateToWeek={(wId, subTab) => {
+            setSelectedWeekId(wId);
+            setActiveTab("modules");
+            setWeekSubTab(subTab ?? "notes");
+            setMobileRailOpen(false);
+          }}
+          onAnnouncement={setProgressAnnouncement}
+        >
         <div className="min-h-screen bg-[#FBF9F5] dark:bg-[#0B1120] text-slate-800 dark:text-slate-200 flex flex-col font-sans selection:bg-blue-500/20 selection:text-blue-900 dark:selection:text-blue-200 transition-colors">
           <a href="#main-content" className="skip-link">
             Skip to main content
@@ -3407,7 +3802,7 @@ const ProgressBackupModal = lazy(() =>
                               <div className="text-xs font-semibold text-amber-900 dark:text-amber-300">
                                 Boardroom Question
                               </div>
-                              <p className="text-[15.5px] text-slate-950 dark:text-slate-100 leading-[1.68] font-medium">
+                              <p className="text-[15.5px] text-slate-950 dark:text-slate-100 leading-[1.68] font-medium whitespace-pre-line">
                                 {selectedWeek.caseAnalysis.prompt}
                               </p>
                             </div>
@@ -3439,7 +3834,7 @@ const ProgressBackupModal = lazy(() =>
                                     <div className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                                       Derivation &amp; Best Responses
                                     </div>
-                                    <p className="text-slate-700 dark:text-slate-300 leading-[1.7] mt-1">
+                                    <p className="text-slate-700 dark:text-slate-300 leading-[1.7] mt-1 whitespace-pre-line">
                                       {selectedWeek.caseAnalysis.solution.breakdown}
                                     </p>
                                   </div>
@@ -3684,6 +4079,7 @@ const ProgressBackupModal = lazy(() =>
                     onUpdatePracticeAnswer={(qId, optIdx) =>
                       setQuizAnswers(prev => ({ ...prev, [qId]: optIdx }))
                     }
+                    onClearSinglePracticeAnswer={clearSinglePracticeAnswer}
                     onResetPracticeAnswers={() => {
                       setQuizAnswers({});
                       setProgressAnnouncement("Practice quiz responses cleared.");
@@ -3693,6 +4089,8 @@ const ProgressBackupModal = lazy(() =>
                     mistakeBank={mistakeBank}
                     onRecordMistake={recordMistake}
                     onToggleFlag={toggleQuestionFlag}
+                    onUpdateReviewNote={updateQuestionReviewNote}
+                    onClearReviewLater={clearReviewLaterFlags}
                     onResolveMistake={resolveMistake}
                     onClearMistakeBank={() => {
                       setMistakeBank({});
@@ -3712,6 +4110,8 @@ const ProgressBackupModal = lazy(() =>
                       setWeekSubTab(subTab ?? "notes");
                     }}
                     onAnnouncement={(msg) => setProgressAnnouncement(msg)}
+                    flashcardProgress={flashcardProgress}
+                    onUpdateFlashcardProgress={setFlashcardProgress}
                   />
                 </LazyChunkBoundary>
               )}
@@ -3783,11 +4183,61 @@ const ProgressBackupModal = lazy(() =>
             </div>
           </footer>
 
+          {/* Running 'Course Page' Footer repeated on every physical print page via @media print in index.css */}
+          <div className="print-course-page-footer" aria-hidden="true">
+            <div className="print-course-progress-row">
+              <span className="print-course-progress-label">Course Material Coverage</span>
+              <div className="print-course-progress-track">
+                <div className="print-course-progress-reach" />
+                <div className="print-course-progress-fill" />
+              </div>
+              <span className="print-course-progress-value">
+                {printCoursePageInfo.coverageLabel}
+              </span>
+            </div>
+            <div className="print-course-page-footer-row">
+              <span className="print-course-page-footer-brand">
+                Strategic Thinking: Game Theory for Business Strategy
+              </span>
+              <span className="print-course-page-footer-meta">
+                <span className="print-course-page-footer-page">
+                  {printCoursePageInfo.pageLabel}
+                </span>
+                {printCoursePageInfo.url && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="print-course-page-footer-url">
+                      {printCoursePageInfo.url}
+                    </span>
+                  </>
+                )}
+              </span>
+            </div>
+          </div>
+
+          <KeyboardShortcutsModal
+            isOpen={shortcutsModalOpen}
+            onClose={() => setShortcutsModalOpen(false)}
+          />
+
+          <GlossaryKeyboardBridge
+            disabled={
+              searchOpen ||
+              backupModalOpen ||
+              shortcutsModalOpen ||
+              presentingWeekId !== null
+            }
+          />
+          <GlossaryDictionaryOverlay />
+
+          <OfflineIndicator />
+
           <BadgeUnlockToast
             badge={newlyEarnedBadge}
             onDismiss={() => setNewlyEarnedBadge(null)}
           />
         </div>
+        </GlossaryDictionaryProvider>
       );
     }
 

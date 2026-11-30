@@ -267,37 +267,50 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
       sectionTag: "Section 1 · Best Responses and Nash Equilibrium",
       title: "Nash Equilibrium: Mutual Best Responses",
       revealStages: [
-        { label: "Definition & Properties", hint: "Define Nash equilibrium and unilateral deviations" },
-        { label: "Visual Rule", hint: "Reveal the overlap rule for locating equilibria in a matrix" },
+        { label: "Definition & Player 1 BR", hint: "Define Nash equilibrium and plot Player 1's best-response curve" },
+        { label: "Player 2 Best Response", hint: "Overlay Player 2's reaction curve against Player 1's choices" },
+        { label: "Mutual Best-Response NE", hint: "Reveal the Nash equilibrium intersection and adjustment arrows" },
       ],
       blocks: [
         {
-          kind: "block",
-          title: "Definition",
-          paragraphs: [
-            "A Nash equilibrium is a strategy profile in which every player's strategy is a best response to the strategies chosen by the others.",
+          kind: "columns",
+          left: [
+            {
+              kind: "block",
+              title: "Definition",
+              paragraphs: [
+                "A Nash equilibrium is a strategy profile in which every player's strategy is a best response to the strategies chosen by the others.",
+              ],
+            },
+            {
+              kind: "list",
+              items: [
+                {
+                  text: "No player can gain by changing strategy ",
+                  accent: { role: "strong", value: "alone", after: "." },
+                },
+                "Hold the other player's strategy fixed when checking a deviation.",
+                {
+                  text: "A game may have one, several, or no ",
+                  accent: { role: "strong", value: "pure-strategy", after: " Nash equilibria." },
+                },
+                "Equilibrium means strategically stable, not necessarily efficient or desirable.",
+              ],
+            },
           ],
-        },
-        {
-          kind: "list",
-          items: [
+          right: [
             {
-              text: "No player can gain by changing strategy ",
-              accent: { role: "strong", value: "alone", after: "." },
+              kind: "tikz-diagram",
+              diagramId: "cournot-br",
+              caption: "Best-response curves intersect at (q₁*, q₂*), where neither player gains from a unilateral move.",
             },
-            "Hold the other player's strategy fixed when checking a deviation.",
-            {
-              text: "A game may have one, several, or no ",
-              accent: { role: "strong", value: "pure-strategy", after: " Nash equilibria." },
-            },
-            "Equilibrium means strategically stable, not necessarily efficient or desirable.",
           ],
         },
         {
           kind: "callout-line",
-          text: "Look for cells where the best-response marks overlap.",
-          size: "xl",
-          revealAtStep: 1,
+          text: "Look for cells (or curve intersections) where best responses overlap.",
+          size: "lg",
+          revealAtStep: 2,
         },
       ],
       speakerNotes: {

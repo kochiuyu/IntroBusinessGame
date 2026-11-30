@@ -1,11 +1,19 @@
 import React, { useEffect, useMemo, useState } from "react";
 import type { QuizQuestion, QuizDifficulty } from "../data/quizQuestions";
 import { QuizVisualDiagram } from "./QuizVisualDiagram";
+import { FlashcardStudyDeck } from "./FlashcardStudyDeck";
+import { FormulaCheatSheetBuilder } from "./FormulaCheatSheetBuilder";
+import { AnnotatedProse } from "./GlossaryTerm";
 import { formatClassLabel, formatClassShort } from "../utils/classLabeling";
+import {
+  buildCanonicalStudyDeck,
+  isFlashcardDue,
+  type FlashcardProgressRecord,
+} from "../utils/studyToolsStorage";
 
 export type { QuizQuestion, QuizDifficulty };
 
-export type QuizMode = "practice" | "exam" | "mistakes";
+export type QuizMode = "practice" | "exam" | "mistakes" | "flashcards" | "formulas";
 
 export interface MistakeEntry {
   questionId: string;
@@ -13,6 +21,8 @@ export interface MistakeEntry {
   flagged: boolean;
   resolved: boolean;
   lastWrongIndex?: number;
+  reviewNote?: string;
+  flaggedAt?: string;
   updatedAt: string;
 }
 
@@ -32,12 +42,15 @@ interface ExamAndMistakeWorkbenchProps {
   onChangeQuizMode: (mode: QuizMode) => void;
   practiceAnswers: Record<string, number>;
   onUpdatePracticeAnswer: (questionId: string, optionIndex: number) => void;
+  onClearSinglePracticeAnswer?: (questionId: string) => void;
   onResetPracticeAnswers: () => void;
   quizWeekFilter: number | "all";
   onChangeQuizWeekFilter: (filter: number | "all") => void;
   mistakeBank: Record<string, MistakeEntry>;
   onRecordMistake: (questionId: string, wrongIndex?: number, flagged?: boolean) => void;
   onToggleFlag: (questionId: string) => void;
+  onUpdateReviewNote?: (questionId: string, note: string) => void;
+  onClearReviewLater?: () => void;
   onResolveMistake: (questionId: string) => void;
   onClearMistakeBank: () => void;
   examHistory: ExamAttemptRecord[];
@@ -45,12 +58,15 @@ interface ExamAndMistakeWorkbenchProps {
   onClearExamHistory: () => void;
   onNavigateToWeek: (weekId: number, subTab?: "notes" | "simulator" | "exercise") => void;
   onAnnouncement: (message: string) => void;
+  flashcardProgress?: Record<string, FlashcardProgressRecord>;
+  onUpdateFlashcardProgress?: (next: Record<string, FlashcardProgressRecord>) => void;
 }
 
 type ExamScope = "all" | "phase1" | "phase2" | "phase3" | "weak";
 type ExamStage = "setup" | "running" | "results";
 type PracticeLayoutMode = "focus" | "list";
 type PracticeStatusFilter = "all" | "unanswered" | "missed" | "flagged";
+type PracticeSidebarTab = "navigator" | "reviewLater";
 
 const PRACTICE_LAYOUT_STORAGE_KEY = "stgt_quiz_practice_layout_v1";
 
@@ -70,6 +86,7 @@ const DIFFICULTY_META: Record<QuizDifficulty, { label: string; toneClass: string
 };
 
 const WEEK_SHORT_LABELS: Record<number, string> = {
+  0: "Foundations",
   1: "Dilemmas",
   2: "Sequential",
   3: "Nash Eq",
@@ -84,6 +101,7 @@ const WEEK_SHORT_LABELS: Record<number, string> = {
 };
 
 const WEEK_LABELS: Record<number, string> = {
+  0: "C1 · Foundations",
   1: "C2 · Dilemmas",
   2: "C3 · Sequential",
   3: "C4 · Nash Eq",
@@ -99,12 +117,12 @@ const WEEK_LABELS: Record<number, string> = {
 
 const SCOPE_META: Record<ExamScope, { label: string; desc: string }> = {
   all: {
-    label: "Full Course (C2–C12)",
-    desc: "Comprehensive coverage across all modules and capstone synthesis.",
+    label: "Full Course (C1–C12)",
+    desc: "Comprehensive coverage across all 12 classes and capstone synthesis.",
   },
   phase1: {
-    label: "Phase I · Map the Game (C2–C4)",
-    desc: "Prisoner's Dilemma, sequential trees, and simultaneous Nash equilibrium.",
+    label: "Phase I · Map the Game (C1–C4)",
+    desc: "Strategic diagnosis, Prisoner's Dilemma, sequential trees, and simultaneous Nash equilibrium.",
   },
   phase2: {
     label: "Phase II · Shape Behavior (C5–C7)",
@@ -142,12 +160,15 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
   onChangeQuizMode,
   practiceAnswers,
   onUpdatePracticeAnswer,
+  onClearSinglePracticeAnswer,
   onResetPracticeAnswers,
   quizWeekFilter,
   onChangeQuizWeekFilter,
   mistakeBank,
   onRecordMistake,
   onToggleFlag,
+  onUpdateReviewNote,
+  onClearReviewLater,
   onResolveMistake,
   onClearMistakeBank,
   examHistory,
@@ -155,8 +176,22 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
   onClearExamHistory,
   onNavigateToWeek,
   onAnnouncement,
+  flashcardProgress,
+  onUpdateFlashcardProgress,
 }) => {
-  // ---- Practice Layout & Status Filter ----
+  const [localFlashcardProgress, setLocalFlashcardProgress] = useState<
+    Record<string, FlashcardProgressRecord>
+  >({});
+  const effectiveFlashcardProgress = flashcardProgress ?? localFlashcardProgress;
+  const handleFlashcardProgressUpdate = onUpdateFlashcardProgress ?? setLocalFlashcardProgress;
+  const canonicalStudyDeck = useMemo(() => buildCanonicalStudyDeck(), []);
+  const dueFlashcardsCount = useMemo(() => {
+    const now = Date.now();
+    return canonicalStudyDeck.filter((c) => isFlashcardDue(effectiveFlashcardProgress[c.id], now))
+      .length;
+  }, [canonicalStudyDeck, effectiveFlashcardProgress]);
+
+  // ---- Practice Layout, Status Filter, Shuffle & Review Later State ----
   const [practiceLayout, setPracticeLayout] = useState<PracticeLayoutMode>(() => {
     if (typeof window === "undefined") return "focus";
     try {
@@ -170,6 +205,17 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
   const [practiceDifficultyFilter, setPracticeDifficultyFilter] = useState<"all" | QuizDifficulty>(
     "all"
   );
+  const [practiceSidebarTab, setPracticeSidebarTab] = useState<PracticeSidebarTab>("navigator");
+  const [practiceShuffledIds, setPracticeShuffledIds] = useState<string[] | null>(null);
+  const [stickyPracticeIds, setStickyPracticeIds] = useState<Record<string, boolean>>({});
+  const [practiceSessionStats, setPracticeSessionStats] = useState<{
+    attempted: number;
+    correct: number;
+    streak: number;
+    bestStreak: number;
+  }>({ attempted: 0, correct: 0, streak: 0, bestStreak: 0 });
+  const [pendingFocusQuestionId, setPendingFocusQuestionId] = useState<string | null>(null);
+  const [listReviewLaterOpen, setListReviewLaterOpen] = useState<boolean>(false);
   const [revealedHints, setRevealedHints] = useState<Record<string, boolean>>({});
   const [focusIndex, setFocusIndex] = useState<number>(0);
 
@@ -185,7 +231,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
     }
   }, [practiceLayout]);
 
-  // ---- Practice Stats ----
+  // ---- Practice Stats & Ordering ----
   const weekScopedQuestions = useMemo(() => {
     if (quizWeekFilter === "all") return questions;
     return questions.filter((q) => q.weekId === quizWeekFilter);
@@ -227,15 +273,27 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
   }, [weekScopedQuestions]);
 
   const filteredPracticeQuestions = useMemo(() => {
-    return weekScopedQuestions.filter((q) => {
+    const base = weekScopedQuestions.filter((q) => {
       if (practiceDifficultyFilter !== "all" && q.difficulty !== practiceDifficultyFilter) {
         return false;
       }
       const ans = practiceAnswers[q.id];
-      if (practiceStatusFilter === "unanswered") return ans === undefined;
-      if (practiceStatusFilter === "missed") return ans !== undefined && ans !== q.correctIndex;
-      if (practiceStatusFilter === "flagged") return Boolean(mistakeBank[q.id]?.flagged);
+      const isSticky = Boolean(stickyPracticeIds[q.id]);
+      if (practiceStatusFilter === "unanswered") return ans === undefined || isSticky;
+      if (practiceStatusFilter === "missed") {
+        return (ans !== undefined && ans !== q.correctIndex) || isSticky;
+      }
+      if (practiceStatusFilter === "flagged") return Boolean(mistakeBank[q.id]?.flagged) || isSticky;
       return true;
+    });
+
+    if (!practiceShuffledIds) return base;
+    const rankMap = new Map<string, number>();
+    practiceShuffledIds.forEach((id, index) => rankMap.set(id, index));
+    return [...base].sort((a, b) => {
+      const ra = rankMap.get(a.id) ?? Number.MAX_SAFE_INTEGER;
+      const rb = rankMap.get(b.id) ?? Number.MAX_SAFE_INTEGER;
+      return ra - rb;
     });
   }, [
     weekScopedQuestions,
@@ -243,21 +301,122 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
     mistakeBank,
     practiceStatusFilter,
     practiceDifficultyFilter,
+    practiceShuffledIds,
+    stickyPracticeIds,
   ]);
 
-  // Keep focusIndex valid and jump to first unanswered when filters change
+  // Reset sticky retention and align focusIndex when filters change
   useEffect(() => {
+    setStickyPracticeIds({});
+    if (pendingFocusQuestionId) return;
     const firstUnanswered = filteredPracticeQuestions.findIndex(
       (q) => practiceAnswers[q.id] === undefined
     );
     setFocusIndex(firstUnanswered >= 0 ? firstUnanswered : 0);
   }, [quizWeekFilter, practiceStatusFilter, practiceDifficultyFilter]);
 
+  // Handle explicit jump to a specific question (e.g., from Review Later list)
+  useEffect(() => {
+    if (!pendingFocusQuestionId) return;
+    const targetIdx = filteredPracticeQuestions.findIndex((q) => q.id === pendingFocusQuestionId);
+    if (targetIdx >= 0) {
+      setFocusIndex(targetIdx);
+      setPendingFocusQuestionId(null);
+    }
+  }, [pendingFocusQuestionId, filteredPracticeQuestions]);
+
   useEffect(() => {
     if (focusIndex >= filteredPracticeQuestions.length && filteredPracticeQuestions.length > 0) {
       setFocusIndex(filteredPracticeQuestions.length - 1);
     }
   }, [focusIndex, filteredPracticeQuestions.length]);
+
+  const handlePracticeSelectOption = (q: QuizQuestion, optIdx: number) => {
+    const isFlagged = Boolean(mistakeBank[q.id]?.flagged);
+    const isRight = optIdx === q.correctIndex;
+    const alreadyAnswered = practiceAnswers[q.id] !== undefined;
+
+    setStickyPracticeIds((prev) => ({ ...prev, [q.id]: true }));
+    onUpdatePracticeAnswer(q.id, optIdx);
+
+    if (!isRight) {
+      onRecordMistake(q.id, optIdx, isFlagged);
+    }
+
+    if (!alreadyAnswered) {
+      setPracticeSessionStats((prev) => {
+        const nextStreak = isRight ? prev.streak + 1 : 0;
+        return {
+          attempted: prev.attempted + 1,
+          correct: prev.correct + (isRight ? 1 : 0),
+          streak: nextStreak,
+          bestStreak: Math.max(prev.bestStreak, nextStreak),
+        };
+      });
+    }
+
+    onAnnouncement(
+      isRight
+        ? `Correct! Option ${String.fromCharCode(65 + optIdx)}. Worked rationale displayed below.`
+        : `Incorrect. Optimal strategy is Option ${String.fromCharCode(65 + q.correctIndex)}. Worked rationale displayed below.`
+    );
+  };
+
+  const handleTogglePracticeFlag = (questionId: string) => {
+    if (practiceStatusFilter === "flagged") {
+      setStickyPracticeIds((prev) => ({ ...prev, [questionId]: true }));
+    }
+    onToggleFlag(questionId);
+  };
+
+  const handleJumpToReviewLaterQuestion = (q: QuizQuestion) => {
+    if (quizMode !== "practice") {
+      onChangeQuizMode("practice");
+    }
+    if (practiceLayout !== "focus") {
+      setPracticeLayout("focus");
+    }
+    if (quizWeekFilter !== "all" && quizWeekFilter !== q.weekId) {
+      onChangeQuizWeekFilter("all");
+    }
+    if (practiceDifficultyFilter !== "all" && practiceDifficultyFilter !== q.difficulty) {
+      setPracticeDifficultyFilter("all");
+    }
+    if (practiceStatusFilter !== "all" && practiceStatusFilter !== "flagged") {
+      setPracticeStatusFilter("flagged");
+    }
+    const existingIdx = filteredPracticeQuestions.findIndex((item) => item.id === q.id);
+    if (existingIdx >= 0) {
+      setFocusIndex(existingIdx);
+    } else {
+      setPendingFocusQuestionId(q.id);
+    }
+    onAnnouncement(`Opened Review Later case: ${q.title || q.weekTag}.`);
+  };
+
+  const handleStartReviewLaterDrill = () => {
+    onChangeQuizMode("practice");
+    onChangeQuizWeekFilter("all");
+    setPracticeDifficultyFilter("all");
+    setPracticeStatusFilter("flagged");
+    setPracticeLayout("focus");
+    setPracticeSidebarTab("reviewLater");
+    setFocusIndex(0);
+    onAnnouncement(`Focused Practice Mode on your Review Later queue.`);
+  };
+
+  const handleTogglePracticeShuffle = () => {
+    if (practiceShuffledIds) {
+      setPracticeShuffledIds(null);
+      setFocusIndex(0);
+      onAnnouncement("Practice deck restored to syllabus order.");
+    } else {
+      const shuffled = shuffleArray(questions.map((q) => q.id));
+      setPracticeShuffledIds(shuffled);
+      setFocusIndex(0);
+      onAnnouncement("Practice deck shuffled for randomized exam drilling.");
+    }
+  };
 
   const totalPracticeAnswered = useMemo(
     () => questions.filter((q) => practiceAnswers[q.id] !== undefined).length,
@@ -277,7 +436,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
 
   // Per-week quick coverage summary for Practice Module Strip
   const practiceWeekStats = useMemo(() => {
-    return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    return [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
       .map((wId) => {
         const list = questions.filter((q) => q.weekId === wId);
         const answered = list.filter((q) => practiceAnswers[q.id] !== undefined).length;
@@ -293,7 +452,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
       number,
       { weekId: number; correct: number; total: number; activeMistakes: number }
     > = {};
-    for (let w = 1; w <= 11; w++) {
+    for (let w = 0; w <= 11; w++) {
       stats[w] = { weekId: w, correct: 0, total: 0, activeMistakes: 0 };
     }
     for (const q of questions) {
@@ -328,11 +487,11 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
       });
   }, [questions, practiceAnswers, mistakeBank, examHistory]);
 
-  // ---- Active & Resolved Mistakes ----
+  // ---- Active Mistakes, Resolved Items & Dedicated Review Later List ----
   const activeMistakeQuestions = useMemo(() => {
     return questions.filter((q) => {
       const entry = mistakeBank[q.id];
-      return entry && !entry.resolved;
+      return entry && !entry.resolved && entry.missedCount > 0;
     });
   }, [questions, mistakeBank]);
 
@@ -343,10 +502,17 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
     });
   }, [questions, mistakeBank]);
 
-  const flaggedQuestionsCount = useMemo(
-    () => questions.filter((q) => mistakeBank[q.id]?.flagged).length,
-    [questions, mistakeBank]
-  );
+  const reviewLaterQuestions = useMemo(() => {
+    return questions
+      .filter((q) => Boolean(mistakeBank[q.id]?.flagged))
+      .sort((a, b) => {
+        const tsA = Date.parse(mistakeBank[a.id]?.flaggedAt ?? mistakeBank[a.id]?.updatedAt ?? "") || 0;
+        const tsB = Date.parse(mistakeBank[b.id]?.flaggedAt ?? mistakeBank[b.id]?.updatedAt ?? "") || 0;
+        return tsB - tsA;
+      });
+  }, [questions, mistakeBank]);
+
+  const flaggedQuestionsCount = reviewLaterQuestions.length;
 
   // ---- Timed Mock Exam State ----
   const [examStage, setExamStage] = useState<ExamStage>("setup");
@@ -385,7 +551,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
     );
     return {
       all: questions,
-      phase1: questions.filter((q) => q.weekId >= 1 && q.weekId <= 3),
+      phase1: questions.filter((q) => q.weekId >= 0 && q.weekId <= 3),
       phase2: questions.filter((q) => q.weekId >= 4 && q.weekId <= 6),
       phase3: questions.filter((q) => q.weekId >= 7 && q.weekId <= 11),
       weak: weakPriority.length >= 5 ? weakPriority : questions,
@@ -429,6 +595,9 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
       if (isRight) {
         correctCount += 1;
         breakdownMap[q.weekId].correct += 1;
+        if (isFlag && !mistakeBank[q.id]?.flagged) {
+          onToggleFlag(q.id);
+        }
       } else {
         onRecordMistake(q.id, selected, isFlag);
       }
@@ -529,7 +698,9 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
         } else if (key === "arrowleft") {
           setFocusIndex((i) => Math.max(0, i - 1));
         } else if (key === "f") {
-          onToggleFlag(currentFocusQuestion.id);
+          handleTogglePracticeFlag(currentFocusQuestion.id);
+        } else if (key === "r" && practiceAnswers[currentFocusQuestion.id] !== undefined && onClearSinglePracticeAnswer) {
+          onClearSinglePracticeAnswer(currentFocusQuestion.id);
         } else if (key === "h" && currentFocusQuestion.hint) {
           setRevealedHints((prev) => ({
             ...prev,
@@ -538,14 +709,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
         } else if (key in optionIndexMap) {
           const optIdx = optionIndexMap[key];
           if (optIdx < currentFocusQuestion.options.length) {
-            onUpdatePracticeAnswer(currentFocusQuestion.id, optIdx);
-            if (optIdx !== currentFocusQuestion.correctIndex) {
-              onRecordMistake(
-                currentFocusQuestion.id,
-                optIdx,
-                Boolean(mistakeBank[currentFocusQuestion.id]?.flagged)
-              );
-            }
+            handlePracticeSelectOption(currentFocusQuestion, optIdx);
           }
         }
       } else if (quizMode === "exam" && examStage === "running" && !examPaused && currentExamQuestion) {
@@ -577,9 +741,11 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
     practiceLayout,
     currentFocusQuestion,
     filteredPracticeQuestions.length,
+    practiceAnswers,
     mistakeBank,
     onToggleFlag,
     onUpdatePracticeAnswer,
+    onClearSinglePracticeAnswer,
     onRecordMistake,
     examStage,
     examPaused,
@@ -594,7 +760,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
       if (!entry) return false;
       if (mistakeWeekFilter !== "all" && q.weekId !== mistakeWeekFilter) return false;
       if (mistakeRetestMode && retestSelections[q.id] !== undefined) return true;
-      if (mistakeViewFilter === "active") return !entry.resolved;
+      if (mistakeViewFilter === "active") return !entry.resolved && entry.missedCount > 0;
       if (mistakeViewFilter === "flagged") return entry.flagged;
       if (mistakeViewFilter === "resolved") return entry.resolved;
       return true;
@@ -618,7 +784,9 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
     const selected = practiceAnswers[q.id];
     const isAnswered = selected !== undefined;
     const isCorrect = isAnswered && selected === q.correctIndex;
-    const isFlagged = Boolean(mistakeBank[q.id]?.flagged);
+    const entry = mistakeBank[q.id];
+    const isFlagged = Boolean(entry?.flagged);
+    const savedNote = entry?.reviewNote ?? "";
 
     return (
       <article
@@ -651,7 +819,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
           <div className="flex items-center gap-3 shrink-0">
             {isAnswered && (
               <span
-                className={`font-semibold ${
+                className={`font-semibold whitespace-nowrap ${
                   isCorrect
                     ? "text-emerald-700 dark:text-emerald-400"
                     : "text-rose-700 dark:text-rose-400"
@@ -663,24 +831,45 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
             <button
               type="button"
               onClick={() => onNavigateToWeek(q.weekId, "notes")}
-              className="text-slate-600 dark:text-slate-400 hover:text-blue-800 dark:hover:text-blue-400 font-medium hover:underline whitespace-nowrap cursor-pointer"
+              className="text-slate-600 dark:text-slate-400 hover:text-blue-800 dark:hover:text-blue-400 font-medium hover:underline whitespace-nowrap shrink-0 cursor-pointer"
             >
               {formatClassShort(q.weekId)} Notes
             </button>
             <button
               type="button"
               aria-pressed={isFlagged}
-              onClick={() => onToggleFlag(q.id)}
-              className={`px-2.5 py-1.5 rounded-md border text-xs font-medium transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700 ${
+              onClick={() => handleTogglePracticeFlag(q.id)}
+              className={`px-2.5 py-1.5 rounded-md border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-700 ${
                 isFlagged
                   ? "bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-300 font-semibold"
                   : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white hover:bg-stone-50 dark:hover:bg-slate-800"
               }`}
             >
-              {isFlagged ? "⚑ Flagged" : "Flag"}
+              {isFlagged ? "⚑ In Review Later" : "⚑ Review Later"}
             </button>
           </div>
         </div>
+
+        {/* Inline Personal Study Note for Flagged 'Review Later' Questions */}
+        {isFlagged && onUpdateReviewNote && (
+          <div className="px-4 py-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/90 dark:border-amber-800/70 flex flex-col sm:flex-row sm:items-center gap-2 text-xs animate-fadeIn">
+            <label
+              htmlFor={`review-note-${q.id}`}
+              className="font-semibold text-amber-950 dark:text-amber-200 whitespace-nowrap shrink-0"
+            >
+              ⚑ Review Later Note:
+            </label>
+            <input
+              id={`review-note-${q.id}`}
+              type="text"
+              value={savedNote}
+              onChange={(e) => onUpdateReviewNote(q.id, e.target.value)}
+              placeholder="Jot down why this concept felt tricky (e.g., check indifference math or dominance step)..."
+              maxLength={280}
+              className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-amber-200/90 dark:border-amber-800/80 bg-white dark:bg-slate-950/80 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+            />
+          </div>
+        )}
 
         {/* Case Title */}
         {q.title && (
@@ -709,8 +898,8 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
           {q.question}
         </p>
 
-        {/* Optional Strategic Hint (Practice Mode Only) */}
-        {q.hint && (
+        {/* Optional Strategic Hint (Before Answering in Practice Mode) */}
+        {q.hint && !isAnswered && (
           <div className="space-y-2">
             <button
               type="button"
@@ -730,7 +919,10 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                 <span className="font-semibold text-slate-900 dark:text-slate-100">
                   Strategic Hint:{" "}
                 </span>
-                {q.hint}
+                <AnnotatedProse
+                  text={q.hint}
+                  onNavigateToWeek={(wId) => onNavigateToWeek(wId, "notes")}
+                />
               </div>
             )}
           </div>
@@ -769,12 +961,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                 role="radio"
                 aria-checked={isPicked}
                 key={optIdx}
-                onClick={() => {
-                  onUpdatePracticeAnswer(q.id, optIdx);
-                  if (optIdx !== q.correctIndex) {
-                    onRecordMistake(q.id, optIdx, isFlagged);
-                  }
-                }}
+                onClick={() => handlePracticeSelectOption(q, optIdx)}
                 className={`w-full min-h-[48px] text-left px-4 py-3.5 rounded-xl text-[14.5px] leading-relaxed border transition-colors flex items-start justify-between gap-3 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${optionTone}`}
               >
                 <div className="flex items-start gap-3">
@@ -793,7 +980,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                         : "text-rose-800 dark:text-rose-400"
                     }`}
                   >
-                    {isRightOption ? (isPicked ? "✓ Correct" : "✓ Answer") : "✗ Missed"}
+                    {isRightOption ? (isPicked ? "✓ Correct" : "✓ Optimal") : "✗ Missed"}
                   </span>
                 )}
               </button>
@@ -801,28 +988,136 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
           })}
         </div>
 
-        {/* Instant Strategic Rationale */}
+        {/* Immediate Feedback + Structured Worked Rationale */}
         {isAnswered && (
           <div
             role="status"
             aria-live="polite"
-            className="px-5 py-4 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl text-sm text-slate-800 dark:text-slate-200 space-y-2 animate-fadeIn"
+            className={`rounded-xl border overflow-hidden animate-fadeIn ${
+              isCorrect
+                ? "border-emerald-300/90 dark:border-emerald-800/80 bg-[#F7F5F0]/85 dark:bg-slate-950/65"
+                : "border-rose-300/90 dark:border-rose-800/80 bg-[#F7F5F0]/85 dark:bg-slate-950/65"
+            }`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-serif text-[14px] font-semibold text-slate-950 dark:text-slate-100">
-                Strategic Rationale
+            {/* Verdict Header */}
+            <div
+              className={`px-5 py-3.5 border-b flex flex-wrap items-center justify-between gap-3 ${
+                isCorrect
+                  ? "bg-emerald-50/80 dark:bg-emerald-950/35 border-emerald-200/80 dark:border-emerald-800/70"
+                  : "bg-rose-50/80 dark:bg-rose-950/35 border-rose-200/80 dark:border-rose-800/70"
+              }`}
+            >
+              <div className="space-y-0.5">
+                <div
+                  className={`font-serif text-[14.5px] font-semibold ${
+                    isCorrect
+                      ? "text-emerald-950 dark:text-emerald-200"
+                      : "text-rose-950 dark:text-rose-200"
+                  }`}
+                >
+                  {isCorrect
+                    ? "✓ Immediate Feedback: Correct — Concept Verified"
+                    : "✗ Immediate Feedback: Not Quite — Study the Worked Rationale"}
+                </div>
+                <div className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-400">
+                  {isCorrect
+                    ? `Selected Option ${String.fromCharCode(65 + selected)} matches the equilibrium strategy.`
+                    : `You selected Option ${String.fromCharCode(65 + selected)} · Optimal strategy is Option ${String.fromCharCode(65 + q.correctIndex)}.`}
+                </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigateToWeek(q.weekId, "notes")}
-                className="text-xs font-medium text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
-              >
-                Review {formatClassLabel(q.weekId)} Lecture Notes →
-              </button>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {onClearSinglePracticeAnswer && (
+                  <button
+                    type="button"
+                    onClick={() => onClearSinglePracticeAnswer(q.id)}
+                    className="px-3 py-1.5 min-h-[34px] rounded-lg border border-stone-300/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap cursor-pointer"
+                  >
+                    Retry Question{isFocusedCard ? " (R)" : ""}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-pressed={isFlagged}
+                  onClick={() => handleTogglePracticeFlag(q.id)}
+                  className={`px-3 py-1.5 min-h-[34px] rounded-lg border text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                    isFlagged
+                      ? "bg-amber-100/90 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 font-semibold"
+                      : "bg-white dark:bg-slate-900 border-stone-300/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-slate-800"
+                  }`}
+                >
+                  {isFlagged ? "⚑ Saved in Review Later" : "+ Add to Review Later"}
+                </button>
+              </div>
             </div>
-            <p className="leading-[1.7] text-[14px] text-slate-700 dark:text-slate-300">
-              {q.rationale}
-            </p>
+
+            {/* Structured 3-Step Worked Rationale Body */}
+            <div className="px-5 py-4 space-y-4 text-sm text-slate-800 dark:text-slate-200">
+              {q.hint && (
+                <div className="space-y-1">
+                  <div className="text-[11px] font-mono font-semibold text-slate-500 dark:text-slate-400">
+                    01. Analytical Setup
+                  </div>
+                  <p className="text-[13.5px] leading-[1.68] text-slate-700 dark:text-slate-300">
+                    <AnnotatedProse
+                      text={q.hint}
+                      onNavigateToWeek={(wId) => onNavigateToWeek(wId, "notes")}
+                    />
+                  </p>
+                </div>
+              )}
+
+              <div className="space-y-1 pt-3 border-t border-stone-200/80 dark:border-slate-800">
+                <div className="text-[11px] font-mono font-semibold text-emerald-800 dark:text-emerald-400">
+                  {q.hint ? "02." : "01."} Optimal Strategy · Option{" "}
+                  {String.fromCharCode(65 + q.correctIndex)}
+                </div>
+                <p className="text-[13.5px] font-medium leading-[1.65] text-slate-950 dark:text-slate-100">
+                  {q.options[q.correctIndex]}
+                </p>
+              </div>
+
+              <div className="space-y-1 pt-3 border-t border-stone-200/80 dark:border-slate-800">
+                <div className="text-[11px] font-mono font-semibold text-blue-800 dark:text-blue-400">
+                  {q.hint ? "03." : "02."} Worked Rationale &amp; Strategic Proof
+                </div>
+                <p className="text-[14px] leading-[1.72] text-slate-700 dark:text-slate-300">
+                  <AnnotatedProse
+                    text={q.rationale}
+                    onNavigateToWeek={(wId) => onNavigateToWeek(wId, "notes")}
+                  />
+                </p>
+              </div>
+
+              {/* Remediation Links + Quick Next */}
+              <div className="pt-3 border-t border-stone-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToWeek(q.weekId, "notes")}
+                    className="font-medium text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
+                  >
+                    Review {formatClassLabel(q.weekId)} Notes →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigateToWeek(q.weekId, "simulator")}
+                    className="font-medium text-slate-600 dark:text-slate-400 hover:text-blue-800 dark:hover:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
+                  >
+                    Open {formatClassShort(q.weekId)} Lab →
+                  </button>
+                </div>
+                {isFocusedCard && displayIndex < totalInView - 1 && (
+                  <button
+                    type="button"
+                    onClick={() => setFocusIndex((i) => Math.min(totalInView - 1, i + 1))}
+                    className="font-semibold text-slate-950 dark:text-slate-100 hover:text-blue-800 dark:hover:text-blue-400 whitespace-nowrap cursor-pointer"
+                  >
+                    Next Case →
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </article>
@@ -834,7 +1129,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
       {/* ================================================================ */}
       {/* EDITORIAL HEADER + 4-COLUMN ASSESSMENT LEDGER + MODE TABS        */}
       {/* ================================================================ */}
-      <div className="space-y-6">
+      <div className="exam-workbench-chrome space-y-6">
         <div className="space-y-2 max-w-2xl">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Assessment Studio</span>
@@ -842,15 +1137,15 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
               ·
             </span>
             <span className="font-mono tabular-nums">
-              Modules 1–11 · {questions.length} Applied Cases
+              Classes 1–12 · {questions.length} Applied Cases
             </span>
           </div>
           <h1 className="font-serif text-2xl sm:text-[2rem] font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-[1.16] text-balance">
-            Quizzes, Timed Mock Exams &amp; Mistake Review
+            Quizzes, Exam Prep &amp; Study Workbench
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-[64ch]">
             Drill strategic reasoning case by case with instant rationales, benchmark your pacing in
-            closed-book mock exams, or resolve flagged blind spots in your mistake bank.
+            closed-book mock exams, review flashcards, or print a tailored formula cheat sheet.
           </p>
         </div>
 
@@ -904,24 +1199,36 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
 
           <div className="space-y-1 lg:px-6">
             <div className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Active Mistake Queue
+              Review Later &amp; Mistakes
             </div>
             <div className="flex items-baseline gap-2">
               <span
                 className={`text-xl font-bold font-mono tabular-nums ${
-                  activeMistakeQuestions.length > 0
+                  flaggedQuestionsCount > 0 || activeMistakeQuestions.length > 0
                     ? "text-amber-700 dark:text-amber-400"
                     : "text-emerald-700 dark:text-emerald-400"
                 }`}
               >
-                {activeMistakeQuestions.length}
+                {flaggedQuestionsCount}
               </span>
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                {activeMistakeQuestions.length === 0 ? "All clear" : "open items"}
+                saved for review
               </span>
             </div>
-            <div className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-              {flaggedQuestionsCount} flagged · {resolvedMistakeQuestions.length} resolved
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
+              <span>{activeMistakeQuestions.length} open mistakes</span>
+              {flaggedQuestionsCount > 0 && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <button
+                    type="button"
+                    onClick={handleStartReviewLaterDrill}
+                    className="font-sans font-semibold text-blue-800 dark:text-blue-400 hover:underline cursor-pointer"
+                  >
+                    Drill Queue →
+                  </button>
+                </>
+              )}
             </div>
           </div>
 
@@ -946,12 +1253,12 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
           </div>
         </div>
 
-        {/* 3-Mode Editorial Underline Tablist */}
+        {/* 5-Mode Editorial Underline Tablist */}
         <div
           role="tablist"
           aria-label="Quiz and exam study mode"
           onKeyDown={(e) => {
-            const modes: QuizMode[] = ["practice", "exam", "mistakes"];
+            const modes: QuizMode[] = ["practice", "exam", "mistakes", "flashcards", "formulas"];
             const idx = modes.indexOf(quizMode);
             if (e.key === "ArrowRight") {
               e.preventDefault();
@@ -974,7 +1281,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                 : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-medium"
             }`}
           >
-            Practice &amp; Drills
+            Practice Mode
           </button>
           <button
             type="button"
@@ -1005,14 +1312,108 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
               ({activeMistakeQuestions.length})
             </span>
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={quizMode === "flashcards"}
+            onClick={() => onChangeQuizMode("flashcards")}
+            className={`pb-3 pt-1 min-h-[40px] border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              quizMode === "flashcards"
+                ? "border-blue-800 dark:border-blue-400 text-slate-950 dark:text-white font-semibold"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-medium"
+            }`}
+          >
+            Flashcards{" "}
+            <span className="font-mono tabular-nums text-xs opacity-75">
+              ({dueFlashcardsCount} due)
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={quizMode === "formulas"}
+            onClick={() => onChangeQuizMode("formulas")}
+            className={`pb-3 pt-1 min-h-[40px] border-b-2 -mb-px transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              quizMode === "formulas"
+                ? "border-blue-800 dark:border-blue-400 text-slate-950 dark:text-white font-semibold"
+                : "border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 font-medium"
+            }`}
+          >
+            Formula Sheet
+          </button>
         </div>
       </div>
 
       {/* ============================================================ */}
-      {/* MODE 1: PRACTICE & DRILLS (FOCUS DECK + LIST VIEW)           */}
+      {/* MODE 1: PRACTICE MODE (IMMEDIATE FEEDBACK + REVIEW LATER)    */}
       {/* ============================================================ */}
       {quizMode === "practice" && (
         <div className="space-y-6">
+          {/* Practice Mode Session Strip */}
+          <div className="px-4 py-3 rounded-xl bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-slate-600 dark:text-slate-400">
+              <span className="font-semibold text-slate-950 dark:text-slate-100">
+                Practice Mode Active
+              </span>
+              <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
+                ·
+              </span>
+              <span>Immediate grading &amp; worked rationales on every choice</span>
+              {practiceSessionStats.attempted > 0 && (
+                <>
+                  <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
+                    ·
+                  </span>
+                  <span className="font-mono tabular-nums text-slate-800 dark:text-slate-200 font-medium">
+                    Session {practiceSessionStats.correct}/{practiceSessionStats.attempted}
+                    {practiceSessionStats.streak >= 2
+                      ? ` · ${practiceSessionStats.streak} streak`
+                      : ""}
+                  </span>
+                </>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                aria-pressed={Boolean(practiceShuffledIds)}
+                onClick={handleTogglePracticeShuffle}
+                className={`px-3 py-1.5 min-h-[34px] rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  practiceShuffledIds
+                    ? "bg-blue-50 dark:bg-blue-950/50 border-blue-300 dark:border-blue-700 text-blue-900 dark:text-blue-200 font-semibold"
+                    : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                {practiceShuffledIds ? "Shuffled Order (Reset)" : "Shuffle Deck"}
+              </button>
+              <button
+                type="button"
+                aria-pressed={
+                  practiceLayout === "focus"
+                    ? practiceSidebarTab === "reviewLater"
+                    : listReviewLaterOpen
+                }
+                onClick={() => {
+                  if (practiceLayout === "focus") {
+                    setPracticeSidebarTab((prev) =>
+                      prev === "reviewLater" ? "navigator" : "reviewLater"
+                    );
+                  } else {
+                    setListReviewLaterOpen((prev) => !prev);
+                  }
+                }}
+                className={`px-3 py-1.5 min-h-[34px] rounded-lg border text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  flaggedQuestionsCount > 0
+                    ? "bg-amber-50 dark:bg-amber-950/45 border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 font-semibold"
+                    : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                ⚑ Review Later ({flaggedQuestionsCount})
+              </button>
+            </div>
+          </div>
+
           {/* Compact Wrap Module Filter Grid */}
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -1107,7 +1508,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                       count: practiceStatusCounts.unanswered,
                     },
                     { id: "missed", label: "Missed", count: practiceStatusCounts.missed },
-                    { id: "flagged", label: "Flagged", count: practiceStatusCounts.flagged },
+                    { id: "flagged", label: "Review Later", count: practiceStatusCounts.flagged },
                   ] as const
                 ).map((item) => (
                   <button
@@ -1202,6 +1603,104 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
             </div>
           </div>
 
+          {/* List View Collapsible 'Review Later' Queue Panel */}
+          {practiceLayout === "list" && listReviewLaterOpen && (
+            <section
+              aria-label="Review Later queue"
+              className="rounded-xl bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 p-5 space-y-4 animate-fadeIn"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="space-y-0.5">
+                  <h2 className="font-serif text-base font-semibold text-slate-950 dark:text-slate-100">
+                    Review Later List ({reviewLaterQuestions.length})
+                  </h2>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                    Challenging cases saved for targeted mastery. Click any case to open it in Focus
+                    Practice.
+                  </p>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {reviewLaterQuestions.length > 0 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleStartReviewLaterDrill}
+                        className="px-3 py-1.5 min-h-[34px] rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-semibold hover:bg-slate-800 dark:hover:bg-white cursor-pointer whitespace-nowrap"
+                      >
+                        Drill Queue in Focus Mode →
+                      </button>
+                      {onClearReviewLater && (
+                        <button
+                          type="button"
+                          onClick={onClearReviewLater}
+                          className="text-xs text-rose-700 dark:text-rose-400 hover:underline font-medium cursor-pointer whitespace-nowrap"
+                        >
+                          Clear List
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {reviewLaterQuestions.length === 0 ? (
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  No questions saved yet. Click <span className="font-semibold">⚑ Review Later</span>{" "}
+                  on any question to build your personal revision queue.
+                </p>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  {reviewLaterQuestions.map((rq) => {
+                    const rAns = practiceAnswers[rq.id];
+                    const rStatus =
+                      rAns === undefined
+                        ? "Unanswered"
+                        : rAns === rq.correctIndex
+                          ? "✓ Correct"
+                          : "✗ Missed";
+                    const rNote = mistakeBank[rq.id]?.reviewNote;
+                    return (
+                      <div
+                        key={rq.id}
+                        className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 flex items-start justify-between gap-3"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => handleJumpToReviewLaterQuestion(rq)}
+                          className="min-w-0 flex-1 text-left space-y-1 cursor-pointer group"
+                        >
+                          <div className="flex flex-wrap items-center gap-x-2 text-[11px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                            <span className="font-semibold text-blue-800 dark:text-blue-400">
+                              {formatClassShort(rq.weekId)}
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span>{rStatus}</span>
+                          </div>
+                          <div className="text-xs font-semibold text-slate-950 dark:text-slate-100 group-hover:text-blue-800 dark:group-hover:text-blue-400 line-clamp-2">
+                            {rq.title || rq.question}
+                          </div>
+                          {rNote && (
+                            <div className="text-[11px] text-amber-900 dark:text-amber-300 line-clamp-1">
+                              Note: {rNote}
+                            </div>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleTogglePracticeFlag(rq.id)}
+                          aria-label={`Remove ${rq.title || rq.id} from Review Later`}
+                          className="px-2 py-1 text-xs text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 cursor-pointer shrink-0"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          )}
+
           {/* Empty Filter State */}
           {filteredPracticeQuestions.length === 0 ? (
             <div className="rounded-xl bg-[#F7F5F0]/80 dark:bg-slate-950/55 border border-stone-200/85 dark:border-slate-800 px-6 py-10 text-center space-y-3">
@@ -1215,7 +1714,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                     ? "Every question in this module selection has been attempted."
                     : practiceStatusFilter === "missed"
                       ? "Zero missed questions in this module selection."
-                      : "No questions are currently flagged in this module selection."}
+                      : "Your Review Later list is empty for this module selection. Flag tricky questions while practicing to study them here."}
               </p>
               <div className="flex flex-wrap justify-center gap-2.5 pt-1">
                 <button
@@ -1267,7 +1766,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                   </button>
 
                   <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 hidden sm:inline">
-                    Keys: A–D answer · ←/→ navigate · H hint · F flag
+                    Keys: A–D answer · ←/→ move · H hint · F review later · R retry
                   </span>
 
                   <div className="flex items-center gap-2">
@@ -1296,89 +1795,242 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                 </div>
               </div>
 
-              {/* Right Sticky Case Navigator Palette */}
+              {/* Right Sticky Companion: Case Navigator + Dedicated 'Review Later' List */}
               <aside
-                aria-label="Practice case navigator"
+                aria-label="Practice case navigator and Review Later list"
                 className="xl:col-span-4 xl:sticky xl:top-24 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl p-5 space-y-4"
               >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="font-serif text-[14px] font-semibold text-slate-950 dark:text-slate-100">
-                    Case Navigator
-                  </span>
-                  <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                    {focusIndex + 1} / {filteredPracticeQuestions.length}
-                  </span>
+                {/* 2-Tab Companion Switcher */}
+                <div
+                  role="tablist"
+                  aria-label="Practice companion panels"
+                  className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-white/80 dark:bg-slate-900/90 border border-stone-200/90 dark:border-slate-800"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={practiceSidebarTab === "navigator"}
+                    onClick={() => setPracticeSidebarTab("navigator")}
+                    className={`px-2.5 py-1.5 min-h-[34px] rounded-md text-xs transition-colors whitespace-nowrap cursor-pointer ${
+                      practiceSidebarTab === "navigator"
+                        ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 font-semibold"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 font-medium"
+                    }`}
+                  >
+                    Navigator
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={practiceSidebarTab === "reviewLater"}
+                    onClick={() => setPracticeSidebarTab("reviewLater")}
+                    className={`px-2.5 py-1.5 min-h-[34px] rounded-md text-xs transition-colors whitespace-nowrap cursor-pointer ${
+                      practiceSidebarTab === "reviewLater"
+                        ? "bg-amber-700 dark:bg-amber-500 text-white dark:text-slate-950 font-semibold"
+                        : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 font-medium"
+                    }`}
+                  >
+                    Review Later ({reviewLaterQuestions.length})
+                  </button>
                 </div>
 
-                <div className="grid grid-cols-6 sm:grid-cols-8 xl:grid-cols-6 gap-1.5">
-                  {filteredPracticeQuestions.map((item, idx) => {
-                    const ans = practiceAnswers[item.id];
-                    const answered = ans !== undefined;
-                    const right = answered && ans === item.correctIndex;
-                    const flagged = Boolean(mistakeBank[item.id]?.flagged);
-                    const isCurrent = idx === focusIndex;
+                {practiceSidebarTab === "navigator" ? (
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-serif text-[14px] font-semibold text-slate-950 dark:text-slate-100">
+                        Case Navigator
+                      </span>
+                      <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
+                        {focusIndex + 1} / {filteredPracticeQuestions.length}
+                      </span>
+                    </div>
 
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setFocusIndex(idx)}
-                        aria-current={isCurrent ? "step" : undefined}
-                        aria-label={`Case ${idx + 1}: ${item.weekTag}${answered ? (right ? ", correct" : ", missed") : ", unanswered"}${flagged ? ", flagged" : ""}`}
-                        className={`h-9 rounded-lg text-xs font-mono tabular-nums font-semibold border transition-colors flex items-center justify-center cursor-pointer ${
-                          isCurrent
-                            ? "ring-2 ring-blue-700 dark:ring-blue-400 border-blue-700 dark:border-blue-400 bg-blue-50 dark:bg-blue-950/60 text-blue-950 dark:text-blue-100"
-                            : answered
-                              ? right
-                                ? "bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-300"
-                                : "bg-rose-50/90 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-300"
-                              : flagged
-                                ? "bg-amber-50/90 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-300"
-                                : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-slate-800"
-                        }`}
-                      >
-                        {idx + 1}
-                      </button>
-                    );
-                  })}
-                </div>
+                    <div className="grid grid-cols-6 sm:grid-cols-8 xl:grid-cols-6 gap-1.5">
+                      {filteredPracticeQuestions.map((item, idx) => {
+                        const ans = practiceAnswers[item.id];
+                        const answered = ans !== undefined;
+                        const right = answered && ans === item.correctIndex;
+                        const flagged = Boolean(mistakeBank[item.id]?.flagged);
+                        const isCurrent = idx === focusIndex;
 
-                {/* Quick Jump to Next Unanswered */}
-                {(() => {
-                  const nextUnansweredIdx = filteredPracticeQuestions.findIndex(
-                    (item, idx) => idx > focusIndex && practiceAnswers[item.id] === undefined
-                  );
-                  const fallbackUnansweredIdx =
-                    nextUnansweredIdx >= 0
-                      ? nextUnansweredIdx
-                      : filteredPracticeQuestions.findIndex(
-                          (item) => practiceAnswers[item.id] === undefined
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setFocusIndex(idx)}
+                            aria-current={isCurrent ? "step" : undefined}
+                            aria-label={`Case ${idx + 1}: ${item.weekTag}${answered ? (right ? ", correct" : ", missed") : ", unanswered"}${flagged ? ", saved in Review Later" : ""}`}
+                            className={`relative h-9 rounded-lg text-xs font-mono tabular-nums font-semibold border transition-colors flex items-center justify-center cursor-pointer ${
+                              isCurrent
+                                ? "ring-2 ring-blue-700 dark:ring-blue-400 border-blue-700 dark:border-blue-400 bg-blue-50 dark:bg-blue-950/60 text-blue-950 dark:text-blue-100"
+                                : answered
+                                  ? right
+                                    ? "bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-300"
+                                    : "bg-rose-50/90 dark:bg-rose-950/50 border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-300"
+                                  : flagged
+                                    ? "bg-amber-50/90 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-300"
+                                    : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-slate-800"
+                            }`}
+                          >
+                            <span>{idx + 1}</span>
+                            {flagged && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute top-0.5 right-1 text-[9px] leading-none text-amber-700 dark:text-amber-400"
+                              >
+                                ⚑
+                              </span>
+                            )}
+                          </button>
                         );
-                  if (fallbackUnansweredIdx < 0 || fallbackUnansweredIdx === focusIndex) return null;
-                  return (
-                    <button
-                      type="button"
-                      onClick={() => setFocusIndex(fallbackUnansweredIdx)}
-                      className="w-full py-2 px-3 min-h-[38px] text-xs font-medium text-blue-800 dark:text-blue-400 hover:bg-white dark:hover:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg transition-colors cursor-pointer"
-                    >
-                      Jump to Next Unanswered (#{fallbackUnansweredIdx + 1}) →
-                    </button>
-                  );
-                })()}
+                      })}
+                    </div>
 
-                <div className="pt-3 border-t border-stone-200/90 dark:border-slate-800 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-                  <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-                    Emerald: Correct
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-rose-700 dark:text-rose-400 font-medium">
-                    Rose: Missed
-                  </span>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-amber-700 dark:text-amber-400 font-medium">
-                    Amber: Flagged
-                  </span>
-                </div>
+                    {/* Quick Jump to Next Unanswered */}
+                    {(() => {
+                      const nextUnansweredIdx = filteredPracticeQuestions.findIndex(
+                        (item, idx) => idx > focusIndex && practiceAnswers[item.id] === undefined
+                      );
+                      const fallbackUnansweredIdx =
+                        nextUnansweredIdx >= 0
+                          ? nextUnansweredIdx
+                          : filteredPracticeQuestions.findIndex(
+                              (item) => practiceAnswers[item.id] === undefined
+                            );
+                      if (fallbackUnansweredIdx < 0 || fallbackUnansweredIdx === focusIndex)
+                        return null;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => setFocusIndex(fallbackUnansweredIdx)}
+                          className="w-full py-2 px-3 min-h-[38px] text-xs font-medium text-blue-800 dark:text-blue-400 hover:bg-white dark:hover:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg transition-colors cursor-pointer"
+                        >
+                          Jump to Next Unanswered (#{fallbackUnansweredIdx + 1}) →
+                        </button>
+                      );
+                    })()}
+
+                    <div className="pt-3 border-t border-stone-200/90 dark:border-slate-800 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                        Emerald: Correct
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-rose-700 dark:text-rose-400 font-medium">
+                        Rose: Missed
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="text-amber-700 dark:text-amber-400 font-medium">
+                        ⚑ Review Later
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  /* DEDICATED 'REVIEW LATER' LIST VIEW */
+                  <div className="space-y-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-serif text-[14px] font-semibold text-slate-950 dark:text-slate-100">
+                        Review Later Queue
+                      </span>
+                      {reviewLaterQuestions.length > 0 && onClearReviewLater && (
+                        <button
+                          type="button"
+                          onClick={onClearReviewLater}
+                          className="text-[11px] text-rose-700 dark:text-rose-400 hover:underline font-medium cursor-pointer"
+                        >
+                          Clear All
+                        </button>
+                      )}
+                    </div>
+
+                    {reviewLaterQuestions.length === 0 ? (
+                      <div className="p-4 rounded-xl bg-white/85 dark:bg-slate-900/80 border border-stone-200/85 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-2 leading-relaxed">
+                        <div className="font-semibold text-slate-900 dark:text-slate-100">
+                          Your Review Later list is empty
+                        </div>
+                        <p>
+                          Click <span className="font-semibold">⚑ Review Later</span> (or press{" "}
+                          <span className="font-mono font-semibold">F</span>) on any tricky case to
+                          bookmark it here with optional study notes.
+                        </p>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={handleStartReviewLaterDrill}
+                          className="w-full py-2 px-3 min-h-[38px] rounded-lg bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-950 text-xs font-semibold transition-colors cursor-pointer"
+                        >
+                          Drill Review Later Queue ({reviewLaterQuestions.length}) →
+                        </button>
+
+                        <div className="max-h-[420px] overflow-y-auto space-y-2 pr-0.5">
+                          {reviewLaterQuestions.map((rq) => {
+                            const rAns = practiceAnswers[rq.id];
+                            const isCurrentActive = currentFocusQuestion.id === rq.id;
+                            const rNote = mistakeBank[rq.id]?.reviewNote;
+                            const statusLabel =
+                              rAns === undefined
+                                ? "Unanswered"
+                                : rAns === rq.correctIndex
+                                  ? "✓ Correct"
+                                  : "✗ Missed";
+                            const statusTone =
+                              rAns === undefined
+                                ? "text-slate-500 dark:text-slate-400"
+                                : rAns === rq.correctIndex
+                                  ? "text-emerald-700 dark:text-emerald-400"
+                                  : "text-rose-700 dark:text-rose-400";
+
+                            return (
+                              <div
+                                key={rq.id}
+                                className={`p-3 rounded-xl border transition-colors space-y-1.5 ${
+                                  isCurrentActive
+                                    ? "bg-blue-50/75 dark:bg-blue-950/45 border-blue-400 dark:border-blue-600"
+                                    : "bg-white dark:bg-slate-900 border-stone-200/90 dark:border-slate-800 hover:border-stone-300 dark:hover:border-slate-700"
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2 text-[11px]">
+                                  <div className="flex items-center gap-1.5 font-mono tabular-nums">
+                                    <span className="font-semibold text-blue-800 dark:text-blue-400">
+                                      {formatClassShort(rq.weekId)}
+                                    </span>
+                                    <span className="text-stone-300 dark:text-slate-700" aria-hidden="true">
+                                      ·
+                                    </span>
+                                    <span className={`font-sans font-medium ${statusTone}`}>
+                                      {statusLabel}
+                                    </span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleTogglePracticeFlag(rq.id)}
+                                    aria-label={`Remove ${rq.title || rq.id} from Review Later`}
+                                    className="text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 font-medium cursor-pointer"
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleJumpToReviewLaterQuestion(rq)}
+                                  className="w-full text-left text-xs font-semibold text-slate-950 dark:text-slate-100 hover:text-blue-800 dark:hover:text-blue-400 leading-snug line-clamp-2 cursor-pointer"
+                                >
+                                  {rq.title || rq.question}
+                                </button>
+                                {rNote && (
+                                  <p className="text-[11px] text-amber-900 dark:text-amber-300 leading-snug line-clamp-2">
+                                    Note: {rNote}
+                                  </p>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )}
               </aside>
             </div>
           ) : (
@@ -1718,8 +2370,8 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                           }`}
                         >
                           {examFlagged[currentExamQuestion.id]
-                            ? "⚑ Flagged for Review"
-                            : "Flag for Review"}
+                            ? "⚑ Flagged for Review Later"
+                            : "⚑ Review Later"}
                         </button>
                       </div>
 
@@ -2188,6 +2840,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                     .map((q, idx) => {
                       const picked = examAnswers[q.id];
                       const correct = picked === q.correctIndex;
+                      const isSavedForReview = Boolean(mistakeBank[q.id]?.flagged);
                       return (
                         <div key={q.id} className="py-6 space-y-3 max-w-[70ch]">
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -2207,19 +2860,33 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                                 {DIFFICULTY_META[q.difficulty].label}
                               </span>
                             </div>
-                            <span
-                              className={`font-semibold ${
-                                correct
-                                  ? "text-emerald-700 dark:text-emerald-400"
-                                  : "text-rose-700 dark:text-rose-400"
-                              }`}
-                            >
-                              {correct
-                                ? "✓ Correct"
-                                : picked === undefined
-                                  ? "✗ Unanswered"
-                                  : "✗ Incorrect"}
-                            </span>
+                            <div className="flex items-center gap-3 shrink-0">
+                              <span
+                                className={`font-semibold ${
+                                  correct
+                                    ? "text-emerald-700 dark:text-emerald-400"
+                                    : "text-rose-700 dark:text-rose-400"
+                                }`}
+                              >
+                                {correct
+                                  ? "✓ Correct"
+                                  : picked === undefined
+                                    ? "✗ Unanswered"
+                                    : "✗ Incorrect"}
+                              </span>
+                              <button
+                                type="button"
+                                aria-pressed={isSavedForReview}
+                                onClick={() => onToggleFlag(q.id)}
+                                className={`px-2.5 py-1 rounded-md border text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                                  isSavedForReview
+                                    ? "bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-300 font-semibold"
+                                    : "bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-slate-800"
+                                }`}
+                              >
+                                {isSavedForReview ? "⚑ In Review Later" : "⚑ Review Later"}
+                              </button>
+                            </div>
                           </div>
                           {q.title && (
                             <div className="font-serif text-base font-semibold text-slate-950 dark:text-slate-100">
@@ -2244,9 +2911,12 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                           </div>
                           <div className="px-4 py-3.5 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl text-xs text-slate-700 dark:text-slate-300 leading-[1.7]">
                             <span className="font-semibold text-slate-950 dark:text-slate-100">
-                              Rationale:{" "}
+                              Worked Rationale:{" "}
                             </span>
-                            {q.rationale}
+                            <AnnotatedProse
+                              text={q.rationale}
+                              onNavigateToWeek={(wId) => onNavigateToWeek(wId, "notes")}
+                            />
                           </div>
                         </div>
                       );
@@ -2365,7 +3035,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                 {(
                   [
                     { id: "active", label: `Active (${activeMistakeQuestions.length})` },
-                    { id: "flagged", label: `Flagged (${flaggedQuestionsCount})` },
+                    { id: "flagged", label: `Review Later (${flaggedQuestionsCount})` },
                     { id: "resolved", label: `Resolved (${resolvedMistakeQuestions.length})` },
                   ] as const
                 ).map((f) => (
@@ -2397,7 +3067,7 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                 className="px-3 py-2 min-h-[38px] rounded-lg border border-stone-200/90 dark:border-slate-700 bg-white dark:bg-slate-950 text-xs text-slate-800 dark:text-slate-200 cursor-pointer"
               >
                 <option value="all">All Modules</option>
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((w) => (
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((w) => (
                   <option key={w} value={w}>
                     {WEEK_LABELS[w]}
                   </option>
@@ -2495,7 +3165,19 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                         >
                           Open {formatClassShort(q.weekId)} Notes
                         </button>
-                        {!entry?.resolved && (
+                        <button
+                          type="button"
+                          aria-pressed={Boolean(entry?.flagged)}
+                          onClick={() => onToggleFlag(q.id)}
+                          className={`px-2.5 py-1.5 rounded-md border font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                            entry?.flagged
+                              ? "border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 font-semibold"
+                              : "border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-slate-800"
+                          }`}
+                        >
+                          {entry?.flagged ? "⚑ In Review Later" : "⚑ Review Later"}
+                        </button>
+                        {!entry?.resolved && entry?.missedCount > 0 && (
                           <button
                             type="button"
                             onClick={() => onResolveMistake(q.id)}
@@ -2506,6 +3188,13 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                         )}
                       </div>
                     </div>
+
+                    {entry?.reviewNote && (
+                      <div className="px-3.5 py-2.5 rounded-lg bg-amber-50/75 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/70 text-xs text-amber-950 dark:text-amber-200">
+                        <span className="font-semibold">⚑ Review Later Note:</span>{" "}
+                        {entry.reviewNote}
+                      </div>
+                    )}
 
                     {q.title && (
                       <h3 className="font-serif text-lg sm:text-xl font-semibold text-slate-950 dark:text-slate-50 leading-snug">
@@ -2604,7 +3293,10 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                                 : "✗ Try Again — Strategic Rationale"}
                             </div>
                             <p className="leading-[1.7] text-slate-700 dark:text-slate-300">
-                              {q.rationale}
+                              <AnnotatedProse
+                                text={q.rationale}
+                                onNavigateToWeek={(wId) => onNavigateToWeek(wId, "notes")}
+                              />
                             </p>
                           </div>
                         )}
@@ -2624,7 +3316,10 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
                           {String.fromCharCode(65 + q.correctIndex)}. {q.options[q.correctIndex]}
                         </div>
                         <p className="text-slate-700 dark:text-slate-300 leading-[1.7] pt-2.5 border-t border-stone-200/80 dark:border-slate-800">
-                          {q.rationale}
+                          <AnnotatedProse
+                            text={q.rationale}
+                            onNavigateToWeek={(wId) => onNavigateToWeek(wId, "notes")}
+                          />
                         </p>
                       </div>
                     )}
@@ -2634,6 +3329,25 @@ export const ExamAndMistakeWorkbench: React.FC<ExamAndMistakeWorkbenchProps> = (
             </div>
           )}
         </div>
+      )}
+
+      {/* ============================================================ */}
+      {/* MODE 4: SPACED-REPETITION FLASHCARD STUDY DECK               */}
+      {/* ============================================================ */}
+      {quizMode === "flashcards" && (
+        <FlashcardStudyDeck
+          progress={effectiveFlashcardProgress}
+          onUpdateProgress={handleFlashcardProgressUpdate}
+          onNavigateToWeek={onNavigateToWeek}
+          onAnnouncement={onAnnouncement}
+        />
+      )}
+
+      {/* ============================================================ */}
+      {/* MODE 5: PRINTABLE FORMULA CHEAT SHEET BUILDER                */}
+      {/* ============================================================ */}
+      {quizMode === "formulas" && (
+        <FormulaCheatSheetBuilder onAnnouncement={onAnnouncement} />
       )}
     </div>
   );

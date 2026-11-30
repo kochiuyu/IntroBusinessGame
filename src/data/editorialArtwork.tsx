@@ -1,10 +1,13 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import mastheadArt from "../assets/images/editorial_overview_masthead_1795874702333.webp";
 import phaseMapArt from "../assets/images/editorial_phase_map_1795874702217.webp";
 import phaseShapeArt from "../assets/images/editorial_phase_shape_1795874703552.webp";
 import phaseDealsArt from "../assets/images/editorial_phase_deals_1795874705657.webp";
 import phaseCapstoneArt from "../assets/images/editorial_phase_capstone_1795874705498.webp";
-import { resolveOptimizedWebpUrl } from "../utils/webpImageOptimizer";
+import {
+  getProgressiveLqipDataUri,
+  resolveOptimizedWebpUrl,
+} from "../utils/webpImageOptimizer";
 
 export type EditorialArtKey =
   | "masthead"
@@ -110,13 +113,41 @@ export const EditorialArtPlate: React.FC<EditorialArtPlateProps> = ({
   const resolved = useMemo(() => resolveOptimizedWebpUrl(art.src), [art.src]);
   const [useFallbackRaster, setUseFallbackRaster] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  const activeSrc = useFallbackRaster ? resolved.originalSrc : resolved.src;
+  const lqipDataUri = useMemo(
+    () => getProgressiveLqipDataUri(activeSrc),
+    [activeSrc]
+  );
 
   useEffect(() => {
     setUseFallbackRaster(false);
     setFailed(false);
   }, [art.src]);
 
-  const activeSrc = useFallbackRaster ? resolved.originalSrc : resolved.src;
+  // Synchronously reveal already-cached images to avoid blur flicker; otherwise wait for load/decode
+  useEffect(() => {
+    const imgEl = imgRef.current;
+    if (imgEl && imgEl.complete && imgEl.naturalWidth > 0) {
+      setIsLoaded(true);
+    } else {
+      setIsLoaded(false);
+    }
+  }, [activeSrc]);
+
+  const handleImageLoad = () => {
+    const imgEl = imgRef.current;
+    if (imgEl && typeof imgEl.decode === "function") {
+      imgEl
+        .decode()
+        .catch(() => undefined)
+        .finally(() => setIsLoaded(true));
+    } else {
+      setIsLoaded(true);
+    }
+  };
 
   const handleImageError = () => {
     if (!useFallbackRaster && resolved.isWebpOptimized && resolved.src !== resolved.originalSrc) {
@@ -124,6 +155,7 @@ export const EditorialArtPlate: React.FC<EditorialArtPlateProps> = ({
       return;
     }
     setFailed(true);
+    setIsLoaded(true);
   };
 
   return (
@@ -131,17 +163,31 @@ export const EditorialArtPlate: React.FC<EditorialArtPlateProps> = ({
       className={`relative overflow-hidden rounded-xl border border-stone-200/90 dark:border-slate-800 bg-[#F7F5F0] dark:bg-slate-900 ${className}`}
     >
       {!failed ? (
-        <img
-          src={activeSrc}
-          alt={art.alt}
-          referrerPolicy="no-referrer"
-          loading={priority ? "eager" : "lazy"}
-          decoding="async"
-          fetchPriority={priority ? "high" : "auto"}
-          data-priority={priority ? "true" : undefined}
-          onError={handleImageError}
-          className={`w-full h-full object-cover transition-transform duration-300 dark:brightness-[0.86] dark:contrast-[1.06] ${imgClassName}`}
-        />
+        <>
+          {/* Instant inline-SVG blurred LQIP wash shown while high-res WebP loads */}
+          <div
+            aria-hidden="true"
+            className={`webp-lqip-backdrop pointer-events-none absolute inset-0 bg-cover bg-center transition-opacity duration-500 ease-out ${
+              isLoaded ? "opacity-0" : "opacity-100"
+            }`}
+            style={{ backgroundImage: `url("${lqipDataUri}")` }}
+          />
+          <img
+            ref={imgRef}
+            src={activeSrc}
+            alt={art.alt}
+            referrerPolicy="no-referrer"
+            loading={priority ? "eager" : "lazy"}
+            decoding="async"
+            fetchPriority={priority ? "high" : "auto"}
+            data-priority={priority ? "true" : undefined}
+            data-blur-up-managed="react"
+            data-blur-up={isLoaded ? "loaded" : "loading"}
+            onLoad={handleImageLoad}
+            onError={handleImageError}
+            className={`webp-blur-up relative w-full h-full object-cover dark:brightness-[0.86] dark:contrast-[1.06] ${imgClassName}`}
+          />
+        </>
       ) : (
         <div
           className={`w-full h-full bg-gradient-to-br ${art.fallbackGradient} flex items-center justify-center p-4`}

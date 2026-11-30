@@ -269,29 +269,42 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
       sectionTag: "Section 1 · Why Information Matters",
       title: "The Lemons Mechanism: Quality Can Unravel",
       revealStages: [
-        { label: "Unraveling Steps", hint: "Walk through the 5-step lemons feedback loop" },
-        { label: "Adverse Selection", hint: "Define adverse selection cleanly" },
+        { label: "Step 1: Pooled Market", hint: "Start with hidden quality and buyers offering an average pooled price" },
+        { label: "Step 2: High Quality Exits", hint: "Show good sellers refusing the pooled offer and lowering average remaining quality" },
+        { label: "Step 3: Adverse Selection Collapse", hint: "Reveal full unraveling to lemons only and the adverse selection takeaway" },
       ],
       blocks: [
         {
-          kind: "list",
-          ordered: true,
-          items: [
-            "Buyers cannot identify each item's quality, so they pay for expected quality.",
-            "Sellers with sufficiently high quality refuse the pooled price and exit.",
-            "Once good sellers leave, the average quality of remaining items falls.",
-            "Buyers lower willingness to pay again.",
-            "Further high-quality sellers may exit, shrinking trade even more.",
+          kind: "columns",
+          left: [
+            {
+              kind: "list",
+              ordered: true,
+              items: [
+                "Buyers cannot identify each item's quality, so they pay for expected quality.",
+                "Sellers with sufficiently high quality refuse the pooled price and exit.",
+                "Once good sellers leave, the average quality of remaining items falls.",
+                "Buyers lower willingness to pay again.",
+                "Further high-quality sellers may exit, shrinking trade even more.",
+              ],
+            },
+            {
+              kind: "block",
+              title: "Adverse Selection",
+              tone: "alert",
+              paragraphs: [
+                "The terms of trade change who chooses to participate, and the remaining pool becomes worse from the uninformed side's perspective.",
+              ],
+              revealAtStep: 2,
+            },
           ],
-        },
-        {
-          kind: "block",
-          title: "Adverse Selection",
-          tone: "alert",
-          paragraphs: [
-            "The terms of trade change who chooses to participate, and the remaining pool becomes worse from the uninformed side's perspective.",
+          right: [
+            {
+              kind: "tikz-diagram",
+              diagramId: "lemons-unraveling",
+              caption: "Three-round unraveling: a pooled HK$6k bid pushes HK$10k sellers out until only HK$2k lemons trade.",
+            },
           ],
-          revealAtStep: 1,
         },
       ],
       speakerNotes: {
@@ -464,35 +477,48 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
       sectionTag: "Section 2 · Signalling and Screening",
       title: "Signalling: The Informed Side Tries to Prove Its Type",
       revealStages: [
-        { label: "Definition & Examples", hint: "Define signalling and review real business signals" },
-        { label: "Credibility Test", hint: "Reveal why separation requires imitation to be unattractive for weak types" },
+        { label: "Single-Crossing Costs", hint: "Define signalling and contrast steep low-type vs. flatter high-type cost curves" },
+        { label: "Market Wage Premium Δw", hint: "Add the wage jump from w_L to w_H rewarded at threshold e*" },
+        { label: "Credible Separation e*", hint: "Reveal the separating zone where C_H(e*) < Δw < C_L(e*) and the Credibility Test" },
       ],
       blocks: [
         {
-          kind: "block",
-          title: "Signal",
-          paragraphs: [
-            "An informed party chooses an observable action that changes what the uninformed party believes.",
+          kind: "columns",
+          left: [
+            {
+              kind: "block",
+              title: "Signal",
+              paragraphs: [
+                "An informed party chooses an observable action that changes what the uninformed party believes.",
+              ],
+            },
+            {
+              kind: "list",
+              items: [
+                "Warranty or guarantee",
+                "Collateral or retained financial exposure",
+                "Audited financial statements or certification",
+                "Education, credentials, or reputation",
+                "A costly action that is easier for a strong type to sustain",
+              ],
+            },
+            {
+              kind: "block",
+              title: "Credibility Test",
+              tone: "alert",
+              paragraphs: [
+                "A signal separates types only when the strong type wants to use it and imitation is unattractive for the weak type.",
+              ],
+              revealAtStep: 2,
+            },
           ],
-        },
-        {
-          kind: "list",
-          items: [
-            "Warranty or guarantee",
-            "Collateral or retained financial exposure",
-            "Audited financial statements or certification",
-            "Education, credentials, or reputation",
-            "A costly action that is easier for a strong type to sustain",
+          right: [
+            {
+              kind: "tikz-diagram",
+              diagramId: "spence-signaling",
+              caption: "Single-crossing: a signal e* separates types only when C_H(e*) < Δw < C_L(e*).",
+            },
           ],
-        },
-        {
-          kind: "block",
-          title: "Credibility Test",
-          tone: "alert",
-          paragraphs: [
-            "A signal separates types only when the strong type wants to use it and imitation is unattractive for the weak type.",
-          ],
-          revealAtStep: 1,
         },
       ],
       speakerNotes: {

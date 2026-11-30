@@ -168,9 +168,29 @@ export type BeamerContentBlock =
       caption?: string;
     }
   | {
+      kind: "tikz-diagram";
+      diagramId: TikzDiagramId;
+      caption?: string;
+      compact?: boolean;
+      revealAtStep?: number;
+    }
+  | {
       kind: "footnote";
       text: string;
     };
+
+export type TikzDiagramId =
+  | "decision-vs-game"
+  | "matrix-vs-tree"
+  | "cournot-br"
+  | "mixed-indifference"
+  | "grim-delta"
+  | "second-price-regions"
+  | "first-price-shading"
+  | "reserve-tradeoff"
+  | "lemons-unraveling"
+  | "spence-signaling"
+  | "five-gate-tree";
 
 export interface BeamerRevealStage {
   label: string;

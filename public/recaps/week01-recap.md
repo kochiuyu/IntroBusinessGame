@@ -1,79 +1,110 @@
-# Course Recap: Introduction to Game Theory
+# Class 2: The Nature of Strategic Interaction
+**Subtitle:** Strategic Games, Dominant Strategies, and the Prisoner's Dilemma  
+**Guiding Idea:** *When your best decision depends on what someone else decides.*
 
-The first class introduced game theory as the study of **interactive decision-making**. Unlike an individual decision problem, a strategic decision cannot be evaluated independently because its outcome also depends on what other decision-makers do. A firm considering whether to reduce prices, offer coupons, advertise, charge an additional fee, or invest in technology must therefore anticipate how competitors are likely to respond.
+---
 
-### Basic Elements of a Game
+## Learning Outcomes
 
-A game can be analyzed by identifying three fundamental elements:
+By the end of Class 2, you should be able to:
+1. Define a strategic game using **players**, **strategies**, and **payoffs**.
+2. Read and construct a two-player **payoff matrix**.
+3. Identify each player's **best responses**.
+4. Identify whether a player has a **dominant strategy**.
+5. Explain the **Prisoner's Dilemma** and defend its payoff assumptions.
 
-- **Players:** The individuals, firms, or organizations making decisions
-- **Strategies:** The actions available to each player
-- **Payoffs:** The consequences of each possible combination of actions
+---
 
-Defining these elements correctly is essential. In business applications, payoffs may include not only immediate profits but also market share, customer acquisition, reputation, and future competitive position. Different conclusions about a game may therefore arise because people assign different payoffs to the same outcomes.
+## 1. Diagnose the Pricing Game
 
-### Simultaneous and Sequential Decisions
+Two competing firms choose prices simultaneously—neither observes the other's current choice before deciding.
 
-The class distinguished between **simultaneous-move games** and **sequential-move games**. In a simultaneous-move game, each player chooses without observing the other players’ current choices. The decisions do not have to occur at exactly the same time. The defining feature is that each player acts without knowing what the others have chosen.
+- **Players:** two competing firms (You as Row player; Rival as Column player).
+- **Strategies:** **Maintain** price or **Cut** price.
+- **Payoffs:** profits (or ordinal rankings) from each outcome.
+- **Structure:** one-shot and simultaneous.
 
-In a sequential-move game, one player acts first and another responds after observing that action. The order of decisions can affect the outcome because an early action may influence the choices available to others. This introduces the strategic importance of timing and commitment.
+> **Key Distinction:** *Simultaneous does not mean the same clock time.* It means neither firm observes the other's current choice before deciding.
 
-### Best Responses and Dominant Strategies
+### Reading the Payoff Matrix
 
-The class initially focused on one-shot simultaneous-move games. A **best response** is the action that gives a player the highest payoff for a particular action taken by another player. Strategic analysis therefore requires players to consider what they should do under each possible action of their opponent.
+| You (Row) \\ Rival (Col) | Rival: Maintain | Rival: Cut |
+| :--- | :---: | :---: |
+| **You: Maintain** | $(8, 8)$ | $(2, 12)$ |
+| **You: Cut** | $(12, 2)$ | $(4, 4)$ |
 
-A **dominant strategy** is an action that is the player’s best response regardless of what the other player chooses. Although choosing a dominant strategy is individually rational, it does not necessarily lead to the best collective outcome.
+- First payoff = **Row player (You)**; second payoff = **Column player (Rival)**.
+- Always compare **one player's payoffs at a time**.
 
-### The Prisoner’s Dilemma
+---
 
-The **prisoner’s dilemma** illustrated the conflict between individual incentives and collective welfare. Each player has an incentive to act aggressively or defect, regardless of what the other player does. As a result, both players choose their dominant strategies.
+## 2. Solve the Game: Best Responses & Dominant Strategies
 
-However, the resulting outcome is worse for both players than mutual cooperation would have been. The problem is not simply a lack of understanding or communication. Each player has an individual incentive to deviate from cooperation, even when both recognize its collective benefit.
+### Best Response (Hold the Rival's Choice Fixed)
+A player's **best response** is the action giving the highest payoff for a particular action chosen by the rival.
+- If the rival **maintains**: Maintain gives $8$, Cut gives $12$ $\implies$ Best response: **Cut** ($12 > 8$).
+- If the rival **cuts**: Maintain gives $2$, Cut gives $4$ $\implies$ Best response: **Cut** ($4 > 2$).
 
-This example demonstrates an important lesson of game theory: **individually rational decisions can produce a collectively undesirable outcome**.
+### Strictly Dominant Strategy
+A strategy is **strictly dominant** if it gives a higher payoff than every alternative, whatever the other player chooses. Because **Cut** is your best response against every rival action, you can solve your choice without guessing what the rival will do. (In other games, a player may have no dominant strategy.)
 
-### Business Applications
+### The Prisoner's Dilemma
+By symmetry, **Cut** is also strictly dominant for the rival, so both firms cut and end at $(4, 4)$. Yet both would earn more under mutual price maintenance $(8, 8)$.
 
-Price competition provides a practical example of the prisoner’s dilemma. Two firms may both benefit from maintaining relatively high prices, but each firm has an incentive to reduce its price to attract customers. Once one firm cuts its price, the other may respond in the same way. The result can be a price war in which both firms earn lower profits.
+> **The Strategic Dilemma:** Individually rational choices need not produce the best collective outcome.
 
-A similar pattern can arise when food-delivery companies offer coupons. Each company may use coupons to attract customers from its competitor. If both offer substantial discounts, neither gains a lasting competitive advantage, while both bear the cost of the promotion.
+### Solving the Model vs. Checking the Model
+- **Solve the Model:** What follows if the stated strategies and payoffs are correct?
+- **Check the Model:** Are the strategies and payoff rankings credible in the actual business setting? What evidence or changed assumption could reverse the conclusion?
+- *A correct solution can still produce poor advice if the assumptions are wrong.*
 
-Other examples discussed in class included:
+---
 
-- **Advertising:** Competing firms may advertise heavily because reducing advertising unilaterally could result in lost visibility or market share. If both advertise aggressively, their relative positions may remain similar while both incur substantial costs.
-- **Airline baggage fees:** Whether charging a fee is attractive depends on competitors’ policies and on how customers respond. The analysis therefore requires careful specification of the payoffs.
-- **Shipping and promotional policies:** Free shipping or discounts may attract customers when introduced by one company, but the advantage may disappear when competitors imitate the policy.
-- **Investment in AI hardware:** Companies may invest heavily not only because of the direct benefits, but also because failing to match competitors’ investments could create a long-term strategic disadvantage.
+## 3. Classroom Applications
 
-These examples show why business decisions must be analyzed in relation to competitors’ actions rather than solely on their direct costs and benefits.
+1. **Food-Delivery Vouchers:** Two delivery platforms simultaneously decide whether to offer a costly weekend voucher. Unilateral vouchers may attract users, while matching vouchers erode margins. Explain the four outcomes in words before numbering them, and test whether the Prisoner's-Dilemma label is justified.
+2. **Investment in AI Hardware:** Two competing firms simultaneously decide whether to make a large AI-hardware investment. Compare which business assumption makes this game similar to, or different from, the voucher game.
+3. **Optional Extension — Airline Baggage Policy:** Two airlines simultaneously decide whether to charge separately for checked baggage. Symmetric low-cost incentives can generate a Prisoner's-Dilemma-type outcome, whereas asymmetric brand positioning (such as a premium carrier differentiating with free bags) produces different best responses.
 
-### Nash Equilibrium
+> **Managerial Lesson:** Solving a matrix is often easy. Constructing and defending the payoff ranking is the demanding part.
 
-The class also introduced **Nash equilibrium**. An outcome is a Nash equilibrium when each player’s strategy is a best response to the strategies chosen by the others. No player can improve their payoff by changing their own action alone.
+---
 
-A Nash equilibrium is therefore strategically stable, but it is not necessarily desirable. In the prisoner’s dilemma, mutual defection is a Nash equilibrium because neither player can benefit from changing alone. Nevertheless, both players would be better off under mutual cooperation.
+## 4. Main Takeaways & Looking Ahead
 
-This finding challenges the idea that rational individual choices always produce an efficient collective outcome.
+1. A strategic game identifies players, strategies, and payoffs.
+2. A payoff matrix represents the outcomes of interacting choices.
+3. A best response is the best action against a particular rival action.
+4. A dominant strategy is best against every rival action.
+5. Individually rational choices may be collectively poor.
+6. Business recommendations depend on defensible payoff assumptions.
 
-### Cooperation, Self-Restraint, and Repeated Interaction
+**Mantra:** *Model the game. Compare payoffs. Identify dominance. Question the assumptions.*
 
-The class briefly considered how repeated interaction can change strategic incentives. In a one-time game, a player may exploit a short-term opportunity without facing future consequences. When the same players interact repeatedly, aggressive behavior may lead to retaliation, loss of trust, or reduced cooperation later.
+**Looking Ahead to Class 3:** *What changes when one player moves first and the other observes that action?*
 
-The discussion of OPEC illustrated this difficulty. Oil producers may collectively benefit from limiting output, but each producer has an incentive to increase its own production while others exercise restraint. Sustaining cooperation therefore requires discipline, monitoring, and credible consequences for deviation.
+---
 
-This relates to the broader idea of **self-restraint**. Strategic success may require players to resist an immediate gain in order to preserve a more valuable long-term relationship. However, self-restraint is difficult when a player cannot be confident that others will behave similarly.
+## Optional Supplementary Notes (Appendix)
 
-### Commitment and Unpredictability
+### Strict, Weak, and No Dominance
+| Case | Comparison of $A$ with $B$ | Conclusion |
+| :--- | :--- | :--- |
+| **Strict dominance** | $A$ gives a higher payoff than $B$ against every rival choice. | $A$ is strictly dominant. |
+| **Weak dominance** | $A$ is never worse and is better against at least one rival choice. | $A$ is weakly dominant. |
+| **No dominance** | $A$ is better against one rival choice, while $B$ is better against another. | Neither dominates. |
 
-The class also introduced two possible strategic tools:
+*Common Error:* A strategy is not dominant merely because it produces the single highest payoff somewhere in the matrix.
 
-- **Commitment:** A player may influence others by taking an action that is difficult or costly to reverse. A commitment is effective only if other players regard it as credible.
-- **Unpredictability:** In some competitive situations, being predictable allows an opponent to choose an effective response. Varying one’s behavior may therefore create a strategic advantage.
+### Where Do the Pricing Payoffs Come From?
+The values are illustrative profit indices encoding the ranking $T = 12 > R = 8 > P = 4 > S = 2$:
+- **Cut while rival maintains (12):** Benchmark $8$ plus customer-capture gain of $4$.
+- **Both maintain (8):** Both preserve price and margin (benchmark).
+- **Both cut (4):** Competitive discounting reduces the benchmark by $4$.
+- **Maintain while rival cuts (2):** Lost demand reduces the benchmark by $6$.
 
-These strategies serve different purposes. Commitment makes intended behavior more predictable and credible, while unpredictability makes it more difficult for competitors to respond effectively. Their usefulness depends on the nature of the game.
-
-## Overall Academic Takeaway
-
-Game theory does not guarantee that a player will win. Instead, it provides a structured framework for identifying players, strategies, payoffs, and possible responses. It helps decision-makers understand why rational behavior can generate poor collective outcomes and whether cooperation, repeated interaction, commitment, or changes in incentives could improve the result.
-
-The central lesson of the first class was that **a strategic decision cannot be properly evaluated without considering how other players are likely to respond**.
+### What Could Reverse the Pricing Result?
+- **Weak customer response to price cuts:** Payoff $12$ may fall below $8$.
+- **Capacity limits:** Firm cannot serve captured demand, shrinking the gain from unilateral cutting.
+- **Severe margin or brand damage:** Makes both mutual and unilateral cutting far less attractive.
+- **Strong differentiation or loyalty:** Cushions the loss from maintaining while a rival cuts (raising payoff $2$).

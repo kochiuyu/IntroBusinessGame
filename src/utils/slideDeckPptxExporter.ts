@@ -15,6 +15,7 @@ import {
   formatClassLabel,
   stripLeadingModulePrefix,
 } from "./classLabeling";
+import { buildTikzDiagramSvg } from "./tikzSlideDiagrams";
 
 export type PptxExportScope = "complete" | "main" | "appendix";
 export type PptxFormatMode = "editable" | "visual";
@@ -457,8 +458,9 @@ function buildGameTreeSvg(root: BeamerGameTreeDecision): { svg: string; w: numbe
   };
 
   const laidOut = layout(root, 0);
-  const edgesSvg: string[] = [];
-  const nodesSvg: string[] = [];
+  const edgeLinesSvg: string[] = [];
+  const nodeShapesSvg: string[] = [];
+  const labelsSvg: string[] = [];
 
   const walk = (item: PosNode) => {
     for (const edge of item.children) {
@@ -476,12 +478,12 @@ function buildGameTreeSvg(root: BeamerGameTreeDecision): { svg: string; w: numbe
       const lx = edge.side === "left" ? mx - 10 : mx + 10;
       const anchor = edge.side === "left" ? "end" : "start";
 
-      edgesSvg.push(
+      edgeLinesSvg.push(
         `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${
           isEq ? "#059669" : "#94A3B8"
         }" stroke-width="${isEq ? 3.2 : 1.8}" stroke-linecap="round" />`
       );
-      edgesSvg.push(
+      labelsSvg.push(
         `<text x="${lx.toFixed(1)}" y="${(my + 4).toFixed(1)}" text-anchor="${anchor}" font-family="Calibri, Arial, sans-serif" font-size="13" font-weight="${
           isEq ? "700" : "500"
         }" fill="${isEq ? "#047857" : "#334155"}">${escapeXml(edge.branch.actionLabel)}</text>`
@@ -495,16 +497,16 @@ function buildGameTreeSvg(root: BeamerGameTreeDecision): { svg: string; w: numbe
       const fill = isP1 ? "#EFF6FF" : "#FFF1F2";
       const labelAbove = item.y <= topPad + 2;
 
-      nodesSvg.push(
+      nodeShapesSvg.push(
         `<circle cx="${item.x.toFixed(1)}" cy="${item.y.toFixed(1)}" r="${nodeR}" fill="${fill}" stroke="${stroke}" stroke-width="2.2" />`
       );
-      nodesSvg.push(
+      labelsSvg.push(
         `<text x="${item.x.toFixed(1)}" y="${(item.y + 4.5).toFixed(1)}" text-anchor="middle" font-family="Consolas, monospace" font-size="12.5" font-weight="700" fill="${stroke}">${escapeXml(
           item.node.symbol
         )}</text>`
       );
       if (item.node.label && item.node.label !== item.node.symbol) {
-        nodesSvg.push(
+        labelsSvg.push(
           `<text x="${item.x.toFixed(1)}" y="${(labelAbove ? item.y - nodeR - 8 : item.y - nodeR - 6).toFixed(
             1
           )}" text-anchor="middle" font-family="Calibri, Arial, sans-serif" font-size="11.5" font-weight="600" fill="${stroke}">${escapeXml(
@@ -518,14 +520,14 @@ function buildGameTreeSvg(root: BeamerGameTreeDecision): { svg: string; w: numbe
       const boxW = Math.max(66, text.length * 8.4 + 14);
       const boxH = 26;
 
-      nodesSvg.push(
+      nodeShapesSvg.push(
         `<rect x="${(item.x - boxW / 2).toFixed(1)}" y="${(item.y - boxH / 2).toFixed(1)}" width="${boxW.toFixed(
           1
         )}" height="${boxH}" rx="7" fill="${isEq ? "#ECFDF5" : "#FFFFFF"}" stroke="${
           isEq ? "#059669" : "#CBD5E1"
         }" stroke-width="${isEq ? 2.2 : 1.2}" />`
       );
-      nodesSvg.push(
+      labelsSvg.push(
         `<text x="${item.x.toFixed(1)}" y="${(item.y + 4.5).toFixed(
           1
         )}" text-anchor="middle" font-family="Consolas, monospace" font-size="13" font-weight="700">` +
@@ -543,8 +545,9 @@ function buildGameTreeSvg(root: BeamerGameTreeDecision): { svg: string; w: numbe
 
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
     <rect width="100%" height="100%" fill="none" />
-    ${edgesSvg.join("\n")}
-    ${nodesSvg.join("\n")}
+    ${edgeLinesSvg.join("\n")}
+    ${nodeShapesSvg.join("\n")}
+    ${labelsSvg.join("\n")}
   </svg>`;
 
   return { svg, w: width, h: height };
@@ -616,21 +619,21 @@ function buildNashBargainingSvg(): { svg: string; w: number; h: number } {
     </defs>
     <path d="${shadedPath}" fill="#E2E8F0" fill-opacity="0.7" />
     <line x1="${px(0)}" y1="${py(0)}" x2="${px(8.0)}" y2="${py(0)}" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)" />
-    <text x="${px(8.18)}" y="${py(0) + 4}" font-family="Georgia, serif" font-style="italic" font-size="13" font-weight="700" fill="#1E293B">x₁</text>
     <line x1="${px(0)}" y1="${py(0)}" x2="${px(0)}" y2="${py(5.9)}" stroke="#334155" stroke-width="1.8" marker-end="url(#arr)" />
-    <text x="${px(0)}" y="${py(6.1)}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" font-weight="700" fill="#1E293B">x₂</text>
     <line x1="${px(1.5)}" y1="${py(0)}" x2="${px(1.5)}" y2="${py(5.5)}" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5 4" />
-    <text x="${px(1.5)}" y="${py(0) + 18}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="12.5" fill="#1E293B">d₁</text>
     <line x1="${px(0)}" y1="${py(1.2)}" x2="${px(6.2)}" y2="${py(1.2)}" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="5 4" />
-    <text x="${px(0) - 10}" y="${py(1.2) + 4}" text-anchor="end" font-family="Georgia, serif" font-style="italic" font-size="12.5" fill="#1E293B">d₂</text>
     <path d="${sampleCurve(frontierFn, 0.8, 5.8, 50)}" fill="none" stroke="#1E40AF" stroke-width="3" stroke-linecap="round" />
-    <text x="${px(5.12)}" y="${py(2.05)}" font-family="Calibri, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E40AF">efficient frontier</text>
     <path d="${sampleCurve(lowerFn, 2.25, 5.3, 40)}" fill="none" stroke="#10B981" stroke-opacity="0.7" stroke-width="1.8" stroke-dasharray="5 4" />
     <path d="${sampleCurve(tangentFn, 2.62, 5.8, 45)}" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" />
-    <text x="${px(5.88)}" y="${py(2.7)}" font-family="Calibri, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#047857">(x₁ − d₁)(x₂ − d₂) = c*</text>
     <circle cx="${px(1.5)}" cy="${py(1.2)}" r="4.2" fill="#0F172A" />
-    <text x="${px(1.42)}" y="${py(1.0)}" text-anchor="end" font-family="Calibri, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1E293B">d = (d₁, d₂)</text>
     <circle cx="${px(3.81)}" cy="${py(3.87)}" r="5" fill="#059669" />
+    <text x="${px(8.18)}" y="${py(0) + 4}" font-family="Georgia, serif" font-style="italic" font-size="13" font-weight="700" fill="#1E293B">x₁</text>
+    <text x="${px(0)}" y="${py(6.1)}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="13" font-weight="700" fill="#1E293B">x₂</text>
+    <text x="${px(1.5)}" y="${py(0) + 18}" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="12.5" fill="#1E293B">d₁</text>
+    <text x="${px(0) - 10}" y="${py(1.2) + 4}" text-anchor="end" font-family="Georgia, serif" font-style="italic" font-size="12.5" fill="#1E293B">d₂</text>
+    <text x="${px(5.58)}" y="${py(1.68)}" font-family="Calibri, Arial, sans-serif" font-size="12" font-weight="700" fill="#1E40AF">efficient frontier</text>
+    <text x="${px(5.88)}" y="${py(2.7)}" font-family="Calibri, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#047857">(x₁ − d₁)(x₂ − d₂) = c*</text>
+    <text x="${px(1.68)}" y="${py(0.8)}" text-anchor="start" font-family="Calibri, Arial, sans-serif" font-size="11.5" font-weight="600" fill="#1E293B">d = (d₁, d₂)</text>
     <text x="${px(3.96)}" y="${py(4.02)}" font-family="Calibri, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#047857">Nash solution</text>
   </svg>`;
   return { svg, w, h };
@@ -968,6 +971,9 @@ function estimateBlockHeight(block: BeamerContentBlock, w: number, scale = 1): n
 
     case "nash-bargaining-diagram":
       return 3.45 * scale + (block.caption ? 0.26 : 0);
+
+    case "tikz-diagram":
+      return (block.compact ? 2.3 : 3.05) * scale + (block.caption ? 0.26 : 0);
 
     case "list": {
       let h = block.heading ? 0.36 * scale : 0.05;
@@ -1489,6 +1495,28 @@ async function renderBeamerBlockToPptx(
       const { svg, w: sw, h: sh } = buildNashBargainingSvg();
       const png = await rasterizeSvgToPng(svg, sw, sh);
       const imgH = Math.max(1.5, h - (block.caption ? 0.28 : 0));
+      if (png) addFittedImage(slide, png, x, y, w, imgH, "center");
+      if (block.caption) {
+        slide.addText(block.caption, {
+          x,
+          y: y + imgH + 0.04,
+          w,
+          h: 0.24,
+          fontFace: FONTS.SANS,
+          italic: true,
+          fontSize: 9.5,
+          color: PALETTE.MUTED,
+          align: "center",
+          margin: 0,
+        });
+      }
+      return;
+    }
+
+    case "tikz-diagram": {
+      const { svg, w: sw, h: sh } = buildTikzDiagramSvg(block.diagramId);
+      const png = await rasterizeSvgToPng(svg, sw, sh);
+      const imgH = Math.max(1.3, h - (block.caption ? 0.28 : 0));
       if (png) addFittedImage(slide, png, x, y, w, imgH, "center");
       if (block.caption) {
         slide.addText(block.caption, {

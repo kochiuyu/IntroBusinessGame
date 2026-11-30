@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId, useState } from "react";
 import type {
   BeamerContentBlock,
   BeamerFrameSlide,
@@ -9,6 +9,9 @@ import type {
   BeamerMatrixCell,
 } from "../data/curatedDecks";
 import { MathTex } from "./MathTex";
+import { AnnotatedProse } from "./GlossaryTerm";
+import { BeamerTikzDiagram } from "./BeamerTikzDiagram";
+import { SvgLightboxModal } from "./SvgLightboxModal";
 
 interface BeamerSlideRendererProps {
   slide: BeamerFrameSlide;
@@ -105,6 +108,28 @@ function measureTreeStats(node: BeamerGameTreeDecision | BeamerGameTreeTerminal)
   };
 }
 
+const DiagramExpandCue: React.FC = () => (
+  <span
+    aria-hidden="true"
+    className="print-hide pointer-events-none absolute top-2 right-2 w-6 h-6 rounded-md bg-white/90 dark:bg-slate-900/90 border border-stone-200/90 dark:border-slate-700 text-slate-500 dark:text-slate-400 inline-flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity shadow-xs"
+  >
+    <svg
+      className="w-3.5 h-3.5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M15 3h6v6" />
+      <path d="M9 21H3v-6" />
+      <path d="m21 3-7 7" />
+      <path d="m3 21 7-7" />
+    </svg>
+  </span>
+);
+
 /** Dual-coded SVG game tree matching Beamer TikZ trees with backward-induction step highlights */
 const GameTreeBlockView: React.FC<{
   root: BeamerGameTreeDecision;
@@ -112,7 +137,9 @@ const GameTreeBlockView: React.FC<{
   legend?: { p1Legend: string; p2Legend: string };
   caption?: string;
   effectiveStep: number;
-}> = ({ root, compact = false, legend, caption, effectiveStep }) => {
+  isPrintMode?: boolean;
+}> = ({ root, compact = false, legend, caption, effectiveStep, isPrintMode = false }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
   const { leaves, maxDepth } = measureTreeStats(root);
   const isDeep = maxDepth >= 3;
   const isWideTree = leaves >= 5;
@@ -185,16 +212,89 @@ const GameTreeBlockView: React.FC<{
 
   const nodeRadius = isDeep ? 14 : 16;
 
-  return (
-    <div className="space-y-2 flex flex-col items-center">
-      <div className={`w-full ${compact ? "max-w-md" : isWideTree ? "max-w-2xl" : "max-w-xl"}`}>
-        <svg
-          viewBox={`0 0 ${width} ${height}`}
-          role="img"
-          aria-label={`Sequential game tree starting with ${root.label}`}
-          className="w-full h-auto overflow-visible select-none"
-        >
-          {/* Branches & Action Labels */}
+  const treeSvg = (
+    <svg
+      viewBox={`0 0 ${width} ${height}`}
+      role="img"
+      aria-label={`Sequential game tree starting with ${root.label}`}
+      className="w-full h-auto overflow-visible select-none"
+    >
+          {/* Layer 1: Branch lines */}
+          {edges.map(({ key, from, to, branch }) => {
+            const isHighlighted =
+              branch.highlight === "equilibrium" &&
+              (branch.revealHighlightAtStep === undefined ||
+                effectiveStep >= branch.revealHighlightAtStep);
+
+            const dx = to.x - from.x;
+            const dy = to.y - from.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const startX = from.x + (dx / dist) * nodeRadius;
+            const startY = from.y + (dy / dist) * nodeRadius;
+            const endOffset = to.node.kind === "decision" ? nodeRadius : 16;
+            const endX = to.x - (dx / dist) * endOffset;
+            const endY = to.y - (dy / dist) * endOffset;
+
+            return (
+              <line
+                key={`${key}-line`}
+                x1={startX}
+                y1={startY}
+                x2={endX}
+                y2={endY}
+                strokeWidth={isHighlighted ? 3 : 1.6}
+                strokeLinecap="round"
+                className={
+                  isHighlighted
+                    ? "stroke-emerald-600 dark:stroke-emerald-400 transition-all duration-200"
+                    : "stroke-slate-400 dark:stroke-slate-600 transition-all duration-200"
+                }
+              />
+            );
+          })}
+
+          {/* Layer 2: Decision circles & terminal highlight boxes */}
+          {nodes.map(({ key, item }) => {
+            if (item.node.kind === "decision") {
+              const isP1 = item.node.player === "p1";
+              return (
+                <circle
+                  key={`${key}-shape`}
+                  cx={item.x}
+                  cy={item.y}
+                  r={nodeRadius}
+                  strokeWidth="2"
+                  className={
+                    isP1
+                      ? "fill-blue-50 dark:fill-blue-950/80 stroke-blue-700 dark:stroke-blue-400"
+                      : "fill-rose-50 dark:fill-rose-950/80 stroke-rose-700 dark:stroke-rose-400"
+                  }
+                />
+              );
+            }
+
+            const term = item.node;
+            const showHighlight =
+              term.highlight === "equilibrium" &&
+              (term.revealHighlightAtStep === undefined ||
+                effectiveStep >= term.revealHighlightAtStep);
+            const boxWidth = term.p1.length > 1 || term.p2.length > 1 ? 64 : 56;
+
+            return showHighlight ? (
+              <rect
+                key={`${key}-box`}
+                x={item.x - boxWidth / 2}
+                y={item.y - 14}
+                width={boxWidth}
+                height={28}
+                rx={7}
+                strokeWidth="2"
+                className="fill-emerald-50 dark:fill-emerald-950/60 stroke-emerald-600 dark:stroke-emerald-400 transition-all duration-200"
+              />
+            ) : null;
+          })}
+
+          {/* Layer 3: All action, node, and payoff text labels on top */}
           {edges.map(({ key, from, to, branch, side }) => {
             const isHighlighted =
               branch.highlight === "equilibrium" &&
@@ -216,54 +316,28 @@ const GameTreeBlockView: React.FC<{
             const labelAnchor = side === "left" ? "end" : "start";
 
             return (
-              <g key={key}>
-                <line
-                  x1={startX}
-                  y1={startY}
-                  x2={endX}
-                  y2={endY}
-                  strokeWidth={isHighlighted ? 3 : 1.6}
-                  strokeLinecap="round"
-                  className={
-                    isHighlighted
-                      ? "stroke-emerald-600 dark:stroke-emerald-400 transition-all duration-200"
-                      : "stroke-slate-400 dark:stroke-slate-600 transition-all duration-200"
-                  }
-                />
-                <text
-                  x={labelX}
-                  y={midY + 3}
-                  textAnchor={labelAnchor}
-                  className={`text-[12px] transition-colors duration-200 ${
-                    isHighlighted
-                      ? "fill-emerald-700 dark:fill-emerald-400 font-bold"
-                      : "fill-slate-700 dark:fill-slate-300 font-medium"
-                  }`}
-                >
-                  {branch.actionLabel}
-                </text>
-              </g>
+              <text
+                key={`${key}-label`}
+                x={labelX}
+                y={midY + 3}
+                textAnchor={labelAnchor}
+                className={`text-[12px] transition-colors duration-200 ${
+                  isHighlighted
+                    ? "fill-emerald-700 dark:fill-emerald-400 font-bold"
+                    : "fill-slate-700 dark:fill-slate-300 font-medium"
+                }`}
+              >
+                {branch.actionLabel}
+              </text>
             );
           })}
 
-          {/* Decision & Terminal Nodes */}
           {nodes.map(({ key, item }) => {
             if (item.node.kind === "decision") {
               const isP1 = item.node.player === "p1";
               const isRoot = item.side === "root";
               return (
-                <g key={key}>
-                  <circle
-                    cx={item.x}
-                    cy={item.y}
-                    r={nodeRadius}
-                    strokeWidth="2"
-                    className={
-                      isP1
-                        ? "fill-blue-50 dark:fill-blue-950/80 stroke-blue-700 dark:stroke-blue-400"
-                        : "fill-rose-50 dark:fill-rose-950/80 stroke-rose-700 dark:stroke-rose-400"
-                    }
-                  />
+                <g key={`${key}-labels`}>
                   <text
                     x={item.x}
                     y={item.y + 4.5}
@@ -300,43 +374,64 @@ const GameTreeBlockView: React.FC<{
               );
             }
 
-            // Terminal node payoff pair (p1, p2)
             const term = item.node;
-            const showHighlight =
-              term.highlight === "equilibrium" &&
-              (term.revealHighlightAtStep === undefined ||
-                effectiveStep >= term.revealHighlightAtStep);
-            const boxWidth = term.p1.length > 1 || term.p2.length > 1 ? 64 : 56;
-
             return (
-              <g key={key}>
-                {showHighlight && (
-                  <rect
-                    x={item.x - boxWidth / 2}
-                    y={item.y - 14}
-                    width={boxWidth}
-                    height={28}
-                    rx={7}
-                    strokeWidth="2"
-                    className="fill-emerald-50 dark:fill-emerald-950/60 stroke-emerald-600 dark:stroke-emerald-400 transition-all duration-200"
-                  />
-                )}
-                <text
-                  x={item.x}
-                  y={item.y + 5}
-                  textAnchor="middle"
-                  className="font-mono text-[13.5px] font-bold"
-                >
-                  <tspan className="fill-slate-400 dark:fill-slate-500">(</tspan>
-                  <tspan className="fill-blue-700 dark:fill-blue-400">{term.p1}</tspan>
-                  <tspan className="fill-slate-400 dark:fill-slate-500">, </tspan>
-                  <tspan className="fill-rose-700 dark:fill-rose-400">{term.p2}</tspan>
-                  <tspan className="fill-slate-400 dark:fill-slate-500">)</tspan>
-                </text>
-              </g>
+              <text
+                key={`${key}-payoff`}
+                x={item.x}
+                y={item.y + 5}
+                textAnchor="middle"
+                className="font-mono text-[13.5px] font-bold"
+              >
+                <tspan className="fill-slate-400 dark:fill-slate-500">(</tspan>
+                <tspan className="fill-blue-700 dark:fill-blue-400">{term.p1}</tspan>
+                <tspan className="fill-slate-400 dark:fill-slate-500">, </tspan>
+                <tspan className="fill-rose-700 dark:fill-rose-400">{term.p2}</tspan>
+                <tspan className="fill-slate-400 dark:fill-slate-500">)</tspan>
+              </text>
             );
           })}
-        </svg>
+    </svg>
+  );
+
+  const openExpanded = (e: React.SyntheticEvent) => {
+    if (isPrintMode) return;
+    e.stopPropagation();
+    setIsExpanded(true);
+  };
+
+  return (
+    <div className="space-y-2 flex flex-col items-center">
+      <div
+        role={isPrintMode ? undefined : "button"}
+        tabIndex={isPrintMode ? undefined : 0}
+        onClick={isPrintMode ? undefined : openExpanded}
+        onKeyDown={
+          isPrintMode
+            ? undefined
+            : (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openExpanded(e);
+                }
+              }
+        }
+        aria-label={
+          isPrintMode
+            ? undefined
+            : `Enlarge game tree: ${caption || `Sequential game tree starting with ${root.label}`}`
+        }
+        title={isPrintMode ? undefined : "Click to enlarge diagram"}
+        className={`group relative w-full rounded-xl transition-colors ${
+          compact ? "max-w-md" : isWideTree ? "max-w-2xl" : "max-w-xl"
+        } ${
+          isPrintMode
+            ? ""
+            : "cursor-zoom-in hover:bg-stone-50/70 dark:hover:bg-slate-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/60"
+        }`}
+      >
+        {treeSvg}
+        {!isPrintMode && <DiagramExpandCue />}
       </div>
 
       {legend && (
@@ -355,6 +450,17 @@ const GameTreeBlockView: React.FC<{
           {caption}
         </p>
       )}
+
+      {!isPrintMode && (
+        <SvgLightboxModal
+          isOpen={isExpanded}
+          onClose={() => setIsExpanded(false)}
+          title={`Sequential game tree starting with ${root.label}`}
+          caption={caption}
+        >
+          {treeSvg}
+        </SvgLightboxModal>
+      )}
     </div>
   );
 };
@@ -365,52 +471,54 @@ const ZopaDiagramView: React.FC<{
   buyerLabel?: string;
   zopaLabel?: string;
   caption?: string;
+  isPrintMode?: boolean;
 }> = ({
   sellerLabel = "Seller's minimum",
   buyerLabel = "Buyer's maximum",
   zopaLabel = "ZOPA",
   caption,
+  isPrintMode = false,
 }) => {
+  const rawId = useId();
+  const baseId = `zopa-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const [isExpanded, setIsExpanded] = useState(false);
   const sellerLines = sellerLabel.split("\n");
   const buyerLines = buyerLabel.split("\n");
-  return (
-    <div className="space-y-2 flex flex-col items-center py-2">
-      <div className="w-full max-w-xl">
-        <svg
-          viewBox="0 0 560 128"
-          role="img"
-          aria-label="Zone of Possible Agreement number line between seller's minimum and buyer's maximum"
-          className="w-full h-auto overflow-visible select-none"
+
+  const renderSvg = (markerId: string) => (
+    <svg
+      viewBox="0 0 560 128"
+      role="img"
+      aria-label="Zone of Possible Agreement number line between seller's minimum and buyer's maximum"
+      className="w-full max-w-full h-auto overflow-hidden select-none"
+    >
+      <defs>
+        <marker
+          id={markerId}
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
         >
-          <defs>
-            <marker
-              id="zopa-arrow"
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="7"
-              markerHeight="7"
-              orient="auto-start-reverse"
-            >
-              <path
-                d="M 0 1.5 L 10 5 L 0 8.5 z"
-                className="fill-slate-800 dark:fill-slate-200"
-              />
-            </marker>
-          </defs>
-
-          {/* Main horizontal price axis */}
-          <line
-            x1="28"
-            y1="56"
-            x2="528"
-            y2="56"
-            strokeWidth="2.8"
-            markerEnd="url(#zopa-arrow)"
-            className="stroke-slate-800 dark:stroke-slate-200"
+          <path
+            d="M 0 1.5 L 10 5 L 0 8.5 z"
+            className="fill-slate-800 dark:fill-slate-200"
           />
+        </marker>
+      </defs>
 
-          {/* Highlighted ZOPA interval */}
+      {/* Layer 1: Axis, ZOPA interval, and boundary ticks */}
+      <line
+        x1="28"
+        y1="56"
+        x2="528"
+        y2="56"
+        strokeWidth="2.8"
+        markerEnd={`url(#${markerId})`}
+        className="stroke-slate-800 dark:stroke-slate-200"
+      />
           <line
             x1="180"
             y1="56"
@@ -420,16 +528,6 @@ const ZopaDiagramView: React.FC<{
             strokeLinecap="round"
             className="stroke-emerald-600 dark:stroke-emerald-400"
           />
-          <text
-            x="298"
-            y="34"
-            textAnchor="middle"
-            className="text-[15px] font-bold tracking-wide fill-emerald-700 dark:fill-emerald-400"
-          >
-            {zopaLabel}
-          </text>
-
-          {/* Seller's minimum tick */}
           <line
             x1="178"
             y1="42"
@@ -438,6 +536,24 @@ const ZopaDiagramView: React.FC<{
             strokeWidth="2.4"
             className="stroke-blue-700 dark:stroke-blue-400"
           />
+          <line
+            x1="418"
+            y1="42"
+            x2="418"
+            y2="70"
+            strokeWidth="2.4"
+            className="stroke-rose-700 dark:stroke-rose-400"
+          />
+
+          {/* Layer 2: All labels rendered on top */}
+          <text
+            x="298"
+            y="34"
+            textAnchor="middle"
+            className="text-[15px] font-bold tracking-wide fill-emerald-700 dark:fill-emerald-400"
+          >
+            {zopaLabel}
+          </text>
           <text
             x="178"
             y="92"
@@ -450,16 +566,6 @@ const ZopaDiagramView: React.FC<{
               </tspan>
             ))}
           </text>
-
-          {/* Buyer's maximum tick */}
-          <line
-            x1="418"
-            y1="42"
-            x2="418"
-            y2="70"
-            strokeWidth="2.4"
-            className="stroke-rose-700 dark:stroke-rose-400"
-          />
           <text
             x="418"
             y="92"
@@ -472,19 +578,73 @@ const ZopaDiagramView: React.FC<{
               </tspan>
             ))}
           </text>
-        </svg>
+      </svg>
+  );
+
+  const openExpanded = (e: React.SyntheticEvent) => {
+    if (isPrintMode) return;
+    e.stopPropagation();
+    setIsExpanded(true);
+  };
+
+  return (
+    <div className="beamer-tikz-wrapper space-y-2 flex flex-col items-center py-2 w-full min-w-0 max-w-full overflow-hidden">
+      <div
+        role={isPrintMode ? undefined : "button"}
+        tabIndex={isPrintMode ? undefined : 0}
+        onClick={isPrintMode ? undefined : openExpanded}
+        onKeyDown={
+          isPrintMode
+            ? undefined
+            : (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openExpanded(e);
+                }
+              }
+        }
+        aria-label={isPrintMode ? undefined : `Enlarge diagram: ${caption || zopaLabel}`}
+        title={isPrintMode ? undefined : "Click to enlarge diagram"}
+        className={`beamer-tikz-frame group relative w-full min-w-0 max-w-xl overflow-hidden rounded-xl transition-colors ${
+          isPrintMode
+            ? ""
+            : "cursor-zoom-in hover:bg-stone-50/70 dark:hover:bg-slate-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/60"
+        }`}
+      >
+        {renderSvg(`${baseId}-inline`)}
+        {!isPrintMode && <DiagramExpandCue />}
       </div>
       {caption && (
-        <p className="text-xs text-slate-500 dark:text-slate-400 text-center">
+        <p
+          title={caption}
+          className="beamer-tikz-caption w-full min-w-0 max-w-xl text-xs text-slate-500 dark:text-slate-400 text-center break-words [overflow-wrap:anywhere] line-clamp-2 print:line-clamp-none"
+        >
           {caption}
         </p>
+      )}
+      {!isPrintMode && (
+        <SvgLightboxModal
+          isOpen={isExpanded}
+          onClose={() => setIsExpanded(false)}
+          title={zopaLabel}
+          caption={caption}
+        >
+          {renderSvg(`${baseId}-modal`)}
+        </SvgLightboxModal>
       )}
     </div>
   );
 };
 
 /** Crisp responsive SVG matching Beamer TikZ Graphical Nash Bargaining diagram */
-const NashBargainingDiagramView: React.FC<{ caption?: string }> = ({ caption }) => {
+const NashBargainingDiagramView: React.FC<{
+  caption?: string;
+  isPrintMode?: boolean;
+}> = ({ caption, isPrintMode = false }) => {
+  const rawId = useId();
+  const baseId = `nash-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const [isExpanded, setIsExpanded] = useState(false);
+
   // Coordinate transform matching TikZ domain x in [0, 8.2], y in [0, 6.0]
   const ox = 56;
   const oy = 290;
@@ -528,74 +688,55 @@ const NashBargainingDiagramView: React.FC<{ caption?: string }> = ({ caption }) 
   const lowerContourPath = sampleCurve(lowerContourFn, 2.25, 5.3, 40);
   const tangentContourPath = sampleCurve(tangentContourFn, 2.62, 5.8, 45);
 
-  return (
-    <div className="space-y-1.5 flex flex-col items-center">
-      <div className="w-full max-w-xl">
-        <svg
-          viewBox="0 0 560 325"
-          role="img"
-          aria-label="Graphical Nash Bargaining showing feasible bargaining set, disagreement point d, efficient frontier, and tangent Nash-product contour"
-          className="w-full h-auto overflow-visible select-none"
+  const renderSvg = (markerId: string) => (
+    <svg
+      viewBox="0 0 560 325"
+      role="img"
+      aria-label="Graphical Nash Bargaining showing feasible bargaining set, disagreement point d, efficient frontier, and tangent Nash-product contour"
+      className="w-full max-w-full h-auto overflow-hidden select-none"
+    >
+      <defs>
+        <marker
+          id={markerId}
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
         >
-          <defs>
-            <marker
-              id="nash-axis-arrow"
-              viewBox="0 0 10 10"
-              refX="8"
-              refY="5"
-              markerWidth="6"
-              markerHeight="6"
-              orient="auto-start-reverse"
-            >
-              <path
-                d="M 0 1.5 L 10 5 L 0 8.5 z"
-                className="fill-slate-700 dark:fill-slate-300"
-              />
-            </marker>
-          </defs>
-
-          {/* 1. Shaded feasible bargaining set */}
           <path
-            d={shadedPath}
-            className="fill-slate-200/70 dark:fill-slate-800/75"
+            d="M 0 1.5 L 10 5 L 0 8.5 z"
+            className="fill-slate-700 dark:fill-slate-300"
           />
+        </marker>
+      </defs>
 
-          {/* 2. Axes */}
-          <line
-            x1={px(0)}
-            y1={py(0)}
-            x2={px(8.0)}
-            y2={py(0)}
-            strokeWidth="1.8"
-            markerEnd="url(#nash-axis-arrow)"
-            className="stroke-slate-700 dark:stroke-slate-300"
-          />
-          <text
-            x={px(8.18)}
-            y={py(0) + 4}
-            className="text-[13px] font-serif italic font-semibold fill-slate-800 dark:fill-slate-200"
-          >
-            x₁
-          </text>
-          <line
-            x1={px(0)}
-            y1={py(0)}
-            x2={px(0)}
-            y2={py(5.9)}
-            strokeWidth="1.8"
-            markerEnd="url(#nash-axis-arrow)"
-            className="stroke-slate-700 dark:stroke-slate-300"
-          />
-          <text
-            x={px(0)}
-            y={py(6.1)}
-            textAnchor="middle"
-            className="text-[13px] font-serif italic font-semibold fill-slate-800 dark:fill-slate-200"
-          >
-            x₂
-          </text>
+      {/* Layer 1: Shaded feasible bargaining set */}
+      <path
+        d={shadedPath}
+        className="fill-slate-200/70 dark:fill-slate-800/75"
+      />
 
-          {/* 3. Disagreement dashed lines */}
+      {/* Layer 2: Axes, disagreement guides, frontier, and contours */}
+      <line
+        x1={px(0)}
+        y1={py(0)}
+        x2={px(8.0)}
+        y2={py(0)}
+        strokeWidth="1.8"
+        markerEnd={`url(#${markerId})`}
+        className="stroke-slate-700 dark:stroke-slate-300"
+      />
+      <line
+        x1={px(0)}
+        y1={py(0)}
+        x2={px(0)}
+        y2={py(5.9)}
+        strokeWidth="1.8"
+        markerEnd={`url(#${markerId})`}
+        className="stroke-slate-700 dark:stroke-slate-300"
+      />
           <line
             x1={px(1.5)}
             y1={py(0)}
@@ -605,15 +746,6 @@ const NashBargainingDiagramView: React.FC<{ caption?: string }> = ({ caption }) 
             strokeDasharray="5 4"
             className="stroke-slate-400 dark:stroke-slate-500"
           />
-          <text
-            x={px(1.5)}
-            y={py(0) + 18}
-            textAnchor="middle"
-            className="text-[12.5px] font-serif italic fill-slate-800 dark:fill-slate-200"
-          >
-            d₁
-          </text>
-
           <line
             x1={px(0)}
             y1={py(1.2)}
@@ -623,6 +755,66 @@ const NashBargainingDiagramView: React.FC<{ caption?: string }> = ({ caption }) 
             strokeDasharray="5 4"
             className="stroke-slate-400 dark:stroke-slate-500"
           />
+          <path
+            d={frontierPath}
+            fill="none"
+            strokeWidth="3"
+            strokeLinecap="round"
+            className="stroke-blue-800 dark:stroke-blue-400"
+          />
+          <path
+            d={lowerContourPath}
+            fill="none"
+            strokeWidth="1.8"
+            strokeDasharray="5 4"
+            className="stroke-emerald-500/70 dark:stroke-emerald-400/60"
+          />
+          <path
+            d={tangentContourPath}
+            fill="none"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            className="stroke-emerald-600 dark:stroke-emerald-400"
+          />
+
+          {/* Layer 3: Key points */}
+          <circle
+            cx={px(1.5)}
+            cy={py(1.2)}
+            r="4.2"
+            className="fill-slate-900 dark:fill-slate-100"
+          />
+          <circle
+            cx={px(3.81)}
+            cy={py(3.87)}
+            r="5"
+            className="fill-emerald-600 dark:fill-emerald-400"
+          />
+
+          {/* Layer 4: All text labels on top in clear open space */}
+          <text
+            x={px(8.18)}
+            y={py(0) + 4}
+            className="text-[13px] font-serif italic font-semibold fill-slate-800 dark:fill-slate-200"
+          >
+            x₁
+          </text>
+          <text
+            x={px(0)}
+            y={py(6.1)}
+            textAnchor="middle"
+            className="text-[13px] font-serif italic font-semibold fill-slate-800 dark:fill-slate-200"
+          >
+            x₂
+          </text>
+          <text
+            x={px(1.5)}
+            y={py(0) + 18}
+            textAnchor="middle"
+            className="text-[12.5px] font-serif italic fill-slate-800 dark:fill-slate-200"
+          >
+            d₁
+          </text>
           <text
             x={px(0) - 10}
             y={py(1.2) + 4}
@@ -631,40 +823,13 @@ const NashBargainingDiagramView: React.FC<{ caption?: string }> = ({ caption }) 
           >
             d₂
           </text>
-
-          {/* 4. Pareto-efficient frontier */}
-          <path
-            d={frontierPath}
-            fill="none"
-            strokeWidth="3"
-            strokeLinecap="round"
-            className="stroke-blue-800 dark:stroke-blue-400"
-          />
           <text
-            x={px(5.12)}
-            y={py(2.05)}
+            x={px(5.58)}
+            y={py(1.68)}
             className="text-[12px] font-semibold fill-blue-800 dark:fill-blue-400"
           >
             efficient frontier
           </text>
-
-          {/* 5. Lower Nash-product contour (dashed) */}
-          <path
-            d={lowerContourPath}
-            fill="none"
-            strokeWidth="1.8"
-            strokeDasharray="5 4"
-            className="stroke-emerald-500/70 dark:stroke-emerald-400/60"
-          />
-
-          {/* 6. Tangent Nash-product contour (solid) */}
-          <path
-            d={tangentContourPath}
-            fill="none"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            className="stroke-emerald-600 dark:stroke-emerald-400"
-          />
           <text
             x={px(5.88)}
             y={py(2.7)}
@@ -672,29 +837,14 @@ const NashBargainingDiagramView: React.FC<{ caption?: string }> = ({ caption }) 
           >
             (x₁ − d₁)(x₂ − d₂) = c*
           </text>
-
-          {/* 7. Disagreement point & Nash solution point */}
-          <circle
-            cx={px(1.5)}
-            cy={py(1.2)}
-            r="4.2"
-            className="fill-slate-900 dark:fill-slate-100"
-          />
           <text
-            x={px(1.42)}
-            y={py(1.0)}
-            textAnchor="end"
+            x={px(1.68)}
+            y={py(0.8)}
+            textAnchor="start"
             className="text-[11.5px] font-medium fill-slate-800 dark:fill-slate-200"
           >
             d = (d₁, d₂)
           </text>
-
-          <circle
-            cx={px(3.81)}
-            cy={py(3.87)}
-            r="5"
-            className="fill-emerald-600 dark:fill-emerald-400"
-          />
           <text
             x={px(3.96)}
             y={py(4.02)}
@@ -703,28 +853,85 @@ const NashBargainingDiagramView: React.FC<{ caption?: string }> = ({ caption }) 
             Nash solution
           </text>
         </svg>
+  );
+
+  const openExpanded = (e: React.SyntheticEvent) => {
+    if (isPrintMode) return;
+    e.stopPropagation();
+    setIsExpanded(true);
+  };
+
+  return (
+    <div className="beamer-tikz-wrapper space-y-1.5 flex flex-col items-center w-full min-w-0 max-w-full overflow-hidden">
+      <div
+        role={isPrintMode ? undefined : "button"}
+        tabIndex={isPrintMode ? undefined : 0}
+        onClick={isPrintMode ? undefined : openExpanded}
+        onKeyDown={
+          isPrintMode
+            ? undefined
+            : (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  openExpanded(e);
+                }
+              }
+        }
+        aria-label={
+          isPrintMode
+            ? undefined
+            : `Enlarge diagram: ${caption || "Graphical Nash Bargaining"}`
+        }
+        title={isPrintMode ? undefined : "Click to enlarge diagram"}
+        className={`beamer-tikz-frame group relative w-full min-w-0 max-w-xl overflow-hidden rounded-xl transition-colors ${
+          isPrintMode
+            ? ""
+            : "cursor-zoom-in hover:bg-stone-50/70 dark:hover:bg-slate-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/60"
+        }`}
+      >
+        {renderSvg(`${baseId}-inline`)}
+        {!isPrintMode && <DiagramExpandCue />}
       </div>
       {caption && (
-        <p className="text-xs text-slate-500 dark:text-slate-400 text-center">
+        <p
+          title={caption}
+          className="beamer-tikz-caption w-full min-w-0 max-w-xl text-xs text-slate-500 dark:text-slate-400 text-center break-words [overflow-wrap:anywhere] line-clamp-2 print:line-clamp-none"
+        >
           {caption}
         </p>
+      )}
+      {!isPrintMode && (
+        <SvgLightboxModal
+          isOpen={isExpanded}
+          onClose={() => setIsExpanded(false)}
+          title="Graphical Nash Bargaining"
+          caption={caption}
+        >
+          {renderSvg(`${baseId}-modal`)}
+        </SvgLightboxModal>
       )}
     </div>
   );
 };
 
-const BeamerListItemView: React.FC<{ item: string | BeamerListItem }> = ({ item }) => {
+const BeamerListItemView: React.FC<{
+  item: string | BeamerListItem;
+  enableGlossary?: boolean;
+}> = ({ item, enableGlossary = false }) => {
+  const renderText = (text: string, maxTerms = 3) =>
+    enableGlossary ? <AnnotatedProse text={text} maxTerms={maxTerms} /> : text;
+
   if (typeof item === "string") {
-    return <span>{item}</span>;
+    return <span>{renderText(item, 4)}</span>;
   }
   return (
     <span>
       {item.lead && (
         <strong className="font-semibold text-slate-900 dark:text-slate-50 mr-1.5">
-          {item.lead}
+          {renderText(item.lead, 2)}
         </strong>
       )}
-      {item.text}
+      {renderText(item.text, 4)}
       {item.accent && (
         <>
           <span
@@ -738,7 +945,7 @@ const BeamerListItemView: React.FC<{ item: string | BeamerListItem }> = ({ item 
           >
             {item.accent.value}
           </span>
-          {item.accent.after}
+          {item.accent.after ? renderText(item.accent.after, 2) : null}
         </>
       )}
       {item.payoffPair && (
@@ -750,7 +957,7 @@ const BeamerListItemView: React.FC<{ item: string | BeamerListItem }> = ({ item 
             <span className="text-rose-700 dark:text-rose-400">{item.payoffPair.col}</span>
             <span className="text-slate-400 dark:text-slate-500">)</span>
           </span>
-          {item.payoffPair.after}
+          {item.payoffPair.after ? renderText(item.payoffPair.after, 2) : null}
         </>
       )}
       {item.math && (
@@ -766,7 +973,20 @@ const BeamerBlockView: React.FC<{
   block: BeamerContentBlock;
   effectiveStep: number;
   editorialWebMode?: boolean;
-}> = ({ block, effectiveStep, editorialWebMode = false }) => {
+  enableGlossary?: boolean;
+  isPrintMode?: boolean;
+  stretchHeight?: boolean;
+}> = ({
+  block,
+  effectiveStep,
+  editorialWebMode = false,
+  enableGlossary = false,
+  isPrintMode = false,
+  stretchHeight = false,
+}) => {
+  const renderText = (text: string, maxTerms = 4) =>
+    enableGlossary ? <AnnotatedProse text={text} maxTerms={maxTerms} /> : text;
+
   switch (block.kind) {
     case "beamer-title":
       return (
@@ -878,7 +1098,7 @@ const BeamerBlockView: React.FC<{
           aria-hidden={hidden || undefined}
           className={`rounded-xl border ${
             editorialWebMode ? "px-5 py-4 sm:px-6 sm:py-5 space-y-3" : "p-4 sm:p-5 space-y-2.5"
-          } h-full transition-all duration-200 ${containerTone} ${
+          } ${stretchHeight ? "h-full" : ""} transition-all duration-200 ${containerTone} ${
             hidden
               ? "opacity-0 translate-y-1 pointer-events-none select-none"
               : "opacity-100 translate-y-0"
@@ -896,7 +1116,7 @@ const BeamerBlockView: React.FC<{
             <div className={`space-y-2.5 ${proseMeasure}`}>
               {paragraphs.map((p, idx) => (
                 <React.Fragment key={idx}>
-                  <p>{p}</p>
+                  <p>{renderText(p, 4)}</p>
                   {mathLines[idx] && (
                     <div className="py-1.5 text-center text-slate-950 dark:text-slate-50 font-medium">
                       <MathTex tex={mathLines[idx]} display />
@@ -910,7 +1130,7 @@ const BeamerBlockView: React.FC<{
               {paragraphs.length > 0 && (
                 <div className={`space-y-2.5 ${proseMeasure}`}>
                   {paragraphs.map((p, idx) => (
-                    <p key={idx}>{p}</p>
+                    <p key={idx}>{renderText(p, 4)}</p>
                   ))}
                 </div>
               )}
@@ -934,7 +1154,7 @@ const BeamerBlockView: React.FC<{
               {paragraphs.length > 0 && (
                 <div className={`space-y-2.5 ${proseMeasure}`}>
                   {paragraphs.map((p, idx) => (
-                    <p key={idx}>{p}</p>
+                    <p key={idx}>{renderText(p, 4)}</p>
                   ))}
                 </div>
               )}
@@ -943,7 +1163,7 @@ const BeamerBlockView: React.FC<{
 
           {block.example && (
             <p className="text-sm italic text-slate-600 dark:text-slate-400 leading-relaxed pt-0.5">
-              {block.example}
+              {renderText(block.example, 3)}
             </p>
           )}
 
@@ -952,7 +1172,7 @@ const BeamerBlockView: React.FC<{
               <ol className={`space-y-2 ${proseMeasure} list-decimal pl-5 marker:font-mono marker:font-semibold marker:text-blue-800 dark:marker:text-blue-400`}>
                 {block.list.items.map((item, idx) => (
                   <li key={idx}>
-                    <BeamerListItemView item={item} />
+                    <BeamerListItemView item={item} enableGlossary={enableGlossary} />
                   </li>
                 ))}
               </ol>
@@ -960,7 +1180,7 @@ const BeamerBlockView: React.FC<{
               <ul className={`space-y-1.5 ${proseMeasure} list-disc pl-5 marker:text-stone-400 dark:marker:text-slate-500`}>
                 {block.list.items.map((item, idx) => (
                   <li key={idx}>
-                    <BeamerListItemView item={item} />
+                    <BeamerListItemView item={item} enableGlossary={enableGlossary} />
                   </li>
                 ))}
               </ul>
@@ -969,7 +1189,7 @@ const BeamerBlockView: React.FC<{
 
           {block.callout && (
             <div className="pt-2 text-center font-serif font-semibold text-lg sm:text-xl text-slate-950 dark:text-slate-50 text-balance">
-              {block.callout}
+              {renderText(block.callout, 3)}
             </div>
           )}
         </div>
@@ -983,35 +1203,44 @@ const BeamerBlockView: React.FC<{
             block.middle ? "md:grid-cols-3" : "md:grid-cols-2"
           }`}
         >
-          <div className="space-y-4">
+          <div className="space-y-4 min-w-0">
             {block.left.map((child, idx) => (
               <BeamerBlockView
                 key={idx}
                 block={child}
                 effectiveStep={effectiveStep}
                 editorialWebMode={editorialWebMode}
+                enableGlossary={enableGlossary}
+                isPrintMode={isPrintMode}
+                stretchHeight={block.left.length === 1}
               />
             ))}
           </div>
           {block.middle && (
-            <div className="space-y-4">
+            <div className="space-y-4 min-w-0">
               {block.middle.map((child, idx) => (
                 <BeamerBlockView
                   key={idx}
                   block={child}
                   effectiveStep={effectiveStep}
                   editorialWebMode={editorialWebMode}
+                  enableGlossary={enableGlossary}
+                  isPrintMode={isPrintMode}
+                  stretchHeight={block.middle?.length === 1}
                 />
               ))}
             </div>
           )}
-          <div className="space-y-4">
+          <div className="space-y-4 min-w-0">
             {block.right.map((child, idx) => (
               <BeamerBlockView
                 key={idx}
                 block={child}
                 effectiveStep={effectiveStep}
                 editorialWebMode={editorialWebMode}
+                enableGlossary={enableGlossary}
+                isPrintMode={isPrintMode}
+                stretchHeight={block.right.length === 1}
               />
             ))}
           </div>
@@ -1125,6 +1354,7 @@ const BeamerBlockView: React.FC<{
           legend={block.legend}
           caption={block.caption}
           effectiveStep={effectiveStep}
+          isPrintMode={isPrintMode}
         />
       );
 
@@ -1162,7 +1392,7 @@ const BeamerBlockView: React.FC<{
                         : "opacity-100 translate-y-0"
                     }`}
                   >
-                    <BeamerListItemView item={item} />
+                    <BeamerListItemView item={item} enableGlossary={enableGlossary} />
                   </li>
                 );
               })}
@@ -1184,7 +1414,7 @@ const BeamerBlockView: React.FC<{
                         : "opacity-100 translate-y-0"
                     }`}
                   >
-                    <BeamerListItemView item={item} />
+                    <BeamerListItemView item={item} enableGlossary={enableGlossary} />
                   </li>
                 );
               })}
@@ -1217,20 +1447,23 @@ const BeamerBlockView: React.FC<{
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800 border-b-2 border-slate-800 dark:border-slate-300">
               {block.rows.map((row, rIdx) => (
                 <tr key={rIdx}>
-                  {row.map((cell, cIdx) => (
-                    <td
-                      key={cIdx}
-                      className={`py-3 px-3 align-top leading-relaxed ${
-                        cIdx === 0
-                          ? "font-semibold text-slate-900 dark:text-slate-100 sm:w-52"
-                          : block.numericLastCol && cIdx === row.length - 1
-                            ? "text-right font-mono tabular-nums font-bold text-blue-700 dark:text-blue-400 whitespace-nowrap"
-                            : "text-slate-700 dark:text-slate-300"
-                      }`}
-                    >
-                      {cell}
-                    </td>
-                  ))}
+                  {row.map((cell, cIdx) => {
+                    const isNumericCol = block.numericLastCol && cIdx === row.length - 1;
+                    return (
+                      <td
+                        key={cIdx}
+                        className={`py-3 px-3 align-top leading-relaxed ${
+                          cIdx === 0
+                            ? "font-semibold text-slate-900 dark:text-slate-100 sm:w-52"
+                            : isNumericCol
+                              ? "text-right font-mono tabular-nums font-bold text-blue-700 dark:text-blue-400 whitespace-nowrap"
+                              : "text-slate-700 dark:text-slate-300"
+                        }`}
+                      >
+                        {isNumericCol ? cell : renderText(cell, 2)}
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -1255,7 +1488,7 @@ const BeamerBlockView: React.FC<{
           </div>
           {block.caption && (
             <p className="text-sm font-medium text-slate-600 dark:text-slate-300 text-balance">
-              {block.caption}
+              {renderText(block.caption, 3)}
             </p>
           )}
         </div>
@@ -1279,11 +1512,11 @@ const BeamerBlockView: React.FC<{
               block.size === "xl" ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"
             }`}
           >
-            {block.text}
+            {renderText(block.text, 3)}
           </div>
           {block.subtext && (
             <div className="text-sm sm:text-base font-medium text-slate-700 dark:text-slate-300 text-balance">
-              {block.subtext}
+              {renderText(block.subtext, 3)}
             </div>
           )}
         </div>
@@ -1297,16 +1530,45 @@ const BeamerBlockView: React.FC<{
           buyerLabel={block.buyerLabel}
           zopaLabel={block.zopaLabel}
           caption={block.caption}
+          isPrintMode={isPrintMode}
         />
       );
 
     case "nash-bargaining-diagram":
-      return <NashBargainingDiagramView caption={block.caption} />;
+      return (
+        <NashBargainingDiagramView
+          caption={block.caption}
+          isPrintMode={isPrintMode}
+        />
+      );
+
+    case "tikz-diagram": {
+      const hidden =
+        !isPrintMode &&
+        block.revealAtStep !== undefined &&
+        effectiveStep < block.revealAtStep;
+      return (
+        <div
+          aria-hidden={hidden || undefined}
+          className={`w-full min-w-0 max-w-full overflow-hidden transition-opacity duration-200 motion-reduce:transition-none ${
+            hidden ? "opacity-0 pointer-events-none select-none" : "opacity-100"
+          }`}
+        >
+          <BeamerTikzDiagram
+            diagramId={block.diagramId}
+            caption={block.caption}
+            compact={block.compact}
+            effectiveStep={effectiveStep}
+            isPrintMode={isPrintMode}
+          />
+        </div>
+      );
+    }
 
     case "footnote":
       return (
         <p className="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800">
-          {block.text}
+          {renderText(block.text, 3)}
         </p>
       );
   }
@@ -1324,6 +1586,7 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
 }) => {
   const maxStep = slide.revealStages ? slide.revealStages.length - 1 : 0;
   const effectiveStep = isPrintMode ? maxStep : revealStep;
+  const enableGlossary = editorialWebMode && !isPrintMode;
   const isStandaloneTitle =
     slide.blocks.length === 1 &&
     (slide.blocks[0].kind === "beamer-title" || slide.blocks[0].kind === "separator");
@@ -1335,6 +1598,8 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
           block={slide.blocks[0]}
           effectiveStep={effectiveStep}
           editorialWebMode={editorialWebMode}
+          enableGlossary={enableGlossary}
+          isPrintMode={isPrintMode}
         />
       </div>
     );
@@ -1369,6 +1634,8 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
               block={block}
               effectiveStep={effectiveStep}
               editorialWebMode={editorialWebMode}
+              enableGlossary={enableGlossary}
+              isPrintMode={isPrintMode}
             />
           ))}
         </div>

@@ -481,31 +481,44 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
       sectionTag: "Section 1 · Why Mix?",
       title: "The Indifference Condition",
       revealStages: [
-        { label: "Core Principle & Cross-Player Rule", hint: "Explain that your mix comes from equalising the opponent's payoffs" },
-        { label: "Why Indifference Is Required", hint: "Reveal why a strictly higher expected payoff breaks mixing" },
+        { label: "Principle & E(R_M)", hint: "State the indifference principle and plot Rival's expected payoff for R_M" },
+        { label: "Compare E(R_W)", hint: "Overlay E(R_W) to show where each pure strategy strictly dominates" },
+        { label: "Indifference Crossing p*", hint: "Reveal the unique mixing probability p* = 0.25 and why indifference is required" },
       ],
       blocks: [
         {
-          kind: "block",
-          title: "Core Principle",
-          paragraphs: [
-            "In a fully mixed equilibrium, every pure strategy used with positive probability gives the player the same expected payoff.",
+          kind: "columns",
+          left: [
+            {
+              kind: "block",
+              title: "Core Principle",
+              paragraphs: [
+                "In a fully mixed equilibrium, every pure strategy used with positive probability gives the player the same expected payoff.",
+              ],
+            },
+            {
+              kind: "list",
+              items: [
+                {
+                  text: "Find the chain's probability p by equalising the ",
+                  accent: { role: "col", value: "rival's", after: " expected payoffs." },
+                },
+                {
+                  text: "Find the rival's probability q by equalising the ",
+                  accent: { role: "row", value: "chain's", after: " expected payoffs." },
+                },
+                {
+                  text: "Your mix is determined by the ",
+                  accent: { role: "strong", value: "other player's payoff entries", after: "." },
+                },
+              ],
+            },
           ],
-        },
-        {
-          kind: "list",
-          items: [
+          right: [
             {
-              text: "Find the chain's probability p by equalising the ",
-              accent: { role: "col", value: "rival's", after: " expected payoffs." },
-            },
-            {
-              text: "Find the rival's probability q by equalising the ",
-              accent: { role: "row", value: "chain's", after: " expected payoffs." },
-            },
-            {
-              text: "Your mix is determined by the ",
-              accent: { role: "strong", value: "other player's payoff entries", after: "." },
+              kind: "tikz-diagram",
+              diagramId: "mixed-indifference",
+              caption: "The chain's mix p* = 0.25 equalises the rival's expected payoffs at 1.5, keeping the rival willing to mix.",
             },
           ],
         },
@@ -516,7 +529,7 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
           paragraphs: [
             "If one supported action gave the opponent a strictly higher expected payoff, the opponent would choose it with certainty rather than mix.",
           ],
-          revealAtStep: 1,
+          revealAtStep: 2,
         },
       ],
       speakerNotes: {

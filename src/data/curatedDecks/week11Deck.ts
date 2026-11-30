@@ -437,6 +437,12 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "five-gate-tree",
+          compact: true,
+          caption: "Sequencing all five structural gates routes any strategic problem directly to the right equilibrium framework.",
+        },
+        {
           kind: "block",
           title: "Diagnostic Discipline",
           tone: "alert",

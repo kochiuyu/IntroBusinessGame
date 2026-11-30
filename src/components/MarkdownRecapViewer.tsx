@@ -14,6 +14,8 @@ import {
   formatClassLabel,
   formatClassShort,
 } from "../utils/classLabeling";
+import { useGlossaryDictionary } from "../contexts/GlossaryDictionaryContext";
+import { highlightGlossaryTermsInHtml } from "../utils/glossaryEnricher";
 
 interface MarkdownRecapViewerProps {
   currentWeekId: number;
@@ -39,6 +41,8 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
   currentWeekId,
   onSelectWeek,
 }) => {
+  const glossary = useGlossaryDictionary();
+  const highlightsEnabled = glossary ? glossary.highlightsEnabled : true;
   // Selected scope: 0-11 for individual weeks, or -1 for All Weeks Combined Compendium
   const [activeScope, setActiveScope] = useState<number>(() => {
     return currentWeekId in FULL_RECAPS_MARKDOWN ? currentWeekId : -1;
@@ -157,7 +161,7 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
         const fallbackAttr = resolved.isWebpOptimized
           ? ` data-original-raster-src="${escapeHtmlAttr(resolved.originalSrc)}"`
           : "";
-        return `<img src="${escapeHtmlAttr(resolved.src)}" alt="${escapeHtmlAttr(text ?? "")}"${titleAttr}${fallbackAttr} loading="lazy" decoding="async" class="max-w-full h-auto rounded-lg" />`;
+        return `<img src="${escapeHtmlAttr(resolved.src)}" alt="${escapeHtmlAttr(text ?? "")}"${titleAttr}${fallbackAttr} data-blur-up="loading" loading="lazy" decoding="async" class="webp-blur-up max-w-full h-auto rounded-lg" />`;
       };
 
       let html = marked.parse(preprocessed, {
@@ -180,17 +184,24 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
         }
       }
 
+      // Automatically highlight canonical game theory terms (skipping KaTeX, headings, code, and search marks)
+      if (highlightsEnabled) {
+        html = highlightGlossaryTermsInHtml(html, activeScope === -1 ? 52 : 28);
+      }
+
       return html;
     } catch (err) {
       console.error("Error parsing markdown:", err);
       return `<p class="text-rose-600">Error rendering markdown content.</p>`;
     }
-  }, [rawMarkdown, searchQuery]);
+  }, [rawMarkdown, searchQuery, highlightsEnabled, activeScope]);
 
-  // Attach automatic raster fallback listeners for rewritten WebP images inside rendered markdown
+  // Attach progressive blur-up reveal and automatic raster fallback listeners for rewritten WebP images
   useEffect(() => {
     if (viewMode !== "formatted") return;
-    return observeAndOptimizeRasterImages(formattedBodyRef.current);
+    return observeAndOptimizeRasterImages(formattedBodyRef.current, {
+      progressiveBlurUp: true,
+    });
   }, [parsedHtml, viewMode]);
 
   // Word count and reading time calculation
@@ -389,6 +400,34 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
             </button>
           </div>
 
+          {glossary && viewMode === "formatted" && (
+            <>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={glossary.highlightsEnabled}
+                onClick={glossary.toggleHighlights}
+                title="Toggle automatic game theory term highlights in this recap"
+                className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg border transition-colors whitespace-nowrap cursor-pointer ${
+                  glossary.highlightsEnabled
+                    ? "bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 border-blue-200 dark:border-blue-800/80"
+                    : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-stone-200/90 dark:border-slate-700 hover:bg-[#F7F5F0] dark:hover:bg-slate-800"
+                }`}
+              >
+                Term Links: {glossary.highlightsEnabled ? "On" : "Off"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => glossary.openDictionary()}
+                aria-haspopup="dialog"
+                className="px-3 py-1.5 min-h-[34px] bg-white dark:bg-slate-900 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 border border-stone-200/90 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              >
+                Term Dictionary
+              </button>
+            </>
+          )}
+
           {/* Copy Button */}
           <button
             type="button"
@@ -461,6 +500,16 @@ export const MarkdownRecapViewer: React.FC<MarkdownRecapViewerProps> = ({
         {viewMode === "formatted" ? (
           <div
             ref={formattedBodyRef}
+            onClick={(e) => {
+              const target = e.target as HTMLElement | null;
+              const termBtn = target?.closest<HTMLElement>("[data-glossary-term-id]");
+              const termId = termBtn?.dataset.glossaryTermId;
+              if (termId && glossary) {
+                e.preventDefault();
+                e.stopPropagation();
+                glossary.openTermOverlay(termId);
+              }
+            }}
             className="prose-recap max-w-none text-slate-800 dark:text-slate-200 text-sm leading-relaxed overflow-x-auto"
             dangerouslySetInnerHTML={{ __html: parsedHtml }}
           />

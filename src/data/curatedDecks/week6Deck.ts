@@ -536,35 +536,48 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
       sectionTag: "Section 2 · Strategies and Patience",
       title: "When Can Grim Trigger Sustain Cooperation?",
       revealStages: [
-        { label: "No-Deviation Inequality", hint: "Compare V_C ≥ V_D before solving for δ" },
-        { label: "Threshold δ ≥ 1/3", hint: "Reveal δ ≥ 1/3 and the economic interpretation" },
+        { label: "V_C(δ) vs. V_D(δ)", hint: "Compare present values of cooperation and one-shot deviation across δ" },
+        { label: "Threshold δ* = 1/3", hint: "Solve for the exact crossing point δ ≥ 1/3 where V_C = V_D = 6" },
+        { label: "Cooperation Zone", hint: "Highlight the patient cooperation zone and economic interpretation" },
       ],
       blocks: [
         {
-          kind: "block",
-          title: "No-Deviation Condition",
-          paragraphs: [
-            "Cooperation is sustainable when its value is at least as large as the value of deviating:",
+          kind: "columns",
+          left: [
+            {
+              kind: "block",
+              title: "No-Deviation Condition",
+              paragraphs: [
+                "Cooperation is sustainable when its value is at least as large as the value of deviating:",
+              ],
+              mathLines: [
+                "\\frac{4}{1 - \\delta} \\geq 5 + \\frac{2\\delta}{1 - \\delta}.",
+              ],
+              mathPosition: "after",
+            },
+            {
+              kind: "math",
+              tex: "\\boxed{\\delta \\geq \\frac{1}{3}}",
+              caption: "Solving for critical patience δ*",
+              revealAtStep: 1,
+            },
+            {
+              kind: "block",
+              title: "Interpretation",
+              tone: "alert",
+              paragraphs: [
+                "If the future is important enough, the loss of future cooperation outweighs the one-period gain from discounting.",
+              ],
+              revealAtStep: 2,
+            },
           ],
-          mathLines: [
-            "\\frac{4}{1 - \\delta} \\geq 5 + \\frac{2\\delta}{1 - \\delta}.",
+          right: [
+            {
+              kind: "tikz-diagram",
+              diagramId: "grim-delta",
+              caption: "Cooperation value V_C(δ) overtakes defection value V_D(δ) at δ* = 1/3 (present value = 6).",
+            },
           ],
-          mathPosition: "after",
-        },
-        {
-          kind: "math",
-          tex: "\\boxed{\\delta \\geq \\frac{1}{3}}",
-          caption: "Solving for δ",
-          revealAtStep: 1,
-        },
-        {
-          kind: "block",
-          title: "Interpretation",
-          tone: "alert",
-          paragraphs: [
-            "If the future is important enough, the loss of future cooperation outweighs the one-period gain from discounting.",
-          ],
-          revealAtStep: 1,
         },
       ],
       speakerNotes: {

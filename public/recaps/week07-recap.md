@@ -1,4 +1,4 @@
-# Course Recap: Auctions I — Bidding, Information, and Auction Rules (Week 7)
+# Course Recap: Auctions I — Bidding, Information, and Auction Rules (Class 8)
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
 **Course Level:** Executive Master & MBA  
@@ -8,9 +8,9 @@
 
 ---
 
-## 1. Executive Summary & The Transition from Week 6 to Week 7
+## 1. Executive Summary & The Transition from Class 7 to Class 8
 
-| Dimension | Week 6: Repeated Games | Week 7: Auctions & Mechanism Design |
+| Dimension | Class 7: Repeated Games | Class 8: Auctions & Mechanism Design |
 | :--- | :--- | :--- |
 | **Information Structure** | Symmetrical or historical observation | **Private Information** (private valuations & signals) |
 | **Strategic Levers** | Future rewards and punishments, patience ($\delta$) | **Allocation and Payment Rules** |

@@ -5,6 +5,8 @@ import { buildDeckOutlineSections } from "./PresenterSectionOutline";
 import { ExportPptxModal } from "./ExportPptxModal";
 import { PrintToPdfModal } from "./PrintToPdfModal";
 import { formatClassLabel, stripLeadingModulePrefix } from "../utils/classLabeling";
+import { AnnotatedProse } from "./GlossaryTerm";
+import { useGlossaryDictionary } from "../contexts/GlossaryDictionaryContext";
 
 interface UnifiedSlideWebViewProps {
   deck: CuratedWeekDeck;
@@ -169,7 +171,9 @@ const SlideWebSection: React.FC<SlideWebSectionProps> = ({
 
           <ul className="space-y-1.5 text-[13px] text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-4 max-w-[68ch]">
             {slide.speakerNotes.talkingPoints.map((pt, i) => (
-              <li key={i}>{pt}</li>
+              <li key={i}>
+                <AnnotatedProse text={pt} maxTerms={4} />
+              </li>
             ))}
           </ul>
 
@@ -183,7 +187,7 @@ const SlideWebSection: React.FC<SlideWebSectionProps> = ({
           {slide.speakerNotes.pitfallAlert && (
             <p className="text-[13px] text-amber-900 dark:text-amber-300 pt-1 leading-relaxed max-w-[68ch]">
               <strong className="font-semibold">Watch out: </strong>
-              {slide.speakerNotes.pitfallAlert}
+              <AnnotatedProse text={slide.speakerNotes.pitfallAlert} maxTerms={3} />
             </p>
           )}
         </aside>
@@ -196,6 +200,7 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
   deck,
   onPresentAt,
 }) => {
+  const glossary = useGlossaryDictionary();
   const [globalShowNotes, setGlobalShowNotes] = useState(false);
   const [activeAnchorId, setActiveAnchorId] = useState<string>("main-opening");
   const [showExportPptxModal, setShowExportPptxModal] = useState(false);
@@ -296,6 +301,34 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
         </div>
 
         <div className="print-hide flex flex-wrap items-center gap-2">
+          {glossary && (
+            <>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={glossary.highlightsEnabled}
+                onClick={glossary.toggleHighlights}
+                title="Toggle automatic dotted underlines on key game theory terms"
+                className={`px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
+                  glossary.highlightsEnabled
+                    ? "bg-blue-50/80 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 border-blue-200 dark:border-blue-800/80"
+                    : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-stone-200 dark:border-slate-700 hover:bg-stone-50 dark:hover:bg-slate-800"
+                }`}
+              >
+                Term Links: {glossary.highlightsEnabled ? "On" : "Off"}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => glossary.openDictionary()}
+                aria-haspopup="dialog"
+                className="px-3 py-1.5 min-h-[34px] text-xs font-medium rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-blue-400/80 dark:hover:border-blue-500/80 hover:bg-blue-50/40 dark:hover:bg-blue-950/30 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Term Dictionary
+              </button>
+            </>
+          )}
+
           <button
             type="button"
             aria-pressed={globalShowNotes}
@@ -405,8 +438,8 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
           />
         </div>
 
-        <div className="flex items-center justify-between gap-3 overflow-x-auto py-1">
-          <div className="flex items-stretch gap-1 min-w-0">
+        <div className="flex items-center justify-between gap-2 min-w-0 py-1">
+          <div className="flex-1 min-w-0 flex items-stretch gap-1 overflow-x-auto overscroll-x-contain">
             {mainSections.map((sec) => {
               const isActive = activeAnchorId === sec.id;
               const range =
@@ -442,7 +475,7 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-2 -bottom-1 h-[2px] bg-blue-800 dark:bg-blue-400"
+                      className="absolute inset-x-2 bottom-0 h-[2px] bg-blue-800 dark:bg-blue-400"
                     />
                   )}
                 </button>
@@ -466,7 +499,7 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
                 {activeAnchorId === "web-supplementary" && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-1 -bottom-1 h-[2px] bg-amber-700 dark:bg-amber-400"
+                    className="absolute inset-x-1 bottom-0 h-[2px] bg-amber-700 dark:bg-amber-400"
                   />
                 )}
               </button>

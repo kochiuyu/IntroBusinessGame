@@ -1,4 +1,5 @@
 import type { QuizVisualSpec } from "../components/QuizVisualDiagram";
+import { QUIZ_QUESTIONS_EXPANSION } from "./quizQuestionsExpansion";
 
 export type QuizDifficulty = "foundation" | "applied" | "executive";
 
@@ -2438,4 +2439,5 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     rationale:
       "Completing the second-order check across contracts reveals two classic unintended effects: binding wealth constraints lock out profitable asset-poor safe borrowers during screening, and rewarding an easy-to-count output metric (loan volume) induces agent moral hazard that erodes unmeasured long-run portfolio solvency.",
   },
+  ...QUIZ_QUESTIONS_EXPANSION,
 ];

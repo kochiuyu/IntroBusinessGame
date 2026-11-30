@@ -1,3 +1,11 @@
+import {
+  ADDITIONAL_GLOSSARY_ENTRIES,
+  ADDITIONAL_INTUITION_MATH_PAIRS,
+  WEEKLY_COMPANION_DERIVATIONS,
+} from "./expositionExpansionData";
+
+export { WEEKLY_COMPANION_DERIVATIONS };
+
 export interface GlossaryEntry {
   id: string;
   term: string;
@@ -312,6 +320,7 @@ export const GLOSSARY_LEXICON: GlossaryEntry[] = [
       "When output is noisy and agents are risk-averse, high-powered bonuses motivate effort but require a risk premium to compensate for outcome volatility.",
     relatedWeekId: 10,
   },
+  ...ADDITIONAL_GLOSSARY_ENTRIES,
 ];
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(
@@ -1305,3 +1314,12 @@ export const WEEKLY_INTUITION_MATH_PAIRS: Record<number, IntuitionMathPair[]> = 
     },
   ],
 };
+
+for (const [weekKey, extraPairs] of Object.entries(ADDITIONAL_INTUITION_MATH_PAIRS)) {
+  const w = Number(weekKey);
+  if (WEEKLY_INTUITION_MATH_PAIRS[w]) {
+    WEEKLY_INTUITION_MATH_PAIRS[w].push(...extraPairs);
+  } else {
+    WEEKLY_INTUITION_MATH_PAIRS[w] = [...extraPairs];
+  }
+}

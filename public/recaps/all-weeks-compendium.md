@@ -1,165 +1,246 @@
-# Course Overview: Strategic Diagnosis & Methodological Foundations (Week 0)
-**Course:** Game Theory for Business Strategy (商業策略博弈論) 
-**Course Level:** Executive Master & MBA 
-**Academic Term:** Semester 2026–27 Term 1 
+# Game Theory for Business Strategy — Complete 12-Class Course Compendium (Classes 1–12)
+
+# Course Overview: Strategic Diagnosis & Methodological Foundations (Class 1)
+**Course:** Game Theory for Business Strategy (商業策略博弈論)  
+**Course Level:** Executive Master & MBA  
+**Academic Term:** Semester 2026–27 Term 1  
 **Motto:** *"Make better decisions when other decision-makers are thinking too."*
 
 ---
 
 ## 1. Executive Summary & Core Philosophy
 
-Week 0 establishes the guiding mental model and strategic diagnosis framework applied across the entire executive course (Weeks 1–10 core modules plus Week 11 Course Conclusion & Synthesis):
-- **Think Strategically, Not in Isolation:** Your decision changes the incentives of others. Their strategic response changes your optimal decision.
-- **What Game Theory Is:** A disciplined, mathematical, and conceptual framework to reason when business outcomes depend on interacting decisions. It enables leaders to anticipate strategic responses, detect stable outcomes and strategic traps, and structure incentives to reshape behavior.
-- **What Game Theory Is NOT:** 
- - It is *not* a bag of manipulative tricks to "defeat" rivals.
- - It is *not* a magical guarantee that one best move always exists.
- - It is *not* abstract mathematics detached from executive P&L realities.
+Class 1 establishes the guiding mental model and strategic diagnosis framework applied across the entire 12-class executive curriculum (**Classes 1–4 Map the Game**, **Classes 5–7 Shape Behavior**, **Classes 8–11 Design Deals & Information**, and **Class 12 Course Conclusion & Executive Synthesis**):
+
+- **Think Strategically, Not in Isolation:** Traditional financial models (standalone NPV, static SWOT, fixed-share budgets) treat competitors as passive background scenery. In strategic markets, your decision changes rivals' incentives, and their rational response changes your optimal decision.
+- **What Game Theory Is:** A disciplined analytical framework for reasoning when business outcomes depend on interacting decisions. It allows executives to anticipate rival best responses, detect self-enforcing equilibria and destructive traps, and reshape rules, commitments, and contracts to improve outcomes.
+- **What Game Theory Is NOT:**
+  - It is *not* a bag of manipulative tricks to "crush" rivals regardless of P&L economics.
+  - It is *not* a guarantee that a single winning move always exists (many games have multiple equilibria or require randomization).
+  - It is *not* abstract mathematics detached from real margins, capacity constraints, and contract terms.
 
 ---
 
 ## 2. The 5-Step Strategic Diagnosis Framework
 
-Throughout all 10 core weeks and the Week 11 synthesis, every business scenario is solved through this standardized 5-step diagnostic discipline:
+Every business dilemma across Classes 1–12 follows one standardized diagnostic discipline before any equation is written:
 
 ```
-1. Decision --> Who must decide what?
-2. Game --> Who are the players, and what can each choose?
-3. Structure --> What are the timing (simultaneous vs. sequential), information, and incentives?
-4. Analysis --> What responses and outcomes does the model predict?
-5. Recommendation --> What should the decision-maker do, and what assumption could reverse the conclusion?
+1. Decision       --> Who must decide what? (Define the actionable corporate choice)
+2. Game           --> Who are the players, and what feasible actions does each control?
+3. Structure      --> What are the timing (simultaneous vs. sequential), horizon, information, and payoffs?
+4. Analysis       --> What best responses, dominance patterns, or equilibria does the model predict?
+5. Recommendation --> What should the executive do, and what single assumption reversal flips the answer?
 ```
 
-> **Modelling Discipline Principle:** 
-> *Select the model only after diagnosing the strategic problem.*
+> **Modelling Discipline Principle:**  
+> *Select the model only after diagnosing the strategic problem. A mathematically flawless solution to the wrong game produces expensive boardroom mistakes.*
 
 ---
 
-## 3. The Two Core Strategic Representations
+## 3. Worked 5-Step Diagnosis Walkthrough: Static NPV vs. Game Tree
 
-| Tool | Formal Representation | When to Use | Introduction |
-| :--- | :--- | :--- | :--- |
-| **Payoff Matrix** | Normal / Strategic Form table of interacting choices | Players choose without observing one another's current choices (simultaneous moves) | Formalized in **Week 1** |
-| **Game Tree** | Extensive Form decision nodes, branches, and terminal payoff vectors | Decisions occur in order, and later players observe earlier actions (sequential moves) | Formalized in **Week 2** |
+Consider a regional specialty coffee chain deciding whether to launch a permanent 20% price cut against an equally matched rival.
 
-*Rule:* The representation must match the timing and information structure of the actual business decision.
+- **Static Financial Forecast (No Strategic Response):** Finance estimates that cutting price while the rival holds price steals 18% market share and generates **+$4M incremental NPV** versus status quo (**$0M**). On a standalone DCF spreadsheet, "Cut Price" looks like an automatic approval.
+- **Step 1 (Decision):** Should your chain launch a permanent 20% price cut or maintain current pricing?
+- **Step 2 (Game):** Two players (Your Chain, Rival Chain); actions = `{Cut Price, Hold Price}`.
+- **Step 3 (Structure):** **Sequential** — your new menu boards and app prices are publicly observable within hours, giving the rival a clear response node. Terminal incremental NPVs (Your Chain, Rival):
+  - You Hold $\implies (\$0\text{M}, \$0\text{M})$.
+  - You Cut $\to$ Rival Holds $\implies (+\$4\text{M}, -\$6\text{M})$.
+  - You Cut $\to$ Rival Matches $\implies (-\$3\text{M}, -\$2\text{M})$.
+- **Step 4 (Analysis — Backward Induction & Break-Even Belief):**
+  1. At the rival's response node, the rival compares **Match** ($-\$2\text{M}$) against **Hold** ($-\$6\text{M}$). Because $-2 > -6$, matching is strictly optimal for the rival.
+  2. Folding backward, cutting price yields $-\$3\text{M} < \$0\text{M}$ (Hold).
+  3. **Break-Even Passivity Audit:** Let $p = \Pr(\text{Rival Holds})$. Cutting price breaks even against status quo only if:
+     $$4p + (-3)(1 - p) \ge 0 \implies 7p - 3 \ge 0 \implies p^* = \frac{3}{7} \approx 42.9\%$$
+     Unless you can point to a binding constraint (capacity ceiling, brand covenant, or franchise veto) that keeps the rival passive at least $42.9\%$ of the time, the standalone +$4M DCF projection is an illusion.
+- **Step 5 (Recommendation & Reversal Condition):** **Hold list price** and compete via loyalty personalization rather than permanent price cuts. *Reversal condition:* Re-evaluate cutting only if the rival faces an observable cost floor or capacity cap that makes matching yield less than $-\$6\text{M}$.
 
 ---
 
-## 4. Key Business Inquiries Across the Curriculum
+## 4. Representation Checklist: Payoff Matrix vs. Game Tree
 
-1. **Price Wars:** Why do rational firms cut prices even when a price war destroys joint industry profits? (Weeks 1 & 3)
-2. **Strategic Preemption & Commitment:** When does a billion-dollar capital expenditure deter rival entry, and when does it backfire? (Weeks 2 & 5)
-3. **Auctions & Allocations:** How should a company bid for spectrum, land, or search ads without falling prey to the Winner's Curse? (Weeks 7 & 8)
-4. **Bargaining Power:** What determines value capture in M&A acquisitions, supplier negotiations, or VC term sheets? (Week 9)
-5. **Asymmetric Information & Mechanism Design:** How do markets prevent lemons collapse and design credible warranties, screening menus, and effort incentives? (Week 10)
-6. **Whole-Course Integration:** How do executives diagnose which model governs a complex live dilemma across timing, repetition, bidding, and contracts? (Week 11)
+| Diagnostic Dimension | Payoff Matrix (Normal / Strategic Form) | Game Tree (Extensive Form) |
+| :--- | :--- | :--- |
+| **Defining Rule** | Players act **without observing** rivals' current moves | Later movers **observe** earlier actions before deciding |
+| **Clock-Time Trap** | Moves can occur days apart and still be *simultaneous* if choices stay secret | Moves separated by seconds are *sequential* if the first move is visible |
+| **Core Visual** | Rows (Player 1), Columns (Player 2), Cell pairs $(u_1, u_2)$ | Decision nodes, action branches, terminal payoff vectors |
+| **Primary Solution Tool** | Best responses, Dominance, IESDS, Nash & Mixed Equilibria | Backward induction, Subgame Perfection, Credibility checks |
+| **Real-World Examples** | Sealed-bid procurement, annual upfront ad budgets, simultaneous Black Friday markdowns | Market entry & retaliation, public capacity expansion, M&A tender counter-offers |
+| **Formalized In** | **Class 2** (Foundations) & **Class 4** (Simultaneous Competition) | **Class 3** (Sequential Moves) & **Class 6** (Commitment) |
 
 ---
 
-## 5. Course Playbook & Assessment Structure
+## 5. Payoff-Audit Guide: Ordinal Rankings vs. Cardinal Cash Flows
 
-- **Weeks 1–3: Map the Game** (Players, strategies, payoffs, best responses, Nash equilibrium, Cournot/Bertrand, sequential trees)
-- **Weeks 4–6: Shape Behaviour** (Randomisation/mixed strategies, commitment devices, credibility, repeated games & trigger thresholds)
-- **Weeks 7–10: Design Deals & Information** (Auction formats, Myerson reserves & GSP ads, bargaining & BATNA, adverse selection, moral hazard, signalling & screening)
-- **Week 11: Course Conclusion & Executive Synthesis** (Master diagnostic flowchart, 10-week formula synthesis, and cross-topic capstone analysis)
+Before plugging numbers into a matrix or tree, audit what level of measurement your model actually requires:
+
+| Analytical Model | Required Payoff Precision | Why It Matters in Executive Practice |
+| :--- | :--- | :--- |
+| **Strict Dominance, Pure Nash, IESDS (C2, C4)** | **Ordinal** (strict ordering $12 > 8 > 4 > 2$) | Changing payoffs from $(12, 8, 4, 2)$ to $(100, 50, 10, 1)$ does **not** alter pure best responses. |
+| **Backward Induction in Pure Trees (C3)** | **Ordinal** (at each decision node) | Only the relative preference between branches at each node determines the folded-back path. |
+| **Mixed Strategies & Indifference (C5)** | **Cardinal** (exact dollar / profit gaps) | Doubling one cell changes equilibrium mixing probabilities $p^*, q^*$ via expected payoffs $E[u]$. |
+| **Strategic Commitment Net Value (C6)** | **Cardinal** (net of commitment cost $K$) | You must compare $\pi_{\text{Deter}} - K$ directly against $\pi_{\text{Accom}}$ in common currency units. |
+| **Repeated Games & Bargaining (C7, C10)** | **Cardinal** (exact $T, R, P$ and surplus $F$) | Discount thresholds $\delta^* = \frac{T-R}{T-P}$ and Rubinstein splits depend on exact ratio magnitudes. |
+| **Auctions & Signalling IC Bounds (C8, C9, C11)** | **Cardinal** (valuations $v_i$, premiums $\Delta P$, costs $c_H, c_L$) | Bid shading, Myerson reserves, and separating bounds $c_H \le \Delta P \le c_L$ require exact dollar figures. |
+
+---
+
+## 6. Six Common Modeling Pitfalls & Diagnostic Fixes
+
+| Pitfall | Symptom in Boardroom Memos | Diagnostic Fix |
+| :--- | :--- | :--- |
+| **1. Static Rival Fallacy** | Using standalone DCF assuming rivals keep prices/budgets fixed | Explicitly add a rival response node or column before computing NPV |
+| **2. Clock-Time Confusion** | Labeling sealed tenders "sequential" because bids arrive on different days | Classify by **information observation**, never by wall-clock timestamps |
+| **3. Missing Key Players** | Modeling only two competitors while ignoring regulators or channel partners | Include every actor whose reaction materially shifts terminal cash flows |
+| **4. Confusing Words with Payoffs** | Taking a rival's press-release threat at face value | Test whether carrying out the threat is rational *at the future decision node* |
+| **5. Unverified Payoff Rankings** | Labeling every rivalry a "Prisoner's Dilemma" without checking margins | Prove $T > R > P > S$ empirically from unit economics and switching costs |
+| **6. Stopping at the Equilibrium** | Accepting a bad equilibrium as fate | Ask which rule, horizon, or commitment lever transforms the game |
+
+---
+
+## 7. Complete 12-Class Curriculum Roadmap & Assessment Standards
+
+- **Phase I — Map the Game (Classes 1–4):** Strategic diagnosis (C1), dominant strategies & Prisoner's Dilemma (C2), sequential trees & backward induction (C3), simultaneous Nash equilibrium, IESDS, Cournot & Bertrand oligopoly (C4).
+- **Phase II — Shape Behavior (Classes 5–7):** Mixed strategies & cross-player indifference (C5), credible commitment devices & sunk costs (C6), repeated games, Grim Trigger thresholds $\delta^*$ & noisy-market forgiveness (C7).
+- **Phase III — Design Deals & Information (Classes 8–11):** Auction formats, bid shading & Winner's Curse (C8), Myerson reserves, anti-collusion, GSP ads & SMRA bundles (C9), Nash & Rubinstein bargaining, BATNA & multi-issue packages (C10), adverse selection, moral hazard, signalling & screening (C11).
+- **Executive Capstone (Class 12):** Five-Gate Master Diagnostic Checklist, 12-class assumption-reversal audit, PARTS game redesign, and multi-stage boardroom synthesis.
 
 ### Grading & Academic Integrity
 - **Continuous Assessment (40%):** Weekly in-class cases, strategic mapping, simulations, negotiations, and discussions.
 - **Team Project (20%):** Strategic interaction analysis of a recent business news event.
-- **Final Examination (40%):** Open-book, case-based examination.
+- **Final Examination (40%):** Open-book, case-based examination testing diagnosis, algebra, and boundary conditions.
 - **AI Policy (Approach 1):** AI tools may not be used in graded learning activities or assessments. All submitted analysis must reflect independent student reasoning.
 
 ---
 
-## 6. How to Study & Master Game Theory
+## 8. Five-Item Foundations Self-Check
 
-1. Answer the visible strategic dilemma before reading the solution.
-2. Reconstruct the payoff matrix, game tree, or strategic calculation without looking.
-3. Change one underlying assumption and test whether the predicted equilibrium reverses.
-4. Conclude with a clear one-sentence executive recommendation accompanied by its critical boundary condition.
+1. **Q:** Firm A submits its sealed tender on Monday; Firm B submits its sealed tender on Friday without seeing Firm A's bid. Is this game simultaneous or sequential?  
+   **A:** **Simultaneous** — timing is defined by *information observation*, not clock timestamps.
+2. **Q:** When does a standalone DCF forecast agree with a game-theoretic recommendation?  
+   **A:** Only when rivals are non-strategic price takers (perfect competition) or their optimal response is unchanged across all of your strategic choices.
+3. **Q:** You multiply all payoffs in a 2×2 matrix by 10 and add 50. Does the pure-strategy Nash equilibrium change? Does a mixed-strategy Nash equilibrium change?  
+   **A:** **Neither changes** — positive affine transformations ($a \cdot u + b$, $a > 0$) preserve both ordinal rankings and expected-utility indifference ratios.
+4. **Q:** In Step 5 of the 5-Step Framework, why must every recommendation include a boundary condition?  
+   **A:** Because strategic recommendations are conditional on payoff assumptions; naming the exact parameter flip tells leadership *when to pivot* if market data shifts.
+5. **Q:** A CEO states, "Our rival has a $10B balance sheet, so their threat to start a price war must be credible." What diagnostic check is missing?  
+   **A:** **Subgame incentive check** — balance-sheet size determines *ability* to fight, not *profitability* of fighting at the post-entry node. Test whether $u_{\text{Fight}} > u_{\text{Accom}}$.
 
 ---
 
-# Course Recap: Introduction to Game Theory
+# Class 2: The Nature of Strategic Interaction
+**Subtitle:** Strategic Games, Dominant Strategies, and the Prisoner's Dilemma  
+**Guiding Idea:** *When your best decision depends on what someone else decides.*
 
-The first class introduced game theory as the study of **interactive decision-making**. Unlike an individual decision problem, a strategic decision cannot be evaluated independently because its outcome also depends on what other decision-makers do. A firm considering whether to reduce prices, offer coupons, advertise, charge an additional fee, or invest in technology must therefore anticipate how competitors are likely to respond.
+---
 
-### Basic Elements of a Game
+## Learning Outcomes
 
-A game can be analyzed by identifying three fundamental elements:
+By the end of Class 2, you should be able to:
+1. Define a strategic game using **players**, **strategies**, and **payoffs**.
+2. Read and construct a two-player **payoff matrix**.
+3. Identify each player's **best responses**.
+4. Identify whether a player has a **dominant strategy**.
+5. Explain the **Prisoner's Dilemma** and defend its payoff assumptions.
 
-- **Players:** The individuals, firms, or organizations making decisions
-- **Strategies:** The actions available to each player
-- **Payoffs:** The consequences of each possible combination of actions
+---
 
-Defining these elements correctly is essential. In business applications, payoffs may include not only immediate profits but also market share, customer acquisition, reputation, and future competitive position. Different conclusions about a game may therefore arise because people assign different payoffs to the same outcomes.
+## 1. Diagnose the Pricing Game
 
-### Simultaneous and Sequential Decisions
+Two competing firms choose prices simultaneously—neither observes the other's current choice before deciding.
 
-The class distinguished between **simultaneous-move games** and **sequential-move games**. In a simultaneous-move game, each player chooses without observing the other players’ current choices. The decisions do not have to occur at exactly the same time. The defining feature is that each player acts without knowing what the others have chosen.
+- **Players:** two competing firms (You as Row player; Rival as Column player).
+- **Strategies:** **Maintain** price or **Cut** price.
+- **Payoffs:** profits (or ordinal rankings) from each outcome.
+- **Structure:** one-shot and simultaneous.
 
-In a sequential-move game, one player acts first and another responds after observing that action. The order of decisions can affect the outcome because an early action may influence the choices available to others. This introduces the strategic importance of timing and commitment.
+> **Key Distinction:** *Simultaneous does not mean the same clock time.* It means neither firm observes the other's current choice before deciding.
 
-### Best Responses and Dominant Strategies
+### Reading the Payoff Matrix
 
-The class initially focused on one-shot simultaneous-move games. A **best response** is the action that gives a player the highest payoff for a particular action taken by another player. Strategic analysis therefore requires players to consider what they should do under each possible action of their opponent.
+| You (Row) \\ Rival (Col) | Rival: Maintain | Rival: Cut |
+| :--- | :---: | :---: |
+| **You: Maintain** | $(8, 8)$ | $(2, 12)$ |
+| **You: Cut** | $(12, 2)$ | $(4, 4)$ |
 
-A **dominant strategy** is an action that is the player’s best response regardless of what the other player chooses. Although choosing a dominant strategy is individually rational, it does not necessarily lead to the best collective outcome.
+- First payoff = **Row player (You)**; second payoff = **Column player (Rival)**.
+- Always compare **one player's payoffs at a time**.
 
-### The Prisoner’s Dilemma
+---
 
-The **prisoner’s dilemma** illustrated the conflict between individual incentives and collective welfare. Each player has an incentive to act aggressively or defect, regardless of what the other player does. As a result, both players choose their dominant strategies.
+## 2. Solve the Game: Best Responses & Dominant Strategies
 
-However, the resulting outcome is worse for both players than mutual cooperation would have been. The problem is not simply a lack of understanding or communication. Each player has an individual incentive to deviate from cooperation, even when both recognize its collective benefit.
+### Best Response (Hold the Rival's Choice Fixed)
+A player's **best response** is the action giving the highest payoff for a particular action chosen by the rival.
+- If the rival **maintains**: Maintain gives $8$, Cut gives $12$ $\implies$ Best response: **Cut** ($12 > 8$).
+- If the rival **cuts**: Maintain gives $2$, Cut gives $4$ $\implies$ Best response: **Cut** ($4 > 2$).
 
-This example demonstrates an important lesson of game theory: **individually rational decisions can produce a collectively undesirable outcome**.
+### Strictly Dominant Strategy
+A strategy is **strictly dominant** if it gives a higher payoff than every alternative, whatever the other player chooses. Because **Cut** is your best response against every rival action, you can solve your choice without guessing what the rival will do. (In other games, a player may have no dominant strategy.)
 
-### Business Applications
+### The Prisoner's Dilemma
+By symmetry, **Cut** is also strictly dominant for the rival, so both firms cut and end at $(4, 4)$. Yet both would earn more under mutual price maintenance $(8, 8)$.
 
-Price competition provides a practical example of the prisoner’s dilemma. Two firms may both benefit from maintaining relatively high prices, but each firm has an incentive to reduce its price to attract customers. Once one firm cuts its price, the other may respond in the same way. The result can be a price war in which both firms earn lower profits.
+> **The Strategic Dilemma:** Individually rational choices need not produce the best collective outcome.
 
-A similar pattern can arise when food-delivery companies offer coupons. Each company may use coupons to attract customers from its competitor. If both offer substantial discounts, neither gains a lasting competitive advantage, while both bear the cost of the promotion.
+### Solving the Model vs. Checking the Model
+- **Solve the Model:** What follows if the stated strategies and payoffs are correct?
+- **Check the Model:** Are the strategies and payoff rankings credible in the actual business setting? What evidence or changed assumption could reverse the conclusion?
+- *A correct solution can still produce poor advice if the assumptions are wrong.*
 
-Other examples discussed in class included:
+---
 
-- **Advertising:** Competing firms may advertise heavily because reducing advertising unilaterally could result in lost visibility or market share. If both advertise aggressively, their relative positions may remain similar while both incur substantial costs.
-- **Airline baggage fees:** Whether charging a fee is attractive depends on competitors’ policies and on how customers respond. The analysis therefore requires careful specification of the payoffs.
-- **Shipping and promotional policies:** Free shipping or discounts may attract customers when introduced by one company, but the advantage may disappear when competitors imitate the policy.
-- **Investment in AI hardware:** Companies may invest heavily not only because of the direct benefits, but also because failing to match competitors’ investments could create a long-term strategic disadvantage.
+## 3. Classroom Applications
 
-These examples show why business decisions must be analyzed in relation to competitors’ actions rather than solely on their direct costs and benefits.
+1. **Food-Delivery Vouchers:** Two delivery platforms simultaneously decide whether to offer a costly weekend voucher. Unilateral vouchers may attract users, while matching vouchers erode margins. Explain the four outcomes in words before numbering them, and test whether the Prisoner's-Dilemma label is justified.
+2. **Investment in AI Hardware:** Two competing firms simultaneously decide whether to make a large AI-hardware investment. Compare which business assumption makes this game similar to, or different from, the voucher game.
+3. **Optional Extension — Airline Baggage Policy:** Two airlines simultaneously decide whether to charge separately for checked baggage. Symmetric low-cost incentives can generate a Prisoner's-Dilemma-type outcome, whereas asymmetric brand positioning (such as a premium carrier differentiating with free bags) produces different best responses.
 
-### Nash Equilibrium
+> **Managerial Lesson:** Solving a matrix is often easy. Constructing and defending the payoff ranking is the demanding part.
 
-The class also introduced **Nash equilibrium**. An outcome is a Nash equilibrium when each player’s strategy is a best response to the strategies chosen by the others. No player can improve their payoff by changing their own action alone.
+---
 
-A Nash equilibrium is therefore strategically stable, but it is not necessarily desirable. In the prisoner’s dilemma, mutual defection is a Nash equilibrium because neither player can benefit from changing alone. Nevertheless, both players would be better off under mutual cooperation.
+## 4. Main Takeaways & Looking Ahead
 
-This finding challenges the idea that rational individual choices always produce an efficient collective outcome.
+1. A strategic game identifies players, strategies, and payoffs.
+2. A payoff matrix represents the outcomes of interacting choices.
+3. A best response is the best action against a particular rival action.
+4. A dominant strategy is best against every rival action.
+5. Individually rational choices may be collectively poor.
+6. Business recommendations depend on defensible payoff assumptions.
 
-### Cooperation, Self-Restraint, and Repeated Interaction
+**Mantra:** *Model the game. Compare payoffs. Identify dominance. Question the assumptions.*
 
-The class briefly considered how repeated interaction can change strategic incentives. In a one-time game, a player may exploit a short-term opportunity without facing future consequences. When the same players interact repeatedly, aggressive behavior may lead to retaliation, loss of trust, or reduced cooperation later.
+**Looking Ahead to Class 3:** *What changes when one player moves first and the other observes that action?*
 
-The discussion of OPEC illustrated this difficulty. Oil producers may collectively benefit from limiting output, but each producer has an incentive to increase its own production while others exercise restraint. Sustaining cooperation therefore requires discipline, monitoring, and credible consequences for deviation.
+---
 
-This relates to the broader idea of **self-restraint**. Strategic success may require players to resist an immediate gain in order to preserve a more valuable long-term relationship. However, self-restraint is difficult when a player cannot be confident that others will behave similarly.
+## Optional Supplementary Notes (Appendix)
 
-### Commitment and Unpredictability
+### Strict, Weak, and No Dominance
+| Case | Comparison of $A$ with $B$ | Conclusion |
+| :--- | :--- | :--- |
+| **Strict dominance** | $A$ gives a higher payoff than $B$ against every rival choice. | $A$ is strictly dominant. |
+| **Weak dominance** | $A$ is never worse and is better against at least one rival choice. | $A$ is weakly dominant. |
+| **No dominance** | $A$ is better against one rival choice, while $B$ is better against another. | Neither dominates. |
 
-The class also introduced two possible strategic tools:
+*Common Error:* A strategy is not dominant merely because it produces the single highest payoff somewhere in the matrix.
 
-- **Commitment:** A player may influence others by taking an action that is difficult or costly to reverse. A commitment is effective only if other players regard it as credible.
-- **Unpredictability:** In some competitive situations, being predictable allows an opponent to choose an effective response. Varying one’s behavior may therefore create a strategic advantage.
+### Where Do the Pricing Payoffs Come From?
+The values are illustrative profit indices encoding the ranking $T = 12 > R = 8 > P = 4 > S = 2$:
+- **Cut while rival maintains (12):** Benchmark $8$ plus customer-capture gain of $4$.
+- **Both maintain (8):** Both preserve price and margin (benchmark).
+- **Both cut (4):** Competitive discounting reduces the benchmark by $4$.
+- **Maintain while rival cuts (2):** Lost demand reduces the benchmark by $6$.
 
-These strategies serve different purposes. Commitment makes intended behavior more predictable and credible, while unpredictability makes it more difficult for competitors to respond effectively. Their usefulness depends on the nature of the game.
+### What Could Reverse the Pricing Result?
+- **Weak customer response to price cuts:** Payoff $12$ may fall below $8$.
+- **Capacity limits:** Firm cannot serve captured demand, shrinking the gain from unilateral cutting.
+- **Severe margin or brand damage:** Makes both mutual and unilateral cutting far less attractive.
+- **Strong differentiation or loyalty:** Cushions the loss from maintaining while a rival cuts (raising payoff $2$).
 
-## Overall Academic Takeaway
-
-Game theory does not guarantee that a player will win. Instead, it provides a structured framework for identifying players, strategies, payoffs, and possible responses. It helps decision-makers understand why rational behavior can generate poor collective outcomes and whether cooperation, repeated interaction, commitment, or changes in incentives could improve the result.
-
-The central lesson of the first class was that **a strategic decision cannot be properly evaluated without considering how other players are likely to respond**.
 
 ---
 
@@ -290,6 +371,7 @@ Backward induction provides a systematic method for doing this. It begins with t
 
 The analysis also demonstrated that threats are strategically relevant only when they are credible and that moving first is not automatically advantageous. The value of moving early, waiting, committing, fighting, or accommodating depends on the structure and payoffs of the particular game.
 
+
 ---
 
 # Course Recap: Games with Simultaneous Moves and Nash Equilibrium
@@ -369,7 +451,7 @@ Executives must instantly recognize four archetypal market structures:
 | **1. The Prisoner's Dilemma** | Strictly dominant defection; unique Pareto-inferior Nash Eq | Price wars, coupon battles, ad spending arms race | Binding contracts, long-term repeated interaction, structural differentiation |
 | **2. Coordination Game** | Multiple pure Nash Eq along diagonal; miscoordination is disastrous | Standard wars (NACS vs. CCS, Blu-ray vs. HD-DVD) | Focal points (Schelling points), industry consortia, early commitment |
 | **3. Hawk-Dove / Chicken** | Two asymmetric Nash Eq; mutual aggression leads to mutual ruin | Aggressive price wars, capacity flooding, labor strikes | Credible commitment to stand firm, burning bridges, preemption |
-| **4. Matching Pennies** | Zero-sum; cyclic best responses; NO pure strategy Nash Eq | Cybersecurity auditing, tax compliance, soccer penalty kicks | Mixed strategies (Week 4): deliberate randomization to maintain unpredictability |
+| **4. Matching Pennies** | Zero-sum; cyclic best responses; NO pure strategy Nash Eq | Cybersecurity auditing, tax compliance, soccer penalty kicks | Mixed strategies (Class 5): deliberate randomization to maintain unpredictability |
 
 ---
 
@@ -404,19 +486,20 @@ Before committing resources in simultaneous competitive markets:
 4. **Choose your competitive dimension:** Compete on capacity and differentiation rather than unconstrained price.
 5. **Transform the game when trapped:** If stuck in an aggressive Prisoner's Dilemma, redesign payoffs through loyalty programs, exclusive channels, or regulatory standards.
 
+
 ---
 
 # Course Recap: Mixed Strategies & Strategic Randomisation
 
 The fourth class in **Strategic Thinking (Game Theory for Business Strategy)**, directly addressed the fundamental strategic dilemma: **what should an executive do when no pure-strategy Nash equilibrium exists?** When deterministic actions create predictable vulnerabilities that competitors can exploit, rational play requires **deliberate strategic randomisation** (Mixed Strategies).
 
-> **Core Maxim:** *"When predictability makes you exploitable, randomisation can be rational."* 
+> **Core Maxim:** *"When predictability makes you exploitable, randomisation can be rational."* — Strategic Principle
 
 ---
 
 ### 1. Opening Intuition: From Rock-Paper-Scissors to Cyclic Instability
 
-In sequential games (Week 2), players look ahead and reason backward. In simultaneous games with pure strategies (Week 3), players identify best responses and seek stable cells. But what happens when best responses form an endless cycle?
+In sequential games (Class 3), players look ahead and reason backward. In simultaneous games with pure strategies (Class 4), players identify best responses and seek stable cells. But what happens when best responses form an endless cycle?
 
 #### The Rock-Paper-Scissors Dilemma (Slide 3)
 - Rock is beaten by Paper; Paper is beaten by Scissors; Scissors is beaten by Rock.
@@ -563,19 +646,20 @@ The lecture laid out a structured algorithmic workflow for solving any two-by-tw
 > 
 > **Answer:** If your opponent strictly preferred one pure strategy over another ($E[u] > E[u']$), they would play that strategy 100% of the time with certainty. Once they become predictable, your own incentives to randomize would collapse. Therefore, you must calibrate your probability $p^*$ so that the opponent has zero incentive to deviate from their randomized posture.
 
+
 ---
 
 # Course Recap: Commitment and Strategic Moves
 
-The fifth class in **Strategic Thinking (Game Theory for Business Strategy)**, addressed one of the most powerful concepts in executive decision-making: **how to change the rules of the game before your rivals move**. While Week 4 focused on managing predictability through mixed strategies (making rivals indifferent to avoid exploitation), Week 5 shifts to **restricting flexibility to force a favorable response from competitors**.
+The fifth class in **Strategic Thinking (Game Theory for Business Strategy)**, addressed one of the most powerful concepts in executive decision-making: **how to change the rules of the game before your rivals move**. While Class 5 focused on managing predictability through mixed strategies (making rivals indifferent to avoid exploitation), Class 6 shifts to **restricting flexibility to force a favorable response from competitors**.
 
-> **Core Maxim:** *"Commitment changes the game; cheap talk describes the game you wish existed."* 
+> **Core Maxim:** *"Commitment changes the game; cheap talk describes the game you wish existed."* — Strategic Principle
 
 ---
 
-### 1. From Week 4 to Week 5: Two Strategic Philosophies (Slide 2)
+### 1. From Class 5 to Class 6: Two Strategic Philosophies (Slide 2)
 
-| Dimension | Week 4: Mixed Strategies | Week 5: Strategic Commitment |
+| Dimension | Class 5: Mixed Strategies | Class 6: Strategic Commitment |
 | :--- | :--- | :--- |
 | **Strategic Goal** | Randomise actions; eliminate exploitable patterns | Restrict flexibility; force favorable rival choices |
 | **Timing** | Simultaneous decisions | Sequential moves (act *before* the rival) |
@@ -737,7 +821,7 @@ Signing long-term exclusive content contracts establishes platform credibility, 
 
 ---
 
-### 11. Week 5 Main Takeaways & Exit Ticket (Slides 20, 21)
+### 11. Class 6 Main Takeaways & Exit Ticket (Slides 20, 21)
 
 1. **Strategic Commitment:** An earlier, observable move that alters the continuation game to elicit a favorable rival response.
 2. **Credibility Test:** Evaluate incentives at the future decision node using backward induction.
@@ -749,15 +833,16 @@ Signing long-term exclusive content contracts establishes platform credibility, 
 > 
 > **Answer:** Past expenditures are sunk and unrecoverable across both paths. To establish genuine credibility, the firm must show that prior spending lowered continuation marginal costs, unlocked proprietary assets, or introduced contractual/reputational penalties that make continuing strictly better than aborting.
 
-#### Looking Ahead to Week 6:
+#### Looking Ahead to Class 7:
 **Repeated Games & Dynamic Enforcement:** How repeated interactions, trigger strategies, and the shadow of the future enable cooperation without external contracts.
+
 
 ---
 
 # Course Recap: Repeated Games — Cooperation, Punishment, and the Value of the Future
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
-**Lecture:** Week 6  
+**Lecture:** Class 7  
 **Instructor:** Prof. Chiu Yu Ko  
 **Academic Term:** Semester 2026–27 Term 1  
 **Core Maxim:** *"Future interaction can change what is rational today."*  
@@ -767,9 +852,9 @@ Signing long-term exclusive content contracts establishes platform credibility, 
 
 ## 1. Executive Overview: From Commitment to Repetition
 
-Week 6 transitions from **Strategic Moves and Irreversible Commitments** (Week 5) to **Dynamic Games and Repeated Interaction**. 
+Class 7 transitions from **Strategic Moves and Irreversible Commitments** (Class 6) to **Dynamic Games and Repeated Interaction**. 
 
-| Dimension | Week 5: Strategic Commitment | Week 6: Repeated Games |
+| Dimension | Class 6: Strategic Commitment | Class 7: Repeated Games |
 | :--- | :--- | :--- |
 | **Primary Action** | Act now by sinking capital ($K$) or restricting choices | Play a stage game repeatedly over multiple time horizons |
 | **Mechanism** | Change future continuation incentives upfront | Observe past behaviour and condition future actions on history |
@@ -777,7 +862,7 @@ Week 6 transitions from **Strategic Moves and Irreversible Commitments** (Week 5
 | **Flexibility** | Deliberately destroys or penalises own future flexibility | Preserves options while aligning ongoing incentives |
 | **Core Axiom** | *Commitment changes the future game* | *Repetition makes the future discipline the present* |
 
-In static games (Week 1 and Week 3), the Prisoner's Dilemma predicts inevitable margin destruction. When competitors know they will face each other again tomorrow, the promise of sustained mutual profitability—backed by the credible threat of retaliatory price wars—can transform cutthroat rivals into disciplined, tacitly cooperating partners.
+In static games (Class 2 and Class 4), the Prisoner's Dilemma predicts inevitable margin destruction. When competitors know they will face each other again tomorrow, the promise of sustained mutual profitability—backed by the credible threat of retaliatory price wars—can transform cutthroat rivals into disciplined, tacitly cooperating partners.
 
 ---
 
@@ -805,7 +890,7 @@ Two competing firms simultaneously decide whether to **Maintain** price margins 
 
 ## 3. Today’s 6 Learning Outcomes
 
-By mastering Week 6, an executive can:
+By mastering Class 7, an executive can:
 1. **Distinguish** a single-period stage game from a dynamic repeated game.
 2. **Explain** why a known final period unravels cooperation through backward induction.
 3. **Compare** finite, indefinite, and infinite horizons in commercial relationships.
@@ -978,9 +1063,10 @@ In theoretical models, actions are observed with $100\%$ precision without delay
 | **Checking only one player in asymmetric alliances** | Always compute separate thresholds for both buyer and supplier. |
 | **Assuming punishment is automatic and costless** | Ensure retaliatory threats are observable, attributable, and credible to execute. |
 
+
 ---
 
-# Course Recap: Auctions I — Bidding, Information, and Auction Rules (Week 7)
+# Course Recap: Auctions I — Bidding, Information, and Auction Rules (Class 8)
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
 **Course Level:** Executive Master & MBA  
@@ -990,9 +1076,9 @@ In theoretical models, actions are observed with $100\%$ precision without delay
 
 ---
 
-## 1. Executive Summary & The Transition from Week 6 to Week 7
+## 1. Executive Summary & The Transition from Class 7 to Class 8
 
-| Dimension | Week 6: Repeated Games | Week 7: Auctions & Mechanism Design |
+| Dimension | Class 7: Repeated Games | Class 8: Auctions & Mechanism Design |
 | :--- | :--- | :--- |
 | **Information Structure** | Symmetrical or historical observation | **Private Information** (private valuations & signals) |
 | **Strategic Levers** | Future rewards and punishments, patience ($\delta$) | **Allocation and Payment Rules** |
@@ -1180,9 +1266,10 @@ When preparing to bid in or design an auction, execute this 6-step diagnostic ch
 - **Revenue Equivalence Benchmark:** $\mathbb{E}[\text{Revenue}] = \frac{n-1}{n+1} V_{\max}$ across all four canonical formats under IPV.
 - **Winner's Curse Correction:** $\text{Bid} = \mathbb{E}[V \mid s_i = \max_{j} s_j]$.
 
+
 ---
 
-# Course Recap: Auctions II — Mechanism Design, Collusion & Ad Auctions (Week 8)
+# Course Recap: Auctions II — Mechanism Design, Collusion & Ad Auctions (Class 9)
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
 **Course Level:** Executive Master & MBA  
@@ -1192,16 +1279,16 @@ When preparing to bid in or design an auction, execute this 6-step diagnostic ch
 
 ---
 
-## 1. Executive Summary & The Transition from Week 7 to Week 8
+## 1. Executive Summary & The Transition from Class 8 to Class 9
 
-| Dimension | Week 7: Auctions I (Bidding Fundamentals) | Week 8: Auctions II (Mechanism Design & Market Failures) |
+| Dimension | Class 8: Auctions I (Bidding Fundamentals) | Class 9: Auctions II (Mechanism Design & Market Failures) |
 | :--- | :--- | :--- |
 | **Perspective** | **The Bidder's Strategy:** Given fixed rules, how should I shade or reveal my valuation? | **The Designer's / Seller's Strategy:** How do I construct rules to prevent market failure and maximize revenue? |
 | **Core Market Failures** | Misjudging bid shading; naive bidding in second-price vs first-price | **The Winner's Curse** (overpaying) & **Collusion / Bid-Rigging** (cheating) |
 | **Mechanisms Explored** | 4 Canonical Single-Item Formats (FPSB, SPSB, English, Dutch) | Reserve Prices, Cartel Breakers, GSP (Search Ads), Combinatorial Spectrum (SMRA) |
 | **Core Principle** | *Bids map into allocations and payments.* | *Smart mechanism design aligns private incentives with market efficiency.* |
 
-In Week 7, we analyzed how rational bidders behave within given auction environments. Week 8 shifts to the perspective of the **Mechanism Designer** (the corporate procurement director, the government treasury selling spectrum, or the digital ad platform monetizing billions of search queries). 
+In Class 8, we analyzed how rational bidders behave within given auction environments. Class 9 shifts to the perspective of the **Mechanism Designer** (the corporate procurement director, the government treasury selling spectrum, or the digital ad platform monetizing billions of search queries). 
 
 When designing high-stakes allocation systems, standard textbook assumptions frequently break down:
 1. **Common-value uncertainty** leads naive winners to bankruptcy (**The Winner's Curse**).
@@ -1216,7 +1303,7 @@ Smart auction design engineers the rules of the game so that competition thrives
 
 ### The Core Problem in Common-Value Assets
 In common-value auctions (oil drilling leases, commercial real estate redevelopment, mineral exploration, corporate takeover targets, 5G spectrum), the asset has a shared underlying economic value $V^*$, but no bidder knows it with certainty. Instead, each bidder receives an imperfect, noisy private estimate:
-$$s_i = V^* + \epsilon_i$$
+$s_i = V^* + \epsilon_i$
 where $\epsilon_i$ represents idiosyncratic estimation error.
 
 ```
@@ -1316,15 +1403,15 @@ Sellers are not passive price-takers. A vital tool in mechanism design is the **
 Consider a single risk-neutral buyer whose private valuation $v$ is uniformly distributed on $[0, V_{\max}]$, with seller valuation $v_0 = 0$.
 - The buyer will purchase if and only if $v \ge r$.
 - The probability of sale is:
-  $$\Pr(\text{Sale}) = 1 - F(r) = 1 - \frac{r}{V_{\max}} = \frac{V_{\max} - r}{V_{\max}}$$
+  $\Pr(\text{Sale}) = 1 - F(r) = 1 - \frac{r}{V_{\max}} = \frac{V_{\max} - r}{V_{\max}}$
 - The seller's expected revenue is:
-  $$\mathbb{E}[R(r)] = r \cdot \Pr(\text{Sale}) = r \cdot \left(1 - \frac{r}{V_{\max}}\right) = r - \frac{r^2}{V_{\max}}$$
+  $\mathbb{E}[R(r)] = r \cdot \Pr(\text{Sale}) = r \cdot \left(1 - \frac{r}{V_{\max}}\right) = r - \frac{r^2}{V_{\max}}$
 - Taking the first-order condition with respect to $r$:
-  $$\frac{d\mathbb{E}[R]}{dr} = 1 - \frac{2r}{V_{\max}} = 0 \implies \mathbf{r^* = \frac{V_{\max}}{2}}$$
+  $\frac{d\mathbb{E}[R]}{dr} = 1 - \frac{2r}{V_{\max}} = 0 \implies \mathbf{r^* = \frac{V_{\max}}{2}}$
 
 ### General Myerson Optimal Reserve Formula:
 If the seller's own opportunity cost is $v_0$ and buyer valuations follow distribution $F(v)$ with density $f(v)$:
-$$r^* - \frac{1 - F(r^*)}{f(r^*)} = v_0$$
+$r^* - \frac{1 - F(r^*)}{f(r^*)} = v_0$
 
 #### Surprising Economic Insights:
 1. **The optimal reserve price is strictly higher than the seller's valuation:** Even if the seller values an item at $v_0 = 0$, setting $r^* > 0$ is optimal because the price uplift on successful sales outweighs the probability of leaving the item unsold.
@@ -1338,12 +1425,12 @@ In the digital economy, the largest auctions in human history do not sell single
 
 ### The Generalized Second Price (GSP) Mechanism
 In a search keyword query, there are $K$ ad positions with decreasing click-through rates (CTR):
-$$\alpha_1 > \alpha_2 > \dots > \alpha_K > 0$$
+$\alpha_1 > \alpha_2 > \dots > \alpha_K > 0$
 - Advertisers submit per-click bids: $b_1 > b_2 > b_3 > \dots$
 - **Allocation Rule:** The highest bidder receives Slot 1, the 2nd highest receives Slot 2, down to Slot $K$.
 - **Payment Rule (Generalized Second Price):** Winning advertisers do NOT pay their own bid. Instead, each winning advertiser pays the bid of the competitor ranked immediately below them:
   - For any slot $i < K$, the price per click paid by the advertiser in Slot $i$ is:
-    $$p_i = b_{i+1} \quad (\text{per click})$$
+    $p_i = b_{i+1} \quad (\text{per click})$
   - The advertiser allocated to the lowest slot $K$ pays the bid of the highest losing competitor ($b_{K+1}$), or the platform's reserve price ($r$) if no lower bidder exists.
   - In real-world ad auctions (e.g. Google Ads), bids are multiplied by Quality Score ($q_i$), and the actual cost-per-click charged is $p_i = \frac{b_{i+1} \cdot q_{i+1}}{q_i} + 0.01$.
 
@@ -1376,8 +1463,8 @@ Case 2: Firm A Strategically Shades Below Firm B (b_A = $7)
 
 ### Locally Envy-Free (Symmetric) Nash Equilibrium in GSP
 Because truthful bidding fails, search ad markets settle into a **Locally Envy-Free Equilibrium**, where no advertiser wishes to swap positions and payments with the advertiser ranked directly above or below them:
-$$\alpha_i (v_i - p_i) \ge \alpha_{i-1} (v_i - p_{i-1})$$
-$$\alpha_i (v_i - p_i) \ge \alpha_{i+1} (v_i - p_{i+1})$$
+$\alpha_i (v_i - p_i) \ge \alpha_{i-1} (v_i - p_{i-1})$
+$\alpha_i (v_i - p_i) \ge \alpha_{i+1} (v_i - p_{i+1})$
 
 ---
 
@@ -1420,25 +1507,25 @@ Before designing or participating in any corporate allocation mechanism, execute
 
 ---
 
-## 8. Five Core Mathematical Takeaways for Week 8
+## 8. Five Core Mathematical Takeaways for Class 9
 
 1. **Common-Value Rationality:**  
-   $$\text{Optimal Bid } b^*(s_i) = \mathbb{E}[V \mid s_i = \max_{j} s_j] < s_i$$
+   $\text{Optimal Bid } b^*(s_i) = \mathbb{E}[V \mid s_i = \max_{j} s_j] < s_i$
 2. **Cartel Breakdown in Sealed Auctions:**  
    In sealed-bid first-price auctions, the defection gain $\Delta \Pi = V - b_{\text{cartel}} > 0$ is realized immediately with zero real-time retaliation, making bidding rings unstable.
 3. **Optimal Reserve Price (Uniform IPV):**  
-   $$r^* = \frac{V_{\max} + v_0}{2}$$
+   $r^* = \frac{V_{\max} + v_0}{2}$
 4. **GSP Position Payoff:**  
-   $$\Pi_i = \alpha_i (v_i - b_{i+1})$$
+   $\Pi_i = \alpha_i (v_i - b_{i+1})$
    (Truthful bidding is strictly dominated when position click differentials create price-volume arbitrage).
 5. **Milgrom-Weber Linkage Theorem:**  
-   $$\mathbb{E}[\text{Revenue}_{\text{English}}] \ge \mathbb{E}[\text{Revenue}_{\text{Second-Price}}] \ge \mathbb{E}[\text{Revenue}_{\text{First-Price}}]$$
+   $\mathbb{E}[\text{Revenue}_{\text{English}}] \ge \mathbb{E}[\text{Revenue}_{\text{Second-Price}}] \ge \mathbb{E}[\text{Revenue}_{\text{First-Price}}]$
    under common values with affiliated signals.
 
 
 ---
 
-# Week 9: Bargaining and Negotiation — Surplus, Patience, and Deal Structure
+# Course Recap: Bargaining & Negotiation — Surplus, Patience, and Deal Structure (Class 10)
 
 **Course:** Business Game Theory & Strategic Negotiation  
 **Instructor:** Prof. Chiu Yu Ko  
@@ -1446,11 +1533,11 @@ Before designing or participating in any corporate allocation mechanism, execute
 
 ---
 
-## 1. Executive Summary & Week 8 to Week 9 Transition
+## 1. Executive Summary & Class 9 to Class 10 Transition
 
-In **Week 8 (Auction Theory)**, the central design problem involved one seller and many potential buyers competing through structured allocation rules under private information. The mechanism chose the winner, and bidder strategy focused on bidding functions, winner's curse mitigation, and entry barriers.
+In **Class 9 (Auction Theory)**, the central design problem involved one seller and many potential buyers competing through structured allocation rules under private information. The mechanism chose the winner, and bidder strategy focused on bidding functions, winner's curse mitigation, and entry barriers.
 
-In **Week 9 (Bargaining & Value Division)**, the strategic setting fundamentally shifts:
+In **Class 10 (Bargaining & Value Division)**, the strategic setting fundamentally shifts:
 * **Identified Counterparties:** Rather than facing anonymous bidders, two or more identified parties sit across the table.
 * **Cooperative Surplus Creation:** Value is realized if and only if an agreement is reached; failure yields disagreement payoffs (BATNAs).
 * **Bilateral Distributional Conflict:** The game focuses on *how* cooperative gains are divided, which party captures the majority of the surplus, and how non-price deal structuring can expand the total pie.
@@ -1612,9 +1699,10 @@ If $RP_S > RP_B$, the ZOPA is empty ($\emptyset$), and no contract can be signed
 4. **Anchor Neglect:** Allowing the other side's extreme opening offer to frame the perceived ZOPA.
 5. **Contractual Blindness:** Neglecting post-agreement execution risks and omitting protective milestone safeguards.
 
+
 ---
 
-# Week 10: Asymmetric Information — Adverse Selection, Moral Hazard, Signalling, and Screening
+# Class 11: Asymmetric Information — Adverse Selection, Moral Hazard, Signalling, and Screening
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
 **Instructor:** Prof. Chiu Yu Ko  
@@ -1622,11 +1710,11 @@ If $RP_S > RP_B$, the ZOPA is empty ($\emptyset$), and no contract can be signed
 
 ---
 
-## 1. Executive Summary & Transition from Week 9 to Week 10
+## 1. Executive Summary & Transition from Class 10 to Class 11
 
-In **Week 9 (Bargaining & Negotiation)**, counterparties knew the structure of the surplus, their outside options, and patience levels, and focused on dividing value via offers and packages. 
+In **Class 10 (Bargaining & Negotiation)**, counterparties knew the structure of the surplus, their outside options, and patience levels, and focused on dividing value via offers and packages. 
 
-In **Week 10 (Asymmetric Information)**, we uncover a deeper friction that precedes value division: **what if one side knows something relevant that the other side cannot observe?**
+In **Class 11 (Asymmetric Information)**, we uncover a deeper friction that precedes value division: **what if one side knows something relevant that the other side cannot observe?**
 - **Ex-Ante Hidden Information (Adverse Selection):** One side knows product quality, borrower credit risk, or worker ability *before* signing a contract.
 - **Ex-Post Hidden Action (Moral Hazard):** One side's effort, care, or risk-taking cannot be monitored *after* the agreement is executed.
 
@@ -1761,59 +1849,133 @@ Markets deploy institutional mechanisms to bridge trust gaps:
 
 ---
 
-# Course Conclusion & Executive Synthesis (Week 11)
+# Course Conclusion & Executive Synthesis (Class 12)
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
-**Scope:** Unifying Weeks 1–10 into a Cohesive Executive Playbook  
+**Scope:** Unifying Classes 1–12 into a Cohesive Boardroom Operating System  
 **Core Maxim:** *"Diagnose the strategic architecture before selecting the model—and audit how every remedy changes incentives elsewhere."*
 
 ---
 
-## 1. Executive Summary: The Three-Phase Course Arc
+## 1. Executive Summary: The Three-Phase Course Arc (Classes 1–12)
 
-Across Weeks 1 through 10, every competitive dilemma, pricing dispute, auction tender, negotiation, and incentive contract fits into a unified three-phase progression:
+Across Classes 1 through 12, every competitive dilemma, pricing dispute, capacity race, auction tender, negotiation, and incentive contract maps onto one unified executive progression:
 
-1. **Phase I — Map the Game (Weeks 1–3):** Establish the formal anatomy of strategic interaction (*Players, Strategies, Payoffs, Information, and Timing*). Distinguish simultaneous normal-form matrices (Prisoner's Dilemma, Cournot quantity vs. Bertrand price, IESDS, Nash Equilibrium) from sequential extensive-form trees (backward induction and credible vs. non-credible threats).
-2. **Phase II — Shape Behavior (Weeks 4–6):** Alter how rivals respond when simple pure-strategy equilibria fail or disappoint. Deploy deliberate unpredictability via the Indifference Principle (Week 4), costly irreversible commitments $K$ to turn threats into deterrence (Week 5), and repeated-game discount factor discipline $\delta \ge \delta^* = \frac{T-R}{T-P}$ with calibrated forgiveness (Week 6).
-3. **Phase III — Design Deals & Information (Weeks 7–10):** Engineer the economic rules of allocation, value division, and trust. Select optimal auction bidding and Myerson reserve / SMRA rules (Weeks 7–8), leverage outside options (BATNA), Rubinstein patience $\delta$, and multi-issue packages in bilateral deals (Week 9), and solve pre-deal Adverse Selection vs. post-deal Moral Hazard through costly signalling, screening menus, and balanced monitoring (Week 10).
+1. **Phase I — Map the Game (Classes 1–4):** Establish the formal anatomy of strategic interaction (*Players, Actions, Payoffs, Timing, and Information*). Diagnose before modeling (C1), identify dominant strategies and Prisoner's Dilemma traps (C2), solve sequential game trees via backward induction and credibility tests (C3), and analyze simultaneous best responses, IESDS, pure Nash equilibria, and Cournot vs. Bertrand oligopoly (C4).
+2. **Phase II — Shape Behavior (Classes 5–7):** Alter rival expectations when baseline pure-strategy equilibria cycle or destroy value. Deploy deliberate unpredictability via the Cross-Player Indifference Principle (C5), invest in prior, observable, costly-to-reverse commitments $K$ to turn threats into deterrence (C6), and harness the shadow of the future $\delta \ge \delta^* = \frac{T-R}{T-P}$ with calibrated forgiveness in noisy repeated markets (C7).
+3. **Phase III — Design Deals & Information (Classes 8–11):** Engineer the economic rules of allocation, value division, and trust. Select optimal bidding strategies and avoid the Winner's Curse (C8), design Myerson reserves, anti-collusion sealed tenders, GSP ad rules, and SMRA spectrum bundles (C9), divide bilateral cooperative surplus via BATNA, Rubinstein patience $\delta$, and multi-issue packages (C10), and resolve ex-ante Adverse Selection vs. ex-post Moral Hazard via costly signalling, screening menus, and balanced monitoring (C11).
+4. **Capstone Integration (Class 12):** Connect multi-stage strategic problems across phases, run Second-Order Incentive Audits, redesign broken games via PARTS, and execute disciplined open-book case analyses.
 
 ---
 
-## 2. Master Game-Selection Diagnostic Tree
+## 2. Five-Gate Master Game-Selection Diagnostic Tree
 
-Before writing equations, run every business problem through five sequential gates:
+Before writing a single equation, pass every business problem through five sequential gates:
 
 ```
-1. Timing?       --> Simultaneous (Matrix) vs. Sequential (Tree + Backward Induction)
-2. Horizon?      --> One-Shot vs. Infinitely Repeated (Discount Factor delta vs. Trigger)
-3. Equilibrium?  --> Pure Nash / IESDS vs. Cycling (Mixed Strategy Indifference)
-4. Mechanism?    --> Competitive Bidding (FPA / Vickrey / GSP / SMRA) vs. Bilateral Split (Nash / Rubinstein)
-5. Information?  --> Symmetric Facts vs. Ex-Ante Hidden Type (Adverse Selection) vs. Ex-Post Hidden Effort (Moral Hazard)
+Gate 1 · Timing?       --> Simultaneous (Normal-Form Matrix) vs. Sequential (Extensive-Form Tree + Backward Induction)
+Gate 2 · Horizon?      --> One-Shot vs. Indefinitely Repeated (Discount Factor δ vs. Trigger Threshold δ*)
+Gate 3 · Stability?    --> Dominance / IESDS / Pure Nash vs. Cycling Best Responses (Mixed Indifference p*, q*)
+Gate 4 · Mechanism?    --> Competitive Bidding (FPA / Vickrey / GSP / SMRA) vs. Bilateral Split (Nash / Rubinstein)
+Gate 5 · Information?  --> Symmetric Facts vs. Ex-Ante Hidden Type (Adverse Selection) vs. Ex-Post Hidden Action (Moral Hazard)
 ```
 
 ---
 
-## 3. Master Formula & Equilibrium Reference (Weeks 1–10)
+## 3. Master Formula & Equilibrium Ledger (Classes 1–12)
 
-| Week | Core Domain | Governing Formula / Condition | Managerial Discipline |
-| :--- | :--- | :--- | :--- |
-| **W1** | Intro & Dilemmas | $u_i(D, s_{-i}) > u_i(C, s_{-i}) \implies (D, D)$ | Escaping price-war traps requires changing payoffs or horizon. |
-| **W2** | Sequential Trees | $\max_{a_1} u_1(a_1, BR_2(a_1))$ via Backward Induction | Ignore empty bluff threats that fail the rival's subgame payoff check. |
-| **W3** | Simultaneous & Oligopoly | $s_i^* \in BR_i(s_{-i}^*)$; $P_{\text{monopoly}} > P_{\text{Cournot}} > P_{\text{Bertrand}} = MC$ | Prune dominated options; differentiate to evade Bertrand collapse. |
-| **W4** | Mixed Strategies | $E[u_{-i}(\text{A} \mid p^*)] = E[u_{-i}(\text{B} \mid p^*)]$ | Solve YOUR mix probability using the OTHER player's payoffs. |
-| **W5** | Strategic Commitment | $u_{\text{Fight}}(K) > u_{\text{Accom}}(K)$ and $\pi_{\text{Deter}} - K > \pi_{\text{Share}}$ | Commitment works only if prior, observable, irreversible, and net-positive. |
-| **W6** | Repeated Games | $\delta \ge \delta^* = \frac{T - R}{T - P}$; asymmetric $\delta \ge \max(\delta_1^*, \delta_2^*)$ | Weakest-link patience bounds tacit collusion; noisy signals need forgiveness. |
-| **W7** | Auctions I | $b^*_{SPA}(v) = v$; $b^*_{FPA}(v) = \frac{n-1}{n}v$; $\mathbb{E}[R] = \frac{n-1}{n+1}V_{\max}$ | Shade in First-Price; bid true value in Vickrey; condition common-value bids. |
-| **W8** | Auctions II & Ads | Myerson reserve $r^* = \frac{V_{\max} + v_0}{2}$; GSP non-truthful bidding | Sealed FPA breaks bidding rings via defection; SMRA resolves bundle exposure. |
-| **W9** | Bargaining & Deals | $x_1^* = d_1 + \alpha(F - d_1 - d_2)$; Rubinstein $x_1^* = \frac{1-\delta_2}{1-\delta_1\delta_2}$ | Split NET surplus above BATNA; lengthen runway; bundle multi-issue trades. |
-| **W10** | Asymmetric Information | Separating IC: $c_H \le p_H - p_L \le c_L$ | Distinguish hidden type (before) vs. hidden action (after); audit side effects. |
+| Class | Core Domain | Governing Formula / Condition | Managerial Discipline |
+| :---: | :--- | :--- | :--- |
+| **C1** | Foundations & Diagnosis | $p^* = \frac{\text{Loss}}{\text{Gain} + \text{Loss}}$ (break-even rival passivity) | Diagnose timing and rival reactions before trusting standalone DCF. |
+| **C2** | Intro & Dilemmas | $u_i(D, s_{-i}) > u_i(C, s_{-i}) \implies (D, D)$ | Escaping price-war traps requires changing payoffs or horizon. |
+| **C3** | Sequential Trees | $\max_{a_1} u_1(a_1, BR_2(a_1))$ via Backward Induction | Ignore empty bluff threats that fail the rival's subgame payoff check. |
+| **C4** | Simultaneous & Oligopoly | $s_i^* \in BR_i(s_{-i}^*)$; $P_{\text{Mon}} > P_{\text{Cournot}} > P_{\text{Bertrand}} = MC$ | Prune dominated options via IESDS; differentiate to evade Bertrand collapse. |
+| **C5** | Mixed Strategies | $E[u_{-i}(A \mid p^*)] = E[u_{-i}(B \mid p^*)]$ | Solve YOUR mix probability using the OTHER player's payoffs. |
+| **C6** | Strategic Commitment | $u_{\text{Fight}}(K) > u_{\text{Accom}}(K)$ and $\pi_{\text{Deter}} - K > \pi_{\text{Share}}$ | Commitment works only if prior, observable, irreversible, and net-positive. |
+| **C7** | Repeated Games | $\delta \ge \delta^* = \frac{T - R}{T - P}$; asymmetric $\delta \ge \max(\delta_1^*, \delta_2^*)$ | Weakest-link patience bounds tacit collusion; noisy signals need forgiveness. |
+| **C8** | Auctions I | $b^*_{SPA}(v) = v$; $b^*_{FPA}(v) = \frac{n-1}{n}v$; $\mathbb{E}[R] = \frac{n-1}{n+1}V_{\max}$ | Shade in First-Price; bid true value in Vickrey; condition common-value bids. |
+| **C9** | Auctions II & Ads | Myerson reserve $r^* = \frac{V_{\max} + v_0}{2}$; GSP envy-free band | Sealed FPA destabilizes bidding rings; SMRA mitigates bundle exposure. |
+| **C10** | Bargaining & Deals | $x_1^* = d_1 + \alpha(F - d_1 - d_2)$; Rubinstein $x_1^* = \frac{1-\delta_2}{1-\delta_1\delta_2}$ | Split NET surplus above BATNA; lengthen runway; bundle multi-issue trades. |
+| **C11** | Asymmetric Information | Spence Separating IC: $c_H \le p_H - p_L \le c_L$ | Separate hidden type (before) vs. hidden action (after); audit side effects. |
+| **C12** | Executive Synthesis | Stage-by-stage equilibrium + Second-Order Incentive Audit | Verify that solving one stage does not trigger distortion in the next. |
 
 ---
 
-## 4. Five Cross-Course Integration Principles
+## 4. The 12-Class Assumption-Reversal Table
 
-1. **Commitment Without Credibility Fails (W2 + W5):** Never announce aggressive capacity or pricing promises unless a visible sunk cost alters your future marginal payoff curve.
-2. **Silence About Asymmetric Patience Loses Value (W6 + W9):** The same discount factor $\delta$ that stabilizes long-run cooperation in repeated markets governs whether you capture $10\%$ or $90\%$ of bilateral M&A surplus.
-3. **Price Changes Participation and Information (W7 + W8 + W10):** In common-value auctions (Winner's Curse) and hidden-quality markets (Lemons), winning or attracting sellers alters the conditional quality of what you obtain.
-4. **Sealed vs. Open Formats Shift Strategic Behavior (W7 + W8):** Open formats aggregate private valuation signals (reducing the Winner's Curse) but also help bidding rings police defectors—so sellers must match rules to the bigger threat.
-5. **Every Remedy Creates a Secondary Incentive (W5 + W6 + W10):** High collateral screens out asset-poor good borrowers; generous warranties trigger buyer carelessness; strict output bonuses invite metric gaming. Always complete a second-order incentive check before signing off.
+Every game-theoretic recommendation is conditional. Memorize the exact structural shift that flips each model's conclusion:
 
+| Class | Baseline Prediction | Critical Assumption That Flips the Conclusion |
+| :---: | :--- | :--- |
+| **C1** | Standalone DCF endorses price cut / entry | Rival observes move and has a strictly dominant retaliatory response |
+| **C2** | Both firms defect in Prisoner's Dilemma | Capacity limits, brand differentiation, or loyalty raise $R > T$ |
+| **C3** | Early mover captures First-Mover Advantage | High demand/tech uncertainty makes waiting & learning outweigh preemption |
+| **C4** | Bertrand duopoly collapses price to $MC$ | Capacity constraints (Kreps–Scheinkman), switching costs, or horizontal differentiation |
+| **C5** | Raising your Monday payoff increases your Monday mix | Cross-player indifference: YOUR mix $p^*$ stays unchanged; RIVAL defends Monday harder |
+| **C6** | Capacity commitment $K$ profitably deters entry | Demand collapse lowers $\pi_M - K < \pi_{\text{Share}}$, or irrational entry triggers costly war |
+| **C7** | Grim Trigger sustains collusion for $\delta \ge 1/3$ | 1-period detection lag jumps threshold to $\delta \ge \sqrt{1/3} \approx 0.577$; noise triggers accidental wars |
+| **C8** | Revenue Equivalence across FPA, SPA, English, Dutch | Risk aversion (FPA > SPA), affiliated common values (English > FPA via Linkage Principle), or asymmetry |
+| **C9** | Truthful bidding is dominant in Second-Price auctions | Multi-slot GSP breaks truthfulness; shading into Slot 2 can raise advertiser surplus |
+| **C10** | Outside offer $d_1$ always raises Rubinstein share | Outside-Option Principle: $d_1$ has **zero effect** unless $d_1$ exceeds endogenous Rubinstein payout |
+| **C11** | Costly warranty separates high quality from low quality | If $c_L < \Delta P$, weak types profitably imitate (pooling); zero deductible triggers buyer moral hazard |
+| **C12** | Optimizing one stage maximizes firm value | Cross-stage spillovers (e.g., aggressive auction overbidding shrinks post-win runway $\delta$ in supplier bargaining) |
+
+---
+
+## 5. Worked Cross-Course Capstone: Enterprise AI Cloud Launch
+
+An enterprise AI vendor (**ApexAI**) prepares to launch an industrial copilot platform across three coupled strategic stages:
+
+1. **Stage 1 — Overcoming Buyer Skepticism (Class 11, Spence Signalling):**  
+   ApexAI has engineered a low-outage architecture ($q_H = 10\%$ SLA breach probability), while cheap wrapper clones fail $q_L = 55\%$ of the time. Enterprise buyers value verified high reliability at $p_H = \$30\text{M}$ and low reliability at $p_L = \$12\text{M}$ (premium $\Delta P = \$18\text{M}$). ApexAI proposes a binding **$\$40\text{M}$ Downtime Penalty SLA**:
+   - ApexAI expected liability: $c_H = 0.10 \times \$40\text{M} = \$4\text{M}$ (net gain $+\$14\text{M}$).
+   - Wrapper clone expected liability: $c_L = 0.55 \times \$40\text{M} = \$22\text{M}$ (net loss $-\$4\text{M}$).
+   - **Check:** $\$4\text{M} \le \$18\text{M} \le \$22\text{M}$ holds cleanly $\implies$ **Separating Equilibrium**.
+
+2. **Stage 2 — Post-Launch Cloud Duopoly Discipline (Class 7, Repeated Games):**  
+   Once separated, ApexAI competes quarterly against one enterprise rival with stage payoffs $R = \$12\text{M}$ (Maintain), $T = \$15\text{M}$ (Undercut), $P = \$8\text{M}$ (Price War), and industry discount factor $\delta = 0.72$:
+   - Standard Grim Trigger: $\delta^* = \frac{15 - 12}{15 - 8} = \frac{3}{7} \approx 0.429 \le 0.72$ (sustainable).
+   - **Stress Test (Noisy Churn $\to$ Forgiving 2-Quarter Punishment $L = 2$):** Cooperation survives a bounded 2-quarter price war iff $T - R \le (\delta + \delta^2)(R - P) \implies 3 \le 4(\delta + \delta^2) \implies \delta^2 + \delta - 0.75 \ge 0 \implies \delta \ge 0.50$. Since $0.72 > 0.50$, ApexAI should adopt a forgiving 2-quarter punishment instead of brittle eternal Grim Trigger!
+
+3. **Stage 3 — Second-Order Incentive Audit (Classes 11 & 12):**  
+   A zero-deductible $\$40\text{M}$ SLA creates **Ex-Post Buyer Moral Hazard** — enterprise IT teams may push unvalidated custom prompts onto production clusters, lifting outage claims from $10\%$ to $30\%$ (tripling ApexAI's cost from $\$4\text{M}$ to $\$12\text{M}$).  
+   **Contractual Fix:** Add telemetry-verified root-cause attribution (excluding client-side misconfiguration) plus a **$\$4\text{M}$ SLA deductible** (net payout $W_{\text{net}} = \$36\text{M}$). Re-verify separation:
+   $$c_H' = 0.10 \times \$36\text{M} = \$3.6\text{M} \le \$18\text{M} \le c_L' = 0.55 \times \$36\text{M} = \$19.8\text{M}$$
+   Separation stays intact while buyer carelessness is neutralized.
+
+---
+
+## 6. Changing the Game: The PARTS Value-Net Quick Reference
+
+When solving the existing game produces an unattractive equilibrium, apply Brandenburger & Nalebuff's **PARTS** levers to redesign the structure:
+
+| PARTS Lever | Core Question | Course Toolkit Link |
+| :--- | :--- | :--- |
+| **P — Players** | Should we invite a complementor, pay a strong bidder to enter, or deter a rival? | Entry deterrence (C6), bidder recruitment (C9), BATNA rivals (C10) |
+| **A — Added Values** | How can we widen our unique value contribution or shrink a rival's? | Differentiation to escape Bertrand (C4), verified quality signals (C11) |
+| **R — Rules** | Can we rewrite auction payment rules, contract clauses, or SLA terms? | FPA vs. Vickrey, Myerson reserves, SMRA (C8–C9), screening menus (C11) |
+| **T — Tactics** | How do we shape rival perceptions through credibility or surprise? | Mixed unpredictability (C5), irreversible commitment $K$ (C6), signalling (C11) |
+| **S — Scope** | Should we link separate markets, periods, or negotiation issues together? | Multi-period repetition (C7), multi-issue package bargaining (C10) |
+
+---
+
+## 7. Five Cross-Course Integration Principles
+
+1. **Commitment Without Credibility Fails (C3 + C6):** Never announce aggressive capacity or pricing threats unless a visible, costly-to-reverse action shifts your future marginal payoff curve.
+2. **Patience $\delta$ Rules Both Markets and Deal Tables (C7 + C10):** The same discount factor $\delta$ that stabilizes long-run tacit discipline in repeated duopolies governs whether you capture $10\%$ or $90\%$ of bilateral M&A surplus.
+3. **Price Changes Participation and Information (C8 + C9 + C11):** In common-value auctions (Winner's Curse) and hidden-quality markets (Lemons), winning or lowering price shifts the conditional quality of who stays in the pool.
+4. **Transparency Cuts Both Ways (C7 + C8 + C9):** Open ascending auctions aggregate information (reducing the Winner's Curse) yet help bidding rings police defectors; fast price transparency stabilizes repeated pricing yet lowers surprise.
+5. **Every Remedy Creates a Secondary Incentive (C6 + C7 + C11):** High collateral excludes asset-poor good borrowers; generous warranties trigger buyer carelessness; strict output bonuses invite metric gaming. Always complete a Second-Order Incentive Audit before signing off.
+
+---
+
+## 8. Open-Book Final Exam Execution Playbook
+
+1. **First 60 Seconds — Five-Gate Triage:** Circle timing (matrix vs. tree), horizon (one-shot vs. repeated), equilibrium type (pure vs. mixed), mechanism (auction vs. bargain), and information gap (hidden type vs. hidden action) before touching your calculator.
+2. **Mandatory Algebraic Self-Checks:**
+   - *Mixed strategies (C5):* Confirm $0 < p^*, q^* < 1$ and substitute back to verify equal expected payoffs.
+   - *Commitment (C6):* Check **both** post-entry credibility ($u_{\text{Fight}} > u_{\text{Accom}}$) **and** net profitability ($\pi_{\text{Deter}} - K > \pi_{\text{Share}}$).
+   - *Repeated games (C7):* Check every asymmetric player separately ($\delta \ge \max(\delta_1^*, \delta_2^*)$).
+   - *Bargaining (C10):* Subtract BATNAs before splitting ($d_1 + \alpha(F - d_1 - d_2)$) and verify whether outside options bind in Rubinstein.
+   - *Signalling (C11):* Check **both** inequalities of $c_H \le \Delta P \le c_L$ — never check only the high type!
+3. **The 5-Line Executive Memo Closing Standard:**  
+   *(1) Strategic Architecture $\to$ (2) Baseline Equilibrium Failure $\to$ (3) Quantified Recommended Mechanism $\to$ (4) Second-Order Incentive Safeguard $\to$ (5) Exact Parameter Flip / Boundary Condition.*

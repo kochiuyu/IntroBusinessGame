@@ -403,8 +403,9 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
       sectionTag: "Section 1 · Design Foundations",
       title: "Reserve Prices: Two Effects on Competition",
       revealStages: [
-        { label: "Two Competing Effects", hint: "Compare fewer bidders against stronger selection of entrants" },
-        { label: "Net Reserve Insight", hint: "Highlight the trade-off between participation volume and field strength" },
+        { label: "Two Effects & Baseline", hint: "Compare fewer bidders against stronger selection relative to no-reserve baseline R(0)" },
+        { label: "Price-Floor Lift Curve", hint: "Plot expected revenue E[R(r)] rising when the reserve captures surplus above v₂" },
+        { label: "Optimal Reserve r* vs. No-Sale", hint: "Reveal optimal reserve r* and the revenue collapse when r exceeds v₁" },
       ],
       blocks: [
         {
@@ -432,10 +433,16 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "reserve-tradeoff",
+          compact: true,
+          caption: "Expected seller revenue rises up to optimal reserve r* before falling sharply as no-sale risk dominates.",
+        },
+        {
           kind: "callout-line",
           text: "A reserve may reduce participation but select a stronger competitive field.",
           size: "lg",
-          revealAtStep: 1,
+          revealAtStep: 2,
         },
       ],
       speakerNotes: {

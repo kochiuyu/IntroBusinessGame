@@ -1,4 +1,4 @@
-# Week 10: Asymmetric Information — Adverse Selection, Moral Hazard, Signalling, and Screening
+# Class 11: Asymmetric Information — Adverse Selection, Moral Hazard, Signalling, and Screening
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
 **Instructor:** Prof. Chiu Yu Ko  
@@ -6,11 +6,11 @@
 
 ---
 
-## 1. Executive Summary & Transition from Week 9 to Week 10
+## 1. Executive Summary & Transition from Class 10 to Class 11
 
-In **Week 9 (Bargaining & Negotiation)**, counterparties knew the structure of the surplus, their outside options, and patience levels, and focused on dividing value via offers and packages. 
+In **Class 10 (Bargaining & Negotiation)**, counterparties knew the structure of the surplus, their outside options, and patience levels, and focused on dividing value via offers and packages. 
 
-In **Week 10 (Asymmetric Information)**, we uncover a deeper friction that precedes value division: **what if one side knows something relevant that the other side cannot observe?**
+In **Class 11 (Asymmetric Information)**, we uncover a deeper friction that precedes value division: **what if one side knows something relevant that the other side cannot observe?**
 - **Ex-Ante Hidden Information (Adverse Selection):** One side knows product quality, borrower credit risk, or worker ability *before* signing a contract.
 - **Ex-Post Hidden Action (Moral Hazard):** One side's effort, care, or risk-taking cannot be monitored *after* the agreement is executed.
 

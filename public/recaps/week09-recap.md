@@ -1,4 +1,4 @@
-# Week 9: Bargaining and Negotiation — Surplus, Patience, and Deal Structure
+# Course Recap: Bargaining & Negotiation — Surplus, Patience, and Deal Structure (Class 10)
 
 **Course:** Business Game Theory & Strategic Negotiation  
 **Instructor:** Prof. Chiu Yu Ko  
@@ -6,11 +6,11 @@
 
 ---
 
-## 1. Executive Summary & Week 8 to Week 9 Transition
+## 1. Executive Summary & Class 9 to Class 10 Transition
 
-In **Week 8 (Auction Theory)**, the central design problem involved one seller and many potential buyers competing through structured allocation rules under private information. The mechanism chose the winner, and bidder strategy focused on bidding functions, winner's curse mitigation, and entry barriers.
+In **Class 9 (Auction Theory)**, the central design problem involved one seller and many potential buyers competing through structured allocation rules under private information. The mechanism chose the winner, and bidder strategy focused on bidding functions, winner's curse mitigation, and entry barriers.
 
-In **Week 9 (Bargaining & Value Division)**, the strategic setting fundamentally shifts:
+In **Class 10 (Bargaining & Value Division)**, the strategic setting fundamentally shifts:
 * **Identified Counterparties:** Rather than facing anonymous bidders, two or more identified parties sit across the table.
 * **Cooperative Surplus Creation:** Value is realized if and only if an agreement is reached; failure yields disagreement payoffs (BATNAs).
 * **Bilateral Distributional Conflict:** The game focuses on *how* cooperative gains are divided, which party captures the majority of the surplus, and how non-price deal structuring can expand the total pie.

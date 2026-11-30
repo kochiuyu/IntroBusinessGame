@@ -1,7 +1,9 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
-import { GLOSSARY_BY_ID, GLOSSARY_LEXICON, type GlossaryEntry } from "../data/expositionData";
+import { GLOSSARY_BY_ID } from "../data/expositionData";
 import { MathTex } from "./MathTex";
 import { formatClassLabel } from "../utils/classLabeling";
+import { useGlossaryDictionary } from "../contexts/GlossaryDictionaryContext";
+import { segmentTextWithGlossaryTerms } from "../utils/glossaryEnricher";
 
 interface GlossaryTermProps {
   termId: string;
@@ -14,6 +16,7 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
   children,
   onNavigateToWeek,
 }) => {
+  const glossary = useGlossaryDictionary();
   const entry = GLOSSARY_BY_ID[termId];
   const [isOpen, setIsOpen] = useState(false);
   const [pinned, setPinned] = useState(false);
@@ -44,8 +47,16 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
     };
   }, [isOpen]);
 
-  if (!entry) {
-    return <>{children ?? termId}</>;
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
+  if (!entry || (glossary && !glossary.highlightsEnabled)) {
+    return <>{children ?? entry?.term ?? termId}</>;
   }
 
   const updateAlignment = () => {
@@ -67,34 +78,59 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
     if (pinned) return;
     closeTimerRef.current = window.setTimeout(() => {
       setIsOpen(false);
-    }, 120);
+    }, 130);
+  };
+
+  const handleOpenDeepOverlay = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (glossary) {
+      setIsOpen(false);
+      setPinned(false);
+      glossary.openTermOverlay(entry.id);
+      return;
+    }
+    updateAlignment();
+    setPinned((prev) => {
+      const next = !prev;
+      setIsOpen(next);
+      return next;
+    });
+  };
+
+  const handleNavigate = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsOpen(false);
+    setPinned(false);
+    if (onNavigateToWeek) {
+      onNavigateToWeek(entry.relatedWeekId);
+    } else if (glossary?.navigateToWeek) {
+      glossary.navigateToWeek(entry.relatedWeekId, "notes");
+    }
   };
 
   return (
     <span
       ref={wrapperRef}
-      className="relative inline-block"
+      className="relative inline"
       onMouseEnter={openPopover}
       onMouseLeave={scheduleClose}
     >
       <button
         type="button"
         aria-describedby={isOpen ? tooltipId : undefined}
+        aria-haspopup={glossary ? "dialog" : undefined}
         aria-expanded={isOpen}
         onFocus={openPopover}
         onBlur={() => {
           if (!pinned) scheduleClose();
         }}
-        onClick={(e) => {
-          e.stopPropagation();
-          updateAlignment();
-          setPinned((prev) => {
-            const next = !prev;
-            setIsOpen(next);
-            return next;
-          });
-        }}
-        className="print-inline-term inline font-medium text-inherit underline decoration-dotted decoration-blue-600/70 dark:decoration-blue-400/70 underline-offset-[3px] hover:decoration-solid hover:text-blue-800 dark:hover:text-blue-300 transition-colors cursor-help focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 dark:focus-visible:ring-blue-400 rounded-xs"
+        onClick={handleOpenDeepOverlay}
+        title={
+          glossary
+            ? `${entry.term} — Click for mathematical derivation & business context`
+            : entry.term
+        }
+        className="print-inline-term inline font-medium text-inherit underline decoration-dotted decoration-blue-700/65 dark:decoration-blue-400/70 underline-offset-[3px] hover:decoration-solid hover:bg-blue-50/80 dark:hover:bg-blue-950/50 hover:text-blue-900 dark:hover:text-blue-200 px-0.5 -mx-0.5 rounded-xs transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 dark:focus-visible:ring-blue-400"
       >
         {children ?? entry.term}
       </button>
@@ -105,15 +141,16 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
           role="tooltip"
           onMouseEnter={openPopover}
           onMouseLeave={scheduleClose}
-          className={`print-hide absolute z-40 top-full mt-2 w-72 sm:w-80 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg text-left text-xs not-italic font-sans font-normal leading-relaxed text-slate-700 dark:text-slate-300 space-y-2.5 animate-fadeIn ${
+          onClick={(e) => e.stopPropagation()}
+          className={`print-hide absolute z-40 top-full mt-2 w-72 sm:w-80 p-4 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 shadow-lg text-left text-xs not-italic font-sans font-normal leading-relaxed text-slate-700 dark:text-slate-300 space-y-2.5 animate-fadeIn ${
             alignRight ? "right-0" : "left-0"
           }`}
         >
-          <span className="flex items-baseline justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-2">
-            <span className="font-serif font-semibold text-sm text-slate-900 dark:text-slate-100">
+          <span className="flex items-baseline justify-between gap-2 border-b border-stone-200/80 dark:border-slate-800 pb-2">
+            <span className="font-serif font-semibold text-sm text-slate-950 dark:text-slate-100">
               {entry.term}
             </span>
-            <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
+            <span className="text-[11px] font-mono font-medium text-blue-800 dark:text-blue-400 whitespace-nowrap shrink-0 tabular-nums">
               {formatClassLabel(entry.relatedWeekId)}
             </span>
           </span>
@@ -123,43 +160,51 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
           </span>
 
           {entry.formulaLatex && (
-            <span className="block py-2 px-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 overflow-x-auto text-slate-900 dark:text-slate-100">
+            <span className="block py-2 px-2.5 rounded-lg bg-[#F7F5F0] dark:bg-slate-800/80 border border-stone-200/80 dark:border-slate-700/80 overflow-x-auto text-slate-950 dark:text-slate-100">
               <MathTex math={entry.formulaLatex} />
             </span>
           )}
 
           <span className="block text-[11px] text-slate-600 dark:text-slate-400">
-            <strong className="text-slate-900 dark:text-slate-100 font-semibold">Strategic takeaway: </strong>
+            <strong className="text-slate-900 dark:text-slate-100 font-semibold">
+              Strategic takeaway:{" "}
+            </strong>
             {entry.strategicTakeaway}
           </span>
 
-          {onNavigateToWeek && (
-            <span className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-slate-800">
+          <span className="flex items-center justify-between gap-2 pt-2 border-t border-stone-200/80 dark:border-slate-800">
+            {glossary ? (
               <button
                 type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  setPinned(false);
-                  onNavigateToWeek(entry.relatedWeekId);
-                }}
-                className="text-[11px] font-semibold text-blue-700 dark:text-blue-400 hover:underline whitespace-nowrap"
+                onClick={handleOpenDeepOverlay}
+                className="text-[11.5px] font-semibold text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
+              >
+                Deep Derivation &amp; Business Context →
+              </button>
+            ) : onNavigateToWeek ? (
+              <button
+                type="button"
+                onClick={handleNavigate}
+                className="text-[11px] font-semibold text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
               >
                 Open {formatClassLabel(entry.relatedWeekId)} Notes →
               </button>
-              {pinned && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsOpen(false);
-                    setPinned(false);
-                  }}
-                  className="text-[11px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100"
-                >
-                  Close
-                </button>
-              )}
-            </span>
-          )}
+            ) : null}
+
+            {pinned && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setIsOpen(false);
+                  setPinned(false);
+                }}
+                className="text-[11px] text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
+              >
+                Close
+              </button>
+            )}
+          </span>
         </span>
       )}
     </span>
@@ -170,77 +215,52 @@ interface AnnotatedProseProps {
   text: string;
   onNavigateToWeek?: (weekId: number) => void;
   maxTerms?: number;
-}
-
-const MATCH_CATALOG: Array<{ pattern: string; entry: GlossaryEntry }> = GLOSSARY_LEXICON.flatMap(
-  (entry) => {
-    const variants = [entry.term, ...(entry.aliases ?? [])].filter((v) => v.length >= 4);
-    return variants.map((pattern) => ({ pattern, entry }));
-  }
-).sort((a, b) => b.pattern.length - a.pattern.length);
-
-const ESCAPED_PATTERN = MATCH_CATALOG.map((item) =>
-  item.pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-).join("|");
-
-const LOOKUP_REGEX = new RegExp(`\\b(${ESCAPED_PATTERN})\\b`, "gi");
-
-const ENTRY_BY_LOWER: Record<string, GlossaryEntry> = {};
-for (const item of MATCH_CATALOG) {
-  const key = item.pattern.toLowerCase();
-  if (!ENTRY_BY_LOWER[key]) {
-    ENTRY_BY_LOWER[key] = item.entry;
-  }
+  excludeTermIds?: string[];
 }
 
 /**
- * Automatically wraps the first occurrence of canonical game-theory concepts
- * inside plain-English text with accessible hoverable/focusable GlossaryTerm tooltips.
+ * Automatically highlights the first occurrence of canonical game-theory concepts
+ * inside plain-English text with Quick Peek tooltips linked to the full
+ * Mathematical Derivation & Business Context overlay.
  */
 export const AnnotatedProse: React.FC<AnnotatedProseProps> = ({
   text,
   onNavigateToWeek,
   maxTerms = 4,
+  excludeTermIds,
 }) => {
+  const glossary = useGlossaryDictionary();
+  const enabled = glossary ? glossary.highlightsEnabled : true;
+  const excludeKey = excludeTermIds?.join("|") ?? "";
+
   const nodes = useMemo(() => {
-    const result: React.ReactNode[] = [];
-    const seenIds = new Set<string>();
-    let lastIndex = 0;
-    let count = 0;
+    if (!enabled || !text) {
+      return text;
+    }
 
-    LOOKUP_REGEX.lastIndex = 0;
-    let match: RegExpExecArray | null;
-    while ((match = LOOKUP_REGEX.exec(text)) !== null) {
-      const matchedText = match[0];
-      const entry = ENTRY_BY_LOWER[matchedText.toLowerCase()];
-      if (!entry || seenIds.has(entry.id) || count >= maxTerms) {
-        continue;
-      }
+    const segments = segmentTextWithGlossaryTerms(text, {
+      maxTerms,
+      excludeTermIds: excludeKey ? new Set(excludeKey.split("|")) : undefined,
+    });
 
-      if (match.index > lastIndex) {
-        result.push(text.slice(lastIndex, match.index));
-      }
+    if (segments.length === 1 && segments[0].type === "text") {
+      return text;
+    }
 
-      seenIds.add(entry.id);
-      count++;
-      result.push(
+    return segments.map((seg, idx) =>
+      seg.type === "text" || !seg.entry ? (
+        <React.Fragment key={`t-${idx}`}>{seg.text}</React.Fragment>
+      ) : (
         <GlossaryTerm
-          key={`${entry.id}-${match.index}`}
-          termId={entry.id}
+          key={`${seg.entry.id}-${idx}`}
+          termId={seg.entry.id}
           onNavigateToWeek={onNavigateToWeek}
         >
-          {matchedText}
+          {seg.text}
         </GlossaryTerm>
-      );
-      lastIndex = match.index + matchedText.length;
-    }
-
-    if (lastIndex < text.length) {
-      result.push(text.slice(lastIndex));
-    }
-
-    return result;
-  }, [text, onNavigateToWeek, maxTerms]);
+      )
+    );
+  }, [enabled, text, onNavigateToWeek, maxTerms, excludeKey]);
 
   return <>{nodes}</>;
 };

@@ -2,13 +2,13 @@
 
 The fourth class in **Strategic Thinking (Game Theory for Business Strategy)**, directly addressed the fundamental strategic dilemma: **what should an executive do when no pure-strategy Nash equilibrium exists?** When deterministic actions create predictable vulnerabilities that competitors can exploit, rational play requires **deliberate strategic randomisation** (Mixed Strategies).
 
-> **Core Maxim:** *"When predictability makes you exploitable, randomisation can be rational."* 
+> **Core Maxim:** *"When predictability makes you exploitable, randomisation can be rational."* — Strategic Principle
 
 ---
 
 ### 1. Opening Intuition: From Rock-Paper-Scissors to Cyclic Instability
 
-In sequential games (Week 2), players look ahead and reason backward. In simultaneous games with pure strategies (Week 3), players identify best responses and seek stable cells. But what happens when best responses form an endless cycle?
+In sequential games (Class 3), players look ahead and reason backward. In simultaneous games with pure strategies (Class 4), players identify best responses and seek stable cells. But what happens when best responses form an endless cycle?
 
 #### The Rock-Paper-Scissors Dilemma (Slide 3)
 - Rock is beaten by Paper; Paper is beaten by Scissors; Scissors is beaten by Rock.

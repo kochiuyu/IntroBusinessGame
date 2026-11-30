@@ -71,6 +71,12 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "decision-vs-game",
+          compact: true,
+          caption: "Decision theory optimizes against a passive world; game theory closes the strategic feedback loop.",
+        },
+        {
           kind: "callout-line",
           text: "Your decision changes the incentives of others; their strategic response changes your optimal decision.",
           size: "lg",
@@ -320,6 +326,12 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
               "Class 3",
             ],
           ],
+        },
+        {
+          kind: "tikz-diagram",
+          diagramId: "matrix-vs-tree",
+          compact: true,
+          caption: "Normal Form maps simultaneous moves into a payoff matrix; Extensive Form maps sequential moves into a decision tree.",
         },
         {
           kind: "columns",

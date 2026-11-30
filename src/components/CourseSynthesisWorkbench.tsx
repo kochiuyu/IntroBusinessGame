@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import katex from "katex";
 import { formatClassShort } from "../utils/classLabeling";
 
@@ -11,6 +11,7 @@ type WorkbenchTab = "flowchart" | "cheatsheet" | "capstone";
 interface DiagnosticOption {
   id: string;
   label: string;
+  shortChoice: string;
   detail: string;
   nextNodeId?: string;
   resultId?: string;
@@ -19,6 +20,7 @@ interface DiagnosticOption {
 interface DiagnosticNode {
   id: string;
   stepTitle: string;
+  shortTitle: string;
   question: string;
   hint: string;
   options: DiagnosticOption[];
@@ -29,11 +31,20 @@ interface DiagnosticResult {
   weekId: number;
   weekLabel: string;
   frameworkName: string;
+  shortModel: string;
+  shortStrategy: string;
   phase: string;
   formulaLatex: string;
   diagnosisSummary: string;
   actionRule: string;
   primaryTrap: string;
+}
+
+interface DiagnosticHistoryStep {
+  nodeId: string;
+  optionId: string;
+  optionLabel: string;
+  shortChoice: string;
 }
 
 const renderMath = (latex: string, displayMode = false): string => {
@@ -48,30 +59,35 @@ const DIAGNOSTIC_NODES: Record<string, DiagnosticNode> = {
   root: {
     id: "root",
     stepTitle: "Step 1: Primary Strategic Friction",
+    shortTitle: "Strategic Friction",
     question: "What fundamental force governs the business decision right now?",
     hint: "Identify whether timing, market allocation, bilateral division, or hidden facts sit at the core of the problem.",
     options: [
       {
         id: "competitive_moves",
         label: "Rival Competition (Pricing, Capacity, Entry, Campaigns)",
+        shortChoice: "Rival Competition",
         detail: "Direct rivalry over market share, capacity, entry deterrence, or timing.",
         nextNodeId: "timing_check",
       },
       {
         id: "auction_allocation",
         label: "Competitive Bidding, Tendering & Market Allocation",
+        shortChoice: "Auction & Tendering",
         detail: "Procurement, spectrum rights, M&A bidding, or digital ad slot auctions.",
         nextNodeId: "auction_focus",
       },
       {
         id: "bargaining_split",
         label: "Bilateral Negotiation & Surplus Division",
+        shortChoice: "Bilateral Bargaining",
         detail: "Two parties dividing value created by a joint venture, wage deal, or M&A term sheet.",
         resultId: "res_w9",
       },
       {
         id: "hidden_info",
         label: "Hidden Quality, Risk, Effort, or Incentive Misalignment",
+        shortChoice: "Asymmetric Info",
         detail: "One side knows quality, risk type, or post-deal behavior that the other cannot observe.",
         nextNodeId: "info_timing",
       },
@@ -80,18 +96,21 @@ const DIAGNOSTIC_NODES: Record<string, DiagnosticNode> = {
   timing_check: {
     id: "timing_check",
     stepTitle: "Step 2: Order of Moves",
+    shortTitle: "Order of Moves",
     question: "Do competitors move blindly at the same time, or does one side observe an earlier move first?",
     hint: "Simultaneous means acting without seeing the rival's current decision—not necessarily at the same clock second.",
     options: [
       {
         id: "simultaneous",
         label: "Simultaneous Moves (Neither Sees Rival Choice First)",
+        shortChoice: "Simultaneous Moves",
         detail: "Sealed bids, holiday promo calendars, simultaneous capacity or price cuts.",
         nextNodeId: "sim_horizon",
       },
       {
         id: "sequential",
         label: "Sequential Moves (Staged Entry, Investment, or Commitments)",
+        shortChoice: "Sequential Moves",
         detail: "One player commits capital, capacity, or contract terms before the follower reacts.",
         nextNodeId: "seq_commitment",
       },
@@ -100,30 +119,35 @@ const DIAGNOSTIC_NODES: Record<string, DiagnosticNode> = {
   sim_horizon: {
     id: "sim_horizon",
     stepTitle: "Step 3: Repetition & Stability",
+    shortTitle: "Horizon & Stability",
     question: "Is this a one-shot encounter, an ongoing relationship, or a zero-sum cat-and-mouse duel?",
     hint: "Check whether best responses settle into a pure stable cell or keep cycling.",
     options: [
       {
         id: "oneshot_dilemma",
         label: "One-Shot Dominance / Mutual Price War Trap",
+        shortChoice: "One-Shot Dilemma",
         detail: "Individual rationality pushes both firms into cutthroat discounting or capex waste.",
         resultId: "res_w1",
       },
       {
         id: "multi_action_matrix",
         label: "Multi-Action Market Matrix (Cournot, Bertrand, Coordination)",
+        shortChoice: "Multi-Action Matrix",
         detail: "Need iterated elimination of dominated strategies (IESDS) and best-response mapping.",
         resultId: "res_w3",
       },
       {
         id: "cyclic_predictability",
         label: "Cyclic Exploitation (Promotions, Audits, Inspections)",
+        shortChoice: "Cyclic Counterplay",
         detail: "Being predictable lets rivals counter you; no pure-strategy equilibrium exists.",
         resultId: "res_w4",
       },
       {
         id: "repeated_horizon",
         label: "Ongoing / Infinitely Repeated Market Competition",
+        shortChoice: "Repeated Horizon",
         detail: "Firms interact week after week and can reward restraint or punish defectors tomorrow.",
         resultId: "res_w6",
       },
@@ -132,18 +156,21 @@ const DIAGNOSTIC_NODES: Record<string, DiagnosticNode> = {
   seq_commitment: {
     id: "seq_commitment",
     stepTitle: "Step 3: Incentives & Commitment Power",
+    shortTitle: "Commitment Power",
     question: "Are payoffs fixed along the tree, or must you take a costly upfront action to alter future incentives?",
     hint: "Empty threats fail backward induction unless sunk commitments change what is profitable later.",
     options: [
       {
         id: "pure_tree",
         label: "Pure Sequential Tree (Look Ahead, Reason Backward)",
+        shortChoice: "Fixed-Payoff Tree",
         detail: "Evaluate first-mover vs. fast-follower timing and spot non-credible bluff threats.",
         resultId: "res_w2",
       },
       {
         id: "strategic_move",
         label: "Credible Commitment (Capacity Build, Burning Bridges, MFC)",
+        shortChoice: "Upfront Commitment K",
         detail: "Pay upfront capital K or restrict flexibility so aggressive response becomes credible.",
         resultId: "res_w5",
       },
@@ -152,18 +179,21 @@ const DIAGNOSTIC_NODES: Record<string, DiagnosticNode> = {
   auction_focus: {
     id: "auction_focus",
     stepTitle: "Step 2: Auction Architecture & Risks",
+    shortTitle: "Auction Role",
     question: "What is your strategic role and central risk in the bidding environment?",
     hint: "Distinguish bidding rules under independent private values from mechanism design, common values, or cartels.",
     options: [
       {
         id: "bidder_rules",
         label: "Choose Optimal Bid (First-Price vs. Vickrey vs. English/Dutch)",
+        shortChoice: "Optimal Bidding",
         detail: "Compute bid shading, truthful dominance, procurement quality weights, or basic Winner's Curse.",
         resultId: "res_w7",
       },
       {
         id: "mechanism_design",
         label: "Design Rules, Set Reserves, Stop Cartels, or Run Ad Slots",
+        shortChoice: "Mechanism Design",
         detail: "Optimize Myerson reserves, audit collusion rings, run GSP ad auctions, or SMRA spectrum rules.",
         resultId: "res_w8",
       },
@@ -172,18 +202,21 @@ const DIAGNOSTIC_NODES: Record<string, DiagnosticNode> = {
   info_timing: {
     id: "info_timing",
     stepTitle: "Step 2: Information Timing Diagnosis",
+    shortTitle: "Info Timing",
     question: "Does the hidden fact exist BEFORE the contract is signed, or does hidden behavior happen AFTER?",
     hint: "Timing separates hidden types (Adverse Selection) from hidden actions (Moral Hazard).",
     options: [
       {
         id: "ex_ante_lemons",
         label: "Before Agreement: Hidden Type / Quality (Adverse Selection)",
+        shortChoice: "Ex-Ante Hidden Type",
         detail: "Buyers fear lemons or insurers face hidden high-risk pools before signing.",
         resultId: "res_w10_adverse",
       },
       {
         id: "ex_post_effort",
         label: "After Agreement: Hidden Effort / Carelessness (Moral Hazard)",
+        shortChoice: "Ex-Post Hidden Effort",
         detail: "Agents shirk, game metrics, or act recklessly once insulated from downside risk.",
         resultId: "res_w10_moral",
       },
@@ -197,6 +230,8 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
     weekId: 1,
     weekLabel: "Class 2",
     frameworkName: "Prisoner's Dilemma & Strictly Dominant Strategies",
+    shortModel: "Prisoner's Dilemma",
+    shortStrategy: "Reshape payoffs or repeat play",
     phase: "Phase I · Map the Game",
     formulaLatex: "u_i(s_i^D, s_{-i}) > u_i(s_i, s_{-i}) \\quad \\forall s_{-i}",
     diagnosisSummary:
@@ -211,6 +246,8 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
     weekId: 2,
     weekLabel: "Class 3",
     frameworkName: "Extensive-Form Game Trees & Backward Induction",
+    shortModel: "Backward Induction (SPNE)",
+    shortStrategy: "Fold back from terminal nodes",
     phase: "Phase I · Map the Game",
     formulaLatex: "\\max_{a_1} \\; u_1\\big(a_1, BR_2(a_1)\\big)",
     diagnosisSummary:
@@ -225,6 +262,8 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
     weekId: 3,
     weekLabel: "Class 4",
     frameworkName: "IESDS, Nash Equilibrium, Cournot & Bertrand",
+    shortModel: "IESDS & Cournot/Bertrand",
+    shortStrategy: "Prune dominated moves; avoid price war",
     phase: "Phase I · Map the Game",
     formulaLatex: "s_i^* \\in BR_i(s_{-i}^*) \\iff u_i(s_i^*, s_{-i}^*) \\ge u_i(s_i, s_{-i}^*)",
     diagnosisSummary:
@@ -239,6 +278,8 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
     weekId: 4,
     weekLabel: "Class 5",
     frameworkName: "Mixed Strategies & The Indifference Principle",
+    shortModel: "Mixed Strategy Nash",
+    shortStrategy: "Randomize to make rival indifferent",
     phase: "Phase II · Shape Behavior",
     formulaLatex: "E[u_{-i}(\\text{Action A} \\mid p^*)] = E[u_{-i}(\\text{Action B} \\mid p^*)]",
     diagnosisSummary:
@@ -253,6 +294,8 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
     weekId: 5,
     weekLabel: "Class 6",
     frameworkName: "Strategic Moves & Irreversible Commitment",
+    shortModel: "Strategic Commitment (K)",
+    shortStrategy: "Commit visible, irreversible K",
     phase: "Phase II · Shape Behavior",
     formulaLatex: "u_{\\text{commit}} - K > u_{\\text{accommodate}}",
     diagnosisSummary:
@@ -267,6 +310,8 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
     weekId: 6,
     weekLabel: "Class 7",
     frameworkName: "Repeated Games, Discount Factor & Trigger Punishments",
+    shortModel: "Repeated Trigger Games",
+    shortStrategy: "Enforce δ ≥ δ* & calibrate forgiveness",
     phase: "Phase II · Shape Behavior",
     formulaLatex: "\\delta \\ge \\delta^* = \\frac{T - R}{T - P}",
     diagnosisSummary:
@@ -281,6 +326,8 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
     weekId: 7,
     weekLabel: "Class 8",
     frameworkName: "Auctions I: Truthful Vickrey vs. Bid Shading & Winner's Curse",
+    shortModel: "Auctions I (FPA / SPA)",
+    shortStrategy: "Shade FPA; bid truth in Vickrey",
     phase: "Phase III · Design Deals & Information",
     formulaLatex: "b^*_{FPA}(v) = \\frac{n-1}{n}v, \\qquad b^*_{SPA}(v) = v",
     diagnosisSummary:
@@ -295,6 +342,8 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
     weekId: 8,
     weekLabel: "Class 9",
     frameworkName: "Auctions II: Myerson Reserves, Collusion, GSP & SMRA",
+    shortModel: "Mechanism Design & GSP",
+    shortStrategy: "Set Myerson reserves; break cartels",
     phase: "Phase III · Design Deals & Information",
     formulaLatex: "r^* = \\frac{V_{\\max} + v_0}{2}",
     diagnosisSummary:
@@ -309,6 +358,8 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
     weekId: 9,
     weekLabel: "Class 10",
     frameworkName: "Nash & Rubinstein Bargaining + Multi-Issue Deal Design",
+    shortModel: "Nash & Rubinstein Bargaining",
+    shortStrategy: "Boost BATNA/runway; bundle issues",
     phase: "Phase III · Design Deals & Information",
     formulaLatex: "x_1^* = \\frac{1 - \\delta_2}{1 - \\delta_1 \\delta_2}, \\qquad u_1^* = d_1 + \\alpha(F - d_1 - d_2)",
     diagnosisSummary:
@@ -323,6 +374,8 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
     weekId: 10,
     weekLabel: "Class 11",
     frameworkName: "Adverse Selection, Lemons Unraveling, Signalling & Screening",
+    shortModel: "Adverse Selection & Signals",
+    shortStrategy: "Separate types via costly signal/menu",
     phase: "Phase III · Design Deals & Information",
     formulaLatex: "c_H \\le p_H - p_L \\le c_L",
     diagnosisSummary:
@@ -337,6 +390,8 @@ const DIAGNOSTIC_RESULTS: Record<string, DiagnosticResult> = {
     weekId: 10,
     weekLabel: "Class 11",
     frameworkName: "Moral Hazard, Input Monitoring vs. Output Rewards",
+    shortModel: "Moral Hazard & Agency",
+    shortStrategy: "Balance output pay, deductibles & audits",
     phase: "Phase III · Design Deals & Information",
     formulaLatex: "w = \\alpha + \\beta Y \\quad \\text{(Balance } \\beta^2\\sigma^2 \\text{ risk vs. audit cost } M\\text{)}",
     diagnosisSummary:
@@ -589,9 +644,10 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
   const [activeTab, setActiveTab] = useState<WorkbenchTab>("flowchart");
 
   // Flowchart state
-  const [history, setHistory] = useState<{ nodeId: string; optionLabel: string }[]>([]);
+  const [history, setHistory] = useState<DiagnosticHistoryStep[]>([]);
   const [currentNodeId, setCurrentNodeId] = useState<string>("root");
   const [selectedResultId, setSelectedResultId] = useState<string | null>(null);
+  const prescriptionDeckRef = useRef<HTMLDivElement | null>(null);
 
   // Cheat sheet state
   const [clusterFilter, setClusterFilter] = useState<"all" | "map" | "shape" | "design">("all");
@@ -605,7 +661,15 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
   const activeResult = selectedResultId ? DIAGNOSTIC_RESULTS[selectedResultId] : null;
 
   const handleChooseOption = (option: DiagnosticOption) => {
-    const nextHist = [...history, { nodeId: currentNodeId, optionLabel: option.label }];
+    const nextHist: DiagnosticHistoryStep[] = [
+      ...history,
+      {
+        nodeId: currentNodeId,
+        optionId: option.id,
+        optionLabel: option.label,
+        shortChoice: option.shortChoice,
+      },
+    ];
     setHistory(nextHist);
     if (option.resultId) {
       setSelectedResultId(option.resultId);
@@ -622,6 +686,14 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
     setSelectedResultId(null);
   };
 
+  const handleJumpToStep = (stepIndex: number) => {
+    if (stepIndex < 0 || stepIndex >= history.length) return;
+    const target = history[stepIndex];
+    setHistory(history.slice(0, stepIndex));
+    setCurrentNodeId(target.nodeId);
+    setSelectedResultId(null);
+  };
+
   const handleResetFlowchart = () => {
     setHistory([]);
     setCurrentNodeId("root");
@@ -629,15 +701,105 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
   };
 
   const handleLoadQuickScenario = (preset: (typeof QUICK_SCENARIOS)[number]) => {
-    const builtHistory = preset.path.map((step) => {
+    const builtHistory: DiagnosticHistoryStep[] = preset.path.map((step) => {
       const node = DIAGNOSTIC_NODES[step.nodeId];
       const opt = node.options.find((o) => o.id === step.optId);
-      return { nodeId: step.nodeId, optionLabel: opt ? opt.label : step.optId };
+      return {
+        nodeId: step.nodeId,
+        optionId: step.optId,
+        optionLabel: opt ? opt.label : step.optId,
+        shortChoice: opt ? opt.shortChoice : step.optId,
+      };
     });
     setHistory(builtHistory);
     setCurrentNodeId(preset.path[preset.path.length - 1].nodeId);
     setSelectedResultId(preset.resultId);
   };
+
+  // Visual step-by-step logic path bridging diagnostic nodes -> model match -> strategy recommendation
+  const logicFlowNodes = useMemo(() => {
+    type FlowNodeStatus = "completed" | "active" | "pending" | "resolved";
+    interface FlowStepNode {
+      key: string;
+      indexLabel: string;
+      stageKind: "diagnosis" | "model" | "strategy";
+      title: string;
+      subtitle: string;
+      status: FlowNodeStatus;
+      rewindToStepIndex?: number;
+      scrollToPrescription?: boolean;
+    }
+
+    const steps: FlowStepNode[] = [];
+
+    // 1. Completed diagnostic choices (clickable to rewind & explore alternate paths)
+    history.forEach((h, idx) => {
+      const node = DIAGNOSTIC_NODES[h.nodeId];
+      steps.push({
+        key: `hist-${idx}-${h.nodeId}`,
+        indexLabel: String(idx + 1).padStart(2, "0"),
+        stageKind: "diagnosis",
+        title: node?.shortTitle ?? `Step ${idx + 1}`,
+        subtitle: h.shortChoice,
+        status: "completed",
+        rewindToStepIndex: idx,
+      });
+    });
+
+    // 2. Active diagnostic node + upcoming branch indicator (while still diagnosing)
+    if (!activeResult) {
+      const activeIdx = history.length + 1;
+      steps.push({
+        key: `active-${currentNode.id}`,
+        indexLabel: String(activeIdx).padStart(2, "0"),
+        stageKind: "diagnosis",
+        title: currentNode.shortTitle,
+        subtitle: "Choose branch below",
+        status: "active",
+      });
+
+      const hasFurtherSubNode = currentNode.options.some((opt) => Boolean(opt.nextNodeId));
+      if (hasFurtherSubNode) {
+        steps.push({
+          key: `projected-${activeIdx + 1}`,
+          indexLabel: String(activeIdx + 1).padStart(2, "0"),
+          stageKind: "diagnosis",
+          title:
+            currentNode.id === "timing_check"
+              ? "Horizon or Commitment"
+              : "Structural Refinement",
+          subtitle: "Determined by choice",
+          status: "pending",
+        });
+      }
+    }
+
+    // 3. Model Identification node
+    const modelIndex = steps.length + 1;
+    steps.push({
+      key: "stage-model",
+      indexLabel: String(modelIndex).padStart(2, "0"),
+      stageKind: "model",
+      title: activeResult ? `${activeResult.weekLabel} Model` : "Model Diagnosis",
+      subtitle: activeResult ? activeResult.shortModel : "Awaiting structural path",
+      status: activeResult ? "completed" : "pending",
+      scrollToPrescription: Boolean(activeResult),
+    });
+
+    // 4. Final Strategy Recommendation node
+    const strategyIndex = steps.length + 1;
+    steps.push({
+      key: "stage-strategy",
+      indexLabel: String(strategyIndex).padStart(2, "0"),
+      stageKind: "strategy",
+      title: "Final Strategy",
+      subtitle: activeResult ? activeResult.shortStrategy : "Action rule & trap audit",
+      status: activeResult ? "resolved" : "pending",
+      scrollToPrescription: Boolean(activeResult),
+    });
+
+    return steps;
+  }, [history, currentNode, activeResult]);
 
   const filteredCheatRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -739,6 +901,208 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
             ))}
           </div>
 
+          {/* Visual Step-by-Step Diagnostic Breadcrumb & Logic Flow Pathing Indicator */}
+          <nav
+            aria-label="Diagnostic logic flow from model diagnosis to strategy recommendation"
+            className="bg-[#F7F5F0]/80 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl p-4 space-y-3"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-semibold">
+                <span>Logic Flow Path</span>
+                <span aria-hidden="true" className="text-stone-400 dark:text-slate-600">·</span>
+                <span className="font-normal text-stone-600 dark:text-slate-400">
+                  {activeResult
+                    ? `Complete (${history.length} diagnostic ${history.length === 1 ? "step" : "steps"} → ${activeResult.weekLabel} strategy)`
+                    : `Diagnosing step ${history.length + 1} — click any completed node to rewind`}
+                </span>
+              </div>
+              <div className="font-mono tabular-nums text-[11px] text-stone-600 dark:text-slate-400">
+                {activeResult
+                  ? "Status: Strategy Prescribed"
+                  : history.length === 0
+                    ? "Stage: Model Diagnosis"
+                    : "Stage: Narrowing Equilibrium"}
+              </div>
+            </div>
+
+            <ol className="flex items-stretch gap-1.5 overflow-x-auto pb-1">
+              {logicFlowNodes.map((step, idx) => {
+                const isLast = idx === logicFlowNodes.length - 1;
+                const isClickableRewind = step.rewindToStepIndex !== undefined;
+                const isClickableResult = Boolean(step.scrollToPrescription);
+                const isInteractive = isClickableRewind || isClickableResult;
+
+                const statusText =
+                  step.status === "resolved"
+                    ? "Recommended"
+                    : step.status === "completed"
+                      ? step.stageKind === "model"
+                        ? "Matched"
+                        : "✓ Confirmed"
+                      : step.status === "active"
+                        ? "Current"
+                        : "Next";
+
+                const cardClasses =
+                  step.status === "resolved"
+                    ? "bg-emerald-50/90 dark:bg-emerald-950/45 border-emerald-400 dark:border-emerald-700 text-emerald-950 dark:text-emerald-100"
+                    : step.status === "completed"
+                      ? "bg-white dark:bg-slate-900 border-blue-300 dark:border-blue-800/90 text-slate-900 dark:text-slate-100 hover:border-blue-500 dark:hover:border-blue-600"
+                      : step.status === "active"
+                        ? "bg-white dark:bg-slate-900 border-blue-700 dark:border-blue-400 ring-1 ring-blue-700/20 dark:ring-blue-400/25 text-slate-950 dark:text-white"
+                        : "bg-transparent border-dashed border-stone-300 dark:border-slate-700 text-stone-500 dark:text-slate-400";
+
+                const badgeTextClasses =
+                  step.status === "resolved"
+                    ? "text-emerald-800 dark:text-emerald-300"
+                    : step.status === "completed" || step.status === "active"
+                      ? "text-blue-800 dark:text-blue-400"
+                      : "text-stone-400 dark:text-slate-500";
+
+                const nextStep = logicFlowNodes[idx + 1];
+                const connectorColor =
+                  nextStep?.status === "resolved"
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : step.status === "completed"
+                      ? "text-blue-700 dark:text-blue-400"
+                      : "text-stone-300 dark:text-slate-700";
+
+                const innerContent = (
+                  <>
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className={`font-mono tabular-nums font-bold ${badgeTextClasses}`}>
+                        {step.indexLabel}
+                      </span>
+                      <span className={`font-medium whitespace-nowrap ${badgeTextClasses}`}>
+                        {statusText}
+                      </span>
+                    </div>
+                    <div className="text-xs font-semibold leading-snug truncate">
+                      {step.title}
+                    </div>
+                    <div
+                      className={`text-[11px] leading-snug truncate ${
+                        step.status === "resolved"
+                          ? "text-emerald-900/90 dark:text-emerald-200/90"
+                          : step.status === "pending"
+                            ? "text-stone-500 dark:text-slate-500"
+                            : "text-stone-600 dark:text-slate-400"
+                      }`}
+                    >
+                      {step.subtitle}
+                    </div>
+                  </>
+                );
+
+                return (
+                  <li key={step.key} className="flex items-center gap-1.5 min-w-[148px] flex-1">
+                    {isInteractive ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isClickableRewind && step.rewindToStepIndex !== undefined) {
+                            handleJumpToStep(step.rewindToStepIndex);
+                          } else if (isClickableResult) {
+                            prescriptionDeckRef.current?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "nearest",
+                            });
+                          }
+                        }}
+                        aria-label={
+                          isClickableRewind
+                            ? `Rewind to ${step.title} (currently ${step.subtitle})`
+                            : `View ${step.title}: ${step.subtitle}`
+                        }
+                        title={
+                          isClickableRewind
+                            ? `Click to rewind to ${step.title}`
+                            : `${step.title}: ${step.subtitle}`
+                        }
+                        className={`w-full h-full text-left rounded-lg border px-3 py-2.5 space-y-0.5 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${cardClasses}`}
+                      >
+                        {innerContent}
+                      </button>
+                    ) : (
+                      <div
+                        aria-current={step.status === "active" ? "step" : undefined}
+                        className={`w-full h-full rounded-lg border px-3 py-2.5 space-y-0.5 transition-colors ${cardClasses}`}
+                      >
+                        {innerContent}
+                      </div>
+                    )}
+
+                    {!isLast && (
+                      <svg
+                        className={`w-4 h-4 shrink-0 transition-colors ${connectorColor}`}
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.8}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 10h11" />
+                        <path d="m11 6 4 4-4 4" />
+                      </svg>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+
+            {/* Concise Deduction Summary Line */}
+            {history.length > 0 && (
+              <div className="pt-2.5 border-t border-stone-200/80 dark:border-slate-800 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-stone-700 dark:text-slate-300">
+                <span className="font-semibold text-slate-900 dark:text-slate-100">
+                  Deduction Trace:
+                </span>
+                {history.map((h, idx) => (
+                  <React.Fragment key={`trace-${idx}-${h.nodeId}`}>
+                    {idx > 0 && (
+                      <span aria-hidden="true" className="text-stone-400 dark:text-slate-600">
+                        &rarr;
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleJumpToStep(idx)}
+                      className="font-medium text-blue-800 dark:text-blue-400 hover:underline cursor-pointer"
+                    >
+                      {h.shortChoice}
+                    </button>
+                  </React.Fragment>
+                ))}
+                {activeResult ? (
+                  <>
+                    <span aria-hidden="true" className="text-stone-400 dark:text-slate-600">
+                      &rArr;
+                    </span>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                      {activeResult.weekLabel} ({activeResult.shortModel})
+                    </span>
+                    <span aria-hidden="true" className="text-stone-400 dark:text-slate-600">
+                      &rarr;
+                    </span>
+                    <span className="font-semibold text-emerald-800 dark:text-emerald-300">
+                      {activeResult.shortStrategy}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span aria-hidden="true" className="text-stone-400 dark:text-slate-600">
+                      &rarr;
+                    </span>
+                    <span className="italic text-stone-500 dark:text-slate-400">
+                      {currentNode.shortTitle}...
+                    </span>
+                  </>
+                )}
+              </div>
+            )}
+          </nav>
+
           {/* Two-Zone Sandbox Layout (~65% Interactive Tree Stage / ~35% Result Readout) */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Left Stage: Interactive Decision Tree */}
@@ -746,7 +1110,7 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
               className="lg:col-span-7 bg-[#F7F5F0]/85 dark:bg-slate-950/60 border border-stone-200/90 dark:border-slate-800 rounded-xl p-5 space-y-5"
               aria-live="polite"
             >
-              {/* Breadcrumb & Step Controls */}
+              {/* Step Controls Header */}
               <div className="flex items-center justify-between gap-2 pb-3 border-b border-stone-200/90 dark:border-slate-800 text-xs">
                 <div className="font-mono tabular-nums text-stone-700 dark:text-slate-300 font-semibold">
                   Step {activeResult ? history.length : history.length + 1} · Diagnostic Path
@@ -771,21 +1135,31 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
                 </div>
               </div>
 
-              {/* Decision Path Trail */}
+              {/* Confirmed Diagnostic Criteria (Clickable to Rewind) */}
               {history.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="text-xs font-semibold text-stone-600 dark:text-slate-400">Confirmed Structure:</div>
+                  <div className="text-xs font-semibold text-stone-600 dark:text-slate-400">
+                    Confirmed Structure:
+                  </div>
                   <div className="space-y-1.5">
                     {history.map((h, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center gap-2 text-xs bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-lg px-3 py-2 text-stone-700 dark:text-slate-300"
+                      <button
+                        key={`${h.nodeId}-${idx}`}
+                        type="button"
+                        onClick={() => handleJumpToStep(idx)}
+                        title="Click to revisit and change this diagnostic choice"
+                        className="w-full text-left flex items-center justify-between gap-2 text-xs bg-white dark:bg-slate-900 hover:bg-blue-50/40 dark:hover:bg-slate-800/80 border border-stone-200/90 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-700 rounded-lg px-3 py-2 text-stone-700 dark:text-slate-300 transition-colors cursor-pointer group"
                       >
-                        <span className="font-mono tabular-nums font-bold text-blue-800 dark:text-blue-400 shrink-0">
-                          0{idx + 1}.
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span className="font-mono tabular-nums font-bold text-blue-800 dark:text-blue-400 shrink-0">
+                            0{idx + 1}.
+                          </span>
+                          <span className="font-medium truncate">{h.optionLabel}</span>
                         </span>
-                        <span className="font-medium">{h.optionLabel}</span>
-                      </div>
+                        <span className="text-[11px] font-medium text-stone-400 dark:text-slate-500 group-hover:text-blue-800 dark:group-hover:text-blue-400 shrink-0 whitespace-nowrap">
+                          Change
+                        </span>
+                      </button>
                     ))}
                   </div>
                 </div>
@@ -855,6 +1229,7 @@ export const CourseSynthesisWorkbench: React.FC<CourseSynthesisWorkbenchProps> =
 
             {/* Right Zone: Model Prescription Deck */}
             <div
+              ref={prescriptionDeckRef}
               className="lg:col-span-5 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-xl p-5 space-y-4"
               aria-live="polite"
             >

@@ -1,7 +1,7 @@
 # Course Recap: Repeated Games — Cooperation, Punishment, and the Value of the Future
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
-**Lecture:** Week 6  
+**Lecture:** Class 7  
 **Instructor:** Prof. Chiu Yu Ko  
 **Academic Term:** Semester 2026–27 Term 1  
 **Core Maxim:** *"Future interaction can change what is rational today."*  
@@ -11,9 +11,9 @@
 
 ## 1. Executive Overview: From Commitment to Repetition
 
-Week 6 transitions from **Strategic Moves and Irreversible Commitments** (Week 5) to **Dynamic Games and Repeated Interaction**. 
+Class 7 transitions from **Strategic Moves and Irreversible Commitments** (Class 6) to **Dynamic Games and Repeated Interaction**. 
 
-| Dimension | Week 5: Strategic Commitment | Week 6: Repeated Games |
+| Dimension | Class 6: Strategic Commitment | Class 7: Repeated Games |
 | :--- | :--- | :--- |
 | **Primary Action** | Act now by sinking capital ($K$) or restricting choices | Play a stage game repeatedly over multiple time horizons |
 | **Mechanism** | Change future continuation incentives upfront | Observe past behaviour and condition future actions on history |
@@ -21,7 +21,7 @@ Week 6 transitions from **Strategic Moves and Irreversible Commitments** (Week 5
 | **Flexibility** | Deliberately destroys or penalises own future flexibility | Preserves options while aligning ongoing incentives |
 | **Core Axiom** | *Commitment changes the future game* | *Repetition makes the future discipline the present* |
 
-In static games (Week 1 and Week 3), the Prisoner's Dilemma predicts inevitable margin destruction. When competitors know they will face each other again tomorrow, the promise of sustained mutual profitability—backed by the credible threat of retaliatory price wars—can transform cutthroat rivals into disciplined, tacitly cooperating partners.
+In static games (Class 2 and Class 4), the Prisoner's Dilemma predicts inevitable margin destruction. When competitors know they will face each other again tomorrow, the promise of sustained mutual profitability—backed by the credible threat of retaliatory price wars—can transform cutthroat rivals into disciplined, tacitly cooperating partners.
 
 ---
 
@@ -49,7 +49,7 @@ Two competing firms simultaneously decide whether to **Maintain** price margins 
 
 ## 3. Today’s 6 Learning Outcomes
 
-By mastering Week 6, an executive can:
+By mastering Class 7, an executive can:
 1. **Distinguish** a single-period stage game from a dynamic repeated game.
 2. **Explain** why a known final period unravels cooperation through backward induction.
 3. **Compare** finite, indefinite, and infinite horizons in commercial relationships.

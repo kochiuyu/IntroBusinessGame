@@ -75,7 +75,7 @@ Executives must instantly recognize four archetypal market structures:
 | **1. The Prisoner's Dilemma** | Strictly dominant defection; unique Pareto-inferior Nash Eq | Price wars, coupon battles, ad spending arms race | Binding contracts, long-term repeated interaction, structural differentiation |
 | **2. Coordination Game** | Multiple pure Nash Eq along diagonal; miscoordination is disastrous | Standard wars (NACS vs. CCS, Blu-ray vs. HD-DVD) | Focal points (Schelling points), industry consortia, early commitment |
 | **3. Hawk-Dove / Chicken** | Two asymmetric Nash Eq; mutual aggression leads to mutual ruin | Aggressive price wars, capacity flooding, labor strikes | Credible commitment to stand firm, burning bridges, preemption |
-| **4. Matching Pennies** | Zero-sum; cyclic best responses; NO pure strategy Nash Eq | Cybersecurity auditing, tax compliance, soccer penalty kicks | Mixed strategies (Week 4): deliberate randomization to maintain unpredictability |
+| **4. Matching Pennies** | Zero-sum; cyclic best responses; NO pure strategy Nash Eq | Cybersecurity auditing, tax compliance, soccer penalty kicks | Mixed strategies (Class 5): deliberate randomization to maintain unpredictability |
 
 ---
 

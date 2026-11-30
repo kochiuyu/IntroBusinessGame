@@ -1,14 +1,14 @@
 # Course Recap: Commitment and Strategic Moves
 
-The fifth class in **Strategic Thinking (Game Theory for Business Strategy)**, addressed one of the most powerful concepts in executive decision-making: **how to change the rules of the game before your rivals move**. While Week 4 focused on managing predictability through mixed strategies (making rivals indifferent to avoid exploitation), Week 5 shifts to **restricting flexibility to force a favorable response from competitors**.
+The fifth class in **Strategic Thinking (Game Theory for Business Strategy)**, addressed one of the most powerful concepts in executive decision-making: **how to change the rules of the game before your rivals move**. While Class 5 focused on managing predictability through mixed strategies (making rivals indifferent to avoid exploitation), Class 6 shifts to **restricting flexibility to force a favorable response from competitors**.
 
-> **Core Maxim:** *"Commitment changes the game; cheap talk describes the game you wish existed."* 
+> **Core Maxim:** *"Commitment changes the game; cheap talk describes the game you wish existed."* — Strategic Principle
 
 ---
 
-### 1. From Week 4 to Week 5: Two Strategic Philosophies (Slide 2)
+### 1. From Class 5 to Class 6: Two Strategic Philosophies (Slide 2)
 
-| Dimension | Week 4: Mixed Strategies | Week 5: Strategic Commitment |
+| Dimension | Class 5: Mixed Strategies | Class 6: Strategic Commitment |
 | :--- | :--- | :--- |
 | **Strategic Goal** | Randomise actions; eliminate exploitable patterns | Restrict flexibility; force favorable rival choices |
 | **Timing** | Simultaneous decisions | Sequential moves (act *before* the rival) |
@@ -170,7 +170,7 @@ Signing long-term exclusive content contracts establishes platform credibility, 
 
 ---
 
-### 11. Week 5 Main Takeaways & Exit Ticket (Slides 20, 21)
+### 11. Class 6 Main Takeaways & Exit Ticket (Slides 20, 21)
 
 1. **Strategic Commitment:** An earlier, observable move that alters the continuation game to elicit a favorable rival response.
 2. **Credibility Test:** Evaluate incentives at the future decision node using backward induction.
@@ -182,5 +182,5 @@ Signing long-term exclusive content contracts establishes platform credibility, 
 > 
 > **Answer:** Past expenditures are sunk and unrecoverable across both paths. To establish genuine credibility, the firm must show that prior spending lowered continuation marginal costs, unlocked proprietary assets, or introduced contractual/reputational penalties that make continuing strictly better than aborting.
 
-#### Looking Ahead to Week 6:
+#### Looking Ahead to Class 7:
 **Repeated Games & Dynamic Enforcement:** How repeated interactions, trigger strategies, and the shadow of the future enable cooperation without external contracts.

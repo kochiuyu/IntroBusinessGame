@@ -1,3 +1,5 @@
+import { BUSINESS_CASES_EXPANSION } from "./businessCasesExpansion";
+
 export interface CaseCitation {
   type: "academic" | "businessCase" | "industryReport";
   title: string;
@@ -1348,7 +1350,8 @@ export const BUSINESS_CASES_DATA: CaseDossier[] = [
         annotation: "Foundational theoretical unification of market unraveling, costly separating signals, auction linkage, and alternating-offer patience."
       }
     ]
-  }
+  },
+  ...BUSINESS_CASES_EXPANSION,
 ];
 
 export function getWeekBusinessCases(weekId: number): CaseDossier[] {

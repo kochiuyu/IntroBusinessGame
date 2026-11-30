@@ -28,6 +28,11 @@ export interface WebpDomOptions extends WebpResolveOptions {
   lazyLoad?: boolean;
   /** Apply decoding="async" to images (default: true) */
   asyncDecode?: boolean;
+  /**
+   * Apply a progressive blur-up loading transition with an inline LQIP backdrop
+   * while high-resolution WebP images load and decode (default: true).
+   */
+  progressiveBlurUp?: boolean;
 }
 
 export interface WebpDomOptimizationResult {
@@ -53,8 +58,70 @@ export const OPTIMIZED_WEBP_MANIFEST: Record<string, string> = {
   "phase-capstone": phaseCapstoneWebp,
 };
 
+function buildSvgWashLqip(c1: string, c2: string, c3: string, accent: string): string {
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 18" preserveAspectRatio="none">` +
+    `<defs>` +
+    `<linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">` +
+    `<stop offset="0%" stop-color="${c1}"/>` +
+    `<stop offset="55%" stop-color="${c2}"/>` +
+    `<stop offset="100%" stop-color="${c3}"/>` +
+    `</linearGradient>` +
+    `<radialGradient id="a" cx="72%" cy="38%" r="55%">` +
+    `<stop offset="0%" stop-color="${accent}" stop-opacity="0.32"/>` +
+    `<stop offset="100%" stop-color="${accent}" stop-opacity="0"/>` +
+    `</radialGradient>` +
+    `</defs>` +
+    `<rect width="32" height="18" fill="url(#g)"/>` +
+    `<rect width="32" height="18" fill="url(#a)"/>` +
+    `</svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+const DEFAULT_BLUR_UP_LQIP = buildSvgWashLqip("#f5f2eb", "#e7e3d8", "#dbe4f0", "#1e3a8a");
+
+const LQIP_BY_STEM: Record<string, string> = {
+  editorial_overview_masthead_1795874702333: buildSvgWashLqip("#f6f3ec", "#e6ecf5", "#d9e4ec", "#1d4ed8"),
+  "overview-masthead": buildSvgWashLqip("#f6f3ec", "#e6ecf5", "#d9e4ec", "#1d4ed8"),
+  editorial_phase_map_1795874702217: buildSvgWashLqip("#f6f3ec", "#e4ebf7", "#dce3ef", "#1e40af"),
+  "phase-map": buildSvgWashLqip("#f6f3ec", "#e4ebf7", "#dce3ef", "#1e40af"),
+  editorial_phase_shape_1795874703552: buildSvgWashLqip("#f5f3ec", "#e2efe9", "#dbe7f2", "#047857"),
+  "phase-shape": buildSvgWashLqip("#f5f3ec", "#e2efe9", "#dbe7f2", "#047857"),
+  editorial_phase_deals_1795874705657: buildSvgWashLqip("#f7f3ea", "#f2eadb", "#e3ede6", "#b45309"),
+  "phase-deals": buildSvgWashLqip("#f7f3ea", "#f2eadb", "#e3ede6", "#b45309"),
+  editorial_phase_capstone_1795874705498: buildSvgWashLqip("#f6f2e8", "#ece6d6", "#dce5f2", "#92400e"),
+  "phase-capstone": buildSvgWashLqip("#f6f2e8", "#ece6d6", "#dce5f2", "#92400e"),
+};
+
+/**
+ * Returns an ultra-lightweight inline SVG low-quality image placeholder (LQIP)
+ * tailored to the image's palette for instant progressive blur-up rendering with
+ * zero extra network requests.
+ */
+export function getProgressiveLqipDataUri(src?: string): string {
+  const raw = (src ?? "").trim();
+  if (!raw) return DEFAULT_BLUR_UP_LQIP;
+
+  // Match exact bundled Vite asset URLs first
+  for (const [stem, assetUrl] of Object.entries(OPTIMIZED_WEBP_MANIFEST)) {
+    if (assetUrl === raw && LQIP_BY_STEM[stem]) {
+      return LQIP_BY_STEM[stem];
+    }
+  }
+
+  const normalized = raw.toLowerCase();
+  for (const [stem, lqip] of Object.entries(LQIP_BY_STEM)) {
+    if (normalized.includes(stem)) {
+      return lqip;
+    }
+  }
+
+  return DEFAULT_BLUR_UP_LQIP;
+}
+
 const RASTER_EXTENSION_RE = /\.(png|jpe?g|bmp|tiff?)$/i;
 const SKIP_EXTENSION_RE = /\.(webp|avif|svg|gif)$/i;
+const WEBP_EXTENSION_RE = /\.webp(?:[?#]|$)/i;
 const UNSAFE_PROTOCOL_RE = /^\s*(javascript|vbscript):/i;
 const EXTERNAL_URL_RE = /^(https?:)?\/\//i;
 
@@ -246,7 +313,8 @@ export function escapeHtmlAttr(value: string): string {
 /**
  * Rewrites high-resolution raster `<img>` elements inside an HTML string (e.g., parsed
  * Markdown lecture recaps) to optimized `.webp` URLs before the browser issues network
- * requests, while preserving `data-original-raster-src` for automatic runtime fallback.
+ * requests, preserving `data-original-raster-src` for automatic fallback and marking
+ * images with progressive blur-up loading hooks.
  */
 export function rewriteHtmlRasterImagesToWebp(
   html: string,
@@ -254,17 +322,22 @@ export function rewriteHtmlRasterImagesToWebp(
 ): string {
   if (!html || !html.includes("<img")) return html;
 
-  return html.replace(/<img\b([^>]*?)(\/?)>/gi, (fullMatch, rawAttrs: string, selfClose: string) => {
+  return html.replace(/<img\b([^>]*?)(\/?)>/gi, (_fullMatch, rawAttrs: string, selfClose: string) => {
     let attrs = rawAttrs;
     let optimizedOriginalSrc: string | null = null;
+    let isWebpTarget = false;
 
     attrs = attrs.replace(
       /\bsrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i,
       (srcMatch, doubleQuoted: string | undefined, singleQuoted: string | undefined) => {
         const rawUrl = doubleQuoted ?? singleQuoted ?? "";
         const resolved = resolveOptimizedWebpUrl(rawUrl, options);
+        if (WEBP_EXTENSION_RE.test(resolved.src)) {
+          isWebpTarget = true;
+        }
         if (!resolved.isWebpOptimized) return srcMatch;
         optimizedOriginalSrc = resolved.originalSrc;
+        isWebpTarget = true;
         return `src="${escapeHtmlAttr(resolved.src)}"`;
       }
     );
@@ -275,6 +348,7 @@ export function rewriteHtmlRasterImagesToWebp(
         const rawSrcSet = doubleQuoted ?? singleQuoted ?? "";
         const rewritten = rewriteSrcSetToWebp(rawSrcSet, options);
         if (!rewritten.changed) return srcSetMatch;
+        isWebpTarget = true;
         return `srcset="${escapeHtmlAttr(rewritten.srcSet)}"`;
       }
     );
@@ -288,16 +362,129 @@ export function rewriteHtmlRasterImagesToWebp(
     if (!/\bdecoding\s*=/i.test(attrs)) {
       attrs += ` decoding="async"`;
     }
+    if (isWebpTarget) {
+      if (!/\bdata-blur-up\s*=/i.test(attrs)) {
+        attrs += ` data-blur-up="loading"`;
+      }
+      if (/\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i.test(attrs)) {
+        attrs = attrs.replace(
+          /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)')/i,
+          (_clsMatch, doubleQuoted: string | undefined, singleQuoted: string | undefined) => {
+            const existing = doubleQuoted ?? singleQuoted ?? "";
+            if (existing.split(/\s+/).includes("webp-blur-up")) {
+              return `class="${escapeHtmlAttr(existing)}"`;
+            }
+            return `class="${escapeHtmlAttr(`${existing} webp-blur-up`.trim())}"`;
+          }
+        );
+      } else {
+        attrs += ` class="webp-blur-up"`;
+      }
+    }
 
     return `<img${attrs}${selfClose}>`;
   });
 }
 
 /**
+ * Attaches a progressive blur-up loading lifecycle to an `<img>` element so it
+ * displays a soft blurred LQIP backdrop immediately and smoothly sharpens once
+ * the high-resolution WebP finishes loading and decoding.
+ */
+export function applyProgressiveBlurUp(
+  img: HTMLImageElement,
+  options: { lqipDataUri?: string; resolvedSrc?: string } = {}
+): () => void {
+  // Respect components that manage their own progressive blur-up lifecycle (e.g., EditorialArtPlate)
+  if (img.getAttribute("data-blur-up-managed") === "react") {
+    return () => {};
+  }
+
+  img.classList.add("webp-blur-up");
+
+  // Already decoded & cached: mark loaded immediately with zero blur flash
+  if (img.complete && img.naturalWidth > 0) {
+    img.setAttribute("data-blur-up", "loaded");
+    img.style.removeProperty("background-image");
+    img.style.removeProperty("background-size");
+    img.style.removeProperty("background-position");
+    return () => {};
+  }
+
+  if (img.getAttribute("data-blur-up-bound") === "true") {
+    return () => {};
+  }
+
+  let cancelled = false;
+  let rafId = 0;
+  let clearBgTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const lqip = options.lqipDataUri ?? getProgressiveLqipDataUri(options.resolvedSrc ?? img.getAttribute("src") ?? "");
+  img.setAttribute("data-blur-up", "loading");
+  img.setAttribute("data-blur-up-bound", "true");
+  img.style.backgroundImage = `url("${lqip}")`;
+  img.style.backgroundSize = "cover";
+  img.style.backgroundPosition = "center";
+
+  const reveal = () => {
+    if (cancelled) return;
+    const finish = () => {
+      if (cancelled) return;
+      img.setAttribute("data-blur-up", "loaded");
+      clearBgTimer = setTimeout(() => {
+        if (cancelled) return;
+        img.style.removeProperty("background-image");
+        img.style.removeProperty("background-size");
+        img.style.removeProperty("background-position");
+      }, 540);
+    };
+
+    if (typeof window !== "undefined" && typeof window.requestAnimationFrame === "function") {
+      rafId = window.requestAnimationFrame(finish);
+    } else {
+      finish();
+    }
+  };
+
+  const handleLoad = () => {
+    if (typeof img.decode === "function") {
+      img.decode().catch(() => undefined).finally(reveal);
+    } else {
+      reveal();
+    }
+  };
+
+  const handleError = () => {
+    // If a raster fallback is about to swap in, wait for the fallback load event
+    const hasPendingFallback =
+      Boolean(img.getAttribute("data-original-raster-src")) &&
+      img.getAttribute("data-webp-fallback-applied") !== "true";
+    if (hasPendingFallback) return;
+    reveal();
+  };
+
+  img.addEventListener("load", handleLoad);
+  img.addEventListener("error", handleError);
+
+  return () => {
+    cancelled = true;
+    if (rafId && typeof window !== "undefined" && typeof window.cancelAnimationFrame === "function") {
+      window.cancelAnimationFrame(rafId);
+    }
+    if (clearBgTimer) {
+      clearTimeout(clearBgTimer);
+    }
+    img.removeEventListener("load", handleLoad);
+    img.removeEventListener("error", handleError);
+    img.removeAttribute("data-blur-up-bound");
+  };
+}
+
+/**
  * Dynamically scans a rendered DOM subtree (such as `LectureNotesView`) and upgrades
  * high-resolution raster `<img>` and `<source>` elements to optimized `.webp` URLs,
- * applying lazy loading, async decoding, and automatic raster fallback if a `.webp`
- * asset is missing on the server.
+ * applying lazy loading, async decoding, progressive blur-up transitions, and
+ * automatic raster fallback if a `.webp` asset is missing on the server.
  */
 export function replaceRasterImagesWithWebp(
   container: HTMLElement | null,
@@ -307,7 +494,12 @@ export function replaceRasterImagesWithWebp(
     return { scanned: 0, replaced: 0, cleanup: () => {} };
   }
 
-  const { lazyLoad = true, asyncDecode = true, ...resolveOptions } = options;
+  const {
+    lazyLoad = true,
+    asyncDecode = true,
+    progressiveBlurUp = true,
+    ...resolveOptions
+  } = options;
   const cleanups: Array<() => void> = [];
   let scanned = 0;
   let replaced = 0;
@@ -337,6 +529,7 @@ export function replaceRasterImagesWithWebp(
     const rawSrcSet = img.getAttribute("srcset") ?? "";
 
     let didReplace = false;
+    let effectiveSrc = rawSrc;
     let fallbackSrc = existingOriginal ?? "";
     let fallbackSrcSet = img.getAttribute("data-original-raster-srcset") ?? "";
 
@@ -347,6 +540,7 @@ export function replaceRasterImagesWithWebp(
         img.setAttribute("data-original-raster-src", fallbackSrc);
         img.setAttribute("src", resolved.src);
         img.setAttribute("data-webp-optimized", "true");
+        effectiveSrc = resolved.src;
         didReplace = true;
       }
     }
@@ -364,6 +558,17 @@ export function replaceRasterImagesWithWebp(
 
     if (didReplace) {
       replaced++;
+    }
+
+    // Apply progressive blur-up loading to optimized WebP images (both rewritten and native .webp)
+    const isWebpImage =
+      didReplace ||
+      img.getAttribute("data-webp-optimized") === "true" ||
+      WEBP_EXTENSION_RE.test(effectiveSrc) ||
+      Boolean(existingOriginal);
+
+    if (progressiveBlurUp && isWebpImage) {
+      cleanups.push(applyProgressiveBlurUp(img, { resolvedSrc: effectiveSrc }));
     }
 
     // Wire one-time graceful fallback to original raster if the optimized WebP fails to load

@@ -1,4 +1,4 @@
-# Course Recap: Auctions II — Mechanism Design, Collusion & Ad Auctions (Week 8)
+# Course Recap: Auctions II — Mechanism Design, Collusion & Ad Auctions (Class 9)
 
 **Course:** Game Theory for Business Strategy (商業策略博弈論)  
 **Course Level:** Executive Master & MBA  
@@ -8,16 +8,16 @@
 
 ---
 
-## 1. Executive Summary & The Transition from Week 7 to Week 8
+## 1. Executive Summary & The Transition from Class 8 to Class 9
 
-| Dimension | Week 7: Auctions I (Bidding Fundamentals) | Week 8: Auctions II (Mechanism Design & Market Failures) |
+| Dimension | Class 8: Auctions I (Bidding Fundamentals) | Class 9: Auctions II (Mechanism Design & Market Failures) |
 | :--- | :--- | :--- |
 | **Perspective** | **The Bidder's Strategy:** Given fixed rules, how should I shade or reveal my valuation? | **The Designer's / Seller's Strategy:** How do I construct rules to prevent market failure and maximize revenue? |
 | **Core Market Failures** | Misjudging bid shading; naive bidding in second-price vs first-price | **The Winner's Curse** (overpaying) & **Collusion / Bid-Rigging** (cheating) |
 | **Mechanisms Explored** | 4 Canonical Single-Item Formats (FPSB, SPSB, English, Dutch) | Reserve Prices, Cartel Breakers, GSP (Search Ads), Combinatorial Spectrum (SMRA) |
 | **Core Principle** | *Bids map into allocations and payments.* | *Smart mechanism design aligns private incentives with market efficiency.* |
 
-In Week 7, we analyzed how rational bidders behave within given auction environments. Week 8 shifts to the perspective of the **Mechanism Designer** (the corporate procurement director, the government treasury selling spectrum, or the digital ad platform monetizing billions of search queries). 
+In Class 8, we analyzed how rational bidders behave within given auction environments. Class 9 shifts to the perspective of the **Mechanism Designer** (the corporate procurement director, the government treasury selling spectrum, or the digital ad platform monetizing billions of search queries). 
 
 When designing high-stakes allocation systems, standard textbook assumptions frequently break down:
 1. **Common-value uncertainty** leads naive winners to bankruptcy (**The Winner's Curse**).
@@ -32,7 +32,7 @@ Smart auction design engineers the rules of the game so that competition thrives
 
 ### The Core Problem in Common-Value Assets
 In common-value auctions (oil drilling leases, commercial real estate redevelopment, mineral exploration, corporate takeover targets, 5G spectrum), the asset has a shared underlying economic value $V^*$, but no bidder knows it with certainty. Instead, each bidder receives an imperfect, noisy private estimate:
-$$s_i = V^* + \epsilon_i$$
+$s_i = V^* + \epsilon_i$
 where $\epsilon_i$ represents idiosyncratic estimation error.
 
 ```
@@ -132,15 +132,15 @@ Sellers are not passive price-takers. A vital tool in mechanism design is the **
 Consider a single risk-neutral buyer whose private valuation $v$ is uniformly distributed on $[0, V_{\max}]$, with seller valuation $v_0 = 0$.
 - The buyer will purchase if and only if $v \ge r$.
 - The probability of sale is:
-  $$\Pr(\text{Sale}) = 1 - F(r) = 1 - \frac{r}{V_{\max}} = \frac{V_{\max} - r}{V_{\max}}$$
+  $\Pr(\text{Sale}) = 1 - F(r) = 1 - \frac{r}{V_{\max}} = \frac{V_{\max} - r}{V_{\max}}$
 - The seller's expected revenue is:
-  $$\mathbb{E}[R(r)] = r \cdot \Pr(\text{Sale}) = r \cdot \left(1 - \frac{r}{V_{\max}}\right) = r - \frac{r^2}{V_{\max}}$$
+  $\mathbb{E}[R(r)] = r \cdot \Pr(\text{Sale}) = r \cdot \left(1 - \frac{r}{V_{\max}}\right) = r - \frac{r^2}{V_{\max}}$
 - Taking the first-order condition with respect to $r$:
-  $$\frac{d\mathbb{E}[R]}{dr} = 1 - \frac{2r}{V_{\max}} = 0 \implies \mathbf{r^* = \frac{V_{\max}}{2}}$$
+  $\frac{d\mathbb{E}[R]}{dr} = 1 - \frac{2r}{V_{\max}} = 0 \implies \mathbf{r^* = \frac{V_{\max}}{2}}$
 
 ### General Myerson Optimal Reserve Formula:
 If the seller's own opportunity cost is $v_0$ and buyer valuations follow distribution $F(v)$ with density $f(v)$:
-$$r^* - \frac{1 - F(r^*)}{f(r^*)} = v_0$$
+$r^* - \frac{1 - F(r^*)}{f(r^*)} = v_0$
 
 #### Surprising Economic Insights:
 1. **The optimal reserve price is strictly higher than the seller's valuation:** Even if the seller values an item at $v_0 = 0$, setting $r^* > 0$ is optimal because the price uplift on successful sales outweighs the probability of leaving the item unsold.
@@ -154,12 +154,12 @@ In the digital economy, the largest auctions in human history do not sell single
 
 ### The Generalized Second Price (GSP) Mechanism
 In a search keyword query, there are $K$ ad positions with decreasing click-through rates (CTR):
-$$\alpha_1 > \alpha_2 > \dots > \alpha_K > 0$$
+$\alpha_1 > \alpha_2 > \dots > \alpha_K > 0$
 - Advertisers submit per-click bids: $b_1 > b_2 > b_3 > \dots$
 - **Allocation Rule:** The highest bidder receives Slot 1, the 2nd highest receives Slot 2, down to Slot $K$.
 - **Payment Rule (Generalized Second Price):** Winning advertisers do NOT pay their own bid. Instead, each winning advertiser pays the bid of the competitor ranked immediately below them:
   - For any slot $i < K$, the price per click paid by the advertiser in Slot $i$ is:
-    $$p_i = b_{i+1} \quad (\text{per click})$$
+    $p_i = b_{i+1} \quad (\text{per click})$
   - The advertiser allocated to the lowest slot $K$ pays the bid of the highest losing competitor ($b_{K+1}$), or the platform's reserve price ($r$) if no lower bidder exists.
   - In real-world ad auctions (e.g. Google Ads), bids are multiplied by Quality Score ($q_i$), and the actual cost-per-click charged is $p_i = \frac{b_{i+1} \cdot q_{i+1}}{q_i} + 0.01$.
 
@@ -192,8 +192,8 @@ Case 2: Firm A Strategically Shades Below Firm B (b_A = $7)
 
 ### Locally Envy-Free (Symmetric) Nash Equilibrium in GSP
 Because truthful bidding fails, search ad markets settle into a **Locally Envy-Free Equilibrium**, where no advertiser wishes to swap positions and payments with the advertiser ranked directly above or below them:
-$$\alpha_i (v_i - p_i) \ge \alpha_{i-1} (v_i - p_{i-1})$$
-$$\alpha_i (v_i - p_i) \ge \alpha_{i+1} (v_i - p_{i+1})$$
+$\alpha_i (v_i - p_i) \ge \alpha_{i-1} (v_i - p_{i-1})$
+$\alpha_i (v_i - p_i) \ge \alpha_{i+1} (v_i - p_{i+1})$
 
 ---
 
@@ -236,17 +236,17 @@ Before designing or participating in any corporate allocation mechanism, execute
 
 ---
 
-## 8. Five Core Mathematical Takeaways for Week 8
+## 8. Five Core Mathematical Takeaways for Class 9
 
 1. **Common-Value Rationality:**  
-   $$\text{Optimal Bid } b^*(s_i) = \mathbb{E}[V \mid s_i = \max_{j} s_j] < s_i$$
+   $\text{Optimal Bid } b^*(s_i) = \mathbb{E}[V \mid s_i = \max_{j} s_j] < s_i$
 2. **Cartel Breakdown in Sealed Auctions:**  
    In sealed-bid first-price auctions, the defection gain $\Delta \Pi = V - b_{\text{cartel}} > 0$ is realized immediately with zero real-time retaliation, making bidding rings unstable.
 3. **Optimal Reserve Price (Uniform IPV):**  
-   $$r^* = \frac{V_{\max} + v_0}{2}$$
+   $r^* = \frac{V_{\max} + v_0}{2}$
 4. **GSP Position Payoff:**  
-   $$\Pi_i = \alpha_i (v_i - b_{i+1})$$
+   $\Pi_i = \alpha_i (v_i - b_{i+1})$
    (Truthful bidding is strictly dominated when position click differentials create price-volume arbitrage).
 5. **Milgrom-Weber Linkage Theorem:**  
-   $$\mathbb{E}[\text{Revenue}_{\text{English}}] \ge \mathbb{E}[\text{Revenue}_{\text{Second-Price}}] \ge \mathbb{E}[\text{Revenue}_{\text{First-Price}}]$$
+   $\mathbb{E}[\text{Revenue}_{\text{English}}] \ge \mathbb{E}[\text{Revenue}_{\text{Second-Price}}] \ge \mathbb{E}[\text{Revenue}_{\text{First-Price}}]$
    under common values with affiliated signals.

@@ -23,13 +23,22 @@ import { GLOSSARY_LEXICON } from "../data/expositionData";
 import { CURATED_WEEK_DECKS } from "../data/curatedDecks";
 import { UnifiedSlideWebView } from "./UnifiedSlideWebView";
 import {
+  applyProgressiveBlurUp,
+  getProgressiveLqipDataUri,
   observeAndOptimizeRasterImages,
   replaceRasterImagesWithWebp,
   resolveOptimizedWebpUrl,
 } from "../utils/webpImageOptimizer";
+import { EditorialArtPlate, getEditorialArtForWeek } from "../data/editorialArtwork";
 import { formatClassLabel } from "../utils/classLabeling";
+import { useGlossaryDictionary } from "../contexts/GlossaryDictionaryContext";
 
-export { replaceRasterImagesWithWebp, resolveOptimizedWebpUrl };
+export {
+  applyProgressiveBlurUp,
+  getProgressiveLqipDataUri,
+  replaceRasterImagesWithWebp,
+  resolveOptimizedWebpUrl,
+};
 
 interface LectureNotesViewProps {
   selectedWeek: {
@@ -57,6 +66,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
   onNavigateToWeek,
   onPresentWeek,
 }) => {
+  const glossary = useGlossaryDictionary();
   const [learningMode, setLearningMode] = useState<"beginner" | "formal" | "compare" | "cases" | "fullRecap">("beginner");
   const [showJargonBuster, setShowJargonBuster] = useState(false);
   const [glossaryQuery, setGlossaryQuery] = useState("");
@@ -86,15 +96,24 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
 
   // Dynamically upgrade any high-resolution raster images inside LectureNotesView
   // (curated slides, Markdown recaps, and editorial sections) to optimized WebP versions
-  // with lazy loading, async decoding, and automatic raster fallback.
+  // with progressive blur-up loading, lazy loading, async decoding, and raster fallback.
   useEffect(() => {
-    return observeAndOptimizeRasterImages(notesContainerRef.current);
+    return observeAndOptimizeRasterImages(notesContainerRef.current, {
+      progressiveBlurUp: true,
+    });
   }, [selectedWeek.id, learningMode]);
 
+  const classEditorialArt = getEditorialArtForWeek(selectedWeek.id);
   const curatedDeck = CURATED_WEEK_DECKS[selectedWeek.id];
   if (curatedDeck) {
     return (
       <div ref={notesContainerRef} className="lecture-notes-printable">
+        <EditorialArtPlate
+          art={classEditorialArt}
+          className="h-28 sm:h-36 mb-6"
+          showPlateCaption
+          caption={`${formatClassLabel(selectedWeek.id)} · ${classEditorialArt.plateLabel}`}
+        />
         <UnifiedSlideWebView
           deck={curatedDeck}
           onPresentAt={
@@ -235,7 +254,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 {GLOSSARY_LEXICON.length} core concepts across Classes 1–12 · Filter by keyword or jump directly to any week.
               </p>
             </div>
-            <div className="print-hide flex items-center gap-2">
+            <div className="print-hide flex items-center gap-2 flex-wrap">
               <label htmlFor="glossary-filter" className="sr-only">
                 Filter glossary terms
               </label>
@@ -247,6 +266,15 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 placeholder="Filter terms (e.g. Nash, VCG, δ)..."
                 className="px-3 py-1.5 text-xs rounded-lg border border-stone-300/90 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-stone-400 w-52"
               />
+              {glossary && (
+                <button
+                  type="button"
+                  onClick={() => glossary.openDictionary(glossaryQuery)}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50/75 dark:bg-blue-950/40 text-blue-900 dark:text-blue-200 hover:bg-blue-100/75 dark:hover:bg-blue-900/50 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  Open Full Dictionary →
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setShowJargonBuster(false)}
@@ -295,6 +323,17 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 {entry.formulaLatex && (
                   <div className="py-1.5 px-2.5 rounded-md bg-[#F7F5F0]/85 dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 overflow-x-auto text-slate-900 dark:text-slate-100">
                     <MathTex math={entry.formulaLatex} />
+                  </div>
+                )}
+                {glossary && (
+                  <div className="print-hide pt-1">
+                    <button
+                      type="button"
+                      onClick={() => glossary.openTermOverlay(entry.id)}
+                      className="text-[11px] font-semibold text-blue-800 dark:text-blue-400 hover:underline whitespace-nowrap cursor-pointer"
+                    >
+                      Derivation &amp; Business Context →
+                    </button>
                   </div>
                 )}
               </div>
@@ -3342,7 +3381,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                 <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-stone-200/90 dark:border-slate-800 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <label htmlFor="w5-capacity-k" className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                      Adjust Dedicated Capacity Investment Cost (K):
+                      Dedicated Capacity Investment Cost (K):
                     </label>
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-sm font-bold text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 px-2.5 py-0.5 rounded border border-blue-200 dark:border-blue-900/60 tabular-nums">
@@ -3351,7 +3390,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setCapacityK(1)}
-                        className="text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 px-2.5 py-1 bg-[#F7F5F0] dark:bg-slate-800 rounded border border-stone-200/90 dark:border-slate-800"
+                        className="print-hide text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 px-2.5 py-1 bg-[#F7F5F0] dark:bg-slate-800 rounded border border-stone-200/90 dark:border-slate-800"
                       >
                         Reset (K = 1.0)
                       </button>
@@ -3367,7 +3406,7 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
                     value={capacityK}
                     aria-label="Dedicated Capacity Investment Cost K"
                     onChange={(e) => setCapacityK(parseFloat(e.target.value))}
-                    className="w-full accent-blue-700"
+                    className="print-hide w-full accent-blue-700"
                   />
 
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-xs font-mono text-center tabular-nums">
