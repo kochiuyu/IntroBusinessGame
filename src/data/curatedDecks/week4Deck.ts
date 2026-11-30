@@ -732,6 +732,12 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "mixed-br-square",
+          compact: true,
+          caption: "Best-response step functions intersect uniquely at (p*, q*) = (0.25, 0.60) with no pure-strategy corner crossing.",
+        },
+        {
           kind: "block",
           title: "Interpret Carefully",
           tone: "alert",

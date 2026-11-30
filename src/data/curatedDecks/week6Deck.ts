@@ -288,6 +288,12 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "finite-unraveling",
+          compact: true,
+          caption: "Backward induction propagates defection from known final period T all the way back to Period 1.",
+        },
+        {
           kind: "block",
           title: "Backward-Induction Result",
           tone: "alert",

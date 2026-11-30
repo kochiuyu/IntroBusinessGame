@@ -514,6 +514,12 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "pd-pareto-space",
+          compact: true,
+          caption: "Payoff space: mutual price cutting (4, 4) is Nash-stable yet lies strictly inside the Pareto frontier.",
+        },
+        {
           kind: "callout-line",
           text: "Individually rational choices need not produce the best collective outcome.",
           size: "xl",

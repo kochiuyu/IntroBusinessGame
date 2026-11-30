@@ -398,6 +398,12 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "asymmetric-info-timeline",
+          compact: true,
+          caption: "Contract signing divides pre-deal hidden type (Adverse Selection) from post-deal hidden action (Moral Hazard).",
+        },
+        {
           kind: "callout-line",
           text: "First diagnose the timing: hidden type before the contract or hidden action afterward?",
           size: "lg",

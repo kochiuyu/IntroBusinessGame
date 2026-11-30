@@ -272,6 +272,13 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "zopa-diagram",
+          sellerLabel: "Seller's\nminimum",
+          buyerLabel: "Buyer's\nmaximum",
+          zopaLabel: "Surplus X (ZOPA)",
+          caption: "Bargaining exists whenever cooperation creates positive surplus between both parties' walk-away points.",
+        },
+        {
           kind: "callout-line",
           text: "Cooperation creates the pie X; bargaining determines how X is divided.",
           size: "lg",
@@ -560,6 +567,12 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
           mathPosition: "after",
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "rubinstein-shrinking-pie",
+          compact: true,
+          caption: "Because delay shrinks the pie by δ each round, both sides agree immediately in Round 1.",
+        },
+        {
           kind: "list",
           revealAtStep: 1,
           items: [
@@ -670,6 +683,12 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
               ],
             },
           ],
+        },
+        {
+          kind: "tikz-diagram",
+          diagramId: "expanding-pie-frontier",
+          compact: true,
+          caption: "Trading asymmetrically valued terms shifts the feasible frontier outward beyond the fixed-pie diagonal.",
         },
         {
           kind: "table",

@@ -236,6 +236,12 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "three-phase-architecture",
+          compact: true,
+          caption: "Course progression from mapping fixed rules (C2–C4) to shaping behaviour (C5–C7) to designing market rules (C8–C11).",
+        },
+        {
           kind: "callout-line",
           text: "First map incentives as given; next reshape rival expectations; finally design the rules of the market.",
           size: "lg",

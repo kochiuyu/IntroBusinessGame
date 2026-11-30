@@ -3546,28 +3546,633 @@ function buildFiveGateTreeScene(): TikzSceneSpec {
   };
 }
 
+/** 12. Class 2 (w1-f10): Prisoner's Dilemma Payoff Space & Pareto Frontier */
+function buildPdParetoSpaceScene(): TikzSceneSpec {
+  // Exact Class 2 payoffs from w1-f09: (4,4) Cut-Cut NE, (8,8) Maintain-Maintain, (2,12), (12,2)
+  // sx(u) = 64 + u * 26  => 0:64, 2:116, 4:168, 8:272, 12:376, 14:428
+  // sy(u) = 240 - u * 14 => 0:240, 2:212, 4:184, 8:128, 12:72, 14:44
+  return {
+    id: "pd-pareto-space",
+    width: 480,
+    height: 288,
+    ariaLabel:
+      "Prisoner's Dilemma payoff space plotting mutual price cutting at (4,4) strictly inside the Pareto frontier formed by (2,12), (8,8), and (12,2)",
+    primitives: [
+      // Stage 0: Feasible convex hull polygon
+      {
+        type: "polygon",
+        points: "116,72 272,128 376,212 168,184",
+        fill: "tint",
+        stroke: "border",
+        strokeWidth: 1.1,
+        opacity: 0.72,
+        stage: 0,
+      },
+      // Stage 1: Pareto-improvement wedge northeast of (4,4) inside feasible hull
+      {
+        type: "polygon",
+        points: "168,184 168,90.7 272,128 326.8,184",
+        fill: "emeraldSoft",
+        opacity: 0.36,
+        stage: 1,
+      },
+
+      // Stage 0: Axes
+      {
+        type: "line",
+        x1: 64,
+        y1: 240,
+        x2: 438,
+        y2: 240,
+        stroke: "axis",
+        strokeWidth: 1.8,
+        arrowEnd: "axis",
+        stage: 0,
+      },
+      {
+        type: "line",
+        x1: 64,
+        y1: 240,
+        x2: 64,
+        y2: 32,
+        stroke: "axis",
+        strokeWidth: 1.8,
+        arrowEnd: "axis",
+        stage: 0,
+      },
+      {
+        type: "text",
+        x: 252,
+        y: 274,
+        text: "Your Payoff u₁",
+        tone: "blue",
+        size: 11,
+        weight: "semibold",
+        anchor: "middle",
+        stage: 0,
+      },
+      {
+        type: "text",
+        x: 64,
+        y: 22,
+        text: "Rival Payoff u₂",
+        tone: "rose",
+        size: 10.5,
+        weight: "semibold",
+        anchor: "middle",
+        stage: 0,
+      },
+      // Axis ticks
+      { type: "text", x: 168, y: 256, text: "4", tone: "muted", size: 10, family: "mono", anchor: "middle", stage: 0 },
+      { type: "text", x: 272, y: 256, text: "8", tone: "muted", size: 10, family: "mono", anchor: "middle", stage: 0 },
+      { type: "text", x: 376, y: 256, text: "12", tone: "muted", size: 10, family: "mono", anchor: "middle", stage: 0 },
+      { type: "text", x: 54, y: 188, text: "4", tone: "muted", size: 10, family: "mono", anchor: "end", stage: 0 },
+      { type: "text", x: 54, y: 132, text: "8", tone: "muted", size: 10, family: "mono", anchor: "end", stage: 0 },
+      { type: "text", x: 54, y: 76, text: "12", tone: "muted", size: 10, family: "mono", anchor: "end", stage: 0 },
+
+      // Asymmetric corner outcomes
+      { type: "circle", cx: 116, cy: 72, r: 4.5, fill: "muted", stage: 0 },
+      { type: "text", x: 126, y: 66, text: "(2, 12)", tone: "muted", size: 10, family: "mono", weight: "semibold", anchor: "start", stage: 0 },
+      { type: "circle", cx: 376, cy: 212, r: 4.5, fill: "muted", stage: 0 },
+      { type: "text", x: 386, y: 216, text: "(12, 2)", tone: "muted", size: 10, family: "mono", weight: "semibold", anchor: "start", stage: 0 },
+
+      // Nash Equilibrium (4,4)
+      { type: "circle", cx: 168, cy: 184, r: 8, fill: "roseSoft", stroke: "rose", strokeWidth: 1.6, stage: 0 },
+      { type: "circle", cx: 168, cy: 184, r: 4, fill: "rose", stage: 0 },
+      { type: "text", x: 168, y: 207, text: "Nash Eq (4, 4)", tone: "rose", size: 10.5, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 168, y: 221, text: "(Cut, Cut)", tone: "muted", size: 9.5, anchor: "middle", stage: 0 },
+
+      // Stage 1: Pareto Frontier + Mutual Maintain (8,8) + Pareto Gain Arrow
+      {
+        type: "path",
+        d: "M 116 72 L 272 128 L 376 212",
+        fill: "none",
+        stroke: "emerald",
+        strokeWidth: 2.6,
+        stage: 1,
+      },
+      {
+        type: "line",
+        x1: 175,
+        y1: 178,
+        x2: 263,
+        y2: 133,
+        stroke: "emerald",
+        strokeWidth: 1.8,
+        dash: "4 3",
+        arrowEnd: "emerald",
+        stage: 1,
+      },
+      { type: "circle", cx: 272, cy: 128, r: 8, fill: "emeraldSoft", stroke: "emerald", strokeWidth: 1.6, stage: 1 },
+      { type: "circle", cx: 272, cy: 128, r: 4, fill: "emerald", stage: 1 },
+      { type: "text", x: 286, y: 112, text: "Mutual Maintain (8, 8)", tone: "emerald", size: 11, weight: "bold", anchor: "start", stage: 1 },
+      { type: "text", x: 286, y: 128, text: "Both earn +4 more", tone: "axis", size: 9.5, anchor: "start", stage: 1 },
+      { type: "text", x: 356, y: 164, text: "Pareto Frontier", tone: "emerald", size: 10.5, weight: "semibold", anchor: "start", stage: 1 },
+    ],
+  };
+}
+
+/** 13. Class 5 (w4-f13): Mixed-Strategy Best-Response Correspondence Square */
+function buildMixedBrSquareScene(): TikzSceneSpec {
+  // Exact Class 5 equilibrium from w4-f11 / w4-f12: p* = 0.25, q* = 0.60
+  // sx(p) = 76 + p * 252  => 0:76, 0.25:139, 1:328
+  // sy(q) = 244 - q * 188 => 0:244, 0.60:131.2, 1:56
+  return {
+    id: "mixed-br-square",
+    width: 460,
+    height: 298,
+    ariaLabel:
+      "Best-response correspondence step functions for the chain and rival crossing uniquely at p star equals 0.25 and q star equals 0.60 inside the unit mixing square",
+    primitives: [
+      // Unit square boundary
+      {
+        type: "rect",
+        x: 76,
+        y: 56,
+        w: 252,
+        h: 188,
+        fill: "tint",
+        stroke: "border",
+        strokeWidth: 1.2,
+        opacity: 0.45,
+        stage: 0,
+      },
+      // Axes
+      { type: "line", x1: 76, y1: 244, x2: 352, y2: 244, stroke: "axis", strokeWidth: 1.7, arrowEnd: "axis", stage: 0 },
+      { type: "line", x1: 76, y1: 244, x2: 76, y2: 34, stroke: "axis", strokeWidth: 1.7, arrowEnd: "axis", stage: 0 },
+      { type: "text", x: 202, y: 284, text: "Chain Mix p = Pr(Promote Mon)", tone: "blue", size: 10.5, weight: "semibold", anchor: "middle", stage: 0 },
+      { type: "text", x: 76, y: 24, text: "Rival Mix q", tone: "rose", size: 10.5, weight: "semibold", anchor: "middle", stage: 0 },
+      // Ticks
+      { type: "text", x: 76, y: 262, text: "0", tone: "muted", size: 10, family: "mono", anchor: "middle", stage: 0 },
+      { type: "text", x: 328, y: 262, text: "1", tone: "muted", size: 10, family: "mono", anchor: "middle", stage: 0 },
+      { type: "text", x: 66, y: 248, text: "0", tone: "muted", size: 10, family: "mono", anchor: "end", stage: 0 },
+      { type: "text", x: 66, y: 60, text: "1", tone: "muted", size: 10, family: "mono", anchor: "end", stage: 0 },
+
+      // Stage 0: Chain's Best-Response step function BR_Chain(q) (blue)
+      // q < 0.6 => p = 1; q = 0.6 => p in [0,1]; q > 0.6 => p = 0
+      {
+        type: "path",
+        d: "M 328 244 L 328 131.2 L 76 131.2 L 76 56",
+        fill: "none",
+        stroke: "blue",
+        strokeWidth: 2.8,
+        stage: 0,
+      },
+      {
+        type: "text",
+        x: 342,
+        y: 135,
+        text: "BR_{Chain}(q)",
+        tone: "blue",
+        size: 11,
+        weight: "bold",
+        family: "serif",
+        italic: true,
+        anchor: "start",
+        stage: 0,
+      },
+
+      // Stage 0: Rival's Best-Response step function BR_Rival(p) (rose dashed)
+      // p < 0.25 => q = 0; p = 0.25 => q in [0,1]; p > 0.25 => q = 1
+      {
+        type: "path",
+        d: "M 76 244 L 139 244 L 139 56 L 328 56",
+        fill: "none",
+        stroke: "rose",
+        strokeWidth: 2.6,
+        dash: "7 3",
+        stage: 0,
+      },
+      {
+        type: "text",
+        x: 146,
+        y: 44,
+        text: "BR_{Rival}(p)",
+        tone: "rose",
+        size: 11,
+        weight: "bold",
+        family: "serif",
+        italic: true,
+        anchor: "start",
+        stage: 0,
+      },
+
+      // Stage 1: Unique Mixed-Strategy Nash Equilibrium (p* = 0.25, q* = 0.60)
+      { type: "circle", cx: 139, cy: 131.2, r: 8.5, fill: "emeraldSoft", stroke: "emerald", strokeWidth: 1.8, stage: 1 },
+      { type: "circle", cx: 139, cy: 131.2, r: 4, fill: "emerald", stage: 1 },
+      { type: "text", x: 139, y: 262, text: "0.25", tone: "emerald", size: 10, family: "mono", weight: "bold", anchor: "middle", stage: 1 },
+      { type: "text", x: 66, y: 135, text: "0.60", tone: "emerald", size: 10, family: "mono", weight: "bold", anchor: "end", stage: 1 },
+      { type: "line", x1: 146, y1: 138, x2: 184, y2: 170, stroke: "emerald", strokeWidth: 1.4, stage: 1 },
+      { type: "text", x: 234, y: 182, text: "Mixed NE (p*, q*)", tone: "emerald", size: 11, weight: "bold", anchor: "middle", stage: 1 },
+      { type: "text", x: 234, y: 198, text: "p* = 0.25, q* = 0.60", tone: "axis", size: 10, family: "mono", anchor: "middle", stage: 1 },
+      { type: "text", x: 234, y: 214, text: "No corner crossing", tone: "muted", size: 9.5, italic: true, anchor: "middle", stage: 1 },
+    ],
+  };
+}
+
+/** 14. Class 7 (w6-f06): Finite-Horizon Backward Unraveling Timeline */
+function buildFiniteUnravelingScene(): TikzSceneSpec {
+  return {
+    id: "finite-unraveling",
+    width: 600,
+    height: 198,
+    ariaLabel:
+      "Finite-horizon timeline showing defection starting in the known final period T and unraveling backward step by step to period 1",
+    primitives: [
+      // Stage 1 header above backward arcs
+      {
+        type: "text",
+        x: 300,
+        y: 18,
+        text: "Backward Induction: Defection Unravels Step by Step",
+        tone: "rose",
+        size: 11,
+        weight: "bold",
+        anchor: "middle",
+        stage: 1,
+      },
+
+      // Stage 1: Backward-induction curved arrows (right -> left)
+      { type: "path", d: "M 516 58 Q 452 28 388 58", fill: "none", stroke: "rose", strokeWidth: 1.9, arrowEnd: "rose", stage: 1 },
+      { type: "path", d: "M 376 58 Q 312 28 248 58", fill: "none", stroke: "rose", strokeWidth: 1.9, arrowEnd: "rose", stage: 1 },
+      { type: "path", d: "M 234 58 Q 154 26 78 58", fill: "none", stroke: "rose", strokeWidth: 1.9, dash: "5 3", arrowEnd: "rose", stage: 1 },
+
+      // Period 1 card (Stage 0 neutral outline, Stage 1 filled rose result)
+      { type: "rect", x: 18, y: 64, w: 112, h: 66, rx: 8, fill: "tint", stroke: "border", strokeWidth: 1.4, stage: 0 },
+      { type: "rect", x: 18, y: 64, w: 112, h: 66, rx: 8, fill: "roseSoft", stroke: "rose", strokeWidth: 1.5, opacity: 0.45, stage: 1 },
+      { type: "text", x: 74, y: 84, text: "Period 1", tone: "ink", size: 11.5, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 74, y: 102, text: "Both Discount", tone: "rose", size: 10, weight: "semibold", anchor: "middle", stage: 1 },
+      { type: "text", x: 74, y: 118, text: "No trust left", tone: "muted", size: 9, anchor: "middle", stage: 1 },
+
+      // Ellipsis dots between Period 1 and Period T-2
+      { type: "text", x: 158, y: 100, text: "· · ·", tone: "muted", size: 13, weight: "bold", anchor: "middle", stage: 0 },
+
+      // Period T-2 card
+      { type: "rect", x: 186, y: 64, w: 112, h: 66, rx: 8, fill: "tint", stroke: "border", strokeWidth: 1.4, stage: 0 },
+      { type: "rect", x: 186, y: 64, w: 112, h: 66, rx: 8, fill: "roseSoft", stroke: "rose", strokeWidth: 1.5, opacity: 0.55, stage: 1 },
+      { type: "text", x: 242, y: 84, text: "Period T − 2", tone: "ink", size: 11.5, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 242, y: 102, text: "Both Discount", tone: "rose", size: 10, weight: "semibold", anchor: "middle", stage: 1 },
+      { type: "text", x: 242, y: 118, text: "T−1 already lost", tone: "muted", size: 9, anchor: "middle", stage: 1 },
+
+      // Period T-1 card
+      { type: "rect", x: 326, y: 64, w: 112, h: 66, rx: 8, fill: "tint", stroke: "border", strokeWidth: 1.4, stage: 0 },
+      { type: "rect", x: 326, y: 64, w: 112, h: 66, rx: 8, fill: "roseSoft", stroke: "rose", strokeWidth: 1.6, opacity: 0.7, stage: 1 },
+      { type: "text", x: 382, y: 84, text: "Period T − 1", tone: "ink", size: 11.5, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 382, y: 102, text: "Both Discount", tone: "rose", size: 10, weight: "semibold", anchor: "middle", stage: 1 },
+      { type: "text", x: 382, y: 118, text: "T is already lost", tone: "muted", size: 9, anchor: "middle", stage: 1 },
+
+      // Period T (Final) card — Stage 0 immediate anchor!
+      { type: "rect", x: 466, y: 64, w: 116, h: 66, rx: 8, fill: "roseSoft", stroke: "rose", strokeWidth: 2, stage: 0 },
+      { type: "text", x: 524, y: 84, text: "Period T (Final)", tone: "rose", size: 11, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 524, y: 102, text: "Both Discount", tone: "rose", size: 10, weight: "semibold", anchor: "middle", stage: 0 },
+      { type: "text", x: 524, y: 118, text: "No future punish", tone: "axis", size: 9, anchor: "middle", stage: 0 },
+
+      // Stage 2: Synthesis Banner
+      { type: "rect", x: 32, y: 152, w: 536, h: 30, rx: 6, fill: "tint", stroke: "rose", strokeWidth: 1.4, stage: 2 },
+      {
+        type: "text",
+        x: 300,
+        y: 171,
+        text: "Known Final Period T ⇒ One-Shot (Discount, Discount) Repeats Every Period",
+        tone: "ink",
+        size: 10.5,
+        weight: "semibold",
+        anchor: "middle",
+        stage: 2,
+      },
+    ],
+  };
+}
+
+/** 15. Class 8 (w7-f17): Winner's Curse Common-Value Estimate Distribution */
+function buildWinnersCurseScene(): TikzSceneSpec {
+  // Gaussian bell curve centered at xV = 236, sigma = 64, baseline y = 166, height = 92
+  const xV = 236;
+  const sigma = 64;
+  const baseY = 166;
+  const gaussY = (x: number) =>
+    baseY - 92 * Math.exp(-0.5 * Math.pow((x - xV) / sigma, 2));
+
+  const bellPath = sampleCurvePath(72, 400, 48, (x) => [x, gaussY(x)]);
+  const fullFillPath = `${bellPath} L 400 ${baseY} L 72 ${baseY} Z`;
+  const tailCurve = sampleCurvePath(322, 400, 20, (x) => [x, gaussY(x)]);
+  const tailFillPath = `${tailCurve} L 400 ${baseY} L 322 ${baseY} Z`;
+
+  return {
+    id: "winners-curse",
+    width: 560,
+    height: 226,
+    ariaLabel:
+      "Bell curve of noisy private estimates around the true common value V showing why the highest winning estimate s max systematically overshoots V",
+    primitives: [
+      // Stage 0: Full bell-curve soft fill
+      { type: "path", d: fullFillPath, fill: "blueSoft", opacity: 0.34, stage: 0 },
+      // Stage 1: Rose upper-tail shading
+      { type: "path", d: tailFillPath, fill: "roseSoft", opacity: 0.62, stage: 1 },
+
+      // Stage 0: Baseline axis + Gaussian curve
+      { type: "line", x1: 42, y1: baseY, x2: 432, y2: baseY, stroke: "axis", strokeWidth: 1.7, arrowEnd: "axis", stage: 0 },
+      { type: "path", d: bellPath, fill: "none", stroke: "blue", strokeWidth: 2.3, stage: 0 },
+
+      // Vertical dashed guide at True Value V
+      { type: "line", x1: xV, y1: 42, x2: xV, y2: baseY, stroke: "blue", strokeWidth: 1.6, dash: "4 3", stage: 0 },
+      { type: "text", x: xV, y: 30, text: "True Value V", tone: "blue", size: 11, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: xV, y: 184, text: "V", tone: "blue", size: 11, weight: "bold", family: "serif", italic: true, anchor: "middle", stage: 0 },
+      { type: "text", x: 236, y: 210, text: "Bidders' Noisy Private Estimates s_i", tone: "axis", size: 10.5, weight: "medium", anchor: "middle", stage: 0 },
+
+      // Sample losing bidder estimates scattered symmetrically around V
+      { type: "circle", cx: 148, cy: baseY, r: 3.8, fill: "muted", stage: 0 },
+      { type: "circle", cx: 194, cy: baseY, r: 3.8, fill: "muted", stage: 0 },
+      { type: "circle", cx: 228, cy: baseY, r: 3.8, fill: "muted", stage: 0 },
+      { type: "circle", cx: 278, cy: baseY, r: 3.8, fill: "muted", stage: 0 },
+      { type: "text", x: 158, y: 184, text: "Lower signals", tone: "muted", size: 9.5, anchor: "middle", stage: 0 },
+
+      // Stage 1: Winning highest estimate s_max + Overpayment Gap + Right Callout Card
+      { type: "line", x1: 348, y1: 54, x2: 348, y2: baseY, stroke: "rose", strokeWidth: 1.6, dash: "4 3", stage: 1 },
+      { type: "circle", cx: 348, cy: baseY, r: 7, fill: "roseSoft", stroke: "rose", strokeWidth: 1.6, stage: 1 },
+      { type: "circle", cx: 348, cy: baseY, r: 3.8, fill: "rose", stage: 1 },
+      { type: "text", x: 348, y: 184, text: "s_{max}", tone: "rose", size: 11, weight: "bold", family: "serif", italic: true, anchor: "middle", stage: 1 },
+
+      // Double-headed gap arrow between V and s_max
+      { type: "line", x1: 244, y1: 58, x2: 340, y2: 58, stroke: "rose", strokeWidth: 1.6, arrowStart: "rose", arrowEnd: "rose", stage: 1 },
+      { type: "text", x: 356, y: 46, text: "Overpayment Gap", tone: "rose", size: 10.5, weight: "bold", anchor: "start", stage: 1 },
+
+      // Right-hand structured takeaway card (clear of bell curve!)
+      { type: "rect", x: 410, y: 68, w: 138, h: 86, rx: 8, fill: "tint", stroke: "rose", strokeWidth: 1.4, stage: 1 },
+      { type: "text", x: 479, y: 88, text: "Winner's Curse", tone: "rose", size: 10.5, weight: "bold", anchor: "middle", stage: 1 },
+      { type: "text", x: 479, y: 106, text: "Win ⇒ highest s_i", tone: "axis", size: 9.5, anchor: "middle", stage: 1 },
+      { type: "text", x: 479, y: 122, text: "E[V | win] < s_{max}", tone: "ink", size: 9.5, weight: "semibold", family: "serif", italic: true, anchor: "middle", stage: 1 },
+      { type: "text", x: 479, y: 140, text: "← Shade bid down", tone: "emerald", size: 9.5, weight: "bold", anchor: "middle", stage: 1 },
+    ],
+  };
+}
+
+/** 16. Class 10 (w9-f12): Rubinstein Shrinking-Pie Alternating Offers */
+function buildRubinsteinShrinkingPieScene(): TikzSceneSpec {
+  // Matches exact δ = 0.9 example from w9-f11 / w9-f12:
+  // Round 1 bar width = 330 (x: 136..466); P1 share = 52.6% (174px), P2 share = 47.4% (156px)
+  // Round 2 bar width = 297 (0.9 * 330), lost delay slice = 33px
+  // Round 3 bar width = 267 (0.81 * 330), lost delay slice = 63px
+  return {
+    id: "rubinstein-shrinking-pie",
+    width: 580,
+    height: 220,
+    ariaLabel:
+      "Shrinking-pie alternating-offers timeline showing total surplus shrinking from 1 to delta to delta squared across rounds and converging to immediate Round 1 Rubinstein shares",
+    primitives: [
+      // Title
+      {
+        type: "text",
+        x: 290,
+        y: 22,
+        text: "Shrinking Surplus Under Delay (δ = 0.9 Example)",
+        tone: "ink",
+        size: 11.5,
+        weight: "bold",
+        anchor: "middle",
+        stage: 0,
+      },
+
+      // Row 1: Round 1 (Pie = 1.00)
+      { type: "text", x: 16, y: 60, text: "Round 1 · P1", tone: "blue", size: 10.5, weight: "bold", anchor: "start", stage: 0 },
+      { type: "rect", x: 136, y: 40, w: 330, h: 30, rx: 6, fill: "tint", stroke: "border", strokeWidth: 1.3, stage: 0 },
+      // Stage 1: Stationary split inside Round 1
+      { type: "rect", x: 136, y: 40, w: 174, h: 30, rx: 6, fill: "blueSoft", stroke: "blue", strokeWidth: 1.6, stage: 1 },
+      { type: "rect", x: 310, y: 40, w: 156, h: 30, rx: 6, fill: "roseSoft", stroke: "rose", strokeWidth: 1.6, stage: 1 },
+      { type: "text", x: 223, y: 59, text: "x₁ = 1/(1+δ) · 52.6%", tone: "blue", size: 10, weight: "bold", anchor: "middle", stage: 1 },
+      { type: "text", x: 388, y: 59, text: "x₂ = δ/(1+δ) · 47.4%", tone: "rose", size: 10, weight: "bold", anchor: "middle", stage: 1 },
+      { type: "text", x: 478, y: 59, text: "Pie = 1.00", tone: "emerald", size: 10, weight: "bold", family: "mono", anchor: "start", stage: 0 },
+
+      // Row 2: Round 2 (Pie = δ = 0.90)
+      { type: "text", x: 16, y: 104, text: "Round 2 · P2", tone: "rose", size: 10.5, weight: "semibold", anchor: "start", stage: 0 },
+      { type: "rect", x: 136, y: 84, w: 297, h: 28, rx: 6, fill: "tint", stroke: "axis", strokeWidth: 1.3, stage: 0 },
+      { type: "rect", x: 433, y: 84, w: 33, h: 28, rx: 4, fill: "roseSoft", stroke: "rose", strokeWidth: 1.1, dash: "3 2", opacity: 0.65, stage: 0 },
+      { type: "text", x: 284, y: 102, text: "Remaining surplus if Round 1 rejected", tone: "axis", size: 9.5, anchor: "middle", stage: 0 },
+      { type: "text", x: 478, y: 102, text: "Pie = δ (0.90)", tone: "axis", size: 9.5, family: "mono", anchor: "start", stage: 0 },
+
+      // Row 3: Round 3 (Pie = δ² = 0.81)
+      { type: "text", x: 16, y: 146, text: "Round 3 · P1", tone: "blue", size: 10.5, weight: "semibold", anchor: "start", stage: 0 },
+      { type: "rect", x: 136, y: 126, w: 267, h: 28, rx: 6, fill: "tint", stroke: "muted", strokeWidth: 1.2, stage: 0 },
+      { type: "rect", x: 403, y: 126, w: 63, h: 28, rx: 4, fill: "roseSoft", stroke: "rose", strokeWidth: 1.1, dash: "3 2", opacity: 0.72, stage: 0 },
+      { type: "text", x: 269, y: 144, text: "Delay erodes total value (1 − δ² lost)", tone: "muted", size: 9.5, anchor: "middle", stage: 0 },
+      { type: "text", x: 434, y: 144, text: "Lost", tone: "rose", size: 9.5, weight: "semibold", anchor: "middle", stage: 0 },
+      { type: "text", x: 478, y: 144, text: "Pie = δ² (0.81)", tone: "muted", size: 9.5, family: "mono", anchor: "start", stage: 0 },
+
+      // Stage 1: Bottom synthesis bar
+      { type: "rect", x: 28, y: 174, w: 524, h: 30, rx: 6, fill: "emeraldSoft", stroke: "emerald", strokeWidth: 1.4, opacity: 0.55, stage: 1 },
+      {
+        type: "text",
+        x: 290,
+        y: 193,
+        text: "Immediate Round-1 Agreement · Higher Patience δ Increases Share",
+        tone: "emerald",
+        size: 10.5,
+        weight: "bold",
+        anchor: "middle",
+        stage: 1,
+      },
+    ],
+  };
+}
+
+/** 17. Class 10 (w9-f14): Fixed Pie vs. Expanding the Pie Frontier */
+function buildExpandingPieFrontierScene(): TikzSceneSpec {
+  // Origin (62, 204); x-axis -> 332; y-axis -> 30
+  // Fixed-pie chord: (98, 66) to (286, 174) => midpoint (192, 120)
+  // Bowed package frontier: Q 260 56 286 174 => midpoint at t=0.5: (226, 88)
+  return {
+    id: "expanding-pie-frontier",
+    width: 530,
+    height: 242,
+    ariaLabel:
+      "Bargaining payoff frontier contrasting a fixed-pie zero-sum diagonal against an expanded package-trade frontier where both parties gain",
+    primitives: [
+      // Stage 1: Value-creation crescent between fixed diagonal and bowed package frontier
+      {
+        type: "path",
+        d: "M 98 66 Q 260 56 286 174 L 98 66 Z",
+        fill: "emeraldSoft",
+        opacity: 0.42,
+        stage: 1,
+      },
+
+      // Stage 0: Axes
+      { type: "line", x1: 62, y1: 204, x2: 332, y2: 204, stroke: "axis", strokeWidth: 1.7, arrowEnd: "axis", stage: 0 },
+      { type: "line", x1: 62, y1: 204, x2: 62, y2: 30, stroke: "axis", strokeWidth: 1.7, arrowEnd: "axis", stage: 0 },
+      { type: "text", x: 197, y: 228, text: "Party 1 Value u₁", tone: "blue", size: 10.5, weight: "semibold", anchor: "middle", stage: 0 },
+      { type: "text", x: 62, y: 20, text: "Party 2 Value u₂", tone: "rose", size: 10.5, weight: "semibold", anchor: "middle", stage: 0 },
+
+      // Stage 0: Fixed-pie zero-sum line + split point
+      { type: "line", x1: 98, y1: 66, x2: 286, y2: 174, stroke: "rose", strokeWidth: 2.3, dash: "6 3", stage: 0 },
+      { type: "circle", cx: 192, cy: 120, r: 4.5, fill: "rose", stage: 0 },
+      { type: "text", x: 132, y: 158, text: "Fixed Pie", tone: "rose", size: 10.5, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 132, y: 173, text: "Price only (zero-sum)", tone: "muted", size: 9.5, anchor: "middle", stage: 0 },
+
+      // Stage 1: Bowed-out package frontier + Win-Win arrow
+      { type: "path", d: "M 98 66 Q 260 56 286 174", fill: "none", stroke: "emerald", strokeWidth: 2.8, stage: 1 },
+      { type: "line", x1: 197, y1: 115, x2: 220, y2: 94, stroke: "emerald", strokeWidth: 1.9, arrowEnd: "emerald", stage: 1 },
+      { type: "circle", cx: 226, cy: 88, r: 7.5, fill: "emeraldSoft", stroke: "emerald", strokeWidth: 1.6, stage: 1 },
+      { type: "circle", cx: 226, cy: 88, r: 3.8, fill: "emerald", stage: 1 },
+      { type: "text", x: 256, y: 54, text: "Expanded Frontier", tone: "emerald", size: 10.5, weight: "bold", anchor: "middle", stage: 1 },
+
+      // Right-hand structured comparison cards (x: 348..516, completely clear of axes)
+      { type: "rect", x: 348, y: 42, w: 168, h: 66, rx: 8, fill: "roseSoft", stroke: "rose", strokeWidth: 1.4, opacity: 0.45, stage: 0 },
+      { type: "text", x: 432, y: 63, text: "1. Fixed-Pie Trap", tone: "rose", size: 10.5, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 432, y: 80, text: "Every $1 for Party 1", tone: "axis", size: 9.5, anchor: "middle", stage: 0 },
+      { type: "text", x: 432, y: 95, text: "is −$1 for Party 2", tone: "axis", size: 9.5, anchor: "middle", stage: 0 },
+
+      { type: "rect", x: 348, y: 124, w: 168, h: 74, rx: 8, fill: "emeraldSoft", stroke: "emerald", strokeWidth: 1.5, opacity: 0.5, stage: 1 },
+      { type: "text", x: 432, y: 145, text: "2. Package Trades", tone: "emerald", size: 10.5, weight: "bold", anchor: "middle", stage: 1 },
+      { type: "text", x: 432, y: 162, text: "Trade timing, risk &", tone: "axis", size: 9.5, anchor: "middle", stage: 1 },
+      { type: "text", x: 432, y: 177, text: "control → Both win!", tone: "emerald", size: 9.5, weight: "semibold", anchor: "middle", stage: 1 },
+    ],
+  };
+}
+
+/** 18. Class 11 (w10-f09): Adverse Selection vs. Moral Hazard Contracting Timeline */
+function buildAsymmetricInfoTimelineScene(): TikzSceneSpec {
+  return {
+    id: "asymmetric-info-timeline",
+    width: 600,
+    height: 204,
+    ariaLabel:
+      "Contracting timeline contrasting Adverse Selection where hidden type occurs before contract signing against Moral Hazard where hidden action occurs after contract signing",
+    primitives: [
+      // Vertical Contract Signing Milestone Line
+      { type: "line", x1: 258, y1: 28, x2: 258, y2: 192, stroke: "axis", strokeWidth: 1.8, dash: "5 4", stage: 0 },
+      { type: "text", x: 258, y: 19, text: "CONTRACT SIGNED", tone: "ink", size: 10, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 132, y: 36, text: "BEFORE DEAL", tone: "muted", size: 9.5, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 428, y: 36, text: "AFTER DEAL", tone: "muted", size: 9.5, weight: "bold", anchor: "middle", stage: 0 },
+
+      // Top Track: Adverse Selection (Pre-contract hidden type)
+      { type: "rect", x: 14, y: 48, w: 224, h: 60, rx: 8, fill: "roseSoft", stroke: "rose", strokeWidth: 1.7, stage: 0 },
+      { type: "text", x: 126, y: 69, text: "Adverse Selection", tone: "rose", size: 11, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 126, y: 86, text: "Hidden Type / Quality", tone: "ink", size: 10, weight: "semibold", anchor: "middle", stage: 0 },
+      { type: "text", x: 126, y: 100, text: "High-risk types self-select in", tone: "muted", size: 9, anchor: "middle", stage: 0 },
+
+      { type: "line", x1: 240, y1: 78, x2: 274, y2: 78, stroke: "rose", strokeWidth: 1.8, arrowEnd: "rose", stage: 0 },
+
+      { type: "rect", x: 278, y: 48, w: 144, h: 60, rx: 8, fill: "tint", stroke: "border", strokeWidth: 1.3, stage: 0 },
+      { type: "text", x: 350, y: 73, text: "Pool Unravels", tone: "ink", size: 10.5, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 350, y: 90, text: "Good types exit first", tone: "muted", size: 9.5, anchor: "middle", stage: 0 },
+
+      { type: "line", x1: 424, y1: 78, x2: 440, y2: 78, stroke: "emerald", strokeWidth: 1.6, arrowEnd: "emerald", stage: 0 },
+
+      { type: "rect", x: 444, y: 48, w: 142, h: 60, rx: 8, fill: "emeraldSoft", stroke: "emerald", strokeWidth: 1.4, opacity: 0.55, stage: 0 },
+      { type: "text", x: 515, y: 72, text: "Fix Before Deal", tone: "emerald", size: 10, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 515, y: 90, text: "Signal · Screen · Audit", tone: "ink", size: 9.5, anchor: "middle", stage: 0 },
+
+      // Bottom Track: Moral Hazard (Post-contract hidden action)
+      { type: "rect", x: 14, y: 126, w: 224, h: 60, rx: 8, fill: "tint", stroke: "border", strokeWidth: 1.3, stage: 0 },
+      { type: "text", x: 126, y: 147, text: "Moral Hazard", tone: "amber", size: 11, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 126, y: 164, text: "Symmetric Info at Signing", tone: "axis", size: 9.5, anchor: "middle", stage: 0 },
+      { type: "text", x: 126, y: 178, text: "Incentive shift happens later", tone: "muted", size: 9, anchor: "middle", stage: 0 },
+
+      { type: "line", x1: 240, y1: 156, x2: 274, y2: 156, stroke: "amber", strokeWidth: 1.8, arrowEnd: "amber", stage: 0 },
+
+      { type: "rect", x: 278, y: 126, w: 144, h: 60, rx: 8, fill: "amberSoft", stroke: "amber", strokeWidth: 1.7, stage: 0 },
+      { type: "text", x: 350, y: 149, text: "Hidden Action", tone: "amber", size: 10.5, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 350, y: 166, text: "Lower effort / riskier", tone: "ink", size: 9.5, anchor: "middle", stage: 0 },
+
+      { type: "line", x1: 424, y1: 156, x2: 440, y2: 156, stroke: "emerald", strokeWidth: 1.6, arrowEnd: "emerald", stage: 0 },
+
+      { type: "rect", x: 444, y: 126, w: 142, h: 60, rx: 8, fill: "emeraldSoft", stroke: "emerald", strokeWidth: 1.4, opacity: 0.55, stage: 0 },
+      { type: "text", x: 515, y: 150, text: "Fix After Deal", tone: "emerald", size: 10, weight: "bold", anchor: "middle", stage: 0 },
+      { type: "text", x: 515, y: 168, text: "Monitor · Output Pay", tone: "ink", size: 9.5, anchor: "middle", stage: 0 },
+    ],
+  };
+}
+
+/** 19. Class 12 (w11-f05): Three-Phase Strategic Architecture Map */
+function buildThreePhaseArchitectureScene(): TikzSceneSpec {
+  return {
+    id: "three-phase-architecture",
+    width: 600,
+    height: 178,
+    ariaLabel:
+      "Three-phase strategic architecture flowing from Phase I Map the Game through Phase II Shape Behaviour to Phase III Design Deals and Information",
+    primitives: [
+      // Stage 0: Three Architectural Pillars
+      { type: "rect", x: 14, y: 18, w: 170, h: 98, rx: 9, fill: "blueSoft", stroke: "blue", strokeWidth: 1.6, stage: 0 },
+      { type: "text", x: 99, y: 38, text: "PHASE I · C2–C4", tone: "blue", size: 9.5, weight: "bold", family: "mono", anchor: "middle", stage: 0 },
+      { type: "text", x: 99, y: 58, text: "Map the Game", tone: "ink", size: 12, weight: "bold", family: "serif", anchor: "middle", stage: 0 },
+      { type: "text", x: 99, y: 78, text: "Dominance · Trees", tone: "axis", size: 9.5, anchor: "middle", stage: 0 },
+      { type: "text", x: 99, y: 94, text: "Cournot & Bertrand", tone: "axis", size: 9.5, anchor: "middle", stage: 0 },
+      { type: "text", x: 99, y: 109, text: "Rules taken as given", tone: "blue", size: 9, italic: true, anchor: "middle", stage: 0 },
+
+      { type: "line", x1: 186, y1: 67, x2: 210, y2: 67, stroke: "axis", strokeWidth: 1.8, arrowEnd: "axis", stage: 0 },
+
+      { type: "rect", x: 215, y: 18, w: 170, h: 98, rx: 9, fill: "amberSoft", stroke: "amber", strokeWidth: 1.6, stage: 0 },
+      { type: "text", x: 300, y: 38, text: "PHASE II · C5–C7", tone: "amber", size: 9.5, weight: "bold", family: "mono", anchor: "middle", stage: 0 },
+      { type: "text", x: 300, y: 58, text: "Shape Behaviour", tone: "ink", size: 12, weight: "bold", family: "serif", anchor: "middle", stage: 0 },
+      { type: "text", x: 300, y: 78, text: "Mixing · Commitment", tone: "axis", size: 9.5, anchor: "middle", stage: 0 },
+      { type: "text", x: 300, y: 94, text: "Repeated Play (δ)", tone: "axis", size: 9.5, anchor: "middle", stage: 0 },
+      { type: "text", x: 300, y: 109, text: "Reshape expectations", tone: "amber", size: 9, italic: true, anchor: "middle", stage: 0 },
+
+      { type: "line", x1: 387, y1: 67, x2: 411, y2: 67, stroke: "axis", strokeWidth: 1.8, arrowEnd: "axis", stage: 0 },
+
+      { type: "rect", x: 416, y: 18, w: 170, h: 98, rx: 9, fill: "emeraldSoft", stroke: "emerald", strokeWidth: 1.6, stage: 0 },
+      { type: "text", x: 501, y: 38, text: "PHASE III · C8–C11", tone: "emerald", size: 9.5, weight: "bold", family: "mono", anchor: "middle", stage: 0 },
+      { type: "text", x: 501, y: 58, text: "Design Deals & Info", tone: "ink", size: 11.5, weight: "bold", family: "serif", anchor: "middle", stage: 0 },
+      { type: "text", x: 501, y: 78, text: "Auctions · Bargaining", tone: "axis", size: 9.5, anchor: "middle", stage: 0 },
+      { type: "text", x: 501, y: 94, text: "Signals & Screening", tone: "axis", size: 9.5, anchor: "middle", stage: 0 },
+      { type: "text", x: 501, y: 109, text: "Engineer market rules", tone: "emerald", size: 9, italic: true, anchor: "middle", stage: 0 },
+
+      // Stage 1: Executive progression bar
+      { type: "rect", x: 24, y: 134, w: 552, h: 30, rx: 6, fill: "tint", stroke: "blue", strokeWidth: 1.4, stage: 1 },
+      {
+        type: "text",
+        x: 300,
+        y: 153,
+        text: "Executive Arc: Diagnose Rules → Move Expectations → Engineer the Market",
+        tone: "ink",
+        size: 10.5,
+        weight: "semibold",
+        anchor: "middle",
+        stage: 1,
+      },
+    ],
+  };
+}
+
 export function getTikzDiagramScene(diagramId: TikzDiagramId): TikzSceneSpec {
   switch (diagramId) {
     case "decision-vs-game":
       return buildDecisionVsGameScene();
     case "matrix-vs-tree":
       return buildMatrixVsTreeScene();
+    case "pd-pareto-space":
+      return buildPdParetoSpaceScene();
     case "cournot-br":
       return buildCournotBrScene();
     case "mixed-indifference":
       return buildMixedIndifferenceScene();
+    case "mixed-br-square":
+      return buildMixedBrSquareScene();
+    case "finite-unraveling":
+      return buildFiniteUnravelingScene();
     case "grim-delta":
       return buildGrimDeltaScene();
     case "second-price-regions":
       return buildSecondPriceRegionsScene();
     case "first-price-shading":
       return buildFirstPriceShadingScene();
+    case "winners-curse":
+      return buildWinnersCurseScene();
     case "reserve-tradeoff":
       return buildReserveTradeoffScene();
+    case "rubinstein-shrinking-pie":
+      return buildRubinsteinShrinkingPieScene();
+    case "expanding-pie-frontier":
+      return buildExpandingPieFrontierScene();
     case "lemons-unraveling":
       return buildLemonsUnravelingScene();
+    case "asymmetric-info-timeline":
+      return buildAsymmetricInfoTimelineScene();
     case "spence-signaling":
       return buildSpenceSignalingScene();
+    case "three-phase-architecture":
+      return buildThreePhaseArchitectureScene();
     case "five-gate-tree":
       return buildFiveGateTreeScene();
   }

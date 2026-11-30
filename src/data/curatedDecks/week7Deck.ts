@@ -806,6 +806,12 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
           ],
         },
         {
+          kind: "tikz-diagram",
+          diagramId: "winners-curse",
+          compact: true,
+          caption: "Even with unbiased estimates centered at true value V, the winning (maximum) estimate systematically overshoots V.",
+        },
+        {
           kind: "block",
           title: "Managerial Warning",
           tone: "alert",

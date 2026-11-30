@@ -182,14 +182,22 @@ export type BeamerContentBlock =
 export type TikzDiagramId =
   | "decision-vs-game"
   | "matrix-vs-tree"
+  | "pd-pareto-space"
   | "cournot-br"
   | "mixed-indifference"
+  | "mixed-br-square"
+  | "finite-unraveling"
   | "grim-delta"
   | "second-price-regions"
   | "first-price-shading"
+  | "winners-curse"
   | "reserve-tradeoff"
+  | "rubinstein-shrinking-pie"
+  | "expanding-pie-frontier"
   | "lemons-unraveling"
+  | "asymmetric-info-timeline"
   | "spence-signaling"
+  | "three-phase-architecture"
   | "five-gate-tree";
 
 export interface BeamerRevealStage {
