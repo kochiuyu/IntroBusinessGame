@@ -7,6 +7,12 @@ import { PrintToPdfModal } from "./PrintToPdfModal";
 import { formatClassLabel, stripLeadingModulePrefix } from "../utils/classLabeling";
 import { AnnotatedProse } from "./GlossaryTerm";
 import { useGlossaryDictionary } from "../contexts/GlossaryDictionaryContext";
+import {
+  APPENDIX_CHECKS_EVENT,
+  clearAppendixCheckAnswersForIds,
+  readAppendixCheckAnswers,
+  type AppendixCheckAnswerMap,
+} from "../data/appendixSelfStudyCatalog";
 
 interface UnifiedSlideWebViewProps {
   deck: CuratedWeekDeck;
@@ -36,7 +42,8 @@ const SlideWebSection: React.FC<SlideWebSectionProps> = ({
   globalShowNotes,
   onPresentAt,
 }) => {
-  const maxStep = slide.revealStages ? Math.max(0, slide.revealStages.length - 1) : 0;
+  const webStageCount = slide.baseRevealStepCount ?? (slide.revealStages?.length ?? 0);
+  const maxStep = Math.max(0, webStageCount - 1);
   const hasSteps = maxStep > 0;
 
   // On the web reading view, default to full revealed state for effortless textbook reading;
@@ -48,7 +55,6 @@ const SlideWebSection: React.FC<SlideWebSectionProps> = ({
   const notesVisible = localNotesOpen !== null ? localNotesOpen : globalShowNotes;
   const hasNotes =
     slide.speakerNotes.talkingPoints.length > 0 ||
-    Boolean(slide.speakerNotes.bilingualCue) ||
     Boolean(slide.speakerNotes.pitfallAlert);
 
   const handleToggleStepMode = () => {
@@ -177,13 +183,6 @@ const SlideWebSection: React.FC<SlideWebSectionProps> = ({
             ))}
           </ul>
 
-          {slide.speakerNotes.bilingualCue && (
-            <p className="text-[13px] text-slate-600 dark:text-slate-400 pt-1 leading-relaxed max-w-[68ch]">
-              <strong className="font-semibold text-slate-800 dark:text-slate-200">中文要點：</strong>
-              {slide.speakerNotes.bilingualCue}
-            </p>
-          )}
-
           {slide.speakerNotes.pitfallAlert && (
             <p className="text-[13px] text-amber-900 dark:text-amber-300 pt-1 leading-relaxed max-w-[68ch]">
               <strong className="font-semibold">Watch out: </strong>
@@ -202,11 +201,48 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
 }) => {
   const glossary = useGlossaryDictionary();
   const [globalShowNotes, setGlobalShowNotes] = useState(false);
+  const [appendixShowNotes, setAppendixShowNotes] = useState(true);
+  const [checkAnswers, setCheckAnswers] = useState<AppendixCheckAnswerMap>(() =>
+    readAppendixCheckAnswers()
+  );
   const [activeAnchorId, setActiveAnchorId] = useState<string>("main-opening");
   const [showExportPptxModal, setShowExportPptxModal] = useState(false);
   const [showPrintPdfModal, setShowPrintPdfModal] = useState(false);
   const [readingProgressPct, setReadingProgressPct] = useState(0);
   const streamContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncChecks = () => setCheckAnswers(readAppendixCheckAnswers());
+    syncChecks();
+    window.addEventListener(APPENDIX_CHECKS_EVENT, syncChecks);
+    return () => window.removeEventListener(APPENDIX_CHECKS_EVENT, syncChecks);
+  }, [deck.weekId]);
+
+  const appendixCheckSlides = useMemo(
+    () => deck.appendixSlides.filter((s) => Boolean(s.selfStudy?.pauseAndCheck)),
+    [deck.appendixSlides]
+  );
+
+  const appendixCheckStats = useMemo(() => {
+    let answered = 0;
+    let passed = 0;
+    for (const slide of appendixCheckSlides) {
+      const check = slide.selfStudy?.pauseAndCheck;
+      if (!check) continue;
+      const picked = checkAnswers[slide.id];
+      if (typeof picked === "number") {
+        answered += 1;
+        if (picked === check.correctIndex) {
+          passed += 1;
+        }
+      }
+    }
+    return {
+      total: appendixCheckSlides.length,
+      answered,
+      passed,
+    };
+  }, [appendixCheckSlides, checkAnswers]);
 
   const moduleTitle = useMemo(() => {
     const raw = deck.mainSlides[0]?.title ?? formatClassLabel(deck.weekId);
@@ -559,41 +595,91 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
             </section>
           );
         })}
+      </div>
 
-        {/* OPTIONAL SUPPLEMENTARY APPENDIX (Calm Editorial Chapter Divider) */}
-        {hasAppendix && (
+      {/* OPTIONAL SUPPLEMENTARY APPENDIX (Spacious 1040px Self-Study Canvas for Wide Tables & Figures) */}
+      {hasAppendix && (
+        <div className="lecture-notes-stream max-w-[1040px] mx-auto pt-4">
           <section
             id="web-section-web-supplementary"
             className="pt-10 border-t-2 border-stone-300 dark:border-slate-700 scroll-mt-36"
           >
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-stone-200 dark:border-slate-800">
-              <div className="space-y-1.5 max-w-2xl">
-                <div className="text-xs font-semibold text-amber-800 dark:text-amber-300">
-                  Appendix · Optional Supplementary Reference ({deck.appendixSlides.length} Frames)
+            <div className="flex flex-col gap-4 pb-5 border-b border-stone-200 dark:border-slate-800">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                    Appendix · Self-Study Extensions ({deck.appendixSlides.length} Frames)
+                  </div>
+                  <h2 className="font-serif text-2xl sm:text-[1.75rem] font-semibold text-slate-950 dark:text-slate-50 tracking-tight">
+                    Supplementary Material, Worked Walkthroughs &amp; Self-Checks
+                  </h2>
+                  <p className="text-[13.5px] sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-[72ch]">
+                    Designed for unhurried solo reading outside class. Every extension includes plain-English intuition, worked numerical walkthroughs, expanded study notes, and Pause &amp; Check self-tests—also staged cleanly in Presenter Mode.
+                  </p>
                 </div>
-                <h2 className="font-serif text-2xl font-semibold text-slate-950 dark:text-slate-50 tracking-tight">
-                  Supplementary Material &amp; Technical Derivations
-                </h2>
-                <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">
-                  Identical to the Supplementary Appendix in Presenter Mode. Consult for deeper payoff construction, dominance checks, sensitivity analysis, and quick revision.
-                </p>
+
+                {onPresentAt && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onPresentAt({
+                        weekId: deck.weekId,
+                        section: "appendix",
+                        slideIndex: 0,
+                      })
+                    }
+                    className="print-hide px-3.5 py-2 rounded-lg border border-amber-300/90 dark:border-amber-700/80 bg-amber-50/70 dark:bg-amber-950/35 text-amber-900 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100/70 dark:hover:bg-amber-900/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  >
+                    Present Appendix ({deck.appendixSlides.length}) ↗
+                  </button>
+                )}
               </div>
 
-              {onPresentAt && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onPresentAt({
-                      weekId: deck.weekId,
-                      section: "appendix",
-                      slideIndex: 0,
-                    })
-                  }
-                  className="print-hide px-3.5 py-2 rounded-lg border border-amber-300/90 dark:border-amber-700/80 bg-amber-50/70 dark:bg-amber-950/35 text-amber-900 dark:text-amber-200 text-xs font-semibold hover:bg-amber-100/70 dark:hover:bg-amber-900/50 transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  Present Appendix ({deck.appendixSlides.length}) ↗
-                </button>
-              )}
+              {/* Self-Study Progress & Commentary Controls */}
+              <div className="print-hide flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-slate-600 dark:text-slate-400">
+                  {appendixCheckStats.total > 0 && (
+                    <span className="font-mono tabular-nums font-medium text-slate-800 dark:text-slate-200">
+                      Pause &amp; Check:{" "}
+                      <span
+                        className={
+                          appendixCheckStats.passed === appendixCheckStats.total
+                            ? "text-emerald-700 dark:text-emerald-400 font-semibold"
+                            : "text-blue-800 dark:text-blue-300 font-semibold"
+                        }
+                      >
+                        {appendixCheckStats.passed} / {appendixCheckStats.total} passed
+                      </span>
+                    </span>
+                  )}
+                  <span className="text-slate-500 dark:text-slate-400">
+                    Study commentary open by default for self-study
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    aria-pressed={appendixShowNotes}
+                    onClick={() => setAppendixShowNotes((prev) => !prev)}
+                    className="px-2.5 py-1.5 rounded-md border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-stone-50 dark:hover:bg-slate-800 font-medium transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    {appendixShowNotes ? "Collapse Appendix Notes" : "Expand Appendix Notes"}
+                  </button>
+
+                  {appendixCheckStats.answered > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        clearAppendixCheckAnswersForIds(appendixCheckSlides.map((s) => s.id))
+                      }
+                      className="px-2.5 py-1.5 rounded-md border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-100 hover:bg-stone-50 dark:hover:bg-slate-800 font-medium transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Reset Checks
+                    </button>
+                  )}
+                </div>
+              </div>
             </div>
 
             <div className="divide-y divide-stone-200/90 dark:divide-slate-800">
@@ -605,21 +691,20 @@ export const UnifiedSlideWebView: React.FC<UnifiedSlideWebViewProps> = ({
                   section="appendix"
                   slideIndex={idx}
                   weekId={deck.weekId}
-                  globalShowNotes={globalShowNotes}
+                  globalShowNotes={appendixShowNotes}
                   onPresentAt={onPresentAt}
                 />
               ))}
             </div>
           </section>
-        )}
-      </div>
+        </div>
+      )}
 
       <ExportPptxModal
         open={showExportPptxModal}
         week={{
           id: deck.weekId,
           title: moduleTitle,
-          chineseTitle: "",
         }}
         mainSlides={deck.mainSlides}
         appendixSlides={deck.appendixSlides}

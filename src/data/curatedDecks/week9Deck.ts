@@ -23,7 +23,6 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Class 9 asked how a designer allocates an opportunity among competing bidders. Class 10 asks how identified parties negotiate the terms of cooperation.",
         ],
-        bilingualCue: "談判與價值分配的核心張力：雙方同意合作能創造剩餘，卻在如何分配合作成果上存在分歧。",
         suggestedMinutes: 2,
       },
     },
@@ -288,7 +287,6 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Keeping the no-agreement baseline at zero throughout the main deck lets students focus on the core contrast between static symmetry and dynamic offer processes. Nonzero disagreement points are covered in the supplementary slides.",
         ],
-        bilingualCue: "合作創造總剩餘 X（做大蛋糕）；談判決定如何分配 X（切分蛋糕）。",
         suggestedMinutes: 4,
       },
     },
@@ -460,7 +458,6 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Player 1 offers exactly Player 2's discounted continuation value. Under complete information, agreement occurs immediately in Round 1.",
         ],
-        bilingualCue: "兩輪談判中，第二輪出價者擁有最後通牒權，令其在第一輪的續玩價值高達 100δ。",
         suggestedMinutes: 6,
       },
     },
@@ -595,7 +592,6 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "The exact formula for unequal discount factors (δ₁ ≠ δ₂) is provided in the supplementary slides.",
         ],
-        bilingualCue: "魯賓斯坦無限期模型顯示：完全資訊下雙方會在第一輪即時成交，且耐心程度與先出價優勢共同決定分配比例。",
         suggestedMinutes: 5,
       },
     },
@@ -722,7 +718,6 @@ export const WEEK9_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Point out that contingent milestones (earnouts, performance-triggered tranches) bridge divergent forecasts without forcing an upfront price deadlock.",
         ],
-        bilingualCue: "單談價格會陷入零和僵局；把時程、風險分擔與控制權納入打包交易，才能把合作蛋糕做大。",
         suggestedMinutes: 6,
       },
     },

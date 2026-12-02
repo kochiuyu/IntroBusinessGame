@@ -24,7 +24,6 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
           "Class 7 studied how anticipated future rewards and punishments change current behaviour. Class 8 introduces a different source of strategic complexity: private information.",
           "The central question is how an auction rule maps bids into an allocation and a payment.",
         ],
-        bilingualCue: "拍賣機制的本質：當估值屬於私有資訊時，規則會決定競標者揭露什麼資訊以及競價的激烈程度。",
         suggestedMinutes: 2,
       },
     },
@@ -494,7 +493,6 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Emphasize weak dominance: you don't even need beliefs about how rivals bid to know that truthful bidding b = v cannot be beaten.",
         ],
-        bilingualCue: "次價拍賣的核心性質：在私有估值環境下，誠實報出真實估值是弱佔優策略。",
         suggestedMinutes: 4,
       },
     },
@@ -825,7 +823,6 @@ export const WEEK7_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Classic intuition: imagine bidding on a jar of coins—even if every bidder's estimate is unbiased on average, the highest estimate is almost always an overestimate.",
         ],
-        bilingualCue: "贏家詛咒：在共同估值拍賣中，得標本身就意味著你的估計比所有對手都更樂觀，因此理性出價必須事前向下修正。",
         suggestedMinutes: 4,
       },
     },

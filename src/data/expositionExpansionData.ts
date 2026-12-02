@@ -106,7 +106,7 @@ export const ADDITIONAL_GLOSSARY_ENTRIES: GlossaryEntry[] = [
   {
     id: "focal-point",
     term: "Focal Point (Schelling Point)",
-    aliases: ["Schelling point", "coordination focal point"],
+    aliases: ["focal point", "Schelling point", "coordination focal point"],
     shortDefinition:
       "A salient equilibrium that players naturally gravitate toward in a multi-equilibrium coordination game without explicit communication.",
     formulaLatex: "s^* \\in \\text{NE}(\\Gamma) \\text{ selected via shared salience or industry convention}",
@@ -189,7 +189,7 @@ export const ADDITIONAL_GLOSSARY_ENTRIES: GlossaryEntry[] = [
   {
     id: "tit-for-tat",
     term: "Tit-for-Tat (Forgiving Reciprocity)",
-    aliases: ["TFT", "limited punishment", "forgiving trigger"],
+    aliases: ["Tit-for-Tat", "Tit for Tat", "TFT", "limited punishment", "forgiving trigger"],
     shortDefinition:
       "A repeated-game strategy that cooperates initially and then mirrors the rival's previous action—combining clarity, prompt retaliation, and forgiveness after a mistake.",
     formulaLatex: "a_i^t = a_{-i}^{t-1} \\text{ for } t \\ge 2, \\quad a_i^1 = C",
@@ -224,7 +224,7 @@ export const ADDITIONAL_GLOSSARY_ENTRIES: GlossaryEntry[] = [
   {
     id: "independent-private-values",
     term: "Independent Private Values (IPV)",
-    aliases: ["IPV model", "private value auction"],
+    aliases: ["IPV", "IPV model", "private value auction", "independent private values"],
     shortDefinition:
       "An auction setting where each bidder knows their own valuation with certainty and learning a rival's valuation would not change their own.",
     formulaLatex: "v_i \\stackrel{\\text{i.i.d.}}{\\sim} F(\\cdot), \\quad v_i \\perp v_{-i}",
@@ -237,7 +237,7 @@ export const ADDITIONAL_GLOSSARY_ENTRIES: GlossaryEntry[] = [
   {
     id: "myerson-reserve-price",
     term: "Myerson Optimal Reserve Price",
-    aliases: ["optimal reserve", "virtual valuation"],
+    aliases: ["reserve price", "optimal reserve", "virtual valuation"],
     shortDefinition:
       "A binding minimum selling price chosen where a bidder's marginal revenue (virtual valuation) equals the seller's own value, trading off a small risk of no sale for higher winning revenue.",
     formulaLatex: "\\psi(r^*) = r^* - \\frac{1 - F(r^*)}{f(r^*)} = v_0 \\;\\xrightarrow{\\text{Uniform }[0, V]}\\; r^* = \\frac{V + v_0}{2}",
@@ -261,7 +261,7 @@ export const ADDITIONAL_GLOSSARY_ENTRIES: GlossaryEntry[] = [
   {
     id: "zopa",
     term: "Zone of Possible Agreement (ZOPA)",
-    aliases: ["bargaining range", "surplus zone"],
+    aliases: ["ZOPA", "Zone of Possible Agreement", "bargaining range", "surplus zone"],
     shortDefinition:
       "The range of contract terms where both negotiating parties earn strictly more than their respective outside options (BATNAs), generating positive joint gains from trade.",
     formulaLatex: "\\text{ZOPA} = [d_S,\\; d_B] \\iff F - (d_1 + d_2) > 0",
@@ -272,7 +272,7 @@ export const ADDITIONAL_GLOSSARY_ENTRIES: GlossaryEntry[] = [
   {
     id: "batna",
     term: "BATNA (Disagreement Payoff)",
-    aliases: ["outside option", "best alternative to a negotiated agreement"],
+    aliases: ["BATNA", "disagreement point", "outside option", "best alternative to a negotiated agreement"],
     shortDefinition:
       "A negotiator's Best Alternative to a Negotiated Agreement—the guaranteed fallback payoff if talks collapse, which anchors the minimum acceptable split.",
     formulaLatex: "x_1^* = d_1 + \\alpha\\big(F - d_1 - d_2\\big), \\quad \\frac{\\partial x_1^*}{\\partial d_1} = 1 - \\alpha > 0",
@@ -309,7 +309,7 @@ export const ADDITIONAL_GLOSSARY_ENTRIES: GlossaryEntry[] = [
   {
     id: "parts-game-redesign",
     term: "PARTS Value-Net Redesign",
-    aliases: ["Brandenburger-Nalebuff", "changing the game", "PARTS framework"],
+    aliases: ["PARTS", "Brandenburger-Nalebuff", "changing the game", "PARTS framework"],
     shortDefinition:
       "The five strategic levers for reshaping an unfavorable market game: Players, Added Values, Rules, Tactics (perceptions/information), and Scope (boundaries across markets).",
     formulaLatex: "\\Gamma' = \\mathcal{T}_{\\text{PARTS}}(\\Gamma) \\implies u_i\\big(\\sigma^*(\\Gamma')\\big) > u_i\\big(\\sigma^*(\\Gamma)\\big)",

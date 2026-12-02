@@ -1071,20 +1071,15 @@ export const VerticalScrollTimeline: React.FC<VerticalScrollTimelineProps> = ({
                                 </span>
                               </div>
 
-                              {/* Title, Chinese Subtitle & Key Concepts */}
+                              {/* Title & Key Concepts */}
                               <div className="space-y-1">
-                                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                                  <button
-                                    type="button"
-                                    onClick={() => onOpenWeek(week.id, "notes")}
-                                    className="text-left font-serif text-[16px] sm:text-[17px] font-semibold text-slate-950 dark:text-slate-50 hover:text-blue-800 dark:hover:text-blue-400 transition-colors leading-snug cursor-pointer"
-                                  >
-                                    {week.title}
-                                  </button>
-                                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                                    {week.chineseTitle}
-                                  </span>
-                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenWeek(week.id, "notes")}
+                                  className="text-left font-serif text-[16px] sm:text-[17px] font-semibold text-slate-950 dark:text-slate-50 hover:text-blue-800 dark:hover:text-blue-400 transition-colors leading-snug cursor-pointer"
+                                >
+                                  {week.title}
+                                </button>
 
                                 {week.coreConcepts.length > 0 && (
                                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">

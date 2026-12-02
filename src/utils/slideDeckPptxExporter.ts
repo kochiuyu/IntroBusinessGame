@@ -21,7 +21,7 @@ export type PptxExportScope = "complete" | "main" | "appendix";
 export type PptxFormatMode = "editable" | "visual";
 
 export interface ExportWeekPptxOptions {
-  week: Pick<WeekPresentationSource, "id" | "title" | "chineseTitle">;
+  week: Pick<WeekPresentationSource, "id" | "title">;
   mainSlides: PresentationSlide[];
   appendixSlides: PresentationSlide[];
   scope: PptxExportScope;
@@ -650,10 +650,6 @@ function buildSpeakerNotesText(slide: PresentationSlide): string {
     slide.speakerNotes.talkingPoints.forEach((pt, idx) => {
       lines.push(`  ${idx + 1}. ${pt}`);
     });
-  }
-  if (slide.speakerNotes.bilingualCue) {
-    lines.push("");
-    lines.push(`Bilingual Anchor: ${slide.speakerNotes.bilingualCue}`);
   }
   if (slide.speakerNotes.pitfallAlert) {
     lines.push("");

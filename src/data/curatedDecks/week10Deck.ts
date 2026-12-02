@@ -24,7 +24,6 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
           "The actual class introduced asymmetric information after the Class 10 bargaining exercise and interactive game review.",
           "The main Class 11 focus was qualitative: adverse selection, moral hazard, signalling, screening, warranties, certification, reputation, and incentive design.",
         ],
-        bilingualCue: "當一方掌握對方無法觀察的關鍵資訊時，市場配置與合約結構會發生根本改變。",
         suggestedMinutes: 2,
       },
     },
@@ -181,7 +180,6 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "This follows the used-car and two-quality examples discussed in class. The key insight is that the original average changes when high-quality sellers exit.",
         ],
-        bilingualCue: "在沒有人退出前，買家的期望價值是 HK$6,000；但如果高品質賣家不願以 HK$6,000 出售，留在市場裡的樣本結構就會改變。",
         suggestedMinutes: 4,
       },
     },
@@ -311,7 +309,6 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "The recording first used a continuous quality example from 0 to 100, where an average-price offer removes above-average sellers and causes repeated downward revision.",
         ],
-        bilingualCue: "逆向選擇（檸檬市場效應）：價格改變了誰願意參與交易，品質較好的賣家退出後，市場平均品質下降，導致價格進一步崩跌。",
         suggestedMinutes: 5,
       },
     },
@@ -413,7 +410,6 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Timing is the cleanest diagnostic test: before signing = hidden type (adverse selection); after signing = hidden action (moral hazard).",
         ],
-        bilingualCue: "先判斷時間點：簽約前隱藏「類型或品質」是逆向選擇；簽約後隱藏「行動或努力」是道德風險。",
         suggestedMinutes: 5,
       },
     },
@@ -531,7 +527,6 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "The lecture stressed that an effective signal must be costly or differentially attractive. If everyone can make the same claim cheaply, it does not reveal type.",
         ],
-        bilingualCue: "有效的信號必須滿足「差異化成本」：強類型負擔得起且願意做，弱類型模仿則得不償失。",
         suggestedMinutes: 5,
       },
     },
@@ -699,7 +694,6 @@ export const WEEK10_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "The recording discussed product warranties, generous return policies, customer abuse, phone protection, and long warranties as quality signals.",
         ],
-        bilingualCue: "保固條款能緩解買家對隱藏品質的疑慮（逆向選擇），卻也可能誘發消費者疏忽使用或濫用退換貨（道德風險）。",
         suggestedMinutes: 5,
       },
     },

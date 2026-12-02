@@ -11,7 +11,7 @@ import { formatClassLabel } from "../utils/classLabeling";
 
 interface ExportPptxModalProps {
   open: boolean;
-  week: Pick<WeekPresentationSource, "id" | "title" | "chineseTitle"> | null;
+  week: Pick<WeekPresentationSource, "id" | "title"> | null;
   mainSlides: PresentationSlide[];
   appendixSlides: PresentationSlide[];
   onClose: () => void;
@@ -389,7 +389,7 @@ export const ExportPptxModal: React.FC<ExportPptxModalProps> = ({
                 Embed Native PowerPoint Speaker Notes
               </div>
               <div className="text-slate-600 dark:text-slate-400 mt-0.5">
-                Adds talking points, suggested pacing, bilingual cues &amp; alerts directly to PowerPoint Presenter View
+                Adds talking points, suggested pacing &amp; classroom alerts directly to PowerPoint Presenter View
               </div>
             </div>
           </label>

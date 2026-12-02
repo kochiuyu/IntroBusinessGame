@@ -23,7 +23,6 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Class 4 introduced best responses, pure-strategy Nash equilibrium, and games with no pure equilibrium. Today we enlarge the strategy set to include probability distributions over actions.",
         ],
-        bilingualCue: "混合策略的核心：當可預測的純策略會被對手針對利用時，有計畫地隨機化即是理性選擇。",
         suggestedMinutes: 2,
       },
     },
@@ -536,7 +535,6 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "This is the single most counter-intuitive step for students: pause and verify everyone understands why your own p solves the rival's indifference equation.",
         ],
-        bilingualCue: "無差異原則的關鍵：你的混合概率 p 是用來讓「對手」在各個純策略之間無差異，因此要用對手的報酬來列式。",
         suggestedMinutes: 5,
       },
     },
@@ -752,7 +750,6 @@ export const WEEK4_CURATED_DECK: CuratedWeekDeck = {
           "Highlight the counter-intuitive business takeaway: bigger Monday traffic draws heavier Monday defense (60%), which pushes the coffee chain toward Wednesday (75%).",
           "Always substitute into BOTH expected-payoff expressions to catch algebra slips immediately.",
         ],
-        bilingualCue: "週一商機較大，因此對手更常在週一佈防（60%）；預見這一點後，連鎖咖啡反而更常選擇在週三促銷（75%）。",
         suggestedMinutes: 5,
       },
     },

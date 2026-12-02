@@ -24,7 +24,6 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
           "Last week introduced strategic interdependence, strategic games, dominant strategies, and the Prisoner's Dilemma. Today, a later player observes an earlier action before responding.",
           "Our central tool is backward induction: determine the later player's response first, then use that response to solve the earlier decision.",
         ],
-        bilingualCue: "序貫博弈的核心：當後來者能觀察先行者的行動並作出回應時，決策順序會改變整個博弈。",
         suggestedMinutes: 2,
       },
     },
@@ -314,7 +313,6 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Contrast everyday intuition ('start at the beginning') with strategic backward reasoning ('start at the end so you know what each early move actually triggers').",
         ],
-        bilingualCue: "向後歸納法：先預判最後一步的回應，再倒推第一步的最佳選擇。",
         suggestedMinutes: 3,
       },
     },
@@ -725,7 +723,6 @@ export const WEEK2_CURATED_DECK: CuratedWeekDeck = {
           "Emphasize the clean one-number comparison: changing Firm A's waiting payoff from 2 to 6 reverses the strategic recommendation completely.",
           "Neither moving first nor moving second is universally superior—the mechanism determines the timing advantage.",
         ],
-        bilingualCue: "先動優勢來自承諾與佔位；後動優勢來自資訊學習與靈活性。",
         suggestedMinutes: 4,
       },
     },

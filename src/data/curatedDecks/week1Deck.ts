@@ -29,7 +29,6 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Class 1 introduced strategic interdependence. Today we return to the pricing decision and learn how to solve it systematically.",
         ],
-        bilingualCue: "策略互動的本質：當你的最佳決策取決於對手的選擇。",
         suggestedMinutes: 2,
       },
     },
@@ -475,7 +474,6 @@ export const WEEK1_CURATED_DECK: CuratedWeekDeck = {
           "Pause and ask: did either firm make a mistake? No—each firm made the best possible individual decision given the matrix, yet both landed at 4 instead of 8.",
           "Highlight that calling this a Prisoner's Dilemma requires TWO things: (1) Cut is dominant, AND (2) Mutual Maintain (8, 8) beats Mutual Cut (4, 4).",
         ],
-        bilingualCue: "囚徒困境的核心：個體理性的選擇，可能導致集體較差的結果。",
         suggestedMinutes: 5,
       },
     },

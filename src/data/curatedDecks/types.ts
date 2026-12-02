@@ -217,6 +217,33 @@ export interface BeamerRevealStage {
   hint: string;
 }
 
+export interface SlideSelfStudyWorkedStep {
+  label: string;
+  calculation: string;
+  explanation: string;
+}
+
+export interface SlideSelfStudyWorkedExample {
+  title: string;
+  setup: string;
+  steps: SlideSelfStudyWorkedStep[];
+  resultTakeaway: string;
+}
+
+export interface SlideSelfStudyCheck {
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  correctFeedback: string;
+  incorrectFeedback: string;
+}
+
+export interface SlideSelfStudyGuide {
+  plainIntuition: string;
+  workedExample?: SlideSelfStudyWorkedExample;
+  pauseAndCheck?: SlideSelfStudyCheck;
+}
+
 export interface BeamerFrameSlide {
   id: string;
   kind: "beamer-frame";
@@ -226,5 +253,9 @@ export interface BeamerFrameSlide {
   blocks: BeamerContentBlock[];
   /** Optional progressive reveal stages for live classroom walkthroughs (Print mode always renders the final stage) */
   revealStages?: BeamerRevealStage[];
+  /** Number of core slide reveal stages before any appended self-study walkthrough/check stages in Presenter Mode */
+  baseRevealStepCount?: number;
+  /** Optional elaborated self-study companion rendered inline on Web and staged in Presenter Mode */
+  selfStudy?: SlideSelfStudyGuide;
   speakerNotes: SpeakerNotesPayload;
 }

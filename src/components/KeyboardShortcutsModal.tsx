@@ -16,6 +16,7 @@ const SHORTCUT_GROUPS: ShortcutGroup[] = [
     items: [
       { keys: ["⌘", "K"], description: "Open global course search (or /)" },
       { keys: ["G"], description: "Open interactive glossary & term dictionary" },
+      { keys: ["B"], description: "Open Econ & Math Prerequisites & Symbol Decoder" },
       { keys: ["?"], description: "Toggle this keyboard shortcuts panel" },
       { keys: ["["], description: "Go to previous class (Classes 1–12)" },
       { keys: ["]"], description: "Go to next class (Classes 1–12)" },

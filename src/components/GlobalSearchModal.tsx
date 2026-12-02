@@ -5,7 +5,7 @@ import { formatClassLabel, formatClassShort } from "../utils/classLabeling";
 export interface SearchableWeekItem {
   id: number;
   title: string;
-  chineseTitle: string;
+  chineseTitle?: string;
   duration: string;
   coreConcepts: string[];
   businessCases: string[];
@@ -134,8 +134,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         id: `week-${w.id}`,
         category: "Module",
         title: `${formatClassLabel(w.id)}: ${w.title}`,
-        subtitle: `${w.chineseTitle} · ${w.coreConcepts.slice(0, 3).join(" · ")}`,
-        keywords: `${formatClassLabel(w.id)} ${formatClassShort(w.id)} ${w.title} ${w.chineseTitle} ${w.coreConcepts.join(" ")} ${w.businessCases.join(" ")} ${w.takeaway || ""}`.toLowerCase(),
+        subtitle: w.coreConcepts.slice(0, 3).join(" · "),
+        keywords: `${formatClassLabel(w.id)} ${formatClassShort(w.id)} ${w.title} ${w.coreConcepts.join(" ")} ${w.businessCases.join(" ")} ${w.takeaway || ""}`.toLowerCase(),
         weekLabel: formatClassShort(w.id),
         destination: { kind: "week", weekId: w.id, subTab: w.id === 11 ? "simulator" : "notes" },
       });

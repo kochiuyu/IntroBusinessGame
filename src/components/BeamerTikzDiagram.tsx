@@ -10,13 +10,16 @@ import {
   type TikzTone,
 } from "../utils/tikzSlideDiagrams";
 import { SvgLightboxModal } from "./SvgLightboxModal";
+import { TikzAutoLegend } from "./TikzAutoLegend";
 
 interface BeamerTikzDiagramProps {
   diagramId: TikzDiagramId;
   caption?: string;
   compact?: boolean;
+  expandedScale?: boolean;
   effectiveStep?: number;
   isPrintMode?: boolean;
+  presentationMode?: boolean;
   modalFooter?: React.ReactNode;
 }
 
@@ -73,8 +76,10 @@ export const BeamerTikzDiagram: React.FC<BeamerTikzDiagramProps> = ({
   diagramId,
   caption,
   compact = false,
+  expandedScale = false,
   effectiveStep,
   isPrintMode = false,
+  presentationMode = false,
   modalFooter,
 }) => {
   const rawId = useId();
@@ -292,6 +297,20 @@ export const BeamerTikzDiagram: React.FC<BeamerTikzDiagramProps> = ({
     }
   };
 
+  const inlineMaxHeightClass = expandedScale
+    ? presentationMode
+      ? compact
+        ? "max-h-[305px]"
+        : "max-h-[340px]"
+      : "max-h-[430px]"
+    : presentationMode
+      ? compact
+        ? "max-h-[245px]"
+        : "max-h-[270px]"
+      : compact
+        ? "max-h-[215px]"
+        : "max-h-[300px]";
+
   const renderSvg = (markerPrefix: string, expandedView: boolean) => (
     <svg
       viewBox={`0 0 ${scene.width} ${scene.height}`}
@@ -300,9 +319,7 @@ export const BeamerTikzDiagram: React.FC<BeamerTikzDiagramProps> = ({
       className={
         expandedView
           ? "w-full h-auto block mx-auto overflow-hidden"
-          : `beamer-tikz-svg w-full max-w-full h-auto block mx-auto overflow-hidden ${
-              compact ? "max-h-[215px]" : "max-h-[300px]"
-            }`
+          : `beamer-tikz-svg w-full max-w-full h-auto block mx-auto overflow-hidden ${inlineMaxHeightClass}`
       }
     >
       <defs>
@@ -355,17 +372,31 @@ export const BeamerTikzDiagram: React.FC<BeamerTikzDiagramProps> = ({
         }
         aria-label={isPrintMode ? undefined : `Enlarge diagram: ${caption || scene.ariaLabel}`}
         title={isPrintMode ? undefined : "Click to enlarge diagram"}
-        className={`beamer-tikz-frame group relative w-full min-w-0 max-w-full overflow-hidden rounded-xl border p-2.5 sm:p-3 print:bg-white print:border-slate-200 transition-colors ${
+        className={`beamer-tikz-frame group relative w-full min-w-0 max-w-full overflow-hidden rounded-xl border ${
+          presentationMode ? "p-2" : "p-2.5 sm:p-3"
+        } print:bg-white print:border-slate-200 transition-colors ${
           isPrintMode
             ? "bg-white border-slate-200"
             : "bg-white/95 dark:bg-slate-900/75 border-stone-200/90 dark:border-slate-800 cursor-zoom-in hover:border-blue-400/80 dark:hover:border-blue-500/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/60"
-        } ${compact ? "max-w-[620px]" : "max-w-[660px]"}`}
+        } ${
+          expandedScale
+            ? presentationMode
+              ? "max-w-full"
+              : "max-w-[920px]"
+            : compact
+              ? "max-w-[620px]"
+              : "max-w-[660px]"
+        }`}
       >
         {renderSvg(`${basePrefix}-inline`, false)}
         {!isPrintMode && (
           <span
             aria-hidden="true"
-            className="print-hide pointer-events-none absolute top-2 right-2 w-6 h-6 rounded-md bg-white/90 dark:bg-slate-900/90 border border-stone-200/90 dark:border-slate-700 text-slate-500 dark:text-slate-400 inline-flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity shadow-xs"
+            className={`print-hide pointer-events-none absolute top-2 right-2 w-6 h-6 rounded-md bg-white/90 dark:bg-slate-900/90 border border-stone-200/90 dark:border-slate-700 text-slate-500 dark:text-slate-400 inline-flex items-center justify-center transition-opacity shadow-xs ${
+              presentationMode
+                ? "opacity-75 group-hover:opacity-100 group-focus-visible:opacity-100"
+                : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+            }`}
           >
             <svg
               className="w-3.5 h-3.5"
@@ -387,7 +418,9 @@ export const BeamerTikzDiagram: React.FC<BeamerTikzDiagramProps> = ({
       {caption && (
         <figcaption
           title={caption}
-          className={`beamer-tikz-caption w-full min-w-0 max-w-2xl text-xs text-center italic leading-snug break-words [overflow-wrap:anywhere] line-clamp-2 print:line-clamp-none ${
+          className={`beamer-tikz-caption w-full min-w-0 ${
+            expandedScale ? "max-w-3xl text-[13.5px]" : "max-w-2xl text-xs"
+          } text-center italic leading-snug break-words [overflow-wrap:anywhere] line-clamp-2 print:line-clamp-none ${
             isPrintMode ? "text-slate-600" : "text-slate-500 dark:text-slate-400"
           }`}
         >
@@ -400,7 +433,12 @@ export const BeamerTikzDiagram: React.FC<BeamerTikzDiagramProps> = ({
           onClose={() => setIsExpanded(false)}
           title={scene.ariaLabel}
           caption={caption}
-          footer={modalFooter}
+          footer={
+            modalFooter ??
+            (presentationMode ? (
+              <TikzAutoLegend diagramId={diagramId} density="relaxed" />
+            ) : undefined)
+          }
         >
           {renderSvg(`${basePrefix}-modal`, true)}
         </SvgLightboxModal>

@@ -12,12 +12,22 @@ import { MathTex } from "./MathTex";
 import { AnnotatedProse } from "./GlossaryTerm";
 import { BeamerTikzDiagram } from "./BeamerTikzDiagram";
 import { SvgLightboxModal } from "./SvgLightboxModal";
+import { PresenterAutoFitBody } from "./PresenterAutoFitBody";
+import {
+  getSplitGridClasses,
+  planPresenterSlideLayout,
+} from "../utils/presenterSlideLayout";
+import { AppendixSelfStudySection } from "./AppendixSelfStudySection";
 
 interface BeamerSlideRendererProps {
   slide: BeamerFrameSlide;
   revealStep: number;
   onChangeRevealStep?: (step: number) => void;
   isPrintMode?: boolean;
+  /** True when rendered inside the locked 16:9 live Presenter Mode stage */
+  presentationMode?: boolean;
+  /** Optional external reset token (e.g. presenter A-/A+ text scale) to re-measure auto-fit */
+  fitResetKey?: string;
   /** Hide bottom step-reveal toolbar (used in default full-state web reading mode until user enters Step-by-Step) */
   hideRevealBar?: boolean;
   /** Calm editorial textbook typography & flattened tonal blocks for normal web reading view (disabled in Presenter Mode & Print/PPTX) */
@@ -36,7 +46,9 @@ interface BeamerSlideRendererProps {
 const PayoffMatrixCellView: React.FC<{
   cell: BeamerMatrixCell;
   effectiveStep: number;
-}> = ({ cell, effectiveStep }) => {
+  presentationMode?: boolean;
+  enlargedInLightbox?: boolean;
+}> = ({ cell, effectiveStep, presentationMode = false, enlargedInLightbox = false }) => {
   const showRowBR =
     Boolean(cell.rowBestResponse) &&
     (cell.revealAtStep?.rowBR === undefined || effectiveStep >= cell.revealAtStep.rowBR);
@@ -55,7 +67,13 @@ const PayoffMatrixCellView: React.FC<{
 
   return (
     <span
-      className={`inline-flex items-baseline justify-center gap-0.5 px-3 py-1 rounded-lg font-mono tabular-nums text-lg sm:text-xl transition-all duration-200 ${highlightClass}`}
+      className={`inline-flex items-baseline justify-center gap-0.5 rounded-lg font-mono tabular-nums transition-all duration-200 ${
+        enlargedInLightbox
+          ? "px-[0.7em] py-[0.25em] text-[1.22em]"
+          : presentationMode
+            ? "px-2 py-0.5 text-[15px]"
+            : "px-3 py-1 text-lg sm:text-xl"
+      } ${highlightClass}`}
     >
       <span className="text-slate-400 dark:text-slate-500">(</span>
       <span
@@ -108,10 +126,16 @@ function measureTreeStats(node: BeamerGameTreeDecision | BeamerGameTreeTerminal)
   };
 }
 
-const DiagramExpandCue: React.FC = () => (
+const DiagramExpandCue: React.FC<{ alwaysVisible?: boolean }> = ({
+  alwaysVisible = false,
+}) => (
   <span
     aria-hidden="true"
-    className="print-hide pointer-events-none absolute top-2 right-2 w-6 h-6 rounded-md bg-white/90 dark:bg-slate-900/90 border border-stone-200/90 dark:border-slate-700 text-slate-500 dark:text-slate-400 inline-flex items-center justify-center opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity shadow-xs"
+    className={`print-hide pointer-events-none absolute top-2 right-2 w-6 h-6 rounded-md bg-white/90 dark:bg-slate-900/90 border border-stone-200/90 dark:border-slate-700 text-slate-500 dark:text-slate-400 inline-flex items-center justify-center transition-opacity shadow-xs ${
+      alwaysVisible
+        ? "opacity-75 group-hover:opacity-100 group-focus-visible:opacity-100"
+        : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+    }`}
   >
     <svg
       className="w-3.5 h-3.5"
@@ -134,11 +158,22 @@ const DiagramExpandCue: React.FC = () => (
 const GameTreeBlockView: React.FC<{
   root: BeamerGameTreeDecision;
   compact?: boolean;
+  expandedScale?: boolean;
   legend?: { p1Legend: string; p2Legend: string };
   caption?: string;
   effectiveStep: number;
   isPrintMode?: boolean;
-}> = ({ root, compact = false, legend, caption, effectiveStep, isPrintMode = false }) => {
+  presentationMode?: boolean;
+}> = ({
+  root,
+  compact = false,
+  expandedScale = false,
+  legend,
+  caption,
+  effectiveStep,
+  isPrintMode = false,
+  presentationMode = false,
+}) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const { leaves, maxDepth } = measureTreeStats(root);
   const isDeep = maxDepth >= 3;
@@ -212,12 +247,26 @@ const GameTreeBlockView: React.FC<{
 
   const nodeRadius = isDeep ? 14 : 16;
 
-  const treeSvg = (
+  const renderTreeSvg = (expanded: boolean) => (
     <svg
       viewBox={`0 0 ${width} ${height}`}
       role="img"
       aria-label={`Sequential game tree starting with ${root.label}`}
-      className="w-full h-auto overflow-visible select-none"
+      className={
+        expanded
+          ? "w-full h-auto overflow-visible select-none"
+          : `w-full h-auto overflow-visible select-none block mx-auto ${
+              presentationMode
+                ? expandedScale
+                  ? compact
+                    ? "max-h-[305px]"
+                    : "max-h-[335px]"
+                  : compact
+                    ? "max-h-[240px]"
+                    : "max-h-[265px]"
+                : ""
+            }`
+      }
     >
           {/* Layer 1: Branch lines */}
           {edges.map(({ key, from, to, branch }) => {
@@ -423,19 +472,35 @@ const GameTreeBlockView: React.FC<{
         }
         title={isPrintMode ? undefined : "Click to enlarge diagram"}
         className={`group relative w-full rounded-xl transition-colors ${
-          compact ? "max-w-md" : isWideTree ? "max-w-2xl" : "max-w-xl"
+          expandedScale
+            ? presentationMode
+              ? "max-w-full"
+              : "max-w-3xl"
+            : compact
+              ? "max-w-md"
+              : isWideTree
+                ? "max-w-2xl"
+                : "max-w-xl"
+        } ${
+          presentationMode && !isPrintMode
+            ? "border border-stone-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/60 p-2"
+            : ""
         } ${
           isPrintMode
             ? ""
             : "cursor-zoom-in hover:bg-stone-50/70 dark:hover:bg-slate-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/60"
         }`}
       >
-        {treeSvg}
-        {!isPrintMode && <DiagramExpandCue />}
+        {renderTreeSvg(false)}
+        {!isPrintMode && <DiagramExpandCue alwaysVisible={presentationMode} />}
       </div>
 
       {legend && (
-        <div className="w-full max-w-xl flex flex-wrap items-center justify-between gap-2 text-xs pt-0.5">
+        <div
+          className={`w-full ${
+            expandedScale ? "max-w-3xl text-[13.5px]" : "max-w-xl text-xs"
+          } flex flex-wrap items-center justify-between gap-2 pt-0.5`}
+        >
           <span className="font-medium text-blue-700 dark:text-blue-400">
             {legend.p1Legend}
           </span>
@@ -446,7 +511,11 @@ const GameTreeBlockView: React.FC<{
       )}
 
       {caption && (
-        <p className="text-xs text-slate-500 dark:text-slate-400 text-center pt-0.5">
+        <p
+          className={`${
+            expandedScale ? "text-[13.5px]" : "text-xs"
+          } text-slate-500 dark:text-slate-400 text-center pt-0.5`}
+        >
           {caption}
         </p>
       )}
@@ -458,7 +527,7 @@ const GameTreeBlockView: React.FC<{
           title={`Sequential game tree starting with ${root.label}`}
           caption={caption}
         >
-          {treeSvg}
+          {renderTreeSvg(true)}
         </SvgLightboxModal>
       )}
     </div>
@@ -471,13 +540,17 @@ const ZopaDiagramView: React.FC<{
   buyerLabel?: string;
   zopaLabel?: string;
   caption?: string;
+  expandedScale?: boolean;
   isPrintMode?: boolean;
+  presentationMode?: boolean;
 }> = ({
   sellerLabel = "Seller's minimum",
   buyerLabel = "Buyer's maximum",
   zopaLabel = "ZOPA",
   caption,
+  expandedScale = false,
   isPrintMode = false,
+  presentationMode = false,
 }) => {
   const rawId = useId();
   const baseId = `zopa-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
@@ -485,12 +558,18 @@ const ZopaDiagramView: React.FC<{
   const sellerLines = sellerLabel.split("\n");
   const buyerLines = buyerLabel.split("\n");
 
-  const renderSvg = (markerId: string) => (
+  const renderSvg = (markerId: string, expanded = false) => (
     <svg
       viewBox="0 0 560 128"
       role="img"
       aria-label="Zone of Possible Agreement number line between seller's minimum and buyer's maximum"
-      className="w-full max-w-full h-auto overflow-hidden select-none"
+      className={`w-full max-w-full h-auto overflow-hidden select-none block mx-auto ${
+        !expanded && presentationMode
+          ? expandedScale
+            ? "max-h-[215px]"
+            : "max-h-[165px]"
+          : ""
+      }`}
     >
       <defs>
         <marker
@@ -605,19 +684,27 @@ const ZopaDiagramView: React.FC<{
         }
         aria-label={isPrintMode ? undefined : `Enlarge diagram: ${caption || zopaLabel}`}
         title={isPrintMode ? undefined : "Click to enlarge diagram"}
-        className={`beamer-tikz-frame group relative w-full min-w-0 max-w-xl overflow-hidden rounded-xl transition-colors ${
+        className={`beamer-tikz-frame group relative w-full min-w-0 ${
+          expandedScale ? "max-w-3xl" : "max-w-xl"
+        } overflow-hidden rounded-xl transition-colors ${
+          presentationMode && !isPrintMode
+            ? "border border-stone-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/60 p-2"
+            : ""
+        } ${
           isPrintMode
             ? ""
             : "cursor-zoom-in hover:bg-stone-50/70 dark:hover:bg-slate-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/60"
         }`}
       >
-        {renderSvg(`${baseId}-inline`)}
-        {!isPrintMode && <DiagramExpandCue />}
+        {renderSvg(`${baseId}-inline`, false)}
+        {!isPrintMode && <DiagramExpandCue alwaysVisible={presentationMode} />}
       </div>
       {caption && (
         <p
           title={caption}
-          className="beamer-tikz-caption w-full min-w-0 max-w-xl text-xs text-slate-500 dark:text-slate-400 text-center break-words [overflow-wrap:anywhere] line-clamp-2 print:line-clamp-none"
+          className={`beamer-tikz-caption w-full min-w-0 ${
+            expandedScale ? "max-w-3xl text-[13.5px]" : "max-w-xl text-xs"
+          } text-slate-500 dark:text-slate-400 text-center break-words [overflow-wrap:anywhere] line-clamp-2 print:line-clamp-none`}
         >
           {caption}
         </p>
@@ -629,7 +716,7 @@ const ZopaDiagramView: React.FC<{
           title={zopaLabel}
           caption={caption}
         >
-          {renderSvg(`${baseId}-modal`)}
+          {renderSvg(`${baseId}-modal`, true)}
         </SvgLightboxModal>
       )}
     </div>
@@ -639,8 +726,10 @@ const ZopaDiagramView: React.FC<{
 /** Crisp responsive SVG matching Beamer TikZ Graphical Nash Bargaining diagram */
 const NashBargainingDiagramView: React.FC<{
   caption?: string;
+  expandedScale?: boolean;
   isPrintMode?: boolean;
-}> = ({ caption, isPrintMode = false }) => {
+  presentationMode?: boolean;
+}> = ({ caption, expandedScale = false, isPrintMode = false, presentationMode = false }) => {
   const rawId = useId();
   const baseId = `nash-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const [isExpanded, setIsExpanded] = useState(false);
@@ -688,12 +777,18 @@ const NashBargainingDiagramView: React.FC<{
   const lowerContourPath = sampleCurve(lowerContourFn, 2.25, 5.3, 40);
   const tangentContourPath = sampleCurve(tangentContourFn, 2.62, 5.8, 45);
 
-  const renderSvg = (markerId: string) => (
+  const renderSvg = (markerId: string, expanded = false) => (
     <svg
       viewBox="0 0 560 325"
       role="img"
       aria-label="Graphical Nash Bargaining showing feasible bargaining set, disagreement point d, efficient frontier, and tangent Nash-product contour"
-      className="w-full max-w-full h-auto overflow-hidden select-none"
+      className={`w-full max-w-full h-auto overflow-hidden select-none block mx-auto ${
+        !expanded && presentationMode
+          ? expandedScale
+            ? "max-h-[310px]"
+            : "max-h-[250px]"
+          : ""
+      }`}
     >
       <defs>
         <marker
@@ -883,19 +978,27 @@ const NashBargainingDiagramView: React.FC<{
             : `Enlarge diagram: ${caption || "Graphical Nash Bargaining"}`
         }
         title={isPrintMode ? undefined : "Click to enlarge diagram"}
-        className={`beamer-tikz-frame group relative w-full min-w-0 max-w-xl overflow-hidden rounded-xl transition-colors ${
+        className={`beamer-tikz-frame group relative w-full min-w-0 ${
+          expandedScale ? "max-w-3xl" : "max-w-xl"
+        } overflow-hidden rounded-xl transition-colors ${
+          presentationMode && !isPrintMode
+            ? "border border-stone-200/80 dark:border-slate-800 bg-white/90 dark:bg-slate-900/60 p-2"
+            : ""
+        } ${
           isPrintMode
             ? ""
             : "cursor-zoom-in hover:bg-stone-50/70 dark:hover:bg-slate-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/60"
         }`}
       >
-        {renderSvg(`${baseId}-inline`)}
-        {!isPrintMode && <DiagramExpandCue />}
+        {renderSvg(`${baseId}-inline`, false)}
+        {!isPrintMode && <DiagramExpandCue alwaysVisible={presentationMode} />}
       </div>
       {caption && (
         <p
           title={caption}
-          className="beamer-tikz-caption w-full min-w-0 max-w-xl text-xs text-slate-500 dark:text-slate-400 text-center break-words [overflow-wrap:anywhere] line-clamp-2 print:line-clamp-none"
+          className={`beamer-tikz-caption w-full min-w-0 ${
+            expandedScale ? "max-w-3xl text-[13.5px]" : "max-w-xl text-xs"
+          } text-slate-500 dark:text-slate-400 text-center break-words [overflow-wrap:anywhere] line-clamp-2 print:line-clamp-none`}
         >
           {caption}
         </p>
@@ -907,7 +1010,7 @@ const NashBargainingDiagramView: React.FC<{
           title="Graphical Nash Bargaining"
           caption={caption}
         >
-          {renderSvg(`${baseId}-modal`)}
+          {renderSvg(`${baseId}-modal`, true)}
         </SvgLightboxModal>
       )}
     </div>
@@ -969,20 +1072,437 @@ const BeamerListItemView: React.FC<{
   );
 };
 
+const MatrixBlockView: React.FC<{
+  block: Extract<BeamerContentBlock, { kind: "matrix" }>;
+  effectiveStep: number;
+  isPrintMode?: boolean;
+  presentationMode?: boolean;
+  expandedAppendix?: boolean;
+}> = ({
+  block,
+  effectiveStep,
+  isPrintMode = false,
+  presentationMode = false,
+  expandedAppendix = false,
+}) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const isWide = block.colHeaders.length >= 3;
+  const modalTitle = block.caption || block.cornerLabel || "Payoff Matrix";
+
+  const handleOpen = (e: React.SyntheticEvent) => {
+    if (isPrintMode) return;
+    if ("target" in e) {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("button, a, [role='tooltip']")) return;
+    }
+    const selectedText =
+      typeof window !== "undefined" ? window.getSelection()?.toString() : "";
+    if (selectedText && selectedText.trim().length > 0) return;
+    e.stopPropagation();
+    setIsExpanded(true);
+  };
+
+  const renderMatrixTable = (inModal: boolean) => (
+    <table
+      className={`w-full border-collapse ${
+        inModal
+          ? "text-[1em]"
+          : presentationMode
+            ? expandedAppendix
+              ? "text-[15px]"
+              : "text-[13.5px]"
+            : expandedAppendix
+              ? "text-base sm:text-[17px]"
+              : "text-sm sm:text-base"
+      }`}
+    >
+      <thead>
+        <tr className="border-t-2 border-b border-slate-800 dark:border-slate-300">
+          <th
+            className={`${
+              inModal
+                ? "py-[0.75em] px-[0.9em]"
+                : presentationMode
+                  ? expandedAppendix
+                    ? "py-2.5 px-3"
+                    : "py-2 px-2.5"
+                  : expandedAppendix
+                    ? "py-3.5 px-4"
+                    : "py-3 px-3"
+            } text-left font-medium text-slate-500 dark:text-slate-400`}
+          >
+            {block.cornerLabel ?? ""}
+          </th>
+          {block.colHeaders.map((colLabel, cIdx) => {
+            const colElimStep = block.eliminatedColAtStep?.[cIdx];
+            const isColEliminated =
+              colElimStep !== undefined && effectiveStep >= colElimStep;
+            return (
+              <th
+                key={cIdx}
+                className={`${
+                  inModal
+                    ? "py-[0.75em] px-[1em]"
+                    : presentationMode
+                      ? expandedAppendix
+                        ? "py-2.5 px-3"
+                        : "py-2 px-2.5"
+                      : expandedAppendix
+                        ? "py-3.5 px-5"
+                        : "py-3 px-4"
+                } text-center font-semibold transition-all duration-200 ${
+                  isColEliminated
+                    ? "text-slate-400 dark:text-slate-600 line-through decoration-rose-500/70"
+                    : "text-rose-800 dark:text-rose-300"
+                }`}
+              >
+                {colLabel}
+              </th>
+            );
+          })}
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-slate-200 dark:divide-slate-800 border-b-2 border-slate-800 dark:border-slate-300">
+        {block.rowHeaders.map((rowLabel, rIdx) => {
+          const rowElimStep = block.eliminatedRowAtStep?.[rIdx];
+          const isRowEliminated =
+            rowElimStep !== undefined && effectiveStep >= rowElimStep;
+          return (
+            <tr key={rIdx}>
+              <th
+                scope="row"
+                className={`${
+                  inModal
+                    ? "py-[0.85em] px-[0.9em]"
+                    : presentationMode
+                      ? expandedAppendix
+                        ? "py-2.5 px-3"
+                        : "py-2 px-2.5"
+                      : expandedAppendix
+                        ? "py-4 px-4"
+                        : "py-3.5 px-3"
+                } text-left font-semibold whitespace-nowrap transition-all duration-200 ${
+                  isRowEliminated
+                    ? "text-slate-400 dark:text-slate-600 line-through decoration-blue-500/70"
+                    : "text-blue-800 dark:text-blue-300"
+                }`}
+              >
+                {rowLabel}
+              </th>
+              {block.cells[rIdx].map((cell, cIdx) => {
+                const colElimStep = block.eliminatedColAtStep?.[cIdx];
+                const isColEliminated =
+                  colElimStep !== undefined && effectiveStep >= colElimStep;
+                const isEliminatedCell = isRowEliminated || isColEliminated;
+                return (
+                  <td
+                    key={cIdx}
+                    className={`${
+                      inModal
+                        ? "py-[0.85em] px-[0.95em]"
+                        : presentationMode
+                          ? expandedAppendix
+                            ? "py-2.5 px-3"
+                            : "py-2 px-2"
+                          : expandedAppendix
+                            ? "py-4 px-4 sm:px-5"
+                            : "py-3.5 px-3 sm:px-4"
+                    } text-center transition-opacity duration-200 ${
+                      isEliminatedCell
+                        ? "opacity-30 line-through decoration-slate-400 dark:decoration-slate-500"
+                        : "opacity-100"
+                    }`}
+                  >
+                    <PayoffMatrixCellView
+                      cell={cell}
+                      effectiveStep={effectiveStep}
+                      presentationMode={presentationMode}
+                      enlargedInLightbox={inModal}
+                    />
+                  </td>
+                );
+              })}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+
+  return (
+    <div
+      className={`${presentationMode ? "space-y-1.5" : "space-y-2.5"} flex flex-col items-center`}
+    >
+      <div
+        role={isPrintMode ? undefined : "button"}
+        tabIndex={isPrintMode ? undefined : 0}
+        onClick={isPrintMode ? undefined : handleOpen}
+        onKeyDown={
+          isPrintMode
+            ? undefined
+            : (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setIsExpanded(true);
+                }
+              }
+        }
+        aria-label={isPrintMode ? undefined : `Enlarge payoff matrix: ${modalTitle}`}
+        title={isPrintMode ? undefined : "Click to enlarge payoff matrix"}
+        className={`group relative w-full rounded-xl transition-colors ${
+          presentationMode
+            ? "max-w-full"
+            : expandedAppendix
+              ? isWide
+                ? "max-w-3xl"
+                : "max-w-2xl"
+              : block.compact
+                ? "max-w-md"
+                : isWide
+                  ? "max-w-2xl"
+                  : "max-w-xl"
+        } ${
+          isPrintMode
+            ? ""
+            : "p-2 pr-9 cursor-zoom-in hover:bg-stone-50/75 dark:hover:bg-slate-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/60"
+        }`}
+      >
+        <div className="w-full overflow-x-auto">{renderMatrixTable(false)}</div>
+        {!isPrintMode && <DiagramExpandCue alwaysVisible={presentationMode} />}
+      </div>
+
+      {block.legend && (
+        <div
+          className={`w-full ${
+            expandedAppendix ? "max-w-2xl text-[13.5px]" : "max-w-xl text-xs"
+          } flex flex-wrap items-center justify-between gap-2 pt-0.5`}
+        >
+          <span className="font-medium text-blue-700 dark:text-blue-400">
+            {block.legend.rowLegend}
+          </span>
+          <span className="font-medium text-rose-700 dark:text-rose-400">
+            {block.legend.colLegend}
+          </span>
+        </div>
+      )}
+
+      {block.caption && (
+        <p
+          className={`${
+            expandedAppendix ? "text-[13.5px]" : "text-xs"
+          } text-slate-500 dark:text-slate-400 text-center pt-0.5`}
+        >
+          {block.caption}
+        </p>
+      )}
+
+      {!isPrintMode && (
+        <SvgLightboxModal
+          isOpen={isExpanded}
+          onClose={() => setIsExpanded(false)}
+          title={modalTitle}
+          caption={block.caption}
+          contentMode="table"
+          footer={
+            block.legend ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                <span className="font-medium text-blue-700 dark:text-blue-400">
+                  {block.legend.rowLegend}
+                </span>
+                <span className="font-medium text-rose-700 dark:text-rose-400">
+                  {block.legend.colLegend}
+                </span>
+              </div>
+            ) : undefined
+          }
+        >
+          {renderMatrixTable(true)}
+        </SvgLightboxModal>
+      )}
+    </div>
+  );
+};
+
+const TableBlockView: React.FC<{
+  block: Extract<BeamerContentBlock, { kind: "table" }>;
+  enableGlossary?: boolean;
+  isPrintMode?: boolean;
+  presentationMode?: boolean;
+  inSplitColumn?: boolean;
+  expandedAppendix?: boolean;
+}> = ({
+  block,
+  enableGlossary = false,
+  isPrintMode = false,
+  presentationMode = false,
+  inSplitColumn = false,
+  expandedAppendix = false,
+}) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const modalTitle = block.headers.slice(0, 3).join(" · ") || "Reference Table";
+
+  const renderCellText = (text: string, allowGlossary: boolean) =>
+    allowGlossary && enableGlossary ? <AnnotatedProse text={text} maxTerms={2} /> : text;
+
+  const handleOpen = (e: React.SyntheticEvent) => {
+    if (isPrintMode) return;
+    if ("target" in e) {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("button, a, [role='tooltip']")) return;
+    }
+    const selectedText =
+      typeof window !== "undefined" ? window.getSelection()?.toString() : "";
+    if (selectedText && selectedText.trim().length > 0) return;
+    e.stopPropagation();
+    setIsExpanded(true);
+  };
+
+  const renderDataTable = (inModal: boolean) => (
+    <table
+      className={`w-full border-collapse ${
+        inModal
+          ? "text-[1em]"
+          : presentationMode
+            ? expandedAppendix
+              ? "text-[15px]"
+              : "text-[13.5px]"
+            : expandedAppendix
+              ? "text-[15.5px] sm:text-base"
+              : "text-sm sm:text-[15px]"
+      }`}
+    >
+      <thead>
+        <tr className="border-t-2 border-b border-slate-800 dark:border-slate-300">
+          {block.headers.map((header, idx) => (
+            <th
+              key={idx}
+              className={`${
+                inModal
+                  ? "py-[0.7em] px-[0.9em]"
+                  : presentationMode
+                    ? expandedAppendix
+                      ? "py-2.5 px-3"
+                      : "py-2 px-2.5"
+                    : expandedAppendix
+                      ? "py-3.5 px-4"
+                      : "py-2.5 px-3"
+              } font-semibold text-slate-900 dark:text-slate-100 ${
+                block.numericLastCol && idx === block.headers.length - 1
+                  ? "text-right"
+                  : "text-left"
+              }`}
+            >
+              {header}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody className="divide-y divide-slate-200 dark:divide-slate-800 border-b-2 border-slate-800 dark:border-slate-300">
+        {block.rows.map((row, rIdx) => (
+          <tr key={rIdx}>
+            {row.map((cell, cIdx) => {
+              const isNumericCol = block.numericLastCol && cIdx === row.length - 1;
+              return (
+                <td
+                  key={cIdx}
+                  className={`${
+                    inModal
+                      ? "py-[0.75em] px-[0.9em] leading-[1.55]"
+                      : presentationMode
+                        ? expandedAppendix
+                          ? "py-2.5 px-3 leading-[1.45]"
+                          : "py-2 px-2.5 leading-snug"
+                        : expandedAppendix
+                          ? "py-3.5 px-4 leading-[1.6]"
+                          : "py-3 px-3 leading-relaxed"
+                  } align-top ${
+                    cIdx === 0
+                      ? `font-semibold text-slate-900 dark:text-slate-100 ${
+                          inModal
+                            ? "min-w-[11rem]"
+                            : inSplitColumn
+                              ? "w-40"
+                              : expandedAppendix
+                                ? "sm:w-60"
+                                : "sm:w-52"
+                        }`
+                      : isNumericCol
+                        ? "text-right font-mono tabular-nums font-bold text-blue-700 dark:text-blue-400 whitespace-nowrap"
+                        : "text-slate-700 dark:text-slate-300"
+                  }`}
+                >
+                  {isNumericCol ? cell : renderCellText(cell, !inModal)}
+                </td>
+              );
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+
+  return (
+    <>
+      <div
+        role={isPrintMode ? undefined : "button"}
+        tabIndex={isPrintMode ? undefined : 0}
+        onClick={isPrintMode ? undefined : handleOpen}
+        onKeyDown={
+          isPrintMode
+            ? undefined
+            : (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setIsExpanded(true);
+                }
+              }
+        }
+        aria-label={isPrintMode ? undefined : `Enlarge table: ${modalTitle}`}
+        title={isPrintMode ? undefined : "Click to enlarge table"}
+        className={`group relative w-full rounded-xl transition-colors ${
+          isPrintMode
+            ? ""
+            : "p-1.5 pr-9 cursor-zoom-in hover:bg-stone-50/75 dark:hover:bg-slate-800/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/60"
+        }`}
+      >
+        <div className="overflow-x-auto">{renderDataTable(false)}</div>
+        {!isPrintMode && <DiagramExpandCue alwaysVisible={presentationMode} />}
+      </div>
+
+      {!isPrintMode && (
+        <SvgLightboxModal
+          isOpen={isExpanded}
+          onClose={() => setIsExpanded(false)}
+          title={modalTitle}
+          contentMode="table"
+        >
+          {renderDataTable(true)}
+        </SvgLightboxModal>
+      )}
+    </>
+  );
+};
+
 const BeamerBlockView: React.FC<{
   block: BeamerContentBlock;
   effectiveStep: number;
   editorialWebMode?: boolean;
   enableGlossary?: boolean;
   isPrintMode?: boolean;
+  presentationMode?: boolean;
+  inSplitColumn?: boolean;
   stretchHeight?: boolean;
+  expandedAppendix?: boolean;
 }> = ({
   block,
   effectiveStep,
   editorialWebMode = false,
   enableGlossary = false,
   isPrintMode = false,
+  presentationMode = false,
+  inSplitColumn = false,
   stretchHeight = false,
+  expandedAppendix = false,
 }) => {
   const renderText = (text: string, maxTerms = 4) =>
     enableGlossary ? <AnnotatedProse text={text} maxTerms={maxTerms} /> : text;
@@ -992,7 +1512,11 @@ const BeamerBlockView: React.FC<{
       return (
         <div
           className={`flex flex-col justify-center items-center text-center max-w-3xl mx-auto ${
-            editorialWebMode ? "py-4 sm:py-6 space-y-5" : "h-full py-8 sm:py-12 space-y-6"
+            editorialWebMode
+              ? "py-4 sm:py-6 space-y-5"
+              : presentationMode
+                ? "py-4 space-y-4"
+                : "h-full py-8 sm:py-12 space-y-6"
           }`}
         >
           <div className="text-xs font-medium text-blue-800 dark:text-blue-400 tracking-wide">
@@ -1007,17 +1531,25 @@ const BeamerBlockView: React.FC<{
             <span>{block.term}</span>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <h1
               className={`font-serif font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-[1.14] text-balance ${
-                editorialWebMode ? "text-2xl sm:text-4xl" : "text-3xl sm:text-5xl"
+                editorialWebMode
+                  ? "text-2xl sm:text-4xl"
+                  : presentationMode
+                    ? "text-4xl"
+                    : "text-3xl sm:text-5xl"
               }`}
             >
               {block.courseTitle}
             </h1>
             <p
               className={`text-slate-600 dark:text-slate-300 font-medium text-balance ${
-                editorialWebMode ? "text-base sm:text-lg" : "text-base sm:text-xl"
+                editorialWebMode
+                  ? "text-base sm:text-lg"
+                  : presentationMode
+                    ? "text-lg"
+                    : "text-base sm:text-xl"
               }`}
             >
               {block.subtitle}
@@ -1028,13 +1560,17 @@ const BeamerBlockView: React.FC<{
 
           <p
             className={`font-serif italic text-slate-800 dark:text-slate-200 leading-snug text-balance max-w-2xl ${
-              editorialWebMode ? "text-base sm:text-xl" : "text-lg sm:text-2xl"
+              editorialWebMode
+                ? "text-base sm:text-xl"
+                : presentationMode
+                  ? "text-xl"
+                  : "text-lg sm:text-2xl"
             }`}
           >
             {block.hook}
           </p>
 
-          <div className="pt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
+          <div className="pt-1 text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">
             {block.author}
           </div>
         </div>
@@ -1044,7 +1580,11 @@ const BeamerBlockView: React.FC<{
       return (
         <div
           className={`flex flex-col justify-center items-center text-center max-w-2xl mx-auto ${
-            editorialWebMode ? "py-4 sm:py-6 space-y-4" : "h-full py-12 space-y-5"
+            editorialWebMode
+              ? "py-4 sm:py-6 space-y-4"
+              : presentationMode
+                ? "py-4 space-y-3.5"
+                : "h-full py-12 space-y-5"
           }`}
         >
           <div className="text-xs font-medium text-amber-800 dark:text-amber-300">
@@ -1052,14 +1592,22 @@ const BeamerBlockView: React.FC<{
           </div>
           <h2
             className={`font-serif font-semibold text-slate-950 dark:text-slate-50 tracking-tight text-balance ${
-              editorialWebMode ? "text-2xl sm:text-3xl" : "text-3xl sm:text-5xl"
+              editorialWebMode
+                ? "text-2xl sm:text-3xl"
+                : presentationMode
+                  ? "text-4xl"
+                  : "text-3xl sm:text-5xl"
             }`}
           >
             {block.title}
           </h2>
           <p
             className={`text-slate-700 dark:text-slate-300 leading-relaxed text-balance ${
-              editorialWebMode ? "text-sm sm:text-base" : "text-base sm:text-xl"
+              editorialWebMode
+                ? "text-sm sm:text-base"
+                : presentationMode
+                  ? "text-lg"
+                  : "text-base sm:text-xl"
             }`}
           >
             {block.subtitle}
@@ -1085,19 +1633,36 @@ const BeamerBlockView: React.FC<{
         ? "text-amber-900 dark:text-amber-200 border-amber-200/70 dark:border-amber-800/60"
         : "text-blue-950 dark:text-blue-300 border-stone-200/80 dark:border-slate-700/60";
       const proseMeasure = editorialWebMode
-        ? "text-[15px] sm:text-[15.5px] text-slate-800 dark:text-slate-200 leading-[1.72]"
-        : "text-[15px] sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed";
+        ? expandedAppendix
+          ? "text-[16px] sm:text-[16.5px] text-slate-800 dark:text-slate-200 leading-[1.72] max-w-[70ch]"
+          : "text-[15px] sm:text-[15.5px] text-slate-800 dark:text-slate-200 leading-[1.72]"
+        : presentationMode
+          ? expandedAppendix
+            ? "text-[16px] text-slate-800 dark:text-slate-200 leading-[1.48]"
+            : "text-[15px] text-slate-800 dark:text-slate-200 leading-snug"
+          : "text-[15px] sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed";
 
       const paragraphs = block.paragraphs ?? [];
       const mathLines = block.mathLines ?? [];
       const interleave =
         mathLines.length > 0 && paragraphs.length === mathLines.length + 1;
+      const blockMathScale = expandedAppendix
+        ? presentationMode
+          ? "text-[18.5px]"
+          : "text-lg sm:text-[21px]"
+        : "";
 
       return (
         <div
           aria-hidden={hidden || undefined}
           className={`rounded-xl border ${
-            editorialWebMode ? "px-5 py-4 sm:px-6 sm:py-5 space-y-3" : "p-4 sm:p-5 space-y-2.5"
+            editorialWebMode
+              ? expandedAppendix
+                ? "px-6 py-5 sm:px-7 sm:py-6 space-y-3.5"
+                : "px-5 py-4 sm:px-6 sm:py-5 space-y-3"
+              : presentationMode
+                ? "px-4 py-3 space-y-2"
+                : "p-4 sm:p-5 space-y-2.5"
           } ${stretchHeight ? "h-full" : ""} transition-all duration-200 ${containerTone} ${
             hidden
               ? "opacity-0 translate-y-1 pointer-events-none select-none"
@@ -1106,19 +1671,31 @@ const BeamerBlockView: React.FC<{
         >
           {block.title && (
             <div
-              className={`font-serif text-base sm:text-[17px] font-semibold pb-2 border-b ${headerTone}`}
+              className={`font-serif font-semibold border-b ${
+                presentationMode
+                  ? expandedAppendix
+                    ? "text-[17px] pb-1.5"
+                    : "text-[15.5px] pb-1.5"
+                  : expandedAppendix
+                    ? "text-[17.5px] sm:text-[18.5px] pb-2"
+                    : "text-base sm:text-[17px] pb-2"
+              } ${headerTone}`}
             >
               {block.title}
             </div>
           )}
 
           {interleave ? (
-            <div className={`space-y-2.5 ${proseMeasure}`}>
+            <div className={`${presentationMode ? "space-y-1.5" : "space-y-2.5"} ${proseMeasure}`}>
               {paragraphs.map((p, idx) => (
                 <React.Fragment key={idx}>
                   <p>{renderText(p, 4)}</p>
                   {mathLines[idx] && (
-                    <div className="py-1.5 text-center text-slate-950 dark:text-slate-50 font-medium">
+                    <div
+                      className={`${
+                        presentationMode ? "py-1" : "py-1.5"
+                      } ${blockMathScale} text-center text-slate-950 dark:text-slate-50 font-medium`}
+                    >
                       <MathTex tex={mathLines[idx]} display />
                     </div>
                   )}
@@ -1128,14 +1705,18 @@ const BeamerBlockView: React.FC<{
           ) : block.mathPosition === "after" ? (
             <>
               {paragraphs.length > 0 && (
-                <div className={`space-y-2.5 ${proseMeasure}`}>
+                <div className={`${presentationMode ? "space-y-1.5" : "space-y-2.5"} ${proseMeasure}`}>
                   {paragraphs.map((p, idx) => (
                     <p key={idx}>{renderText(p, 4)}</p>
                   ))}
                 </div>
               )}
               {mathLines.length > 0 && (
-                <div className="py-1.5 text-center text-slate-950 dark:text-slate-50 font-medium space-y-1">
+                <div
+                  className={`${
+                    presentationMode ? "py-1" : "py-1.5"
+                  } ${blockMathScale} text-center text-slate-950 dark:text-slate-50 font-medium space-y-1`}
+                >
                   {mathLines.map((m, idx) => (
                     <MathTex key={idx} tex={m} display />
                   ))}
@@ -1145,14 +1726,18 @@ const BeamerBlockView: React.FC<{
           ) : (
             <>
               {mathLines.length > 0 && (
-                <div className="py-1.5 text-center text-slate-950 dark:text-slate-50 font-medium space-y-1">
+                <div
+                  className={`${
+                    presentationMode ? "py-1" : "py-1.5"
+                  } ${blockMathScale} text-center text-slate-950 dark:text-slate-50 font-medium space-y-1`}
+                >
                   {mathLines.map((m, idx) => (
                     <MathTex key={idx} tex={m} display />
                   ))}
                 </div>
               )}
               {paragraphs.length > 0 && (
-                <div className={`space-y-2.5 ${proseMeasure}`}>
+                <div className={`${presentationMode ? "space-y-1.5" : "space-y-2.5"} ${proseMeasure}`}>
                   {paragraphs.map((p, idx) => (
                     <p key={idx}>{renderText(p, 4)}</p>
                   ))}
@@ -1162,14 +1747,28 @@ const BeamerBlockView: React.FC<{
           )}
 
           {block.example && (
-            <p className="text-sm italic text-slate-600 dark:text-slate-400 leading-relaxed pt-0.5">
+            <p
+              className={`${
+                presentationMode
+                  ? expandedAppendix
+                    ? "text-[14.5px] leading-snug"
+                    : "text-[13px] leading-snug"
+                  : expandedAppendix
+                    ? "text-[15px] leading-relaxed max-w-[70ch]"
+                    : "text-sm leading-relaxed"
+              } italic text-slate-600 dark:text-slate-400 pt-0.5`}
+            >
               {renderText(block.example, 3)}
             </p>
           )}
 
-          {block.list && (
-            block.list.ordered ? (
-              <ol className={`space-y-2 ${proseMeasure} list-decimal pl-5 marker:font-mono marker:font-semibold marker:text-blue-800 dark:marker:text-blue-400`}>
+          {block.list &&
+            (block.list.ordered ? (
+              <ol
+                className={`${
+                  presentationMode ? "space-y-1" : "space-y-2"
+                } ${proseMeasure} list-decimal pl-5 marker:font-mono marker:font-semibold marker:text-blue-800 dark:marker:text-blue-400`}
+              >
                 {block.list.items.map((item, idx) => (
                   <li key={idx}>
                     <BeamerListItemView item={item} enableGlossary={enableGlossary} />
@@ -1177,18 +1776,25 @@ const BeamerBlockView: React.FC<{
                 ))}
               </ol>
             ) : (
-              <ul className={`space-y-1.5 ${proseMeasure} list-disc pl-5 marker:text-stone-400 dark:marker:text-slate-500`}>
+              <ul
+                className={`${
+                  presentationMode ? "space-y-1" : "space-y-1.5"
+                } ${proseMeasure} list-disc pl-5 marker:text-stone-400 dark:marker:text-slate-500`}
+              >
                 {block.list.items.map((item, idx) => (
                   <li key={idx}>
                     <BeamerListItemView item={item} enableGlossary={enableGlossary} />
                   </li>
                 ))}
               </ul>
-            )
-          )}
+            ))}
 
           {block.callout && (
-            <div className="pt-2 text-center font-serif font-semibold text-lg sm:text-xl text-slate-950 dark:text-slate-50 text-balance">
+            <div
+              className={`${
+                presentationMode ? "pt-1.5 text-base" : "pt-2 text-lg sm:text-xl"
+              } text-center font-serif font-semibold text-slate-950 dark:text-slate-50 text-balance`}
+            >
               {renderText(block.callout, 3)}
             </div>
           )}
@@ -1199,11 +1805,17 @@ const BeamerBlockView: React.FC<{
     case "columns":
       return (
         <div
-          className={`grid grid-cols-1 ${editorialWebMode ? "gap-5 sm:gap-6" : "gap-5"} items-stretch ${
-            block.middle ? "md:grid-cols-3" : "md:grid-cols-2"
-          }`}
+          className={`grid ${
+            presentationMode
+              ? block.middle
+                ? "grid-cols-3 gap-4"
+                : "grid-cols-2 gap-4"
+              : `grid-cols-1 ${editorialWebMode ? "gap-5 sm:gap-6" : "gap-5"} ${
+                  block.middle ? "md:grid-cols-3" : "md:grid-cols-2"
+                }`
+          } items-stretch`}
         >
-          <div className="space-y-4 min-w-0">
+          <div className={`${presentationMode ? "space-y-3" : "space-y-4"} min-w-0`}>
             {block.left.map((child, idx) => (
               <BeamerBlockView
                 key={idx}
@@ -1212,12 +1824,15 @@ const BeamerBlockView: React.FC<{
                 editorialWebMode={editorialWebMode}
                 enableGlossary={enableGlossary}
                 isPrintMode={isPrintMode}
+                presentationMode={presentationMode}
+                inSplitColumn
                 stretchHeight={block.left.length === 1}
+                expandedAppendix={expandedAppendix}
               />
             ))}
           </div>
           {block.middle && (
-            <div className="space-y-4 min-w-0">
+            <div className={`${presentationMode ? "space-y-3" : "space-y-4"} min-w-0`}>
               {block.middle.map((child, idx) => (
                 <BeamerBlockView
                   key={idx}
@@ -1226,12 +1841,15 @@ const BeamerBlockView: React.FC<{
                   editorialWebMode={editorialWebMode}
                   enableGlossary={enableGlossary}
                   isPrintMode={isPrintMode}
+                  presentationMode={presentationMode}
+                  inSplitColumn
                   stretchHeight={block.middle?.length === 1}
+                  expandedAppendix={expandedAppendix}
                 />
               ))}
             </div>
           )}
-          <div className="space-y-4 min-w-0">
+          <div className={`${presentationMode ? "space-y-3" : "space-y-4"} min-w-0`}>
             {block.right.map((child, idx) => (
               <BeamerBlockView
                 key={idx}
@@ -1240,121 +1858,38 @@ const BeamerBlockView: React.FC<{
                 editorialWebMode={editorialWebMode}
                 enableGlossary={enableGlossary}
                 isPrintMode={isPrintMode}
+                presentationMode={presentationMode}
+                inSplitColumn
                 stretchHeight={block.right.length === 1}
+                expandedAppendix={expandedAppendix}
               />
             ))}
           </div>
         </div>
       );
 
-    case "matrix": {
-      const isWide = block.colHeaders.length >= 3;
+    case "matrix":
       return (
-        <div className="space-y-2.5 flex flex-col items-center">
-          <div
-            className={`w-full overflow-x-auto ${
-              block.compact ? "max-w-md" : isWide ? "max-w-2xl" : "max-w-xl"
-            }`}
-          >
-            <table className="w-full border-collapse text-sm sm:text-base">
-              <thead>
-                <tr className="border-t-2 border-b border-slate-800 dark:border-slate-300">
-                  <th className="py-3 px-3 text-left font-medium text-slate-500 dark:text-slate-400">
-                    {block.cornerLabel ?? ""}
-                  </th>
-                  {block.colHeaders.map((colLabel, cIdx) => {
-                    const colElimStep = block.eliminatedColAtStep?.[cIdx];
-                    const isColEliminated =
-                      colElimStep !== undefined && effectiveStep >= colElimStep;
-                    return (
-                      <th
-                        key={cIdx}
-                        className={`py-3 px-4 text-center font-semibold transition-all duration-200 ${
-                          isColEliminated
-                            ? "text-slate-400 dark:text-slate-600 line-through decoration-rose-500/70"
-                            : "text-rose-800 dark:text-rose-300"
-                        }`}
-                      >
-                        {colLabel}
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800 border-b-2 border-slate-800 dark:border-slate-300">
-                {block.rowHeaders.map((rowLabel, rIdx) => {
-                  const rowElimStep = block.eliminatedRowAtStep?.[rIdx];
-                  const isRowEliminated =
-                    rowElimStep !== undefined && effectiveStep >= rowElimStep;
-                  return (
-                    <tr key={rIdx}>
-                      <th
-                        scope="row"
-                        className={`py-3.5 px-3 text-left font-semibold whitespace-nowrap transition-all duration-200 ${
-                          isRowEliminated
-                            ? "text-slate-400 dark:text-slate-600 line-through decoration-blue-500/70"
-                            : "text-blue-800 dark:text-blue-300"
-                        }`}
-                      >
-                        {rowLabel}
-                      </th>
-                      {block.cells[rIdx].map((cell, cIdx) => {
-                        const colElimStep = block.eliminatedColAtStep?.[cIdx];
-                        const isColEliminated =
-                          colElimStep !== undefined && effectiveStep >= colElimStep;
-                        const isEliminatedCell = isRowEliminated || isColEliminated;
-                        return (
-                          <td
-                            key={cIdx}
-                            className={`py-3.5 px-3 sm:px-4 text-center transition-opacity duration-200 ${
-                              isEliminatedCell
-                                ? "opacity-30 line-through decoration-slate-400 dark:decoration-slate-500"
-                                : "opacity-100"
-                            }`}
-                          >
-                            <PayoffMatrixCellView
-                              cell={cell}
-                              effectiveStep={effectiveStep}
-                            />
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {block.legend && (
-            <div className="w-full max-w-xl flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
-              <span className="font-medium text-blue-700 dark:text-blue-400">
-                {block.legend.rowLegend}
-              </span>
-              <span className="font-medium text-rose-700 dark:text-rose-400">
-                {block.legend.colLegend}
-              </span>
-            </div>
-          )}
-
-          {block.caption && (
-            <p className="text-xs text-slate-500 dark:text-slate-400 text-center pt-0.5">
-              {block.caption}
-            </p>
-          )}
-        </div>
+        <MatrixBlockView
+          block={block}
+          effectiveStep={effectiveStep}
+          isPrintMode={isPrintMode}
+          presentationMode={presentationMode}
+          expandedAppendix={expandedAppendix}
+        />
       );
-    }
 
     case "game-tree":
       return (
         <GameTreeBlockView
           root={block.root}
-          compact={block.compact}
+          compact={expandedAppendix ? presentationMode && inSplitColumn : block.compact || inSplitColumn}
+          expandedScale={expandedAppendix}
           legend={block.legend}
           caption={block.caption}
           effectiveStep={effectiveStep}
           isPrintMode={isPrintMode}
+          presentationMode={presentationMode}
         />
       );
 
@@ -1364,19 +1899,39 @@ const BeamerBlockView: React.FC<{
       return (
         <div
           aria-hidden={hidden || undefined}
-          className={`space-y-2.5 transition-all duration-200 ${
+          className={`${presentationMode ? "space-y-1.5" : "space-y-2.5"} transition-all duration-200 ${
             hidden
               ? "opacity-0 translate-y-1 pointer-events-none select-none"
               : "opacity-100 translate-y-0"
           }`}
         >
           {block.heading && (
-            <div className="font-semibold text-base text-slate-900 dark:text-slate-100">
+            <div
+              className={`font-semibold ${
+                presentationMode
+                  ? expandedAppendix
+                    ? "text-[16.5px]"
+                    : "text-[15px]"
+                  : expandedAppendix
+                    ? "text-[17px]"
+                    : "text-base"
+              } text-slate-900 dark:text-slate-100`}
+            >
               {block.heading}
             </div>
           )}
           {block.ordered ? (
-            <ol className="space-y-2.5 text-[15px] sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed list-decimal pl-5 marker:font-mono marker:font-semibold marker:text-blue-700 dark:marker:text-blue-400">
+            <ol
+              className={`${
+                presentationMode
+                  ? expandedAppendix
+                    ? "space-y-2 text-[16px] leading-[1.48]"
+                    : "space-y-1.5 text-[15px] leading-snug"
+                  : expandedAppendix
+                    ? "space-y-2.5 text-[16px] sm:text-[16.5px] leading-[1.7] max-w-[70ch]"
+                    : "space-y-2.5 text-[15px] sm:text-base leading-relaxed"
+              } text-slate-800 dark:text-slate-200 list-decimal pl-5 marker:font-mono marker:font-semibold marker:text-blue-700 dark:marker:text-blue-400`}
+            >
               {block.items.map((item, idx) => {
                 const itemHidden =
                   typeof item !== "string" &&
@@ -1398,7 +1953,17 @@ const BeamerBlockView: React.FC<{
               })}
             </ol>
           ) : (
-            <ul className="space-y-2 text-[15px] sm:text-base text-slate-800 dark:text-slate-200 leading-relaxed list-disc pl-5 marker:text-slate-400 dark:marker:text-slate-500">
+            <ul
+              className={`${
+                presentationMode
+                  ? expandedAppendix
+                    ? "space-y-2 text-[16px] leading-[1.48]"
+                    : "space-y-1.5 text-[15px] leading-snug"
+                  : expandedAppendix
+                    ? "space-y-2.5 text-[16px] sm:text-[16.5px] leading-[1.7] max-w-[70ch]"
+                    : "space-y-2 text-[15px] sm:text-base leading-relaxed"
+              } text-slate-800 dark:text-slate-200 list-disc pl-5 marker:text-slate-400 dark:marker:text-slate-500`}
+            >
               {block.items.map((item, idx) => {
                 const itemHidden =
                   typeof item !== "string" &&
@@ -1426,49 +1991,14 @@ const BeamerBlockView: React.FC<{
 
     case "table":
       return (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-sm sm:text-[15px]">
-            <thead>
-              <tr className="border-t-2 border-b border-slate-800 dark:border-slate-300">
-                {block.headers.map((header, idx) => (
-                  <th
-                    key={idx}
-                    className={`py-2.5 px-3 font-semibold text-slate-900 dark:text-slate-100 ${
-                      block.numericLastCol && idx === block.headers.length - 1
-                        ? "text-right"
-                        : "text-left"
-                    }`}
-                  >
-                    {header}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 border-b-2 border-slate-800 dark:border-slate-300">
-              {block.rows.map((row, rIdx) => (
-                <tr key={rIdx}>
-                  {row.map((cell, cIdx) => {
-                    const isNumericCol = block.numericLastCol && cIdx === row.length - 1;
-                    return (
-                      <td
-                        key={cIdx}
-                        className={`py-3 px-3 align-top leading-relaxed ${
-                          cIdx === 0
-                            ? "font-semibold text-slate-900 dark:text-slate-100 sm:w-52"
-                            : isNumericCol
-                              ? "text-right font-mono tabular-nums font-bold text-blue-700 dark:text-blue-400 whitespace-nowrap"
-                              : "text-slate-700 dark:text-slate-300"
-                        }`}
-                      >
-                        {isNumericCol ? cell : renderText(cell, 2)}
-                      </td>
-                    );
-                  })}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <TableBlockView
+          block={block}
+          enableGlossary={enableGlossary}
+          isPrintMode={isPrintMode}
+          presentationMode={presentationMode}
+          inSplitColumn={inSplitColumn}
+          expandedAppendix={expandedAppendix}
+        />
       );
 
     case "math": {
@@ -1477,17 +2007,33 @@ const BeamerBlockView: React.FC<{
       return (
         <div
           aria-hidden={hidden || undefined}
-          className={`py-2 text-center space-y-1.5 transition-all duration-200 ${
+          className={`${
+            presentationMode ? "py-1.5 space-y-1.5" : "py-2.5 space-y-1.5"
+          } text-center transition-all duration-200 ${
             hidden
               ? "opacity-0 translate-y-1 pointer-events-none select-none"
               : "opacity-100 translate-y-0"
           }`}
         >
-          <div className="text-lg sm:text-xl text-slate-900 dark:text-slate-50 font-medium">
+          <div
+            className={`${
+              presentationMode
+                ? expandedAppendix
+                  ? "text-[19px]"
+                  : "text-[17px]"
+                : expandedAppendix
+                  ? "text-xl sm:text-[22px]"
+                  : "text-lg sm:text-xl"
+            } text-slate-900 dark:text-slate-50 font-medium`}
+          >
             <MathTex tex={block.tex} display />
           </div>
           {block.caption && (
-            <p className="text-sm font-medium text-slate-600 dark:text-slate-300 text-balance">
+            <p
+              className={`${
+                expandedAppendix ? "text-[15px]" : "text-sm"
+              } font-medium text-slate-600 dark:text-slate-300 text-balance`}
+            >
               {renderText(block.caption, 3)}
             </p>
           )}
@@ -1501,7 +2047,9 @@ const BeamerBlockView: React.FC<{
       return (
         <div
           aria-hidden={hidden || undefined}
-          className={`pt-2 text-center space-y-1 transition-all duration-200 ${
+          className={`${
+            presentationMode ? "pt-1.5 space-y-0.5" : "pt-2 space-y-1"
+          } text-center transition-all duration-200 ${
             hidden
               ? "opacity-0 translate-y-1 pointer-events-none select-none"
               : "opacity-100 translate-y-0"
@@ -1509,13 +2057,23 @@ const BeamerBlockView: React.FC<{
         >
           <div
             className={`font-serif font-semibold text-slate-900 dark:text-slate-50 text-balance ${
-              block.size === "xl" ? "text-xl sm:text-2xl" : "text-lg sm:text-xl"
+              presentationMode
+                ? block.size === "xl"
+                  ? "text-xl"
+                  : "text-lg"
+                : block.size === "xl"
+                  ? "text-xl sm:text-2xl"
+                  : "text-lg sm:text-xl"
             }`}
           >
             {renderText(block.text, 3)}
           </div>
           {block.subtext && (
-            <div className="text-sm sm:text-base font-medium text-slate-700 dark:text-slate-300 text-balance">
+            <div
+              className={`${
+                presentationMode ? "text-sm" : "text-sm sm:text-base"
+              } font-medium text-slate-700 dark:text-slate-300 text-balance`}
+            >
               {renderText(block.subtext, 3)}
             </div>
           )}
@@ -1530,7 +2088,9 @@ const BeamerBlockView: React.FC<{
           buyerLabel={block.buyerLabel}
           zopaLabel={block.zopaLabel}
           caption={block.caption}
+          expandedScale={expandedAppendix}
           isPrintMode={isPrintMode}
+          presentationMode={presentationMode}
         />
       );
 
@@ -1538,7 +2098,9 @@ const BeamerBlockView: React.FC<{
       return (
         <NashBargainingDiagramView
           caption={block.caption}
+          expandedScale={expandedAppendix}
           isPrintMode={isPrintMode}
+          presentationMode={presentationMode}
         />
       );
 
@@ -1557,9 +2119,15 @@ const BeamerBlockView: React.FC<{
           <BeamerTikzDiagram
             diagramId={block.diagramId}
             caption={block.caption}
-            compact={block.compact}
+            compact={
+              expandedAppendix
+                ? presentationMode && inSplitColumn
+                : block.compact || inSplitColumn
+            }
+            expandedScale={expandedAppendix}
             effectiveStep={effectiveStep}
             isPrintMode={isPrintMode}
+            presentationMode={presentationMode}
           />
         </div>
       );
@@ -1567,7 +2135,11 @@ const BeamerBlockView: React.FC<{
 
     case "footnote":
       return (
-        <p className="text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+        <p
+          className={`${
+            presentationMode ? "text-[11.5px] pt-1.5" : "text-xs pt-2"
+          } text-slate-500 dark:text-slate-400 border-t border-slate-200/70 dark:border-slate-800`}
+        >
           {renderText(block.text, 3)}
         </p>
       );
@@ -1579,19 +2151,73 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
   revealStep,
   onChangeRevealStep,
   isPrintMode = false,
+  presentationMode = false,
+  fitResetKey = "",
   hideRevealBar = false,
   editorialWebMode = false,
   appendixCta,
   returnToMainCta,
 }) => {
-  const maxStep = slide.revealStages ? slide.revealStages.length - 1 : 0;
-  const effectiveStep = isPrintMode ? maxStep : revealStep;
+  const visibleRevealStages =
+    editorialWebMode && slide.baseRevealStepCount
+      ? (slide.revealStages ?? []).slice(0, slide.baseRevealStepCount)
+      : (slide.revealStages ?? []);
+  const maxStep = visibleRevealStages.length > 0 ? visibleRevealStages.length - 1 : 0;
+  const clampedRevealStep = Math.min(revealStep, maxStep);
+  const effectiveStep = isPrintMode ? maxStep : clampedRevealStep;
   const enableGlossary = editorialWebMode && !isPrintMode;
   const isStandaloneTitle =
     slide.blocks.length === 1 &&
     (slide.blocks[0].kind === "beamer-title" || slide.blocks[0].kind === "separator");
+  const useWidescreenReflow = presentationMode && !isPrintMode && !editorialWebMode;
+
+  const selfStudy = slide.selfStudy;
+  const isAppendixSlide = slide.id.includes("-app-") || Boolean(selfStudy);
+  const baseMaxIdx = slide.baseRevealStepCount
+    ? Math.max(0, slide.baseRevealStepCount - 1)
+    : visibleRevealStages.length > 0
+      ? visibleRevealStages.length - 1
+      : 0;
+  const presenterIntuitionStep =
+    useWidescreenReflow && selfStudy ? baseMaxIdx + 1 : -1;
+  const presenterWorkedStep =
+    useWidescreenReflow && selfStudy?.workedExample
+      ? presenterIntuitionStep + 1
+      : -1;
+  const presenterCheckStep =
+    useWidescreenReflow && selfStudy?.pauseAndCheck
+      ? presenterWorkedStep !== -1
+        ? presenterWorkedStep + 1
+        : presenterIntuitionStep + 1
+      : -1;
+  const isPresenterIntuitionStage =
+    presenterIntuitionStep !== -1 && effectiveStep === presenterIntuitionStep;
+  const isPresenterWorkedStage =
+    presenterWorkedStep !== -1 && effectiveStep === presenterWorkedStep;
+  const isPresenterCheckStage =
+    presenterCheckStep !== -1 && effectiveStep === presenterCheckStep;
 
   if (isStandaloneTitle) {
+    if (useWidescreenReflow) {
+      return (
+        <PresenterAutoFitBody
+          resetKey={`${slide.id}-${effectiveStep}-${fitResetKey}`}
+          centerWhenFits
+          className="h-full"
+        >
+          <BeamerBlockView
+            block={slide.blocks[0]}
+            effectiveStep={effectiveStep}
+            editorialWebMode={editorialWebMode}
+            enableGlossary={enableGlossary}
+            isPrintMode={isPrintMode}
+            presentationMode
+            expandedAppendix={isAppendixSlide}
+          />
+        </PresenterAutoFitBody>
+      );
+    }
+
     return (
       <div className={editorialWebMode ? "flex flex-col justify-center" : "flex flex-col justify-center h-full"}>
         <BeamerBlockView
@@ -1600,7 +2226,246 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
           editorialWebMode={editorialWebMode}
           enableGlossary={enableGlossary}
           isPrintMode={isPrintMode}
+          presentationMode={false}
+          expandedAppendix={isAppendixSlide}
         />
+      </div>
+    );
+  }
+
+  const presenterLayout = useWidescreenReflow
+    ? planPresenterSlideLayout(slide.blocks, { preferBalancedSplit: isAppendixSlide })
+    : null;
+
+  const revealBarEl =
+    !isPrintMode &&
+    !hideRevealBar &&
+    visibleRevealStages.length > 1 &&
+    onChangeRevealStep ? (
+      <div
+        className={`print-hide shrink-0 ${
+          useWidescreenReflow ? "pt-2" : "pt-3"
+        } border-t border-stone-200/85 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5 text-xs`}
+      >
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {visibleRevealStages.map((stage, idx) => {
+            const active = idx === clampedRevealStep;
+            const completed = idx < clampedRevealStep;
+            return (
+              <button
+                key={stage.label}
+                type="button"
+                onClick={() => onChangeRevealStep(idx)}
+                title={stage.hint}
+                className={`px-2.5 py-1 rounded-md border font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  active
+                    ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border-slate-900 dark:border-slate-100"
+                    : completed
+                      ? "bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800"
+                      : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-stone-200/90 dark:border-slate-700 hover:text-slate-900 dark:hover:text-slate-100"
+                }`}
+              >
+                <span className="font-mono tabular-nums mr-1">{idx + 1}.</span>
+                {stage.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          {clampedRevealStep < maxStep ? (
+            <>
+              <button
+                type="button"
+                onClick={() => onChangeRevealStep(Math.min(maxStep, clampedRevealStep + 1))}
+                className="px-3 py-1 rounded-md bg-blue-800 dark:bg-blue-500 text-white font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
+              >
+                Reveal Next →
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeRevealStep(maxStep)}
+                className="px-2.5 py-1 rounded-md border border-stone-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Show All
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onChangeRevealStep(0)}
+              className="px-2.5 py-1 rounded-md border border-stone-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              ↺ Reset Reveal
+            </button>
+          )}
+        </div>
+      </div>
+    ) : null;
+
+  const appendixCtaEl =
+    !isPrintMode && appendixCta ? (
+      <div
+        className={`print-hide shrink-0 ${
+          useWidescreenReflow ? "pt-2" : "pt-3"
+        } border-t border-stone-200/85 dark:border-slate-800 flex items-center justify-between gap-3 text-xs`}
+      >
+        <span className="text-slate-500 dark:text-slate-400">
+          End of main lesson · {appendixCta.count} optional supplementary slides available
+        </span>
+        <button
+          type="button"
+          onClick={appendixCta.onOpenAppendix}
+          className="px-3 py-1.5 rounded-md border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 font-semibold hover:bg-blue-100/70 dark:hover:bg-blue-900/50 transition-colors cursor-pointer whitespace-nowrap"
+        >
+          Open Optional Appendix ({appendixCta.count}) →
+        </button>
+      </div>
+    ) : null;
+
+  const returnToMainCtaEl =
+    !isPrintMode && returnToMainCta ? (
+      <div
+        className={`print-hide shrink-0 ${
+          useWidescreenReflow ? "pt-2" : "pt-3"
+        } border-t border-stone-200/85 dark:border-slate-800 flex items-center justify-between gap-3 text-xs`}
+      >
+        <span className="text-slate-500 dark:text-slate-400">
+          End of optional supplementary slides
+        </span>
+        <button
+          type="button"
+          onClick={returnToMainCta.onReturnToMain}
+          className="px-3 py-1.5 rounded-md border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+        >
+          ← Return to Main Deck
+        </button>
+      </div>
+    ) : null;
+
+  if (useWidescreenReflow && presenterLayout) {
+    return (
+      <div className="h-full min-h-0 flex flex-col">
+        {/* Pinned Top Slide Header (Consistent baseline across every slide) */}
+        <div className="shrink-0 pb-2 border-b border-stone-200/90 dark:border-slate-800 space-y-0.5">
+          <div className="text-[11.5px] font-medium text-blue-800 dark:text-blue-400">
+            {slide.sectionTag}
+          </div>
+          <h2 className="font-serif text-[24px] font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-tight text-balance">
+            {slide.title}
+          </h2>
+        </div>
+
+        {/* Vertically Centered Auto-Fit Slide Body (Zero Vertical Scrolling) */}
+        <PresenterAutoFitBody
+          resetKey={`${slide.id}-${effectiveStep}-${fitResetKey}`}
+          centerWhenFits
+          className="py-2.5"
+        >
+          {isPresenterIntuitionStage && selfStudy ? (
+            <AppendixSelfStudySection
+              slideId={slide.id}
+              guide={selfStudy}
+              mode="present-intuition"
+            />
+          ) : isPresenterWorkedStage && selfStudy ? (
+            <AppendixSelfStudySection
+              slideId={slide.id}
+              guide={selfStudy}
+              mode="present-worked"
+            />
+          ) : isPresenterCheckStage && selfStudy ? (
+            <AppendixSelfStudySection
+              slideId={slide.id}
+              guide={selfStudy}
+              mode="present-check"
+            />
+          ) : (
+            <div className="space-y-3">
+              {presenterLayout.segments.map((segment, segIdx) => {
+                if (segment.kind === "split") {
+                  const cols = getSplitGridClasses(segment.ratio);
+                  return (
+                    <div
+                      key={segIdx}
+                      className="grid grid-cols-12 gap-4 items-center"
+                    >
+                      <div className={`${cols.left} space-y-2.5 min-w-0`}>
+                        {segment.leftBlocks.map((block, idx) => (
+                          <BeamerBlockView
+                            key={idx}
+                            block={block}
+                            effectiveStep={effectiveStep}
+                            editorialWebMode={editorialWebMode}
+                            enableGlossary={enableGlossary}
+                            isPrintMode={isPrintMode}
+                            presentationMode
+                            inSplitColumn
+                            expandedAppendix={isAppendixSlide}
+                          />
+                        ))}
+                      </div>
+                      <div className={`${cols.right} space-y-2 min-w-0 flex flex-col justify-center`}>
+                        {segment.rightBlocks.map((block, idx) => (
+                          <BeamerBlockView
+                            key={idx}
+                            block={block}
+                            effectiveStep={effectiveStep}
+                            editorialWebMode={editorialWebMode}
+                            enableGlossary={enableGlossary}
+                            isPrintMode={isPrintMode}
+                            presentationMode
+                            inSplitColumn
+                            expandedAppendix={isAppendixSlide}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div key={segIdx} className="space-y-2.5">
+                    {segment.blocks.map((block, idx) => (
+                      <BeamerBlockView
+                        key={idx}
+                        block={block}
+                        effectiveStep={effectiveStep}
+                        editorialWebMode={editorialWebMode}
+                        enableGlossary={enableGlossary}
+                        isPrintMode={isPrintMode}
+                        presentationMode
+                        expandedAppendix={isAppendixSlide}
+                      />
+                    ))}
+                  </div>
+                );
+              })}
+
+              {presenterLayout.footerBlocks.length > 0 && (
+                <div className="space-y-1.5 pt-0.5">
+                  {presenterLayout.footerBlocks.map((block, idx) => (
+                    <BeamerBlockView
+                      key={idx}
+                      block={block}
+                      effectiveStep={effectiveStep}
+                      editorialWebMode={editorialWebMode}
+                      enableGlossary={enableGlossary}
+                      isPrintMode={isPrintMode}
+                      presentationMode
+                      expandedAppendix={isAppendixSlide}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </PresenterAutoFitBody>
+
+        {/* Pinned Step-Reveal Bar / Appendix Transition */}
+        {revealBarEl}
+        {appendixCtaEl}
+        {returnToMainCtaEl}
       </div>
     );
   }
@@ -1611,7 +2476,13 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
         {/* Clean Editorial Slide Header (Zero-Pill) */}
         {editorialWebMode ? (
           <div className="space-y-1">
-            <h3 className="font-serif text-[1.4rem] sm:text-[1.68rem] font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-[1.24] text-balance">
+            <h3
+              className={`font-serif ${
+                isAppendixSlide
+                  ? "text-[1.55rem] sm:text-[1.85rem]"
+                  : "text-[1.4rem] sm:text-[1.68rem]"
+              } font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-[1.24] text-balance`}
+            >
               {slide.title}
             </h3>
           </div>
@@ -1636,104 +2507,25 @@ export const BeamerSlideRenderer: React.FC<BeamerSlideRendererProps> = ({
               editorialWebMode={editorialWebMode}
               enableGlossary={enableGlossary}
               isPrintMode={isPrintMode}
+              expandedAppendix={isAppendixSlide}
             />
           ))}
         </div>
+
+        {/* Self-Study Appendix Guide (Inline in Web Reading Mode and Print-to-PDF) */}
+        {selfStudy && (editorialWebMode || isPrintMode) && (
+          <AppendixSelfStudySection
+            slideId={slide.id}
+            guide={selfStudy}
+            mode={isPrintMode ? "print" : "web"}
+            enableGlossary={enableGlossary}
+          />
+        )}
       </div>
 
-      {/* Optional Interactive Step-Reveal Bar (Hidden in Print Mode or calm Web Reading Mode) */}
-      {!isPrintMode &&
-        !hideRevealBar &&
-        slide.revealStages &&
-        slide.revealStages.length > 1 &&
-        onChangeRevealStep && (
-        <div className="print-hide pt-3 border-t border-stone-200/85 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            {slide.revealStages.map((stage, idx) => {
-              const active = idx === revealStep;
-              const completed = idx < revealStep;
-              return (
-                <button
-                  key={stage.label}
-                  type="button"
-                  onClick={() => onChangeRevealStep(idx)}
-                  title={stage.hint}
-                  className={`px-2.5 py-1 rounded-md border font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                    active
-                      ? "bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 border-slate-900 dark:border-slate-100"
-                      : completed
-                        ? "bg-blue-50 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 border-blue-200 dark:border-blue-800"
-                        : "bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 border-stone-200/90 dark:border-slate-700 hover:text-slate-900 dark:hover:text-slate-100"
-                  }`}
-                >
-                  <span className="font-mono tabular-nums mr-1">{idx + 1}.</span>
-                  {stage.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {revealStep < maxStep ? (
-              <>
-                <button
-                  type="button"
-                  onClick={() => onChangeRevealStep(Math.min(maxStep, revealStep + 1))}
-                  className="px-3 py-1 rounded-md bg-blue-800 dark:bg-blue-500 text-white font-semibold hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
-                >
-                  Reveal Next →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onChangeRevealStep(maxStep)}
-                  className="px-2.5 py-1 rounded-md border border-stone-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  Show All
-                </button>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onChangeRevealStep(0)}
-                className="px-2.5 py-1 rounded-md border border-stone-200/90 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
-              >
-                ↺ Reset Reveal
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Optional Clean Deck-End Transition to/from Appendix */}
-      {!isPrintMode && appendixCta && (
-        <div className="print-hide pt-3 border-t border-stone-200/85 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
-          <span className="text-slate-500 dark:text-slate-400">
-            End of main lesson · {appendixCta.count} optional supplementary slides available
-          </span>
-          <button
-            type="button"
-            onClick={appendixCta.onOpenAppendix}
-            className="px-3 py-1.5 rounded-md border border-blue-200 dark:border-blue-800 bg-blue-50/70 dark:bg-blue-950/40 text-blue-800 dark:text-blue-300 font-semibold hover:bg-blue-100/70 dark:hover:bg-blue-900/50 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            Open Optional Appendix ({appendixCta.count}) →
-          </button>
-        </div>
-      )}
-
-      {!isPrintMode && returnToMainCta && (
-        <div className="print-hide pt-3 border-t border-stone-200/85 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">
-          <span className="text-slate-500 dark:text-slate-400">
-            End of optional supplementary slides
-          </span>
-          <button
-            type="button"
-            onClick={returnToMainCta.onReturnToMain}
-            className="px-3 py-1.5 rounded-md border border-stone-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 font-semibold hover:bg-[#F7F5F0] dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            ← Return to Main Deck
-          </button>
-        </div>
-      )}
+      {revealBarEl}
+      {appendixCtaEl}
+      {returnToMainCtaEl}
     </div>
   );
 };

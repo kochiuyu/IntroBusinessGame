@@ -24,7 +24,6 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
           "Class 1 establishes the guiding mental model and five-step strategic diagnosis discipline applied across all 10 core modules and the Class 12 Executive Synthesis.",
           "Anchor the entire course on one motto: make better decisions when other decision-makers are thinking too.",
         ],
-        bilingualCue: "課程全景導覽核心宗旨：當其他決策者也在深謀遠慮時，做出更優決策。",
         suggestedMinutes: 2,
       },
     },
@@ -178,7 +177,6 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Dispel both extremes early: game theory is neither cynical manipulation nor pure abstract math—it is practical executive reasoning under interdependence.",
         ],
-        bilingualCue: "博弈論既不是操縱對手的權謀技巧，也不是脫離商業現實的純數學，而是分析互動決策的嚴謹診斷框架。",
         suggestedMinutes: 4,
       },
     },
@@ -293,7 +291,6 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Every case from Class 2 through Class 12 follows this exact five-step cadence: Decision → Game → Structure → Analysis → Recommendation.",
         ],
-        bilingualCue: "五步驟策略診斷框架：決策焦點 → 參與者與行動 → 時序與資訊結構 → 均衡推演 → 建議與關鍵假設檢驗。",
         suggestedMinutes: 5,
       },
     },
@@ -549,7 +546,6 @@ export const WEEK0_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Give students the 30,000-foot view of the 12-module journey from Class 1 orientation through Class 12 capstone synthesis.",
         ],
-        bilingualCue: "全課程四大支柱：建立賽局地圖（第2–4課）、重塑對手行為（第5–7課）、設計拍賣談判與資訊機制（第8–11課）、全局實戰整合（第12課）。",
         suggestedMinutes: 4,
       },
     },

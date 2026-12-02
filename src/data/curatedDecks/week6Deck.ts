@@ -23,7 +23,6 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Class 6 studied actions today that change future payoffs. Class 7 reverses the perspective: anticipated future rewards and punishments change current behaviour.",
         ],
-        bilingualCue: "重複博弈的核心：未來的策略互動，會反過來改變今天的理性選擇。",
         suggestedMinutes: 2,
       },
     },
@@ -307,7 +306,6 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "The class applied the same backward-induction logic from sequential games to a two-day, three-day, and general finite repeated game.",
         ],
-        bilingualCue: "已知最後一期沒有未來的懲罰，雙方必會降價；向後歸納層層回推，導致每一期的合作全面瓦解。",
         suggestedMinutes: 4,
       },
     },
@@ -590,7 +588,6 @@ export const WEEK6_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Point students to the Optional Supplementary slides for the full line-by-line algebra and the general formula δ ≥ (T − R)/(T − P).",
         ],
-        bilingualCue: "當折現因子 δ ≥ 1/3，未來長期合作價值的損失將大於今日單次降價的短期暴利，合作得以維持。",
         suggestedMinutes: 4,
       },
     },

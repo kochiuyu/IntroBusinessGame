@@ -59,6 +59,8 @@ import {
   useGlossaryDictionary,
 } from "./contexts/GlossaryDictionaryContext";
 import { GlossaryDictionaryOverlay } from "./components/GlossaryDictionaryOverlay";
+import { BEGINNER_PRIMER_COMPLETED_KEY } from "./data/beginnerPrimerData";
+import type { BeginnerPrimerTab } from "./components/BeginnerPrimerOverlay";
 
 // Deferred view, simulator, and modal chunks — keeps initial GitHub Pages Overview fast
 const LectureNotesView = lazy(() =>
@@ -117,6 +119,11 @@ const ProgressBackupModal = lazy(() =>
 );
 const AppendixVisuals = lazy(() =>
   import("./components/AppendixVisuals").then((m) => ({ default: m.AppendixVisuals }))
+);
+const BeginnerPrimerOverlay = lazy(() =>
+  import("./components/BeginnerPrimerOverlay").then((m) => ({
+    default: m.BeginnerPrimerOverlay,
+  }))
 );
 
 const SidebarGlossaryTrigger: React.FC<{ onBeforeOpen?: () => void }> = ({ onBeforeOpen }) => {
@@ -278,18 +285,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK0_RECAP = {
       weekId: 0,
       title: "Course Overview & Strategic Diagnosis: Methodological Foundations and Whole-Course Roadmap",
-      chineseTitle: "課程全景導覽：策略診斷框架與方法論基礎",
       duration: "14 Core Slides + 6 Supplementary • Lecture Material",
       markdownPath: "./recaps/week00-recap.md",
       academicTakeaway: "Make better decisions when other decision-makers are thinking too: diagnose the problem, define the players and payoffs, and choose the representation that matches reality.",
-      chineseTakeaway: "當其他決策者也在深謀遠慮時，做出更優決策：先診斷策略問題，釐清參與者與回報，再選用符合真實時序與資訊結構的博弈模型。",
       readTime: "10 min read • Expanded MBA Foundations",
       intro: "Class 1 establishes the guiding mental model and 5-Step Strategic Diagnosis Framework applied across the entire executive course (Classes 2–11 core modules plus Class 12 Course Conclusion & Executive Synthesis). Alongside core philosophy, matrix-vs.-tree timing rules, and course standards, this expanded study guide adds a worked 5-step quantitative diagnosis walkthrough (static NPV vs. sequential game tree), an ordinal-vs.-cardinal payoff audit guide, a common modeling pitfalls reference, and a 5-item diagnostic self-check.",
       sections: [
         {
           id: "w0-core-philosophy",
           title: "What Game Theory Is (and Is NOT)",
-          chineseTitle: "博弈論的本質：科學思維 vs. 認識誤區",
           content: [
             "Game theory provides formal tools to anticipate strategic responses, detect stable equilibria, escape destructive traps (such as price wars), and structure credible commitments.",
             "It is NOT a manipulative handbook to defeat rivals at all costs, nor does it guarantee a single magic move in every situation. Its true value lies in disciplined diagnosis."
@@ -298,7 +302,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w0-diagnosis-framework",
           title: "The 5-Step Strategic Diagnosis Framework",
-          chineseTitle: "五步驟策略診斷框架",
           steps: [
             { step: 1, title: "Decision", desc: "Who must decide what? Identify the primary strategic choice facing your firm." },
             { step: 2, title: "Game", desc: "Who are the players, and what actions are realistically available to each?" },
@@ -310,7 +313,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w0-representations",
           title: "Two Core Strategic Representations",
-          chineseTitle: "兩大核心表象：收益矩陣 vs. 博弈樹",
           comparison: [
             { form: "Payoff Matrix (Normal Form)", use: "Simultaneous moves: players act without knowing rivals' current choices (e.g. price competition, ad budgets, AI capex). Formalized in Class 2." },
             { form: "Game Tree (Extensive Form)", use: "Sequential moves: decisions occur in order, and later movers observe earlier actions (e.g. market entry, product launches, preemptive capacity). Formalized in Class 3." }
@@ -319,7 +321,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w0-payoff-audit",
           title: "Worked NPV vs. Game-Tree Diagnosis & Payoff Audit",
-          chineseTitle: "淨現值與博弈樹對照演練及報酬審計",
           content: [
             "Static DCF Trap: A regional coffee chain sees +$4M NPV from a unilateral price cut assuming the rival holds price—yet once modeled sequentially, the rival's rational match drops profit to -$3M, requiring an unrealistic >42.9% passivity belief just to break even.",
             "Ordinal vs. Cardinal Discipline: Pure-strategy dominance and backward induction require only ordinal rankings, whereas mixed strategies, commitment costs K, repeated-game discount thresholds δ*, and bargaining splits require cardinal cash-flow payoffs."
@@ -331,18 +332,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK1_RECAP = {
       weekId: 1,
       title: "Course Recap: The Nature of Strategic Interaction",
-      chineseTitle: "課堂精華回顧：策略互動的本質與囚徒困境",
       duration: "18 Core Slides + 8 Supplementary • Lecture Material",
       markdownPath: "./recaps/week01-recap.md",
       academicTakeaway: "When your best decision depends on what someone else decides, model the game first, compare payoffs through best responses, check for dominance, and question the assumptions.",
-      chineseTakeaway: "當你的最佳決策取決於對手的選擇時，先為博弈建模，透過最佳反應比較報酬、識別優勢策略，並檢視模型背後的假設。",
       readTime: "6 min read • Aligned with Revised Slides",
       intro: "Class 2 introduces strategic interaction at a clear, practical level: situations where your best choice depends on what someone else chooses. Using a simple 2×2 Pricing Game and three real-world business cases, we learn how to structure a game into players, actions, and payoffs, solve it with best responses and strictly dominant strategies, and recognize when changing an assumption changes the entire prediction.",
       sections: [
         {
           id: "w1-elements",
           title: "1. Diagnose the Game: Players, Actions & Payoffs",
-          chineseTitle: "診斷博弈：參與者、行動與報酬",
           summary: "Before debating what will happen, write down three core elements and check the information structure.",
           points: [
             { label: "Players", desc: "Who are the decision-makers whose choices interact? (e.g., Firm A and Firm B)" },
@@ -354,7 +352,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w1-responses",
           title: "2. Payoff Matrices & Best Responses",
-          chineseTitle: "報酬矩陣與最佳反應分析",
           content: [
             "In a 2×2 payoff matrix, each cell lists a pair of numbers: the first (blue) number is the Row player's payoff, and the second (red) number is the Column player's payoff.",
             "In the Pricing Game—with payoffs (8, 8) if both keep High, (2, 12) or (12, 2) if only one cuts, and (4, 4) if both Cut—we solve by holding the rival's choice fixed and asking: what is my best response?",
@@ -364,7 +361,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w1-dilemma",
           title: "3. Strictly Dominant Strategies & The Prisoner's Dilemma",
-          chineseTitle: "嚴格優勢策略與囚徒困境",
           content: [
             "An action is a strictly dominant strategy if it gives a strictly higher payoff than every other choice no matter what the other player does. In the Pricing Game, Cut is strictly dominant for both Firm A and Firm B.",
             "Because both firms follow their own individual incentive to Cut, the predicted outcome is (Cut, Cut) with payoffs (4, 4)—even though both firms would earn (8, 8) if both kept High prices.",
@@ -375,7 +371,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w1-applications",
           title: "4. Three Business Applications",
-          chineseTitle: "三大商業實戰應用案例",
           summary: "The same diagnostic lens applies across industries—and also shows when a situation is NOT a Prisoner's Dilemma.",
           cases: [
             {
@@ -398,18 +393,17 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w1-assumptions",
           title: "5. Solving the Game vs. Checking the Assumptions",
-          chineseTitle: "求解博弈與檢視假設",
           content: [
             "Solving a payoff matrix is mechanical once the numbers are written down, but real strategic judgment comes from questioning whether those numbers and rules match reality.",
             "Ask what could change the prediction: What if one firm moves first and commits? What if firms compete repeatedly over time? What if customers reward reliability or capacity limits cap the upside of cutting price?"
           ],
           tools: [
             {
-              tool: "Payoff Decomposition (報酬拆解)",
+              tool: "Payoff Decomposition",
               desc: "In the Pricing Game, the dilemma arises because Temptation (12) > Reward (8) > Punishment (4) > Sucker (2). Change that ranking and the dilemma can disappear."
             },
             {
-              tool: "Bridge to Class 3 (下課預告)",
+              tool: "Bridge to Class 3",
               desc: "Next class relaxes simultaneous play: what happens when one player moves first and the rival observes that move before responding?"
             }
           ]
@@ -420,18 +414,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK2_RECAP = {
       weekId: 2,
       title: "Course Recap: Games with Sequential Moves",
-      chineseTitle: "課堂精華回顧：序貫博弈與向後歸納法",
       duration: "19 Core Slides + 12 Supplementary • Lecture Material",
       markdownPath: "./recaps/week02-recap.md",
       academicTakeaway: "When later players can observe and respond, timing changes the game. Read forward, solve backward via backward induction, and explain the timing mechanism.",
-      chineseTakeaway: "當後來者能觀察先行者的行動並作出回應時，決策順序會改變博弈結果。正向閱讀博弈樹，逆向歸納求解，並釐清先動或後動優勢的機制。",
       readTime: "6 min read • Aligned with Revised Slides",
       intro: "Class 3 introduces sequential-move games where later players observe earlier actions before responding. Using the Entry Game, an Extended Entry Game, and a First- vs. Second-Mover timing comparison alongside three business applications, we learn how to read and solve game trees via backward induction, separate credible from non-credible threats, distinguish actions from complete strategies, and defend payoff assumptions.",
       sections: [
         {
           id: "w2-interdependence",
           title: "Review of Strategic Interdependence",
-          chineseTitle: "策略依存性與合作困境回顧",
           content: [
             "The class began by revisiting the idea that a player's best decision depends on what other players are expected to do. Examples such as price competition illustrated how individually rational choices can produce poor outcomes for everyone.",
             "Although cooperation may improve the collective outcome, it can be difficult to sustain when each player has an incentive to act in their own short-term interest. Trust, shared norms, repeated interaction, and changes in incentives may help players avoid these outcomes."
@@ -440,7 +431,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w2-timing-types",
           title: "Simultaneous and Sequential Games",
-          chineseTitle: "同時博弈 vs 序貫博弈",
           points: [
             { label: "Simultaneous Games", desc: "Players choose their actions without observing the current choices of others." },
             { label: "Sequential Games", desc: "Players move in turn, and later players observe earlier actions before making their decisions." }
@@ -450,7 +440,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w2-gametrees",
           title: "Representing Sequential Games with Game Trees",
-          chineseTitle: "以博弈樹（Game Tree）呈現決策流程",
           elements: [
             "1. The players participating in the interaction",
             "2. The exact order in which they move",
@@ -463,14 +452,13 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w2-actions-vs-strategies",
           title: "Actions and Strategies",
-          chineseTitle: "行動（Action）與策略（Strategy）的本質區別",
           definitions: [
             {
-              term: "Action (行動)",
+              term: "Action",
               desc: "A particular choice made at one single decision point."
             },
             {
-              term: "Strategy (策略)",
+              term: "Strategy",
               desc: "A complete plan describing what a player would do at every decision point at which they might be called upon to act."
             }
           ],
@@ -478,8 +466,7 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         },
         {
           id: "w2-backward-induction",
-          title: "Backward Induction (向後歸納法)",
-          chineseTitle: "向後歸納法的三步驟分析架構",
+          title: "Backward Induction",
           summary: "Rather than beginning at the start of the game and simply predicting what might happen next, backward induction begins with the final decision.",
           steps: [
             { step: 1, title: "Identify the last player", desc: "Identify the last player required to make a decision at the terminal stages of the game." },
@@ -491,7 +478,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w2-market-entry",
           title: "Market Entry and the Incumbent's Response",
-          chineseTitle: "市場進入與現有企業回應（對抗 vs 容納）",
           content: [
             "Market entry was used as a central example. A potential entrant first decides whether to enter a market. If entry occurs, the incumbent firm must decide whether to fight the entrant or accommodate its entry.",
             "The entrant should not base its decision only on the incumbent's stated threat to fight. Instead, it should examine the incumbent's payoffs after entry has already occurred. If accommodating entry would be more profitable than fighting, a rational incumbent would accommodate at that stage.",
@@ -502,7 +488,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w2-credibility",
           title: "Credible and Non-Credible Threats",
-          chineseTitle: "可信威脅 vs 不可信威脅（廉價口頭威嚇）",
           content: [
             "The market-entry example introduced the importance of credibility. A threat can influence another player's behavior only if carrying it out would be rational when the time comes.",
             "An incumbent may announce that it will respond aggressively to any entrant. However, if fighting is costly and accommodation becomes more profitable after entry, the threat may not be credible. A rational entrant should therefore distinguish between the incumbent's words and its actual future incentives.",
@@ -512,10 +497,9 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w2-mover-advantages",
           title: "First-Mover and Second-Mover Advantages",
-          chineseTitle: "先行者優勢 vs 後發者優勢",
           comparison: [
             {
-              side: "First-Mover Advantage (先行者)",
+              side: "First-Mover Advantage",
               benefits: [
                 "Shaping the rules of the game by making an early commitment",
                 "Securing early customers, key distributors, or scarce prime locations",
@@ -524,7 +508,7 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
               ]
             },
             {
-              side: "Second-Mover Advantage (後發者 / 快速跟隨者)",
+              side: "Second-Mover Advantage",
               benefits: [
                 "Observing the first mover's action and consumer adoption rates",
                 "Learning from pioneer missteps, technical glitches, and regulatory friction",
@@ -538,10 +522,9 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w2-tech-launch",
           title: "Technology Launch Timing",
-          chineseTitle: "科技新產品上市時機的權衡",
           tradeoffs: [
             {
-              option: "Launching Early (搶先上市)",
+              option: "Launching Early",
               reasons: [
                 "Establish a strong market position and user base",
                 "Attract early adopters before competitors introduce substitutes",
@@ -550,7 +533,7 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
               ]
             },
             {
-              option: "Waiting (等待觀察後發制人)",
+              option: "Waiting",
               reasons: [
                 "Observe the performance and customer satisfaction of the early entrant",
                 "Learn directly from competitor trial-and-error without paying the tuition",
@@ -563,7 +546,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w2-platform-entry",
           title: "Platform Entry and Regulatory Responses",
-          chineseTitle: "平台進入策略與監管回應博弈",
           content: [
             "The class also applied game-tree analysis to decisions involving platforms and regulators. A platform might choose among entry methods such as organic expansion, acquisition, or partnership, after which a regulator may approve, restrict, or challenge the chosen approach.",
             "To analyze such a situation, the model must clearly identify: (1) the platform and regulator as players, (2) the sequence of their decisions, (3) the entry methods available to the platform, (4) the possible regulatory responses, and (5) the payoffs associated with each final outcome.",
@@ -573,7 +555,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w2-role-of-models",
           title: "Practical Role of Economic Models",
-          chineseTitle: "經濟學博弈模型的實踐價值與局限",
           takeaways: [
             "Game trees are simplified representations of business situations. Their purpose is not to reproduce every detail of reality, but to isolate the most important strategic relationships.",
             "A useful model should identify the relevant players, actions, timing, information, and payoffs clearly enough to explain the logic behind a decision.",
@@ -586,18 +567,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK3_RECAP = {
       weekId: 3,
       title: "Course Recap: Simultaneous Competition",
-      chineseTitle: "課堂精華回顧：同時競爭、最佳回應與納什均衡",
       duration: "20 Core Slides + 10 Supplementary • Lecture Material",
       markdownPath: "./recaps/week03-recap.md",
       academicTakeaway: "Choose without observing the rival, but reason about the rival's incentives. Construct the matrix, mark best responses, find every stable outcome, and defend the business logic.",
-      chineseTakeaway: "在無法觀察對手當下決策時，仍須推演對手的誘因。建立報酬矩陣、標記最佳回應、找出所有穩定均衡，並為背後的商業邏輯提出論證。",
       readTime: "6 min read • Aligned with Revised Slides",
       intro: "Class 4 transitions from sequential trees to simultaneous-move payoff matrices where neither player observes the rival's current choice before committing. Using Capacity Competition, Price Competition, Product Standards, Competitive Positioning, and a 3×3 Iterated Elimination walkthrough alongside two real-firm application workshops, we learn to mark best responses, identify one, several, or no pure-strategy Nash equilibria, prune strictly dominated strategies, and defend the business assumptions behind every payoff ranking.",
       sections: [
         {
           id: "w3-simultaneous-timing",
           title: "The Nature of Simultaneous Moves",
-          chineseTitle: "同時博弈的本質：資訊不完全性而非鐘錶時間",
           content: [
             "In business decision-making, 'simultaneous' does not mean actions occur at the exact same second. Rather, it means that neither decision-maker observes the competitor's choice prior to committing resources.",
             "Examples include sealed-bid tenders, corporate annual R&D allocations, Black Friday promotional pricing, and console hardware launch pricing. Because you cannot react, you must formulate rational beliefs about rival actions and optimize against those expectations."
@@ -606,14 +584,12 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w3-best-response-dominance",
           title: "Best Responses & Strictly Dominated Strategies",
-          chineseTitle: "最佳回應函數與嚴格劣勢策略",
           definition: "An action is player i's Best Response if it delivers the highest payoff given the rival's strategy: u_i(s_i*, s_{-i}) >= u_i(s_i, s_{-i}) for all available s_i.",
           rule: "Strictly Dominated Strategy: An action that delivers strictly lower payoffs than some alternative under EVERY conceivable rival choice. Rational executives NEVER play strictly dominated strategies."
         },
         {
           id: "w3-iesds",
           title: "Iterated Elimination of Strictly Dominated Strategies (IESDS)",
-          chineseTitle: "嚴格劣勢策略的重複剔除（IESDS）",
           content: [
             "Pruning dominated actions reduces strategic noise. Rational players never play dominated moves, and knowing rivals are rational, you anticipate they will not play them either.",
             "Theorem: IESDS never eliminates any Nash Equilibrium. When IESDS reduces a game to a unique outcome, the game is Dominance Solvable without requiring communication or trust."
@@ -622,7 +598,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w3-nash-eq",
           title: "Nash Equilibrium & Strategic Stability",
-          chineseTitle: "納什均衡與自我履約的穩定性",
           content: [
             "A Nash Equilibrium is a state where each player's strategy is simultaneously a best response to the strategies chosen by everyone else. No player has a unilateral incentive to deviate.",
             "Crucial Distinction: Strategic stability does NOT equal collective optimality. In the Prisoner's Dilemma, individually rational equilibrium produces mutual profit destruction."
@@ -631,7 +606,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w3-archetypes",
           title: "The 4 Classic 2x2 Simultaneous Game Archetypes",
-          chineseTitle: "四大經典 2x2 同時博弈範式",
           archetypes: [
             { name: "Prisoner's Dilemma", eq: "1 Unique (Defect, Defect)", issue: "Pareto inefficient; price-war trap.", solution: "Binding contracts, repeated interaction." },
             { name: "Coordination Game", eq: "2 Pure Eq on diagonal", issue: "Risk of miscoordination (0, 0).", solution: "Focal points (Schelling points), pre-announcements." },
@@ -642,7 +616,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w3-cournot-bertrand",
           title: "Oligopoly Competition: Cournot vs. Bertrand",
-          chineseTitle: "寡頭競爭模型：古諾（產量）vs. 伯川德（價格）",
           comparison: [
             {
               model: "Cournot (Quantity / Capacity Competition)",
@@ -664,18 +637,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK4_RECAP = {
       weekId: 4,
       title: "Course Recap: Mixed Strategies",
-      chineseTitle: "課堂精華回顧：混合策略、預期收益與無差異原則",
       duration: "21 Core Slides + 7 Supplementary • Lecture Material",
       markdownPath: "./recaps/week04-recap.md",
       academicTakeaway: "When predictability makes you exploitable, randomisation can be rational. Check pure actions, define probabilities, equalise the opponent, verify, and interpret.",
-      chineseTakeaway: "當可預測性使你易受針對時，策略性隨機化即是理性選擇。先檢查純策略、定義概率、令對手無差異、代入驗證，再解讀商業含義。",
       readTime: "6 min read • Aligned with Revised Slides",
       intro: "Class 5 extends simultaneous-move games to mixed strategies when no pure-strategy Nash equilibrium exists. Starting from Rock–Paper–Scissors and solving the Coffee Chain Promotion Timing game step by step, we calculate expected payoffs, apply the cross-player indifference condition to find equilibrium probabilities (p = 0.25, q = 0.60), verify expected payoffs (4.2 and 1.5), and apply strategic randomisation to promotion timing, positioning, and inspection-deterrence cases.",
       sections: [
         {
           id: "w4-unpredictability",
           title: "The Strategic Necessity of Being Unpredictable",
-          chineseTitle: "戰略不可預測性的必要性：零純策略均衡的困境",
           content: [
             "In zero-sum games, inspection environments, and discount wars, any fixed pure strategy creates an exploitable pattern. If your rival can forecast your move, they will position their resources to counter you.",
             "Matching Pennies, penalty kicks, and tennis serves demonstrate that when incentives cycle infinitely, true stability can only be achieved through calculated stochastic randomization."
@@ -684,14 +654,12 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w4-indifference-principle",
           title: "The Indifference Principle Engine",
-          chineseTitle: "無差異原則：混合策略的核心數學引擎",
           definition: "A rational player will strictly randomize between two pure actions if and only if both actions yield the exact same expected payoff: E[U_i(Action 1)] = E[U_i(Action 2)] = E[U_i(sigma*)].",
           rule: "The Great Counter-Intuitive Truth: You do NOT choose p* to maximize your own immediate score; you choose p* to make your RIVAL indifferent among their pure actions!"
         },
         {
           id: "w4-algebra-derivation",
           title: "Algebraic Derivation of Mixing Probabilities (p* and q*)",
-          chineseTitle: "混合均衡概率（p* 與 q*）的代數推導步驟",
           content: [
             "Equate Row's expected payoffs to solve for Column's probability q*: q* = (D - B) / ((A - B) - (C - D)).",
             "Equate Column's expected payoffs to solve for Row's probability p*: p* = (d - c) / ((a - c) - (b - d)).",
@@ -701,7 +669,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w4-business-apps",
           title: "Corporate Applications: Sales Models, Audits & Dynamic Pricing",
-          chineseTitle: "企業應用：促銷折扣模型、合規審計與動態算法定價",
           applications: [
             { name: "Varian's Model of Sales", domain: "Retail Pricing", insight: "Randomized discounts price-discriminate between informed bargain hunters and uninformed loyal shoppers. Predictable discount calendars destroy gross margins." },
             { name: "The Auditing Paradox", domain: "Tax & Compliance", insight: "Increasing fines does not reduce evasion directly; it allows regulators to reduce audit frequency while maintaining taxpayer indifference." },
@@ -712,7 +679,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w4-human-biases",
           title: "Human Cognitive Traps in Randomness",
-          chineseTitle: "人類直覺在隨機化中的認知偏差",
           biases: [
             { name: "Alternation Bias", desc: "Humans switch options too frequently, wrongly believing repetition is non-random." },
             { name: "Clustering Illusion", desc: "Misinterpreting true random streaks and streaks as intentional strategic trends." },
@@ -726,18 +692,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK5_RECAP = {
       weekId: 5,
       title: "Course Recap: Commitment and Strategic Moves",
-      chineseTitle: "課堂精華回顧：戰略承諾、可信度與改變未來誘因",
       duration: "21 Core Slides + 9 Supplementary • Lecture Material",
       markdownPath: "./recaps/week05-recap.md",
       academicTakeaway: "A commitment is powerful only when it changes what will be rational later. Solve the baseline, change the game, solve again, and compare net value.",
-      chineseTakeaway: "唯有改變了未來的理性選擇，戰略承諾才真正有效。先解基準博弈、再改變未來誘因、重新向後歸納求解，最後比較淨價值。",
       readTime: "6 min read • Aligned with Revised Slides",
       intro: "Class 6 shifts from preserving flexibility (Class 5) to deliberately restricting flexibility through observable, costly-to-reverse strategic commitments. Using the sequential entry game before and after a supply-contract commitment alongside the complete multi-stage tree, we test credibility at future nodes, distinguish commitment from cheap talk, costly signals, and pure sunk costs, evaluate four commitment devices, and weigh strategic influence against flexibility.",
       sections: [
         {
           id: "w5-entry-deterrence",
           title: "The Baseline Entry Game: Why Empty Threats Fail",
-          chineseTitle: "基準市場進入博弈：為何口頭威脅必定失敗",
           content: [
             "In a sequential entry game, an entrant chooses whether to Enter or Stay Out. If entry occurs, an incumbent chooses whether to Fight (price war) or Accommodate (duopoly).",
             "At the post-entry node, accommodating yields a higher payoff than fighting. Because a rational incumbent will always accommodate, the entrant backward-induces that the threat to fight is pure cheap talk, and safely enters the market."
@@ -747,7 +710,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w5-commitment-transformation",
           title: "Transforming the Game with Upfront Commitment",
-          chineseTitle: "透過事前戰略承諾重塑未來博弈結構",
           content: [
             "Suppose the incumbent pays an upfront capital cost K = 1 for dedicated capacity or long-term contracts. This lowers future marginal costs of fighting.",
             "Post-commitment, fighting becomes the dominant response if entry occurs. The entrant foresees a price war and chooses to Stay Out.",
@@ -758,7 +720,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w5-four-pillars",
           title: "The Four Pillars of Strategic Commitment",
-          chineseTitle: "戰略承諾的四大核心支柱",
           content: [
             "1. Prior: Executed before the rival's relevant response.",
             "2. Observable: The rival can clearly verify or reliably infer the move.",
@@ -770,7 +731,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w5-sunk-cost-distinction",
           title: "Sunk Costs vs. Strategic Commitment Devices",
-          chineseTitle: "沉沒成本謬誤與真正戰略承諾工具的界線",
           content: [
             "Sunk Cost Fallacy: 'We spent too much to stop.' Past expenses unrecoverable under both actions drop out of marginal comparison.",
             "A past expenditure only acts as a strategic commitment if it changes future marginal costs, expanded capacity, or imposes contractual penalties."
@@ -780,7 +740,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w5-commitment-devices",
           title: "Four Primary Commitment Devices in Industry",
-          chineseTitle: "四種產業實戰承諾工具",
           content: [
             "Capacity & Physical Infrastructure: Semiconductor fabs, distribution networks, GPU clusters.",
             "Contracts & Financial Penalties: Take-or-pay supply agreements, most-favored-nation clauses.",
@@ -791,7 +750,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w5-flexibility-tradeoff",
           title: "The Strategic Trade-Off: Commitment vs. Flexibility",
-          chineseTitle: "戰略權衡：承諾鎖定 vs. 靈活性保留",
           content: [
             "Commitment is more valuable when: rival responses are sensitive to incentives, first-mover advantages exist, assets cannot be bypassed.",
             "Flexibility is more valuable when: demand or technology is uncertain, assets face rapid obsolescence, staged learning creates real-option value."
@@ -804,18 +762,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK6_RECAP = {
       weekId: 6,
       title: "Course Recap: Repeated Games",
-      chineseTitle: "課堂精華回顧：重複博弈、懲罰機制與未來的價值",
       duration: "21 Core Slides + 11 Supplementary • Lecture Material",
       markdownPath: "./recaps/week06-recap.md",
       academicTakeaway: "Future interaction can change what is rational today. Define the stage game, specify punishment, compare future values, and interpret the threshold.",
-      chineseTakeaway: "未來的策略互動能改變今天的理性選擇。界定階段博弈、設定懲罰規則、比較折現後的未來價值，並解讀合作門檻。",
       readTime: "6 min read • Aligned with Revised Slides",
       intro: "Class 7 shifts from upfront commitment (Class 6) to repeated interaction over time, where future rewards and punishments discipline today's behaviour. Using repeated price competition (Maintain vs. Discount), we explain why a known final period unravels cooperation, compare finite, indefinite, and infinite horizons, contrast Grim Trigger with Tit for Tat, derive the minimum discount factor δ ≥ 1/3, and apply dual thresholds and monitoring/recovery principles to buyer–supplier relationships.",
       sections: [
         {
           id: "w6-opening-dilemma",
           title: "The Pricing Stage Game & The Cooperation Question",
-          chineseTitle: "基準定價博弈：囚徒困境與重複互動的破局可能",
           content: [
             "In a single-period stage game, two firms choose between Maintain (4, 4) and Discount (2, 2). Unilateral discount yields 5 to the discounter and 1 to the victim.",
             "In a one-shot interaction, Discount is strictly dominant; [Discount, Discount] (2, 2) is the unique Nash equilibrium despite destroying industry profit.",
@@ -825,7 +780,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w6-finite-unraveling",
           title: "Why a Known Final Period Unravels Cooperation",
-          chineseTitle: "為何已知的終止期限會導致合作徹底瓦解",
           content: [
             "In period T (the final period), there is no tomorrow to punish bad behavior, so both firms defect (Discount).",
             "At period T-1, both foresee that period T will collapse regardless of today's actions. Cooperation at T-1 cannot protect tomorrow, so both discount at T-1.",
@@ -836,7 +790,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w6-two-strategies",
           title: "Two Repeated-Game Strategies: Grim Trigger vs. Tit for Tat",
-          chineseTitle: "兩大經典重複博弈策略：冷酷觸發 vs. 以牙還牙",
           comparison: [
             {
               strategy: "Grim Trigger (Friedman 1971)",
@@ -853,7 +806,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w6-discount-factor",
           title: "The Discount Factor δ & Geometric Series Derivations",
-          chineseTitle: "貼現因子 δ（耐心程度）與無窮等比數列推導",
           formula: "δ = p / (1 + r), where p is continuation probability and r is cost of capital.",
           derivation: "V_Cooperate = 4 / (1 - δ). V_Deviate = 5 + 2δ / (1 - δ). Cooperation holds iff 4 / (1 - δ) >= 5 + 2δ / (1 - δ) <=> δ >= 1/3.",
           generalRule: "General Grim Trigger Rule: δ* = (T - R) / (T - P). Lower temptation gain (T - R) and harsher punishment (P) make cooperation easier."
@@ -861,7 +813,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w6-asymmetric-partnerships",
           title: "Asymmetric Relationships & Dual Thresholds",
-          chineseTitle: "非對稱企業夥伴關係與雙重門檻檢驗",
           content: [
             "In supply chain partnerships (powerful buyer vs. dependent supplier), payoffs and outside options differ.",
             "Separate thresholds must be checked: δ_1* = (T_1 - R_1)/(T_1 - P_1) and δ_2* = (T_2 - R_2)/(T_2 - P_2).",
@@ -871,7 +822,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w6-monitoring-recovery",
           title: "Monitoring Noise & Recovery Mechanisms",
-          chineseTitle: "資訊監控噪音、歸因謬誤與合作修復機制",
           takeaways: [
             "Secret rebates, customized enterprise bundling, and demand slumps make detecting cheating noisy.",
             "Permanent Grim Trigger destroys viable alliances upon a false positive or external demand slump.",
@@ -884,18 +834,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK7_RECAP = {
       weekId: 7,
       title: "Course Recap: Auctions I",
-      chineseTitle: "課堂精華回顧：拍賣與競價策略（上）— 競價、資訊與拍賣規則",
       duration: "28 Core Slides + 5 Supplementary • Lecture Material",
       markdownPath: "./recaps/week07-recap.md",
       academicTakeaway: "When values are private, auction rules shape what bidders reveal and how aggressively they compete. Identify the value environment, read the payment rule, derive the incentive, and test the assumptions.",
-      chineseTakeaway: "當估值屬於私有資訊時，拍賣規則會塑造競標者揭露的資訊與競爭強度。先判斷估值環境、閱讀支付規則、推導競標誘因，再檢驗假設條件。",
       readTime: "7 min read • Aligned with Revised Slides",
       intro: "Class 8 shifts from repeated interaction over time (Class 7) to private information and auction mechanisms that map bids into allocation and payment. Comparing First-Price, Second-Price, English, and Dutch formats across private- and common-value settings, we verify why truthful bidding is weakly dominant in a second-price auction, analyse first-price bid shading, unpack revenue equivalence and the winner's curse, and examine proxy bidding, digital ads, spectrum packages, and multi-attribute reverse procurement.",
       sections: [
         {
           id: "w7-opening-dilemma",
           title: "Opening Decision: A License Worth HK$100,000",
-          chineseTitle: "開篇抉擇：價值十萬港元的營運牌照競標",
           content: [
             "Your firm values an exclusive commercial operating license at HK$100,000. You submit a sealed bid against a rival whose valuation is unknown.",
             "Under Rule A (First-Price): Highest bid wins and pays their own bid. Bidding HK$100,000 guarantees zero profit upon winning; you must shade downward.",
@@ -905,7 +852,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w7-canonical-formats",
           title: "The Four Canonical Auction Formats & Equivalence Pairs",
-          chineseTitle: "四種經典拍賣機制與策略等價配對",
           comparison: [
             {
               format: "First-Price Sealed Bid (FPSB)",
@@ -932,7 +878,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w7-vickrey-dominance",
           title: "Why Truthful Bidding is Weakly Dominant in Second-Price",
-          chineseTitle: "為何在次價拍賣中「誠實報價」是弱佔優策略",
           content: [
             "If the highest rival bid r < v: Bidding v wins and yields positive surplus v - r. Underbidding below r forfeits this profitable transaction; underbidding above r does not reduce your payment (you still pay r).",
             "If the highest rival bid r > v: Bidding v loses and pays 0. Overbidding above r causes you to win at a price exceeding your valuation, resulting in negative surplus v - r < 0.",
@@ -942,7 +887,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w7-first-price-shading",
           title: "First-Price Bid Shading: The Winning Prob vs Margin Trade-off",
-          chineseTitle: "首價拍賣競價折讓：得標機率與利潤空間的精確權衡",
           formula: "b*(v) = [(n - 1) / n] · v",
           derivation: "Higher bid increases win probability P(win) = [b/V_max]^(n-1) but reduces margin (v - b). First-order condition of expected profit (v - b) · [b/V_max]^(n-1) yields b*(v) = [(n-1)/n] · v.",
           riskEffect: "Risk-averse bidders shade less aggressively (b*(v) = [(n-1)/(n-1+α)] · v) because the fear of losing outweighs marginal profit."
@@ -950,7 +894,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w7-revenue-equivalence",
           title: "The Revenue Equivalence Theorem & The 4 Strict Assumptions",
-          chineseTitle: "收益等價定理及其四項嚴格前置假設",
           content: [
             "Benchmark Theorem: Under risk neutrality, symmetry, independent private values (IPV), and efficient allocation to the highest-valuing bidder, all 4 canonical formats generate identical expected seller revenue: E[Revenue] = [(n-1)/(n+1)] · V_max.",
             "Intuition: Strategic bid shading in First-Price exactly compensates for the lower payment rule in Second-Price on average.",
@@ -960,7 +903,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w7-winners-curse",
           title: "The Winner's Curse in Common-Value Settings",
-          chineseTitle: "共同價值拍賣與「贏家詛咒」逆向選擇風險",
           content: [
             "When asset value V is shared (mineral reserves, spectrum, corporate acquisitions), private signals s_i = V + ε_i are noisy.",
             "The winner is systematically the bidder with the most optimistic positive estimation error max(ε_i).",
@@ -971,7 +913,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w7-procurement-scoring",
           title: "Reverse Auctions & Multi-Attribute Procurement Scoring",
-          chineseTitle: "採購反向拍賣與價格-品質雙維度評分機制",
           takeaways: [
             "Ordinary auctions have 1 seller and many buyers (highest bid wins); reverse procurement auctions have 1 buyer and many suppliers (lowest acceptable offer wins).",
             "Awarding solely on the lowest price creates severe adverse selection, contractor default, and execution delay.",
@@ -984,18 +925,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK8_RECAP = {
       weekId: 8,
       title: "Course Recap: Auctions Part 2 — Smart Auction Design",
-      chineseTitle: "課堂精華回顧：拍賣與機制設計（下）— 賣方、買方與平台的智慧拍賣設計",
       duration: "18 Core Slides + 10 Supplementary • Lecture Material",
       markdownPath: "./recaps/week08-recap.md",
       academicTakeaway: "The designer chooses rules that shape entry, information, allocation, payment, and trust. Define the objective, choose the rule, predict the response, and stress-test the mechanism.",
-      chineseTakeaway: "設計者選擇的規則會塑造參與門檻、資訊揭露、配置、支付與市場信任。先界定目標、選擇規則、預測競標反應，並壓力測試機制風險。",
       readTime: "6 min read • Aligned with Revised Slides",
       intro: "Class 9 shifts from Class 8's bidder perspective to the mechanism designer's perspective. Starting with the HK$60M reserve-price trade-off, we compare posted prices against auctions, match open, sealed, and multi-round formats to information needs, balance learning against privacy in repeated platforms, design participation and packaging boundaries, combine price with quality or predicted performance, diagnose bid-rigging rings, and apply the Five-Part Design Canvas to ad platforms and public tenders.",
       sections: [
         {
           id: "w8-market-failures",
           title: "The Two Lethal Market Failures in Auction Design",
-          chineseTitle: "拍賣機制設計面臨的兩大市場失靈：贏家詛咒與共謀集團",
           content: [
             "Market Failure 1 (The Winner's Curse): In common-value assets (oil fields, spectrum, M&A takeovers), bidders have noisy estimates s_i = V* + ε_i. Naive bidders who bid their unconditional estimate win only when their estimation error was the most optimistically biased, leading directly to post-award financial losses.",
             "Market Failure 2 (Cartels & Bid-Rigging): Bidders secretly form 'bidding rings' to designate a low winning bid and suppress auction revenues, sharing illicit surplus through internal knockout kickbacks.",
@@ -1005,7 +943,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w8-cartel-breakdown",
           title: "Cartel Breakdown: Open Ascending vs. Sealed-Bid First-Price",
-          chineseTitle: "打破投標共謀：公開遞增拍賣 vs. 密封首價拍賣的囚徒困境",
           comparison: [
             {
               format: "Open English Ascending Auction",
@@ -1022,7 +959,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w8-reserve-price",
           title: "The Optimal Reserve Price: Myerson Revenue Derivation",
-          chineseTitle: "最佳底價策略：收益最大化與未售出風險的權衡",
           formula: "r* = (V_max + v_0) / 2",
           derivation: "A reserve price r excludes low-paying buyers to extract higher surplus from high-valuing buyers. For uniform buyer valuations [0, V_max] and seller valuation v_0, expected revenue E[R(r)] = r · (1 - r/V_max) peaks at r* = (V_max + v_0)/2.",
           managerialRule: "Crucially, the optimal reserve price depends only on the distribution of valuations and seller cost; it is completely independent of the number of competing bidders n!"
@@ -1030,7 +966,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w8-gsp-search-ads",
           title: "Generalized Second Price (GSP) in Search Advertising",
-          chineseTitle: "搜尋引擎廣告競價：廣義次價拍賣（GSP）與誠實出價失效",
           content: [
             "In digital search ads (Google, Bing), multiple ad slots are auctioned simultaneously with decaying click-through rates (CTR): Slot 1 delivers more clicks than Slot 2.",
             "Payment Rule: The winner of Slot k pays the per-click bid of the advertiser ranked immediately below them in Slot k+1: p_k = b_{k+1}.",
@@ -1040,7 +975,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w8-smra-spectrum",
           title: "Simultaneous Multi-Round Ascending (SMRA) Spectrum Auctions",
-          chineseTitle: "多輪同時遞增拍賣（SMRA）與頻譜組合包裹設計",
           content: [
             "Telecom spectrum exhibits strong geographic complementarities: Region A + Region B together are worth more than individual sums.",
             "Sequential or independent single-item auctions expose carriers to 'exposure risk'—winning one region at high cost but losing the complementary license.",
@@ -1053,18 +987,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK9_RECAP = {
       weekId: 9,
       title: "Bargaining and Negotiation: Surplus, Patience, and Deal Structure",
-      chineseTitle: "談判與協商：合作剩餘、耐心程度與協議結構",
       duration: "19 Core Slides + 13 Supplementary • Lecture Material",
       markdownPath: "./recaps/week09-recap.md",
       academicTakeaway: "Parties may agree that trade creates value but disagree about how to divide it—set the Nash benchmark, solve the Rubinstein offer process, and package non-price terms to expand and protect value.",
-      chineseTakeaway: "雙方同意合作能創造價值卻在分配上存在分歧：先確立納許基準、解出輪流出價與耐心影響，再透過多維度條款打包做大並保護合作成果。",
       readTime: "19 Core Slides + 13 Supplementary",
       intro: "Class 10 moves from multi-bidder auction design to bilateral bargaining where identified parties negotiate terms and divide cooperative surplus X. Following the exact classroom deck, we compare the static symmetric Nash bargaining benchmark against dynamic alternating-offer games (one-, two-, and three-round backward induction converging to the infinite-horizon Rubinstein limit) and apply the Five-Part Negotiation Canvas to multi-issue package deals, with 13 shared Optional Supplementary slides covering BATNA/ZOPA, disagreement payoffs, graphical and weighted Nash bargaining, unequal-patience Rubinstein shares, business applications, and common errors.",
       sections: [
         {
           id: "w9-nash-solution",
           title: "Axiomatic Benchmark: Nash Bargaining Solution (1950)",
-          chineseTitle: "公理化基準：納許談判解與威脅點移轉",
           formula: "x_1* = d_1 + (F - d_1 - d_2)/2,  x_2* = d_2 + (F - d_1 - d_2)/2",
           derivation: "Maximizes the Nash product (x_1 - d_1)^α · (x_2 - d_2)^(1-α) subject to x_1 + x_2 = F. With equal bargaining power (α = 0.5), each party secures their disagreement payoff (d_i) and they split the remaining net surplus equally 50-50.",
           managerialRule: "Improving your outside option (raising d_1) transfers value dollar-for-dollar from the counterparty's baseline while preserving your equal cut of the incremental gains."
@@ -1072,7 +1003,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w9-finite-horizon",
           title: "Finite Alternating Offers & Backward Induction",
-          chineseTitle: "有限輪次輪流出價與逆向歸納法",
           content: [
             "T=1 (Ultimatum Game): Proposer makes a take-it-or-leave-it offer. The responder accepts any x_2 > 0. The proposer captures virtually the entire surplus (100, 0).",
             "T=2 Rounds: In Round 2, Player 2 would capture all 100 (worth 100δ in Round 1). Thus in Round 1, Player 1 must offer Player 2 at least 100δ. Player 1 keeps 100(1 - δ).",
@@ -1083,7 +1013,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w9-rubinstein-infinite",
           title: "Rubinstein Infinite-Horizon Alternating Offers (1982)",
-          chineseTitle: "魯賓斯坦無限期輪流出價模型：耐心即權力",
           formula: "x_1* = (1 - δ_2) / (1 - δ_1 · δ_2),  x_2* = δ_2 · (1 - δ_1) / (1 - δ_1 · δ_2)",
           derivation: "Stationary subgame perfect equilibrium with discount factors δ_1, δ_2. When patience is symmetric (δ_1 = δ_2 = δ), x_1* = 1/(1+δ) and x_2* = δ/(1+δ).",
           managerialRule: "As offer delay approaches zero (δ -> 1), the first-mover advantage vanishes and shares converge to exactly 50-50, micro-founding Nash's static axiomatic split!"
@@ -1091,7 +1020,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w9-package-trades",
           title: "Multi-Issue Package Deals: Expanding the Fixed Pie",
-          chineseTitle: "超越單一價格談判：多維度條款打包做大合作蛋糕",
           content: [
             "The Single-Issue Trap: Arguing over price alone treats the pie F as fixed, making every dollar gained by the buyer a dollar taken from the seller.",
             "Multi-Attribute Expansion: By trading terms where parties have asymmetric valuations (e.g. territorial exclusivity, milestone cash advances, marketing funds), negotiators unlock positive-sum synergies.",
@@ -1101,7 +1029,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w9-canvas",
           title: "The Five-Part Negotiation Canvas & Common Pitfalls",
-          chineseTitle: "談判策略五維畫布與五大常見決策陷阱",
           content: [
             "1. Cooperative Surplus (F): Total value created through mutual agreement.",
             "2. Static Benchmark: Disagreement points d_i and Nash 50-50 net split.",
@@ -1117,18 +1044,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK10_RECAP = {
       weekId: 10,
       title: "Asymmetric Information: Adverse Selection, Moral Hazard, Signalling, and Screening",
-      chineseTitle: "資訊不對稱：逆向選擇、道德風險、信號傳遞與甄別機制",
       duration: "20 Core Slides + 9 Supplementary • Lecture Material",
       markdownPath: "./recaps/week10-recap.md",
       academicTakeaway: "When one side knows something the other side cannot observe, markets and contracts change dramatically—diagnose hidden type vs. hidden action, design a credible mechanism, and check new incentives.",
-      chineseTakeaway: "當一方掌握對方無法觀察的關鍵資訊時，必須先診斷簽約前隱藏類型或簽約後隱藏行動，再設計具公信力的機制並檢視衍生誘因。",
       readTime: "20 Core Slides + 9 Supplementary",
       intro: "Class 11 moves from complete-information bargaining to markets and contracts shaped by hidden information. Following the exact classroom deck, we examine why hidden quality triggers the lemons unraveling mechanism, distinguish adverse selection (hidden type before agreement) from moral hazard (hidden action afterward), contrast signalling and screening alongside pooling vs. separating outcomes, evaluate real institutions (warranties, reviews, certification, audits, reputation), and apply the six-step Information-Problem Canvas to the HK Phone trust case—with 9 shared Optional Supplementary slides covering continuous lemons, separating incentive conditions, Bayes' rule, loan screening menus, education signalling, IPOs, and common errors.",
       sections: [
         {
           id: "w10-lemons",
           title: "Opening Decision: The Unknown Used Device Market & Unraveling",
-          chineseTitle: "開篇抉擇：資訊不透明的二手手機市場與逆向淘汰崩潰",
           content: [
             "Suppose 50% of used phones are High Quality (worth HK$10,000) and 50% are Low Quality lemons (worth HK$2,000). Initial pooled expected value is HK$6,000.",
             "If high-quality owners require more than HK$6,000 to sell, they exit the market when buyers offer HK$6,000, leaving only lemons behind.",
@@ -1139,7 +1063,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w10-diagnosis",
           title: "Adverse Selection (Before Agreement) vs. Moral Hazard (After Agreement)",
-          chineseTitle: "逆向選擇（簽約前隱藏類型）與道德風險（簽約後隱藏行動）",
           content: [
             "Adverse Selection (Ex-Ante Hidden Type): Hidden product quality, borrower risk, or worker ability before agreement. Remedies: Signal, Screen, Certify.",
             "Moral Hazard (Ex-Post Hidden Action): Unobservable effort, care, or reckless risk-taking after agreement. Remedies: Monitor Inputs, Reward Output, Share Risk.",
@@ -1149,7 +1072,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w10-signalling-screening",
           title: "Signalling vs. Screening (Pooling vs. Separating)",
-          chineseTitle: "信號傳遞 vs. 甄別機制（混同均衡與分離均衡）",
           formula: "U_H(s) >= U_H(n)  AND  U_L(n) >= U_L(s)",
           derivation: "In Signalling, the informed side takes an observable costly action (warranty, collateral, certification, education) first. Separation succeeds iff the signal is affordable for High types yet prohibitively costly for Low types to imitate.",
           managerialRule: "In Screening, the uninformed side offers a choice menu (e.g. Contract A low rate + high collateral vs. Contract B high rate + low collateral) so types self-select—checking whether wealth limits exclude good asset-poor borrowers."
@@ -1157,7 +1079,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w10-unintended",
           title: "Unintended Consequences & Supporting Institutions",
-          chineseTitle: "意外後果檢驗與四大市場信任制度",
           content: [
             "Generous Warranty solves hidden quality (adverse selection) but induces buyer carelessness & return abuse (moral hazard).",
             "High Collateral screens borrower safety but excludes creditworthy, asset-poor borrowers.",
@@ -1168,7 +1089,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w10-canvas",
           title: "The 6-Step Information-Problem Canvas & Common Errors",
-          chineseTitle: "資訊不對稱實戰六步畫布與五大常見誤區",
           content: [
             "1. Who knows what? -> 2. Before or after agreement? -> 3. Behavioral prediction (price/participation/effort).",
             "4. Design mechanism (signal/screen/monitor/certify) -> 5. Credibility check (why wrong type can't imitate) -> 6. Unintended consequence check.",
@@ -1181,18 +1101,15 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
     const WEEK11_RECAP = {
       weekId: 11,
       title: "Course Conclusion and Executive Synthesis: Unifying Strategic Diagnosis, Mechanism Design, and Incentive Audits",
-      chineseTitle: "課程總結與高階策略整合：策略診斷、機制設計與次生激勵審計",
       duration: "16 Core Slides + 8 Supplementary • Lecture Material",
       markdownPath: "./recaps/week11-recap.md",
       academicTakeaway: "Diagnose the strategic architecture before selecting the model—and audit how every remedy shifts secondary incentives.",
-      chineseTakeaway: "先精準診斷局勢的時序、重複度與資訊結構，再挑選對應模型；並始終檢驗方案是否引發次生激勵扭曲。",
       readTime: "12 min read • Expanded Capstone Synthesis",
       intro: "Class 12 unifies Classes 1–11 into a single boardroom operating system. Alongside the Three-Phase Architecture (Map, Shape, Design) and the Five-Gate Master Diagnostic Checklist, this expanded synthesis recap includes a complete 12-class formula and assumption-reversal ledger, a worked multi-stage Enterprise AI Capstone (integrating Spence SLA signalling, repeated-game collusion thresholds, and buyer moral-hazard deductibles), a PARTS Value-Net redesign guide, and an open-book exam execution playbook.",
       sections: [
         {
           id: "w11-three-phases",
           title: "The Three-Phase Executive Architecture (Classes 1–12)",
-          chineseTitle: "三大階段全局架構（第1至12課）",
           content: [
             "Phase I — Map the Game (Classes 1–4): Diagnose players, timing, and payoffs; solve dominant strategies, sequential backward induction, IESDS, Nash equilibria, and Cournot vs. Bertrand oligopoly.",
             "Phase II — Shape Behavior (Classes 5–7): Deploy Indifference-principle mixing when pure strategies cycle, irreversible sunk capital K to establish credible threats, and discount-factor cooperation with calibrated forgiveness.",
@@ -1202,7 +1119,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w11-diagnostic",
           title: "Five-Gate Master Game-Selection Checklist",
-          chineseTitle: "五道關卡實戰模型診斷樹",
           content: [
             "1. Timing: Are choices simultaneous (Normal Form Matrix) or observed in sequence (Extensive Form Tree)?",
             "2. Horizon: Is the encounter one-shot or ongoing with future retaliation power (Discount Factor δ)?",
@@ -1214,7 +1130,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         {
           id: "w11-reversal-exam",
           title: "Assumption-Reversal Ledger & Open-Book Exam Playbook",
-          chineseTitle: "假設反轉總表與開卷考試執行手冊",
           content: [
             "Every Strategic Conclusion Has a Flip Condition: Capacity ceilings break Bertrand; detection lags raise δ* from 1/3 to √(1/3); risk aversion breaks Revenue Equivalence; cash burn collapses Rubinstein share; zero-deductible warranties invite buyer carelessness.",
             "Exam Execution Cadence: Run the 60-second Five-Gate triage first, derive the equilibrium with algebraic verification checks (indifference check, IC bounds, net-of-K check), and close every answer with a one-sentence executive recommendation plus its binding boundary condition."
@@ -1229,7 +1144,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 0,
         title: "Course Overview & Strategic Diagnosis — Methodological Foundations and Roadmap",
-        chineseTitle: "課程全景導覽：策略診斷框架與12單元全局架構",
         status: "active",
         duration: "14 Core Slides + 6 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040084294102929468",
@@ -1270,7 +1184,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 1,
         title: "The Nature of Strategic Interaction",
-        chineseTitle: "策略互動的本質與囚徒困境",
         status: "active",
         duration: "3 Hours • Lecture & Case Seminar",
         preReadingUrl: "https://x.com/kochiuyu/status/2040035988567888116",
@@ -1321,7 +1234,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 2,
         title: "Games with Sequential Moves",
-        chineseTitle: "序貫博弈與向後歸納法",
         status: "active",
         duration: "19 Core Slides + 12 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040208298969047342",
@@ -1365,7 +1277,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 3,
         title: "Simultaneous Competition",
-        chineseTitle: "同時競爭：最佳回應、納什均衡與重複剔除",
         status: "active",
         duration: "20 Core Slides + 10 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040209356831199262",
@@ -1431,7 +1342,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 4,
         title: "Mixed Strategies",
-        chineseTitle: "混合策略：隨機化、預期收益與無差異原則",
         status: "active",
         duration: "21 Core Slides + 7 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040211996885532677",
@@ -1497,7 +1407,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 5,
         title: "Commitment and Strategic Moves",
-        chineseTitle: "戰略承諾、可信度與改變未來誘因",
         status: "active",
         duration: "21 Core Slides + 9 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040215057498620112",
@@ -1563,7 +1472,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 6,
         title: "Repeated Games",
-        chineseTitle: "重複博弈：合作、懲罰與未來的價值",
         status: "active",
         duration: "21 Core Slides + 11 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040215365813498301",
@@ -1628,7 +1536,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 7,
         title: "Auctions I: Bidding, Information, and Auction Rules",
-        chineseTitle: "拍賣與競價策略（上）：競價、資訊與拍賣規則",
         status: "active",
         duration: "28 Core Slides + 5 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040217851693609308",
@@ -1671,7 +1578,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 8,
         title: "Auctions Part 2: Smart Auction Design",
-        chineseTitle: "拍賣與機制設計（下）：賣方、買方與平台的智慧拍賣設計",
         status: "active",
         duration: "18 Core Slides + 10 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040235773405126877",
@@ -1713,7 +1619,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 9,
         title: "Bargaining and Negotiation — Surplus, Patience, and Deal Structure",
-        chineseTitle: "談判與協商：合作剩餘、耐心程度與協議結構",
         status: "active",
         duration: "19 Core Slides + 13 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040239801547579872",
@@ -1757,7 +1662,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 10,
         title: "Asymmetric Information — Adverse Selection, Moral Hazard, Signalling, and Screening",
-        chineseTitle: "資訊不對稱：逆向選擇、道德風險、信號傳遞與甄別機制",
         status: "active",
         duration: "20 Core Slides + 9 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040243779912057131",
@@ -1801,7 +1705,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
       {
         id: 11,
         title: "Course Conclusion and Executive Synthesis — Strategic Diagnosis, Mechanism Design, and Incentive Audits",
-        chineseTitle: "課程總結與高階策略整合：策略診斷、機制設計與次生激勵審計",
         status: "active",
         duration: "16 Core Slides + 8 Supplementary • Lecture Material",
         preReadingUrl: "https://x.com/kochiuyu/status/2040255996518703307",
@@ -2112,6 +2015,33 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         slideIndex: number;
         nonce: number;
       }>({ section: "main", slideIndex: 0, nonce: 0 });
+      const [beginnerPrimerOpen, setBeginnerPrimerOpen] = useState<boolean>(false);
+      const [beginnerPrimerTab, setBeginnerPrimerTab] = useState<BeginnerPrimerTab>("primer");
+      const [beginnerPrimerCompleted, setBeginnerPrimerCompleted] = useState<boolean>(() => {
+        if (typeof window === "undefined") return false;
+        try {
+          return window.localStorage.getItem(BEGINNER_PRIMER_COMPLETED_KEY) === "true";
+        } catch {
+          return false;
+        }
+      });
+
+      const openBeginnerPrimer = (tab: BeginnerPrimerTab = "primer") => {
+        setBeginnerPrimerTab(tab);
+        setBeginnerPrimerOpen(true);
+      };
+
+      const handleSetBeginnerPrimerCompleted = (completed: boolean) => {
+        setBeginnerPrimerCompleted(completed);
+        try {
+          window.localStorage.setItem(
+            BEGINNER_PRIMER_COMPLETED_KEY,
+            completed ? "true" : "false"
+          );
+        } catch {
+          // Ignore storage restrictions
+        }
+      };
 
       const openPresenterAt = (
         weekId: number,
@@ -2592,7 +2522,9 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
           }
 
           if (e.key === "Escape") {
-            if (shortcutsModalOpen) {
+            if (beginnerPrimerOpen) {
+              setBeginnerPrimerOpen(false);
+            } else if (shortcutsModalOpen) {
               setShortcutsModalOpen(false);
             } else if (mobileRailOpen) {
               setMobileRailOpen(false);
@@ -2608,6 +2540,21 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
             presentingWeekId !== null ||
             Boolean(document.querySelector('[data-glossary-overlay="true"]'))
           ) {
+            return;
+          }
+
+          if (
+            e.key.toLowerCase() === "b" &&
+            !searchOpen &&
+            !backupModalOpen &&
+            !shortcutsModalOpen
+          ) {
+            e.preventDefault();
+            setBeginnerPrimerOpen((prev) => !prev);
+            return;
+          }
+
+          if (beginnerPrimerOpen) {
             return;
           }
 
@@ -2643,6 +2590,7 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         return () => window.removeEventListener("keydown", onGlobalKeyDown);
       }, [
         mobileRailOpen,
+        beginnerPrimerOpen,
         shortcutsModalOpen,
         searchOpen,
         backupModalOpen,
@@ -2880,7 +2828,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
         return CURRICULUM_DATA.map((w) => ({
           id: w.id,
           title: w.title,
-          chineseTitle: w.chineseTitle,
           duration: w.duration,
           coreConcepts: w.coreConcepts,
           businessCases: w.businessCases,
@@ -3069,6 +3016,38 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
               </button>
 
             <SidebarGlossaryTrigger onBeforeOpen={() => setMobileRailOpen(false)} />
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileRailOpen(false);
+                openBeginnerPrimer("primer");
+              }}
+              className="w-full px-3 py-2 rounded-lg border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-slate-900/90 hover:border-blue-300 dark:hover:border-blue-700/80 text-left text-xs text-slate-700 dark:text-slate-200 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+              aria-label="Open econ and math prerequisites and symbol decoder (B)"
+              aria-haspopup="dialog"
+            >
+              <span className="flex items-center gap-2 truncate">
+                <svg
+                  className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                  <path d="M12 17h.01" />
+                </svg>
+                <span className="truncate font-medium">Math Primer &amp; Symbols</span>
+              </span>
+              <kbd className="font-mono text-[10.5px] text-slate-500 dark:text-slate-400 bg-stone-100 dark:bg-slate-800 border border-stone-200 dark:border-slate-700 px-1.5 py-0.5 rounded shrink-0">
+                B
+              </kbd>
+            </button>
 
             <button
               type="button"
@@ -3531,6 +3510,8 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
                     openPresenterAt(weekId, opts);
                   }}
                   onOpenVisualLibrary={() => setActiveTab("visuals")}
+                  onOpenBeginnerPrimer={(tab) => openBeginnerPrimer(tab ?? "primer")}
+                  beginnerPrimerCompleted={beginnerPrimerCompleted}
                   onAnnouncement={(msg) => setProgressAnnouncement(msg)}
                   quizModuleBreakdown={quizModuleBreakdown}
                   competencyBadges={competencyBadges}
@@ -3555,9 +3536,6 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
                         <h1 className="font-serif text-2xl sm:text-[2rem] font-semibold text-slate-950 dark:text-slate-50 tracking-tight leading-[1.18] text-balance">
                           {selectedWeek.title}
                         </h1>
-                        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                          {selectedWeek.chineseTitle}
-                        </p>
                       </div>
 
                       {/* Completion Toggle + Primary Resource Action + Prev/Next */}
@@ -4298,10 +4276,29 @@ const GlossaryKeyboardBridge: React.FC<{ disabled: boolean }> = ({ disabled }) =
               searchOpen ||
               backupModalOpen ||
               shortcutsModalOpen ||
+              beginnerPrimerOpen ||
               presentingWeekId !== null
             }
           />
           <GlossaryDictionaryOverlay />
+
+          {beginnerPrimerOpen && (
+            <LazyChunkBoundary label="Econ & Math Prerequisites & Symbol Guide">
+              <BeginnerPrimerOverlay
+                isOpen={beginnerPrimerOpen}
+                initialTab={beginnerPrimerTab}
+                primerCompleted={beginnerPrimerCompleted}
+                onMarkPrimerCompleted={handleSetBeginnerPrimerCompleted}
+                onClose={() => setBeginnerPrimerOpen(false)}
+                onNavigateToWeek={(weekId, subTab) => {
+                  setSelectedWeekId(weekId);
+                  setActiveTab("modules");
+                  setWeekSubTab(subTab ?? "notes");
+                  setProgressAnnouncement(`Opened ${formatClassLabel(weekId)}.`);
+                }}
+              />
+            </LazyChunkBoundary>
+          )}
 
           <OfflineIndicator />
 

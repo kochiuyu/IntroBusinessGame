@@ -24,7 +24,6 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
           "Class 12 concludes Strategic Thinking by unifying Classes 2 through 10 into a single operational executive playbook.",
           "Our goal today is not to introduce isolated new mechanics, but to show how managers diagnose unfamiliar multi-stage problems, connect tools across weeks, and run second-order incentive audits.",
         ],
-        bilingualCue: "課程總結的核心紀律：先精準診斷局勢的時序、重複度與資訊結構，再挑選對應模型；並始終檢驗方案是否引發次生激勵扭曲。",
         suggestedMinutes: 2,
       },
     },
@@ -252,7 +251,6 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Point out the logical arc of the entire 10-class syllabus: Phase I takes the game as given, Phase II alters strategic choices within the game, and Phase III designs the rules of allocation, contracting, and information.",
         ],
-        bilingualCue: "課程三大階段：第一階段看懂賽局結構，第二階段重塑對手預期與行為，第三階段主動設計拍賣、談判與資訊機制。",
         suggestedMinutes: 5,
       },
     },
@@ -462,7 +460,6 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Walk students through the five sequential gates slowly—this is the single highest-value checklist to keep on a desk during case analysis or strategic planning.",
         ],
-        bilingualCue: "五道實戰診斷關卡：時序（同時或先後）、期數（一次性或重複）、均衡穩定性（純策略或混合）、機制類型（拍賣或談判）、資訊對稱性（簽約前或簽約後隱藏資訊）。",
         suggestedMinutes: 6,
       },
     },
@@ -566,7 +563,6 @@ export const WEEK11_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "This second-order incentive audit separates novice game-theory users from seasoned executives.",
         ],
-        bilingualCue: "次生激勵審計：在核准任何機制之前，必須追問三個問題——誰會因此退出？誰會鑽指標漏洞？誰會啟動報復？",
         suggestedMinutes: 5,
       },
     },

@@ -34,7 +34,7 @@ export interface WeekCaseAnalysis {
 export interface WeekPresentationSource {
   id: number;
   title: string;
-  chineseTitle: string;
+  chineseTitle?: string;
   duration: string;
   coreConcepts: string[];
   businessCases: string[];
@@ -306,7 +306,7 @@ export function buildWeekPresentationDeck(week: WeekPresentationSource): Present
     kind: "title",
     sectionTag: `${formatClassLabel(week.id)} · Strategic Game Theory`,
     title: week.title,
-    subtitle: week.chineseTitle,
+    subtitle: week.coreConcepts.slice(0, 3).join(" · "),
     duration: week.duration,
     coreConcepts: week.coreConcepts,
     weekId: week.id,
@@ -315,7 +315,6 @@ export function buildWeekPresentationDeck(week: WeekPresentationSource): Present
         `Open ${formatClassLabel(week.id)} by framing the central managerial tension behind "${week.title}".`,
         `Preview the ${week.coreConcepts.length} core concepts on screen so students see the roadmap.`,
       ],
-      bilingualCue: week.chineseTitle,
       suggestedMinutes: 3,
     },
   });
@@ -331,14 +330,12 @@ export function buildWeekPresentationDeck(week: WeekPresentationSource): Present
         week.recap?.academicTakeaway ??
         week.executiveSummary?.[0] ??
         `Mastering ${week.title} in competitive business markets.`,
-      chineseTakeaway: week.recap?.chineseTakeaway,
       executiveSummary: week.executiveSummary ?? [],
       speakerNotes: {
         talkingPoints: [
           "Anchor the entire lecture on this single core takeaway before introducing formal notation.",
           "Ask students for a real industry example where ignoring this principle destroyed margin.",
         ],
-        bilingualCue: week.recap?.chineseTakeaway,
         suggestedMinutes: 4,
       },
     });

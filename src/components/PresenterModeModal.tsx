@@ -1,4 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   buildWeekPresentationDeckPayload,
@@ -21,6 +28,14 @@ import {
   waitForPrintAssetsReady,
   type PrintSessionSnapshot,
 } from "../utils/presenterPrintPdf";
+import {
+  DEFAULT_PRESENTER_TEXT_SCALE_INDEX,
+  PRESENTER_SLIDE_HEIGHT,
+  PRESENTER_SLIDE_WIDTH,
+  PRESENTER_TEXT_SCALES,
+  PRESENTER_TEXT_SCALE_STORAGE_KEY,
+} from "../utils/presenterSlideLayout";
+import { PresenterAutoFitBody } from "./PresenterAutoFitBody";
 import { formatClassLabel, formatClassShort } from "../utils/classLabeling";
 
 interface PresenterModeModalProps {
@@ -50,6 +65,8 @@ function formatTimer(totalSeconds: number): string {
 const SlideCanvasContent: React.FC<{
   slide: PresentationSlide;
   isPrintMode?: boolean;
+  presentationMode?: boolean;
+  fitResetKey?: string;
   revealStep?: number;
   onChangeRevealStep?: (step: number) => void;
   appendixCta?: { count: number; onOpenAppendix: () => void };
@@ -62,6 +79,8 @@ const SlideCanvasContent: React.FC<{
 }> = ({
   slide,
   isPrintMode = false,
+  presentationMode = false,
+  fitResetKey,
   revealStep = 0,
   onChangeRevealStep,
   appendixCta,
@@ -80,6 +99,8 @@ const SlideCanvasContent: React.FC<{
           revealStep={revealStep}
           onChangeRevealStep={onChangeRevealStep}
           isPrintMode={isPrintMode}
+          presentationMode={presentationMode && !isPrintMode}
+          fitResetKey={fitResetKey}
           appendixCta={appendixCta}
           returnToMainCta={returnToMainCta}
         />
@@ -134,11 +155,6 @@ const SlideCanvasContent: React.FC<{
             <blockquote className="font-serif italic text-2xl sm:text-3xl font-semibold text-slate-950 dark:text-slate-50 leading-snug text-balance">
               “{slide.academicTakeaway}”
             </blockquote>
-            {slide.chineseTakeaway && (
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 pt-1">
-                {slide.chineseTakeaway}
-              </p>
-            )}
           </div>
 
           {slide.executiveSummary.length > 0 && (
@@ -603,16 +619,55 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [caseSolutionRevealed, setCaseSolutionRevealed] = useState(false);
+  const [stageScale, setStageScale] = useState(1);
+  const [textScaleIdx, setTextScaleIdx] = useState<number>(() => {
+    if (typeof window === "undefined") return DEFAULT_PRESENTER_TEXT_SCALE_INDEX;
+    try {
+      const saved = window.localStorage.getItem(PRESENTER_TEXT_SCALE_STORAGE_KEY);
+      if (saved !== null) {
+        const parsed = Number.parseInt(saved, 10);
+        if (
+          Number.isInteger(parsed) &&
+          parsed >= 0 &&
+          parsed < PRESENTER_TEXT_SCALES.length
+        ) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+    return DEFAULT_PRESENTER_TEXT_SCALE_INDEX;
+  });
+
+  const textScale =
+    PRESENTER_TEXT_SCALES[textScaleIdx] ??
+    PRESENTER_TEXT_SCALES[DEFAULT_PRESENTER_TEXT_SCALE_INDEX];
+  const logicalW = Math.round(PRESENTER_SLIDE_WIDTH / textScale);
+  const logicalH = Math.round(PRESENTER_SLIDE_HEIGHT / textScale);
+  const textScalePercent = Math.round(textScale * 100);
 
   const outlineSections = useMemo(
     () => (deck.isCurated ? buildDeckOutlineSections(slides, activeDeckSection) : []),
     [deck.isCurated, slides, activeDeckSection]
   );
 
+  const stageViewportRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const printDeckRef = useRef<HTMLDivElement | null>(null);
   const lastMainIndexRef = useRef<number>(0);
   const printSessionRef = useRef<PrintSessionSnapshot | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        PRESENTER_TEXT_SCALE_STORAGE_KEY,
+        String(textScaleIdx)
+      );
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [textScaleIdx]);
 
   const handleSwitchDeckSection = useCallback(
     (targetSection: "main" | "appendix") => {
@@ -695,6 +750,35 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
     activeSlide && activeSlide.kind === "beamer-frame" && activeSlide.revealStages
       ? Math.max(0, activeSlide.revealStages.length - 1)
       : 0;
+
+  // Keep locked 16:9 widescreen slide canvas scaled cleanly to the live stage viewport
+  useLayoutEffect(() => {
+    if (!week) return;
+    const viewportEl = stageViewportRef.current;
+    if (!viewportEl) return;
+
+    const updateStageScale = () => {
+      const style = window.getComputedStyle(viewportEl);
+      const padX =
+        (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      const padY =
+        (parseFloat(style.paddingTop) || 0) + (parseFloat(style.paddingBottom) || 0);
+      const availW = Math.max(240, viewportEl.clientWidth - padX);
+      const availH = Math.max(135, viewportEl.clientHeight - padY);
+      const rawScale = Math.min(availW / logicalW, availH / logicalH);
+      const clamped = Math.max(0.25, Math.min(rawScale, 3.0));
+      setStageScale((prev) => (Math.abs(prev - clamped) > 0.002 ? clamped : prev));
+    };
+
+    updateStageScale();
+    const ro = new ResizeObserver(updateStageScale);
+    ro.observe(viewportEl);
+    window.addEventListener("resize", updateStageScale);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", updateStageScale);
+    };
+  }, [week, showSpeakerNotes, isFullscreen, logicalW, logicalH]);
 
   const goNextSlideDirect = useCallback(() => {
     setCurrentIndex((prev) => Math.min(slides.length - 1, prev + 1));
@@ -932,6 +1016,27 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
           setCurrentIndex(outlineSections[targetIdx].startIndex);
           setShowGrid(false);
         }
+      } else if (
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        (e.key === "+" || e.key === "=")
+      ) {
+        e.preventDefault();
+        setTextScaleIdx((prev) =>
+          Math.min(PRESENTER_TEXT_SCALES.length - 1, prev + 1)
+        );
+      } else if (
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        (e.key === "-" || e.key === "_")
+      ) {
+        e.preventDefault();
+        setTextScaleIdx((prev) => Math.max(0, prev - 1));
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === "0") {
+        e.preventDefault();
+        setTextScaleIdx(DEFAULT_PRESENTER_TEXT_SCALE_INDEX);
       } else if (e.key === "?") {
         e.preventDefault();
         setShowShortcuts((prev) => !prev);
@@ -986,7 +1091,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
         className="presenter-screen-only fixed inset-0 z-50 flex flex-col bg-[#F3EFE8] dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 animate-fadeIn"
       >
         {/* TOP PRESENTER HUD */}
-        <header className="h-12 px-3 sm:px-5 border-b border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5]/95 dark:bg-slate-900/95 backdrop-blur-xs flex items-center justify-between gap-3 shrink-0">
+        <header className="h-11 px-3 sm:px-5 border-b border-stone-200/90 dark:border-slate-800 bg-[#FBF9F5]/95 dark:bg-slate-900/95 backdrop-blur-xs flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
@@ -1075,6 +1180,47 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                 className="px-1.5 py-1 border-l border-stone-200/90 dark:border-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer"
               >
                 ↺
+              </button>
+            </div>
+
+            {/* Slide Text Size Control (A− / % / A+) */}
+            <div
+              role="group"
+              aria-label="Slide text size"
+              className="flex items-center rounded-md border border-stone-200/90 dark:border-slate-700 bg-[#F7F5F0] dark:bg-slate-800/70 text-[11px] font-medium overflow-hidden shrink-0"
+            >
+              <button
+                type="button"
+                onClick={() => setTextScaleIdx((prev) => Math.max(0, prev - 1))}
+                disabled={textScaleIdx <= 0}
+                title="Decrease slide text size (−)"
+                aria-label="Decrease slide text size"
+                className="px-2 py-1 text-slate-700 dark:text-slate-200 hover:bg-stone-200/60 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+              >
+                A−
+              </button>
+              <button
+                type="button"
+                onClick={() => setTextScaleIdx(DEFAULT_PRESENTER_TEXT_SCALE_INDEX)}
+                title="Reset slide text size to 100% (0)"
+                aria-label={`Slide text size ${textScalePercent}%. Click to reset to 100%`}
+                className="px-1.5 py-1 border-x border-stone-200/90 dark:border-slate-700 font-mono tabular-nums text-[10.5px] text-slate-600 dark:text-slate-300 hover:bg-stone-200/60 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+              >
+                {textScalePercent}%
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setTextScaleIdx((prev) =>
+                    Math.min(PRESENTER_TEXT_SCALES.length - 1, prev + 1)
+                  )
+                }
+                disabled={textScaleIdx >= PRESENTER_TEXT_SCALES.length - 1}
+                title="Increase slide text size (+)"
+                aria-label="Increase slide text size"
+                className="px-2 py-1 text-slate-700 dark:text-slate-200 hover:bg-stone-200/60 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+              >
+                A+
               </button>
             </div>
 
@@ -1254,21 +1400,21 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
 
         {/* MAIN STAGE + OPTIONAL COLLAPSIBLE SPEAKER NOTES DRAWER */}
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden relative">
-          {/* SLIDE STAGE CONTAINER */}
-          <div className="flex-1 min-h-0 flex items-center justify-center p-3 sm:p-6 lg:p-8 overflow-hidden">
-            <div
-              ref={stageRef}
-              onPointerMove={handleStagePointerMove}
-              onPointerLeave={() => setLaserPos((prev) => ({ ...prev, visible: false }))}
-              className={`relative w-full max-w-5xl h-full max-h-[760px] bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-2xl shadow-sm flex flex-col overflow-hidden ${
-                laserActive ? "cursor-none" : ""
-              }`}
-            >
-              {/* Slide Inner Scrollable Stage */}
-              <div className="flex-1 overflow-y-auto px-6 sm:px-10 lg:px-12 py-6 sm:py-8">
+          {/* LOCKED 16:9 WIDESCREEN SLIDE STAGE CONTAINER */}
+          <div
+            ref={stageViewportRef}
+            className="flex-1 min-h-0 flex items-center justify-center p-2.5 sm:p-4 lg:p-5 overflow-hidden"
+          >
+            {(() => {
+              const scaledW = Math.round(logicalW * stageScale);
+              const scaledH = Math.round(logicalH * stageScale);
+              const slideFitKey = `${textScaleIdx}-${logicalW}`;
+              const slideContentNode = (
                 <SlideCanvasContent
                   key={`${activeDeckSection}-${currentSlide.id}`}
                   slide={currentSlide}
+                  presentationMode
+                  fitResetKey={slideFitKey}
                   revealStep={revealStep}
                   onChangeRevealStep={setRevealStep}
                   appendixCta={
@@ -1296,7 +1442,9 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                       : undefined
                   }
                   caseSolutionRevealed={caseSolutionRevealed}
-                  onToggleCaseSolution={() => setCaseSolutionRevealed((prev) => !prev)}
+                  onToggleCaseSolution={() =>
+                    setCaseSolutionRevealed((prev) => !prev)
+                  }
                   onJumpToLab={() => {
                     onClose();
                     onJumpToWeekLab(week.id);
@@ -1311,34 +1459,73 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                       : undefined
                   }
                 />
-              </div>
+              );
 
-              {/* Subtle Slide Footer Branding */}
-              <div className="px-6 sm:px-10 py-2.5 border-t border-stone-200/80 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-stone-400 dark:text-slate-500 shrink-0">
-                <span className="truncate">
-                  Strategic Game Theory · {formatClassLabel(week.id)}: {week.title}
-                </span>
-                <span className="font-mono tabular-nums shrink-0">
-                  {activeDeckSection === "appendix"
-                    ? `Appendix S${currentIndex + 1} / ${slides.length}`
-                    : `${String(currentIndex + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`}
-                </span>
-              </div>
-
-              {/* LIVE LASER POINTER LAYER */}
-              {laserActive && laserPos.visible && (
+              return (
                 <div
-                  aria-hidden="true"
-                  style={{
-                    transform: `translate3d(${laserPos.x - 10}px, ${laserPos.y - 10}px, 0)`,
-                  }}
-                  className="pointer-events-none absolute top-0 left-0 z-30 w-5 h-5 flex items-center justify-center"
+                  ref={stageRef}
+                  onPointerMove={handleStagePointerMove}
+                  onPointerLeave={() =>
+                    setLaserPos((prev) => ({ ...prev, visible: false }))
+                  }
+                  style={{ width: `${scaledW}px`, height: `${scaledH}px` }}
+                  className={`relative shrink-0 bg-white dark:bg-slate-900 border border-stone-200/90 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden ${
+                    laserActive ? "cursor-none" : ""
+                  }`}
                 >
-                  <span className="absolute inset-0 rounded-full bg-rose-500/35 blur-[2px] scale-125" />
-                  <span className="w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-white/80 shadow-md" />
+                  {/* Logical 16:9 Lecture-Hall Slide Canvas scaled uniformly to fit stage */}
+                  <div
+                    style={{
+                      width: `${logicalW}px`,
+                      height: `${logicalH}px`,
+                      transform: `scale(${stageScale})`,
+                      transformOrigin: "top left",
+                    }}
+                    className="flex flex-col bg-white dark:bg-slate-900 overflow-hidden"
+                  >
+                    {currentSlide.kind === "beamer-frame" ? (
+                      <div className="flex-1 min-h-0 px-9 pt-5 pb-3 overflow-hidden">
+                        {slideContentNode}
+                      </div>
+                    ) : (
+                      <PresenterAutoFitBody
+                        resetKey={`${activeDeckSection}-${currentSlide.id}-${caseSolutionRevealed}-${slideFitKey}`}
+                        centerWhenFits
+                        className="px-9 pt-5 pb-3"
+                      >
+                        {slideContentNode}
+                      </PresenterAutoFitBody>
+                    )}
+
+                    {/* Subtle Slide Footer Branding */}
+                    <div className="px-9 py-2 border-t border-stone-200/80 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-stone-400 dark:text-slate-500 shrink-0">
+                      <span className="truncate">
+                        Strategic Game Theory · {formatClassLabel(week.id)}: {week.title}
+                      </span>
+                      <span className="font-mono tabular-nums shrink-0">
+                        {activeDeckSection === "appendix"
+                          ? `Appendix S${currentIndex + 1} / ${slides.length}`
+                          : `${String(currentIndex + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* LIVE LASER POINTER LAYER (Native Screen Resolution Coordinates) */}
+                  {laserActive && laserPos.visible && (
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        transform: `translate3d(${laserPos.x - 10}px, ${laserPos.y - 10}px, 0)`,
+                      }}
+                      className="pointer-events-none absolute top-0 left-0 z-30 w-5 h-5 flex items-center justify-center"
+                    >
+                      <span className="absolute inset-0 rounded-full bg-rose-500/35 blur-[2px] scale-125" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-white/80 shadow-md" />
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              );
+            })()}
           </div>
 
           {/* COLLAPSIBLE INSTRUCTOR SPEAKER NOTES DRAWER */}
@@ -1377,17 +1564,6 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                     ))}
                   </ul>
                 </div>
-
-                {currentSlide.speakerNotes.bilingualCue && (
-                  <div className="rounded-lg bg-white dark:bg-slate-800/60 border border-stone-200/90 dark:border-slate-700/80 p-3 space-y-1">
-                    <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
-                      Bilingual anchor
-                    </div>
-                    <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-                      {currentSlide.speakerNotes.bilingualCue}
-                    </p>
-                  </div>
-                )}
 
                 {currentSlide.speakerNotes.pitfallAlert && (
                   <div className="rounded-lg bg-amber-50/80 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/70 p-3 space-y-1">
@@ -1577,6 +1753,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
                     ["S or N", "Speaker notes drawer"],
                     ["L", "Toggle laser pointer"],
                     ["T", "Start / pause timer"],
+                    ["+ / − / 0", "Adjust or reset slide text size"],
                     ["F", "Browser fullscreen"],
                     ["P", "Export Class to PDF"],
                     ["X", "Export PowerPoint (.pptx)"],
@@ -1799,7 +1976,7 @@ export const PresenterModeModal: React.FC<PresenterModeModalProps> = ({
             />
           </div>
 
-          <div className="h-12 px-4 sm:px-6 flex items-center justify-between gap-3 text-xs">
+          <div className="h-11 px-4 sm:px-6 flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2">
               <button
                 type="button"

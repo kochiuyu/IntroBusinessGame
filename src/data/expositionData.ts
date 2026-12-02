@@ -3,6 +3,7 @@ import {
   ADDITIONAL_INTUITION_MATH_PAIRS,
   WEEKLY_COMPANION_DERIVATIONS,
 } from "./expositionExpansionData";
+import { COMPREHENSIVE_GLOSSARY_EXPANSION } from "./glossaryExpansionData";
 
 export { WEEKLY_COMPANION_DERIVATIONS };
 
@@ -59,7 +60,7 @@ export const GLOSSARY_LEXICON: GlossaryEntry[] = [
   {
     id: "dominant-strategy",
     term: "Dominant Strategy",
-    aliases: ["strictly dominant strategy", "strictly dominant", "strictly dominated"],
+    aliases: ["strictly dominant strategy", "strictly dominant"],
     shortDefinition:
       "An action that yields a strictly higher payoff than every alternative no matter what strategies rival players choose.",
     formulaLatex: "u_i(s_i^D, s_{-i}) > u_i(s_i, s_{-i}) \\quad \\forall s_{-i} \\in S_{-i}",
@@ -92,7 +93,7 @@ export const GLOSSARY_LEXICON: GlossaryEntry[] = [
   {
     id: "subgame-perfect-equilibrium",
     term: "Subgame Perfect Equilibrium",
-    aliases: ["SPNE", "subgame perfection", "Subgame Perfect Nash Equilibrium"],
+    aliases: ["SPE", "SPNE", "subgame perfection", "Subgame Perfect Nash Equilibrium"],
     shortDefinition:
       "A strategy profile that constitutes a Nash Equilibrium in every subgame of an extensive-form game, eliminating non-credible threats.",
     formulaLatex: "\\forall \\text{ subgame } \\Gamma,\\; \\sigma^*|_{\\Gamma} \\text{ is a NE of } \\Gamma",
@@ -147,7 +148,7 @@ export const GLOSSARY_LEXICON: GlossaryEntry[] = [
   {
     id: "mixed-strategy",
     term: "Mixed Strategy",
-    aliases: ["mixed strategies", "mixed-strategy", "randomization"],
+    aliases: ["mixed strategies", "mixed-strategy", "MSNE", "randomization"],
     shortDefinition:
       "A probability distribution over a player's pure actions, used when any predictable deterministic move would be exploited by a rival.",
     formulaLatex: "\\sigma_i \\in \\Delta(S_i),\\qquad \\sum_{s_i \\in S_i} \\sigma_i(s_i) = 1",
@@ -321,6 +322,7 @@ export const GLOSSARY_LEXICON: GlossaryEntry[] = [
     relatedWeekId: 10,
   },
   ...ADDITIONAL_GLOSSARY_ENTRIES,
+  ...COMPREHENSIVE_GLOSSARY_EXPANSION,
 ];
 
 export const GLOSSARY_BY_ID: Record<string, GlossaryEntry> = Object.fromEntries(

@@ -26,6 +26,7 @@ export const GlossaryDictionaryOverlay: React.FC = () => {
 
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const detailScrollRef = useRef<HTMLDivElement | null>(null);
+  const termListRef = useRef<HTMLDivElement | null>(null);
 
   // Sync external searchSeed when opened
   useEffect(() => {
@@ -92,6 +93,15 @@ export const GlossaryDictionaryOverlay: React.FC = () => {
     setActiveCaseIdx(0);
     detailScrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
   }, [enriched?.entry.id, enriched?.preferredDerivationSlot]);
+
+  // Keep the selected term visible in the left index rail across the expanded lexicon
+  useEffect(() => {
+    if (!isOpen || !resolvedTermId || !termListRef.current) return;
+    const activeBtn = termListRef.current.querySelector<HTMLElement>(
+      `[data-term-row-id="${resolvedTermId}"]`
+    );
+    activeBtn?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [isOpen, resolvedTermId, classFilter, sortOrder]);
 
   // Keyboard navigation: Escape closes, Up/Down cycles dictionary entries
   useEffect(() => {
@@ -295,7 +305,10 @@ export const GlossaryDictionaryOverlay: React.FC = () => {
             </div>
 
             {/* Scrollable Term List */}
-            <div className="flex-1 overflow-y-auto divide-y divide-stone-200/75 dark:divide-slate-800/80">
+            <div
+              ref={termListRef}
+              className="flex-1 overflow-y-auto divide-y divide-stone-200/75 dark:divide-slate-800/80"
+            >
               {filteredEntries.length === 0 ? (
                 <div className="p-6 text-center space-y-2 text-xs text-slate-500 dark:text-slate-400">
                   <p>No glossary terms match “{query}”.</p>
@@ -316,6 +329,7 @@ export const GlossaryDictionaryOverlay: React.FC = () => {
                   return (
                     <button
                       key={entry.id}
+                      data-term-row-id={entry.id}
                       type="button"
                       onClick={() => ctx.setActiveTermId(entry.id)}
                       aria-current={selected ? "true" : undefined}

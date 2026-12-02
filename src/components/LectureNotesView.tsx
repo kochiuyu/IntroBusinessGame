@@ -44,7 +44,7 @@ interface LectureNotesViewProps {
   selectedWeek: {
     id: number;
     title: string;
-    chineseTitle: string;
+    chineseTitle?: string;
     duration: string;
     slidePath?: string;
     pageCount?: number;
@@ -140,9 +140,6 @@ export const LectureNotesView: React.FC<LectureNotesViewProps> = ({
           <blockquote className="font-serif italic font-semibold text-slate-950 dark:text-slate-100 text-lg sm:text-xl leading-snug text-balance">
             “<AnnotatedProse text={selectedWeek.recap.academicTakeaway} onNavigateToWeek={onSelectWeek} />”
           </blockquote>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
-            {selectedWeek.recap.chineseTakeaway}
-          </p>
         </div>
       )}
 

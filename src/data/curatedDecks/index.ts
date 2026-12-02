@@ -11,6 +11,8 @@ import { WEEK9_CURATED_DECK } from "./week9Deck";
 import { WEEK10_CURATED_DECK } from "./week10Deck";
 import { WEEK11_CURATED_DECK } from "./week11Deck";
 
+import { enrichCuratedWeekDeck } from "../appendixSelfStudyCatalog";
+
 export type {
   BeamerContentBlock,
   BeamerFrameSlide,
@@ -20,6 +22,10 @@ export type {
   BeamerListItem,
   BeamerMatrixCell,
   BeamerRevealStage,
+  SlideSelfStudyCheck,
+  SlideSelfStudyGuide,
+  SlideSelfStudyWorkedExample,
+  SlideSelfStudyWorkedStep,
   SpeakerNotesPayload,
 } from "./types";
 export type { CuratedWeekDeck } from "./week1Deck";
@@ -28,19 +34,20 @@ export type { CuratedWeekDeck } from "./week1Deck";
  * Registry of week-by-week curated Beamer decks.
  * Weeks present here render their exact classroom slides + separate Appendix
  * identically across both the website Lecture Material page and Presenter Mode;
- * other weeks cleanly fall back to the legacy notes + auto-chunked deck builder.
+ * appendix decks are enriched with self-study intuition, worked numerical
+ * walkthroughs, and interactive Pause & Check self-tests.
  */
 export const CURATED_WEEK_DECKS: Record<number, CuratedWeekDeck> = {
-  0: WEEK0_CURATED_DECK,
-  1: WEEK1_CURATED_DECK,
-  2: WEEK2_CURATED_DECK,
-  3: WEEK3_CURATED_DECK,
-  4: WEEK4_CURATED_DECK,
-  5: WEEK5_CURATED_DECK,
-  6: WEEK6_CURATED_DECK,
-  7: WEEK7_CURATED_DECK,
-  8: WEEK8_CURATED_DECK,
-  9: WEEK9_CURATED_DECK,
-  10: WEEK10_CURATED_DECK,
-  11: WEEK11_CURATED_DECK,
+  0: enrichCuratedWeekDeck(WEEK0_CURATED_DECK),
+  1: enrichCuratedWeekDeck(WEEK1_CURATED_DECK),
+  2: enrichCuratedWeekDeck(WEEK2_CURATED_DECK),
+  3: enrichCuratedWeekDeck(WEEK3_CURATED_DECK),
+  4: enrichCuratedWeekDeck(WEEK4_CURATED_DECK),
+  5: enrichCuratedWeekDeck(WEEK5_CURATED_DECK),
+  6: enrichCuratedWeekDeck(WEEK6_CURATED_DECK),
+  7: enrichCuratedWeekDeck(WEEK7_CURATED_DECK),
+  8: enrichCuratedWeekDeck(WEEK8_CURATED_DECK),
+  9: enrichCuratedWeekDeck(WEEK9_CURATED_DECK),
+  10: enrichCuratedWeekDeck(WEEK10_CURATED_DECK),
+  11: enrichCuratedWeekDeck(WEEK11_CURATED_DECK),
 };

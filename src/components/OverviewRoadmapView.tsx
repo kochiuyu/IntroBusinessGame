@@ -15,6 +15,7 @@ import {
   EDITORIAL_ARTWORK,
   EditorialArtPlate,
 } from "../data/editorialArtwork";
+import { BEGINNER_STRIP_DISMISSED_KEY } from "../data/beginnerPrimerData";
 
 const LazyStrategicJourneyRoadmap = lazy(() =>
   import("./StrategicJourneyRoadmap").then((m) => ({
@@ -49,7 +50,7 @@ const LazyAppendixVisuals = lazy(() =>
 export interface OverviewWeekItem {
   id: number;
   title: string;
-  chineseTitle: string;
+  chineseTitle?: string;
   duration: string;
   coreConcepts: string[];
   slidePath?: string;
@@ -75,6 +76,8 @@ interface OverviewRoadmapViewProps {
     opts: { section: "main" | "appendix"; slideIndex: number }
   ) => void;
   onOpenVisualLibrary?: () => void;
+  onOpenBeginnerPrimer?: (initialTab?: "primer" | "symbols") => void;
+  beginnerPrimerCompleted?: boolean;
   onAnnouncement?: (msg: string) => void;
   quizModuleBreakdown?: QuizModuleBreakdownItem[];
   competencyBadges?: EvaluatedCompetencyBadge[];
@@ -154,6 +157,8 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
   onOpenQuizMode,
   onPresentSlide,
   onOpenVisualLibrary,
+  onOpenBeginnerPrimer,
+  beginnerPrimerCompleted = false,
   onAnnouncement,
   quizModuleBreakdown = [],
   competencyBadges = [],
@@ -165,6 +170,14 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
   const [focusedMilestoneId, setFocusedMilestoneId] = useState<string | null>(null);
   const [milestoneFocusKey, setMilestoneFocusKey] = useState<number>(0);
   const [phaseFilter, setPhaseFilter] = useState<PhaseFilterId>("all");
+  const [beginnerStripDismissed, setBeginnerStripDismissed] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem(BEGINNER_STRIP_DISMISSED_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
   const [studyScopeFilter, setStudyScopeFilter] = useState<StudyScopeFilter>(() => {
     if (typeof window === "undefined") return "all";
     try {
@@ -189,6 +202,15 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
       // Ignore storage write errors in restricted browsing contexts
     }
   }, [studyScopeFilter]);
+
+  const dismissBeginnerStrip = () => {
+    setBeginnerStripDismissed(true);
+    try {
+      window.localStorage.setItem(BEGINNER_STRIP_DISMISSED_KEY, "true");
+    } catch {
+      // Ignore storage restrictions
+    }
+  };
 
   const weekById = useMemo(() => {
     const map: Record<number, OverviewWeekItem> = {};
@@ -369,6 +391,17 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
                       ? "Review Class 12 Synthesis"
                       : `Continue ${formatClassLabel(nextRecommendedWeekId)}`}
                 </button>
+                {onOpenBeginnerPrimer && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenBeginnerPrimer("primer")}
+                    className="px-4 py-2.5 min-h-[40px] text-xs font-medium text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-800/80 bg-blue-50/60 dark:bg-blue-950/35 hover:bg-blue-100/70 dark:hover:bg-blue-950/60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {beginnerPrimerCompleted
+                      ? "Prerequisites & Symbols"
+                      : "Math & Econ Prerequisites"}
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => onOpenQuizMode("exam")}
@@ -538,6 +571,67 @@ export const OverviewRoadmapView: React.FC<OverviewRoadmapViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* OPTIONAL DISMISSIBLE ECON & MATH PREREQUISITES STRIP */}
+      {onOpenBeginnerPrimer && !beginnerStripDismissed && (
+        <section
+          aria-label="Econ and math prerequisites and symbol guide"
+          className="bg-[#FBF9F5] dark:bg-slate-900/90 border border-stone-200/90 dark:border-slate-800 rounded-2xl px-5 sm:px-8 py-4 sm:py-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        >
+          <div className="space-y-1 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-semibold text-blue-800 dark:text-blue-400">
+                No Economics Background?
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>4 quantitative tools assumed in Classes 4–11</span>
+              <span aria-hidden="true">·</span>
+              <span>Zero overlap with Class 1</span>
+              {beginnerPrimerCompleted && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                    Completed
+                  </span>
+                </>
+              )}
+            </div>
+            <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              Interactive warm-up on demand &amp; profit (<span className="font-mono text-xs">π</span>),
+              expected value algebra, patience (<span className="font-mono text-xs">δ</span>), and
+              threshold checks—plus all 16 course symbols anytime via{" "}
+              <kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200">
+                B
+              </kbd>
+              .
+            </p>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenBeginnerPrimer("primer")}
+              className="px-3.5 py-2 min-h-[38px] rounded-lg bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-slate-800 dark:hover:bg-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              4 Math Prerequisites
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenBeginnerPrimer("symbols")}
+              className="px-3.5 py-2 min-h-[38px] rounded-lg border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-stone-50 dark:hover:bg-slate-800 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Symbol Decoder (16)
+            </button>
+            <button
+              type="button"
+              onClick={dismissBeginnerStrip}
+              aria-label="Dismiss prerequisites orientation banner"
+              className="px-2.5 py-2 min-h-[38px] rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* ================================================================ */}
       {/* SECTION 2: UNIFIED 12-WEEK INTERACTIVE VISUAL COURSE ROADMAP     */}

@@ -24,7 +24,6 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
           "Class 8 treated auction rules as given from the bidder perspective. Class 9 changes perspective: the designer chooses the rules and predicts bidder responses.",
           "The designer must anticipate how bidders respond to the rules rather than selecting a format in isolation.",
         ],
-        bilingualCue: "拍賣設計的視角轉換：設計者透過選擇規則，同時影響參與門檻、資訊揭露、配置結果、支付方式與市場信任。",
         suggestedMinutes: 2,
       },
     },
@@ -449,7 +448,6 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "These two competing effects were developed explicitly in the class after the opening reserve example.",
         ],
-        bilingualCue: "保留價的雙重效應：一方面減少低估值參與者，另一方面卻篩選出更高估值、競爭更激烈的對手群。",
         suggestedMinutes: 4,
       },
     },
@@ -626,7 +624,6 @@ export const WEEK8_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "The class used building-renovation procurement and alternating tender winners to explain bidding rings and cover bids.",
         ],
-        bilingualCue: "圍標與輪流得標本質上是重複博弈（第7課）的共謀延伸；單靠拍賣形式無法杜絕，必須結合擴大參與、監測與執法。",
         suggestedMinutes: 5,
       },
     },

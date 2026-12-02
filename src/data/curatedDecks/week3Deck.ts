@@ -24,7 +24,6 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
           "Class 3 studied sequential games, in which a later player observes an earlier action and responds. Today, neither player observes the rival's current choice before committing.",
           "Our main tools are best responses, Nash equilibrium, and iterated elimination of strictly dominated strategies.",
         ],
-        bilingualCue: "同時競爭的核心：在無法觀察對手當下決策的情況下，透過推演對手誘因做出最佳回應。",
         suggestedMinutes: 2,
       },
     },
@@ -88,7 +87,6 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Decisions can occur on different dates and still be strategically simultaneous if neither player observes the other's relevant choice before committing.",
         ],
-        bilingualCue: "關鍵不在於是否同一秒鐘行動，而在於決策前能否觀察到對手的選擇。",
         suggestedMinutes: 3,
       },
     },
@@ -317,7 +315,6 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Each cell is a strategy profile. Test whether either player would want to leave that cell while the other player remains fixed.",
         ],
-        bilingualCue: "納什均衡代表「互相最佳回應」，沒有任何單一方可以透過單方面改變策略而獲利。",
         suggestedMinutes: 4,
       },
     },
@@ -679,7 +676,6 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "To establish that no pure equilibrium exists, check every cell and identify the profitable unilateral deviation.",
         ],
-        bilingualCue: "沒有任何格子同時出現兩個最佳回應標記——每一種結果都有一方想單獨改變，為第5課混合策略鋪路。",
         suggestedMinutes: 5,
       },
     },
@@ -821,7 +817,6 @@ export const WEEK3_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Write the reduced matrix after every deletion. Each deletion may create a new dominance comparison that did not hold in the original game.",
         ],
-        bilingualCue: "每刪除一個嚴格劣勢策略後都要重新檢視縮減後的矩陣——原本不被支配的策略可能因此變成嚴格劣勢。",
         suggestedMinutes: 6,
       },
     },

@@ -908,16 +908,9 @@ export const StrategicJourneyRoadmap: React.FC<StrategicJourneyRoadmapProps> = (
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                    <h3 className="font-serif text-lg sm:text-[1.2rem] font-semibold text-slate-950 dark:text-slate-50 leading-snug">
-                      {activeWeek?.title ?? activeStation.shortLabel}
-                    </h3>
-                    {activeWeek?.chineseTitle && (
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {activeWeek.chineseTitle}
-                      </span>
-                    )}
-                  </div>
+                  <h3 className="font-serif text-lg sm:text-[1.2rem] font-semibold text-slate-950 dark:text-slate-50 leading-snug">
+                    {activeWeek?.title ?? activeStation.shortLabel}
+                  </h3>
 
                   <p className="text-xs sm:text-[13.5px] text-slate-600 dark:text-slate-300 leading-relaxed max-w-[68ch]">
                     {activeStation.milestoneObjective}

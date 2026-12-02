@@ -23,7 +23,6 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Class 5 preserved flexibility through randomisation. Class 6 studies the opposite strategic move: deliberately restricting future flexibility to change another player's response.",
         ],
-        bilingualCue: "戰略承諾的核心：唯有當行動真正改變了未來的理性選擇時，承諾才具備威懾或改變局勢的力量。",
         suggestedMinutes: 2,
       },
     },
@@ -229,7 +228,6 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Pause on all four elements: prior timing, observability, costly reversal, and actual change in continuation incentives or options.",
         ],
-        bilingualCue: "承諾改變了博弈結構；空談只是描述你一廂情願期待的博弈。",
         suggestedMinutes: 4,
       },
     },
@@ -368,7 +366,6 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
         talkingPoints: [
           "Point to the supplementary proof showing how a pure common sunk cost K cancels out of u_I(F) − u_I(A).",
         ],
-        bilingualCue: "沉沒成本不該左右未來的邊際決策；早期投入唯有在改變未來邊際成本、產能或違約罰金時才構成承諾。",
         suggestedMinutes: 4,
       },
     },
@@ -808,7 +805,6 @@ export const WEEK5_CURATED_DECK: CuratedWeekDeck = {
           "Return to the initial incumbent node only after solving both subgames. The incumbent compares 4 from Commit with 3 from Do Not Commit and therefore commits.",
           "The green branches identify optimal actions at the relevant decision nodes. This includes the Enter–Accommodate continuation in the Do-not-commit subgame, even though the incumbent chooses Commit in the complete game.",
         ],
-        bilingualCue: "完整向後歸納：先解左右兩個子博弈，再回到起點比較淨收益（承諾得 4 > 不承諾得 3），故現有企業選擇承諾。",
         suggestedMinutes: 6,
       },
     },
